@@ -388,13 +388,9 @@ export default function App() {
     return (
         <div className="flex min-h-screen bg-latar">
             {sidebarBuka && (
-                <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={() => setSidebarBuka(false)} />
-            )}
-            <aside
-                className={`fixed inset-y-0 left-0 z-50 flex h-screen w-64 shrink-0 flex-col bg-samping shadow-lg transition-transform duration-200 lg:sticky lg:top-0 lg:z-auto ${
-                    sidebarBuka ? 'translate-x-0' : '-translate-x-full lg:hidden'
-                }`}
-            >
+                <>
+                    <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={() => setSidebarBuka(false)} />
+                    <aside className="fixed inset-y-0 left-0 z-50 flex h-screen w-64 shrink-0 flex-col bg-samping shadow-lg lg:sticky lg:top-0 lg:z-auto">
                 <div className="flex items-center gap-3 px-4 pt-5 pb-3">
                     <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-lg bg-blue-600 text-white">
                         {logoSekolah ? (
@@ -535,7 +531,9 @@ export default function App() {
                         Keluar
                     </button>
                 </div>
-            </aside>
+                    </aside>
+                </>
+            )}
             <div className="flex min-w-0 flex-1 flex-col">
                 <header className="sticky top-0 z-40 flex items-center justify-between border-b border-slate-200 bg-white px-6 py-3 shadow-sm">
                     <div className="flex items-center gap-3">
