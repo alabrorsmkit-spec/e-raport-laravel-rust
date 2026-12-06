@@ -8,6 +8,7 @@ import {
     PesanGalat,
     aksiAbu,
     aksiBiru,
+    aksiHapus,
     aksiHijau,
     aksiUbah,
     kelasInput,
@@ -71,7 +72,51 @@ export function AdminBeranda() {
         }
     }
 
+    const [validasi, setValidasi] = useState<{ baris: Baris; keputusan: 'terima' | 'kembalikan' } | null>(null);
+    const [catatanValidasi, setCatatanValidasi] = useState('');
+    const [kenaikan, setKenaikan] = useState(false);
+    const [daftarTa, setDaftarTa] = useState<Baris[]>([]);
+    const [taAsal, setTaAsal] = useState('');
+    const [taTujuan, setTaTujuan] = useState('');
+    const [hasilKenaikan, setHasilKenaikan] = useState<string | null>(null);
+
+    useEffect(() => {
+        api.get<Baris[]>('/tahun-ajaran')
+            .then(setDaftarTa)
+            .catch(() => undefined);
+    }, []);
+
+    async function prosesKenaikan() {
+        try {
+            const h = await api.post<{ kelas_dibuat: number; siswa_dipindah: number; siswa_lulus: number }>(
+                '/admin/kenaikan-kelas',
+                { tahun_ajaran_asal_id: Number(taAsal), tahun_ajaran_tujuan_id: Number(taTujuan) },
+            );
+            setHasilKenaikan(
+                `Selesai: ${h.kelas_dibuat} kelas dibuat di tahun ajaran tujuan, ${h.siswa_dipindah} siswa dipindahkan, ${h.siswa_lulus} siswa dinyatakan lulus.`,
+            );
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Proses kenaikan kelas gagal.');
+        }
+    }
+
+    async function kirimValidasi() {
+        if (!validasi) return;
+        try {
+            await api.post(`/admin/guru-mapel-kelas/${validasi.baris.id}/validasi`, {
+                keputusan: validasi.keputusan,
+                catatan: catatanValidasi || null,
+            });
+            setValidasi(null);
+            setCatatanValidasi('');
+            await muat();
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Gagal memvalidasi.');
+        }
+    }
+
     const terkirim = baris.filter((b) => b.status === 'terkirim').length;
+    const tervalidasi = baris.filter((b) => b.status_validasi === 'diterima').length;
 
     return (
         <div>
@@ -103,10 +148,11 @@ export function AdminBeranda() {
                 Monitoring Pengiriman Nilai
             </h2>
             <PesanGalat teks={galat} />
-            <div className="mb-4 grid grid-cols-3 gap-3">
+            <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
                 {[
                     ['Total Pengampu', baris.length, 'text-slate-800'],
                     ['Terkirim', terkirim, 'text-emerald-600'],
+                    ['Tervalidasi', tervalidasi, 'text-blue-600'],
                     ['Belum Upload', baris.length - terkirim, 'text-amber-600'],
                 ].map(([label, nilai, warna]) => (
                     <div key={label as string} className="rounded-xl bg-white p-4 shadow-sm">
@@ -135,15 +181,52 @@ export function AdminBeranda() {
                                 <td className="px-4 py-3">{String(b.kelas_label ?? '-')}</td>
                                 <td className="px-4 py-2 capitalize">{String(b.semester)}</td>
                                 <td className="px-4 py-3">
-                                    <LencanaStatus status={String(b.status)} />
+                                    <div className="flex flex-wrap gap-1">
+                                        <LencanaStatus status={String(b.status)} />
+                                        {b.status === 'terkirim' && b.status_validasi === 'menunggu' && (
+                                            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
+                                                Menunggu Validasi
+                                            </span>
+                                        )}
+                                        {b.status_validasi === 'diterima' && (
+                                            <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">
+                                                Diterima
+                                            </span>
+                                        )}
+                                        {b.status_validasi === 'dikembalikan' && (
+                                            <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
+                                                Dikembalikan
+                                            </span>
+                                        )}
+                                    </div>
                                 </td>
                                 <td className="px-4 py-3">
-                                    {b.status === 'terkirim' && (
-                                        <button className={aksiUbah} onClick={() => setReopen(b)}>
-                                            <Ikon.PutarUlang className="h-3.5 w-3.5" />
-                                            Buka Kembali
-                                        </button>
-                                    )}
+                                    <div className="flex flex-wrap gap-1.5">
+                                        {b.status === 'terkirim' && b.status_validasi === 'menunggu' && (
+                                            <>
+                                                <button
+                                                    className={aksiHijau}
+                                                    onClick={() => setValidasi({ baris: b, keputusan: 'terima' })}
+                                                >
+                                                    <Ikon.Centang className="h-3.5 w-3.5" />
+                                                    Terima
+                                                </button>
+                                                <button
+                                                    className={aksiUbah}
+                                                    onClick={() => setValidasi({ baris: b, keputusan: 'kembalikan' })}
+                                                >
+                                                    <Ikon.PutarUlang className="h-3.5 w-3.5" />
+                                                    Kembalikan
+                                                </button>
+                                            </>
+                                        )}
+                                        {b.status === 'terkirim' && b.status_validasi === 'diterima' && (
+                                            <button className={aksiUbah} onClick={() => setReopen(b)}>
+                                                <Ikon.PutarUlang className="h-3.5 w-3.5" />
+                                                Buka Kembali
+                                            </button>
+                                        )}
+                                    </div>
                                 </td>
                             </tr>
                         ))}
@@ -156,6 +239,21 @@ export function AdminBeranda() {
                         )}
                     </tbody>
                 </table>
+            </div>
+
+            <div className="mt-5 rounded-xl bg-white p-4 shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <div className="font-semibold text-slate-800">Kenaikan Kelas Massal</div>
+                        <p className="text-sm text-slate-500">
+                            Pindahkan seluruh siswa ke tahun ajaran berikutnya mengikuti keputusan kenaikan/kelulusan wali
+                            kelas. Kelas tujuan dibuat otomatis dan proses ini aman dijalankan ulang.
+                        </p>
+                    </div>
+                    <button className={kelasTombol} onClick={() => setKenaikan(true)}>
+                        Proses Kenaikan Kelas
+                    </button>
+                </div>
             </div>
 
             {reopen && (
@@ -174,6 +272,87 @@ export function AdminBeranda() {
                         </button>
                         <button className={kelasTombol} onClick={() => void kirimReopen()}>
                             Buka Kembali
+                        </button>
+                    </div>
+                </Modal>
+            )}
+
+            {kenaikan && (
+                <Modal judul="Kenaikan Kelas Massal" onTutup={() => setKenaikan(false)}>
+                    <div className="space-y-3">
+                        <label className="block">
+                            <span className="mb-1 block text-sm font-medium text-slate-600">Tahun Ajaran Asal</span>
+                            <select className={kelasInput} value={taAsal} onChange={(e) => setTaAsal(e.target.value)}>
+                                <option value="">— Pilih —</option>
+                                {daftarTa.map((t) => (
+                                    <option key={t.id} value={t.id}>
+                                        {String(t.nama)}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                        <label className="block">
+                            <span className="mb-1 block text-sm font-medium text-slate-600">Tahun Ajaran Tujuan</span>
+                            <select className={kelasInput} value={taTujuan} onChange={(e) => setTaTujuan(e.target.value)}>
+                                <option value="">— Pilih —</option>
+                                {daftarTa.map((t) => (
+                                    <option key={t.id} value={t.id}>
+                                        {String(t.nama)}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                        {hasilKenaikan && (
+                            <div className="rounded-lg bg-emerald-50 px-4 py-2 text-sm text-emerald-700">{hasilKenaikan}</div>
+                        )}
+                        <div className="flex justify-end gap-2">
+                            <button className={kelasTombolKedua} onClick={() => setKenaikan(false)}>
+                                Tutup
+                            </button>
+                            <button
+                                className={kelasTombol}
+                                disabled={!taAsal || !taTujuan || taAsal === taTujuan}
+                                onClick={() => void prosesKenaikan()}
+                            >
+                                Jalankan Proses
+                            </button>
+                        </div>
+                    </div>
+                </Modal>
+            )}
+
+            {validasi && (
+                <Modal
+                    judul={validasi.keputusan === 'terima' ? 'Terima Nilai' : 'Kembalikan Nilai ke Guru'}
+                    onTutup={() => setValidasi(null)}
+                >
+                    <p className="mb-3 text-sm text-slate-600">
+                        Nilai {String(validasi.baris.mapel_nama)} oleh {String(validasi.baris.guru_nama)}
+                        {validasi.keputusan === 'terima'
+                            ? ' akan ditandai diterima (tervalidasi).'
+                            : ' akan dibuka kembali agar guru dapat memperbaikinya.'}
+                    </p>
+                    <label className="mb-4 block">
+                        <span className="mb-1 block text-sm font-medium text-slate-600">
+                            Catatan {validasi.keputusan === 'kembalikan' ? '*' : '(opsional)'}
+                        </span>
+                        <textarea
+                            className={kelasInput}
+                            rows={3}
+                            value={catatanValidasi}
+                            onChange={(e) => setCatatanValidasi(e.target.value)}
+                        />
+                    </label>
+                    <div className="flex justify-end gap-2">
+                        <button className={kelasTombolKedua} onClick={() => setValidasi(null)}>
+                            Batal
+                        </button>
+                        <button
+                            className={kelasTombol}
+                            disabled={validasi.keputusan === 'kembalikan' && !catatanValidasi.trim()}
+                            onClick={() => void kirimValidasi()}
+                        >
+                            {validasi.keputusan === 'terima' ? 'Terima Nilai' : 'Kembalikan Nilai'}
                         </button>
                     </div>
                 </Modal>
@@ -203,12 +382,13 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
 
     useEffect(() => {
         (async () => {
-            const [ta, jurusan, guru, mapel, kelas] = await Promise.all([
+            const [ta, jurusan, guru, mapel, kelas, pengampu] = await Promise.all([
                 api.get<Baris[]>('/tahun-ajaran').catch(() => []),
                 api.get<Baris[]>('/admin/jurusan').catch(() => []),
                 api.get<Baris[]>('/admin/guru').catch(() => []),
                 api.get<Baris[]>('/admin/mapel').catch(() => []),
                 api.get<Baris[]>('/admin/kelas').catch(() => []),
+                api.get<Baris[]>('/admin/pengampu').catch(() => []),
             ]);
             setOpsi({
                 ta: ta.map((t) => ({ nilai: t.id, label: String(t.nama) })),
@@ -218,6 +398,10 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                 kelas: kelas.map((k) => ({
                     nilai: k.id,
                     label: `${String(k.tingkat)} ${String(k.jurusan_nama ?? '')} ${String(k.nomor_rombel)}`,
+                })),
+                pengampu: pengampu.map((p) => ({
+                    nilai: p.id,
+                    label: `${String(p.guru_nama ?? '-')} — ${String(p.mapel_nama ?? '-')} — Kelas ${String(p.kelas_label ?? '-')} (${String(p.semester)})`,
                 })),
             });
         })();
@@ -288,11 +472,14 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                 muat={() => api.get<Baris[]>('/admin/mapel')}
                 kolom={[
                     { label: 'Nama', isi: (b) => String(b.nama) },
+                    { label: 'Kode', isi: (b) => String(b.kode ?? '-') },
                     { label: 'Kelompok', isi: (b) => String(b.kelompok ?? '-') },
+                    { label: 'Jam/Minggu', isi: (b) => String(b.alokasi_jam ?? '-') },
                     { label: 'Urutan Rapor', isi: (b) => String(b.urutan_rapor ?? '-') },
                 ]}
                 kolomForm={[
                     { kunci: 'nama', label: 'Nama Mapel', wajib: true },
+                    { kunci: 'kode', label: 'Kode Mapel' },
                     {
                         kunci: 'kelompok',
                         label: 'Kelompok',
@@ -303,6 +490,7 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                             { nilai: 'Pilihan', label: 'Pilihan' },
                         ],
                     },
+                    { kunci: 'alokasi_jam', label: 'Alokasi Jam per Minggu', tipe: 'number' },
                     { kunci: 'urutan_rapor', label: 'Urutan di Rapor', tipe: 'number' },
                 ]}
                 simpan={async (id, data) => (id ? api.put(`/admin/mapel/${id}`, data) : api.post('/admin/mapel', data))}
@@ -320,27 +508,67 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                     { label: 'Nama', isi: (b) => String(b.nama) },
                     { label: 'NIK (username & sandi awal)', isi: (b) => String(b.nik) },
                     { label: 'NIP', isi: (b) => String(b.nip ?? '-') },
+                    { label: 'Telepon', isi: (b) => String(b.telepon ?? '-') },
+                    { label: 'Kepegawaian', isi: (b) => String(b.status_kepegawaian ?? '-') },
+                    {
+                        label: 'Akun',
+                        isi: (b) =>
+                            b.akun_aktif === null || b.akun_aktif === undefined ? (
+                                <span className="text-slate-400">Tanpa akun</span>
+                            ) : b.akun_aktif ? (
+                                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">Aktif</span>
+                            ) : (
+                                <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">Nonaktif</span>
+                            ),
+                    },
                 ]}
                 kolomForm={[
                     { kunci: 'nama', label: 'Nama Guru', wajib: true },
                     { kunci: 'nik', label: 'NIK', wajib: true },
                     { kunci: 'nip', label: 'NIP (opsional)' },
+                    { kunci: 'telepon', label: 'Telepon/WA' },
+                    {
+                        kunci: 'status_kepegawaian',
+                        label: 'Status Kepegawaian',
+                        tipe: 'select',
+                        opsi: [
+                            { nilai: 'PNS', label: 'PNS' },
+                            { nilai: 'PPPK', label: 'PPPK' },
+                            { nilai: 'Honorer', label: 'Honorer' },
+                            { nilai: 'Guru Tetap Yayasan', label: 'Guru Tetap Yayasan' },
+                            { nilai: 'Lainnya', label: 'Lainnya' },
+                        ],
+                    },
                 ]}
                 simpan={async (id, data) => (id ? api.put(`/admin/guru/${id}`, data) : api.post('/admin/guru', data))}
                 hapus={async (id) => api.del(`/admin/guru/${id}`)}
-                aksiBaris={(b) => (
-                    <button
-                        className={aksiAbu}
-                        onClick={async () => {
-                            if (window.confirm(`Atur ulang kata sandi ${String(b.nama)} ke NIK-nya?`)) {
-                                await api.post(`/admin/guru/${b.id}/reset-password`, {});
-                                window.alert('Kata sandi diatur ulang ke NIK.');
-                            }
-                        }}
-                    >
-                        <Ikon.PutarUlang className="h-3.5 w-3.5" />
-                        Reset Sandi
-                    </button>
+                aksiBaris={(b, muatUlang) => (
+                    <>
+                        <button
+                            className={aksiAbu}
+                            onClick={async () => {
+                                if (window.confirm(`Atur ulang kata sandi ${String(b.nama)} ke NIK-nya?`)) {
+                                    await api.post(`/admin/guru/${b.id}/reset-password`, {});
+                                    window.alert('Kata sandi diatur ulang ke NIK.');
+                                }
+                            }}
+                        >
+                            <Ikon.PutarUlang className="h-3.5 w-3.5" />
+                            Reset Sandi
+                        </button>
+                        {b.akun_aktif !== null && b.akun_aktif !== undefined && (
+                            <button
+                                className={b.akun_aktif ? aksiUbah : aksiHijau}
+                                onClick={async () => {
+                                    await api.post(`/admin/guru/${b.id}/status-akun`, { aktif: !b.akun_aktif });
+                                    muatUlang();
+                                }}
+                            >
+                                <Ikon.Perisai className="h-3.5 w-3.5" />
+                                {b.akun_aktif ? 'Nonaktifkan' : 'Aktifkan'}
+                            </button>
+                        )}
+                    </>
                 )}
             />
         );
@@ -381,6 +609,18 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                     { label: 'NISN', isi: (b) => String(b.nisn ?? '-') },
                     { label: 'JK', isi: (b) => String(b.jenis_kelamin ?? '-') },
                     { label: 'Agama', isi: (b) => String(b.agama ?? '-') },
+                    { label: 'Telepon Ortu', isi: (b) => String(b.telepon_ortu ?? '-') },
+                    {
+                        label: 'Status',
+                        isi: (b) =>
+                            b.status === 'aktif' || !b.status ? (
+                                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">Aktif</span>
+                            ) : (
+                                <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-600">
+                                    {String(b.status)}
+                                </span>
+                            ),
+                    },
                 ]}
                 kolomForm={[
                     { kunci: 'nama', label: 'Nama Siswa', wajib: true },
@@ -396,8 +636,27 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                         ],
                     },
                     { kunci: 'tempat_lahir', label: 'Tempat Lahir' },
+                    { kunci: 'tanggal_lahir', label: 'Tanggal Lahir', tipe: 'date' },
                     { kunci: 'agama', label: 'Agama' },
                     { kunci: 'alamat', label: 'Alamat', tipe: 'textarea' },
+                    { kunci: 'nama_ayah', label: 'Nama Ayah' },
+                    { kunci: 'pekerjaan_ayah', label: 'Pekerjaan Ayah' },
+                    { kunci: 'nama_ibu', label: 'Nama Ibu' },
+                    { kunci: 'pekerjaan_ibu', label: 'Pekerjaan Ibu' },
+                    { kunci: 'nama_wali', label: 'Nama Wali (bila bukan orang tua)' },
+                    { kunci: 'pekerjaan_wali', label: 'Pekerjaan Wali' },
+                    { kunci: 'telepon_ortu', label: 'Telepon Orang Tua/Wali' },
+                    {
+                        kunci: 'status',
+                        label: 'Status Siswa',
+                        tipe: 'select',
+                        opsi: [
+                            { nilai: 'aktif', label: 'Aktif' },
+                            { nilai: 'pindah', label: 'Pindah' },
+                            { nilai: 'keluar', label: 'Keluar' },
+                            { nilai: 'lulus', label: 'Lulus' },
+                        ],
+                    },
                 ]}
                 simpan={async (id, data) => (id ? api.put(`/admin/siswa/${id}`, data) : api.post('/admin/siswa', data))}
                 hapus={async (id) => api.del(`/admin/siswa/${id}`)}
@@ -438,6 +697,38 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                 />
                 {anggota && <ModalAnggota kelas={anggota} onTutup={() => setAnggota(null)} />}
             </>
+        );
+    }
+
+    if (halaman === 'jadwal') {
+        return (
+            <CrudPage<Baris>
+                judul="Jadwal Mengajar"
+                muat={() => api.get<Baris[]>('/admin/jadwal')}
+                kolom={[
+                    { label: 'Hari', isi: (b) => String(b.hari) },
+                    { label: 'Jam', isi: (b) => `${String(b.jam_mulai)}–${String(b.jam_selesai)}` },
+                    { label: 'Guru', isi: (b) => String(b.guru_nama ?? '-') },
+                    { label: 'Mapel', isi: (b) => String(b.mapel_nama ?? '-') },
+                    { label: 'Kelas', isi: (b) => String(b.kelas_label ?? '-') },
+                    { label: 'Ruang', isi: (b) => String(b.ruang ?? '-') },
+                ]}
+                kolomForm={[
+                    { kunci: 'guru_mapel_kelas_id', label: 'Pengampu', tipe: 'select', opsi: opsi.pengampu ?? [], wajib: true },
+                    {
+                        kunci: 'hari',
+                        label: 'Hari',
+                        tipe: 'select',
+                        opsi: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'].map((h) => ({ nilai: h, label: h })),
+                        wajib: true,
+                    },
+                    { kunci: 'jam_mulai', label: 'Jam Mulai (JJ:MM)', wajib: true },
+                    { kunci: 'jam_selesai', label: 'Jam Selesai (JJ:MM)', wajib: true },
+                    { kunci: 'ruang', label: 'Ruang' },
+                ]}
+                simpan={async (id, data) => (id ? api.put(`/admin/jadwal/${id}`, data) : api.post('/admin/jadwal', data))}
+                hapus={async (id) => api.del(`/admin/jadwal/${id}`)}
+            />
         );
     }
 
@@ -564,11 +855,15 @@ export function AdminPengaturan() {
 
     const label: Record<string, string> = {
         nama_sekolah: 'Nama Sekolah',
+        npsn_sekolah: 'NPSN',
         alamat_sekolah: 'Alamat Sekolah',
+        kontak_sekolah: 'Kontak Sekolah (telepon/email)',
         nama_kepala_sekolah: 'Nama Kepala Sekolah',
         nip_kepala_sekolah: 'NIP Kepala Sekolah',
         tempat_rapor: 'Tempat Rapor',
         tanggal_rapor: 'Tanggal Rapor',
+        periode_mulai: 'Periode Pengisian Nilai — Mulai',
+        periode_selesai: 'Periode Pengisian Nilai — Selesai (batas akhir guru mengisi)',
     };
 
     return (
@@ -581,12 +876,47 @@ export function AdminPengaturan() {
                     <label key={k} className="block">
                         <span className="mb-1 block text-sm font-medium text-slate-600">{label[k]}</span>
                         <input
+                            type={k.startsWith('periode_') ? 'date' : 'text'}
                             className={kelasInput}
                             value={data[k] ?? ''}
                             onChange={(e) => setData({ ...data, [k]: e.target.value })}
                         />
                     </label>
                 ))}
+                <label className="block">
+                    <span className="mb-1 block text-sm font-medium text-slate-600">Logo Sekolah</span>
+                    {data.logo_sekolah ? (
+                        <div className="mb-2 flex items-center gap-3">
+                            <img src={data.logo_sekolah} alt="Logo sekolah" className="h-16 w-16 rounded-lg border border-slate-200 object-contain" />
+                            <button className={kelasTombolKedua} onClick={() => setData({ ...data, logo_sekolah: '' })}>
+                                Hapus Logo
+                            </button>
+                        </div>
+                    ) : null}
+                    <input
+                        type="file"
+                        accept="image/*"
+                        className={kelasInput}
+                        onChange={(e) => {
+                            const berkas = e.target.files?.[0];
+                            if (!berkas) return;
+                            const pembaca = new FileReader();
+                            pembaca.onload = () => setData((d) => ({ ...d, logo_sekolah: String(pembaca.result ?? '') }));
+                            pembaca.readAsDataURL(berkas);
+                        }}
+                    />
+                </label>
+                <label className="block">
+                    <span className="mb-1 block text-sm font-medium text-slate-600">Penerbitan Rapor (izin cetak untuk wali kelas)</span>
+                    <select
+                        className={kelasInput}
+                        value={data.penerbitan_dibuka === '1' ? '1' : '0'}
+                        onChange={(e) => setData({ ...data, penerbitan_dibuka: e.target.value })}
+                    >
+                        <option value="0">Ditutup — wali kelas belum boleh mencetak rapor</option>
+                        <option value="1">Dibuka — wali kelas boleh mencetak rapor yang sudah tervalidasi</option>
+                    </select>
+                </label>
                 <button className={kelasTombol} onClick={() => void simpan()}>
                     Simpan Pengaturan
                 </button>
@@ -630,6 +960,228 @@ export function AdminAudit() {
                             <tr>
                                 <td colSpan={4} className="px-4 py-6 text-center text-slate-400">
                                     Belum ada catatan audit.
+                                </td>
+                            </tr>
+                        )}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    );
+}
+
+interface AkunAdmin {
+    id: number;
+    name: string;
+    username: string | null;
+    email: string;
+    is_active: boolean;
+}
+
+export function AdminAkun() {
+    const [daftar, setDaftar] = useState<AkunAdmin[]>([]);
+    const [galat, setGalat] = useState<string | null>(null);
+    const [form, setForm] = useState({ name: '', username: '', sandi: '' });
+
+    const muat = useCallback(async () => {
+        try {
+            setDaftar(await api.get<AkunAdmin[]>('/admin/akun-admin'));
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Gagal memuat akun admin.');
+        }
+    }, []);
+
+    useEffect(() => {
+        void muat();
+    }, [muat]);
+
+    async function tambah() {
+        try {
+            await api.post('/admin/akun-admin', form);
+            setForm({ name: '', username: '', sandi: '' });
+            await muat();
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Gagal menambah akun admin.');
+        }
+    }
+
+    async function resetSandi(a: AkunAdmin) {
+        const sandi = window.prompt(`Kata sandi baru untuk admin ${a.name} (min. 6 karakter):`);
+        if (!sandi) return;
+        try {
+            await api.post(`/admin/akun-admin/${a.id}/reset-password`, { sandi });
+            window.alert('Kata sandi admin diatur ulang.');
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Gagal mengatur ulang sandi.');
+        }
+    }
+
+    async function alihAktif(a: AkunAdmin) {
+        try {
+            await api.put(`/admin/akun-admin/${a.id}`, { is_active: !a.is_active });
+            await muat();
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Gagal mengubah status akun.');
+        }
+    }
+
+    async function hapus(a: AkunAdmin) {
+        if (!window.confirm(`Hapus akun admin ${a.name}? Tindakan ini tidak dapat dibatalkan.`)) return;
+        try {
+            await api.del(`/admin/akun-admin/${a.id}`);
+            await muat();
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Gagal menghapus akun admin.');
+        }
+    }
+
+    return (
+        <div>
+            <h2 className="mb-4 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">Akun Admin</h2>
+            <PesanGalat teks={galat} />
+            <div className="mb-4 grid gap-3 rounded-xl bg-white p-4 shadow-sm sm:grid-cols-4">
+                <input
+                    className={kelasInput}
+                    placeholder="Nama admin"
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                />
+                <input
+                    className={kelasInput}
+                    placeholder="Username"
+                    value={form.username}
+                    onChange={(e) => setForm({ ...form, username: e.target.value })}
+                />
+                <input
+                    type="password"
+                    className={kelasInput}
+                    placeholder="Kata sandi (min. 6)"
+                    value={form.sandi}
+                    onChange={(e) => setForm({ ...form, sandi: e.target.value })}
+                />
+                <button className={kelasTombol} onClick={() => void tambah()}>
+                    + Tambah Admin
+                </button>
+            </div>
+            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                <table className="w-full text-sm">
+                    <thead>
+                        <tr className="border-b border-slate-200 bg-slate-100 text-left text-slate-600">
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">No</th>
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Nama</th>
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Username</th>
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Status</th>
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {daftar.map((a, i) => (
+                            <tr key={a.id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 hover:bg-blue-50/60 last:border-0">
+                                <td className="px-4 py-3 text-slate-400">{i + 1}</td>
+                                <td className="px-4 py-3">{a.name}</td>
+                                <td className="px-4 py-3">{a.username ?? '-'}</td>
+                                <td className="px-4 py-3">
+                                    {a.is_active ? (
+                                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">Aktif</span>
+                                    ) : (
+                                        <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">Nonaktif</span>
+                                    )}
+                                </td>
+                                <td className="px-4 py-3">
+                                    <div className="flex flex-wrap gap-1.5">
+                                        <button className={aksiAbu} onClick={() => void resetSandi(a)}>
+                                            <Ikon.PutarUlang className="h-3.5 w-3.5" />
+                                            Reset Sandi
+                                        </button>
+                                        <button className={aksiUbah} onClick={() => void alihAktif(a)}>
+                                            <Ikon.Perisai className="h-3.5 w-3.5" />
+                                            {a.is_active ? 'Nonaktifkan' : 'Aktifkan'}
+                                        </button>
+                                        <button className={aksiHapus} onClick={() => void hapus(a)}>
+                                            <Ikon.Sampah className="h-3.5 w-3.5" />
+                                            Hapus
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        ))}
+                        {daftar.length === 0 && (
+                            <tr>
+                                <td colSpan={5} className="px-4 py-6 text-center text-slate-400">
+                                    Belum ada akun admin.
+                                </td>
+                            </tr>
+                        )}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    );
+}
+
+interface Aktivitas {
+    id: number;
+    username: string;
+    aksi: string;
+    ip: string | null;
+    created_at: string;
+}
+
+export function AdminAktivitas() {
+    const [daftar, setDaftar] = useState<Aktivitas[]>([]);
+    const [galat, setGalat] = useState<string | null>(null);
+
+    useEffect(() => {
+        api.get<Aktivitas[]>('/admin/aktivitas')
+            .then(setDaftar)
+            .catch((e) => setGalat(e instanceof Error ? e.message : 'Gagal memuat aktivitas.'));
+    }, []);
+
+    const labelAksi: Record<string, string> = {
+        login: 'Masuk',
+        login_gagal: 'Gagal masuk',
+        logout: 'Keluar',
+    };
+
+    return (
+        <div>
+            <h2 className="mb-4 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">Aktivitas Login</h2>
+            <PesanGalat teks={galat} />
+            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                <table className="w-full text-sm">
+                    <thead>
+                        <tr className="border-b border-slate-200 bg-slate-100 text-left text-slate-600">
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">No</th>
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Waktu</th>
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Pengguna</th>
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Aktivitas</th>
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">IP</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {daftar.map((a, i) => (
+                            <tr key={a.id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 hover:bg-blue-50/60 last:border-0">
+                                <td className="px-4 py-3 text-slate-400">{i + 1}</td>
+                                <td className="px-4 py-3 whitespace-nowrap">{new Date(a.created_at).toLocaleString('id-ID')}</td>
+                                <td className="px-4 py-3">{a.username}</td>
+                                <td className="px-4 py-3">
+                                    {a.aksi === 'login' ? (
+                                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">Masuk</span>
+                                    ) : a.aksi === 'login_gagal' ? (
+                                        <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">Gagal masuk</span>
+                                    ) : (
+                                        <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-600">
+                                            {labelAksi[a.aksi] ?? a.aksi}
+                                        </span>
+                                    )}
+                                </td>
+                                <td className="px-4 py-3">{a.ip ?? '-'}</td>
+                            </tr>
+                        ))}
+                        {daftar.length === 0 && (
+                            <tr>
+                                <td colSpan={5} className="px-4 py-6 text-center text-slate-400">
+                                    Belum ada aktivitas tercatat.
                                 </td>
                             </tr>
                         )}

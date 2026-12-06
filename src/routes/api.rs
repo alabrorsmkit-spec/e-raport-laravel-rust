@@ -9,11 +9,15 @@ pub fn routes(route: &mut Router) {
     route.get("/version", async || Json(json!({ "laravel": laravel::VERSION })));
 
     route.get("/tahun-ajaran", tahun_ajaran::index);
+    route.get("/sekolah", tahun_ajaran::sekolah);
     route.post("/auth/login", auth::login);
 
     route.middleware(Authenticate::via::<ApiTokens>()).group(|route| {
         route.post("/auth/logout", auth::logout);
         route.get("/auth/me", auth::me);
+        route.get("/auth/profil", auth::profil_get);
+        route.put("/auth/profil", auth::profil_put);
+        route.put("/auth/password", auth::sandi_put);
 
         // Ekspor/impor siswa didaftarkan sebelum /admin/siswa/{siswa} agar tidak tertukar.
         route.get("/admin/siswa/template", ekspor::admin_siswa_template);
@@ -40,6 +44,18 @@ pub fn routes(route: &mut Router) {
         route.put("/admin/guru/{guru}", admin::guru_update);
         route.delete("/admin/guru/{guru}", admin::guru_destroy);
         route.post("/admin/guru/{guru}/reset-password", admin::guru_reset_password);
+        route.post("/admin/guru/{guru}/status-akun", admin::guru_status_akun);
+        route.get("/admin/akun-admin", admin::akun_admin_index);
+        route.post("/admin/akun-admin", admin::akun_admin_store);
+        route.put("/admin/akun-admin/{id}", admin::akun_admin_update);
+        route.post("/admin/akun-admin/{id}/reset-password", admin::akun_admin_reset);
+        route.delete("/admin/akun-admin/{id}", admin::akun_admin_destroy);
+        route.get("/admin/aktivitas", admin::aktivitas_index);
+        route.get("/admin/jadwal", admin::jadwal_index);
+        route.post("/admin/jadwal", admin::jadwal_store);
+        route.put("/admin/jadwal/{id}", admin::jadwal_update);
+        route.delete("/admin/jadwal/{id}", admin::jadwal_destroy);
+        route.post("/admin/kenaikan-kelas", admin::kenaikan_kelas);
 
         route.get("/admin/siswa", admin::siswa_index);
         route.post("/admin/siswa", admin::siswa_store);
@@ -83,6 +99,7 @@ pub fn routes(route: &mut Router) {
 
         route.get("/admin/monitoring", admin::monitoring_index);
         route.post("/admin/guru-mapel-kelas/{id}/reopen", admin::pengampu_reopen);
+        route.post("/admin/guru-mapel-kelas/{id}/validasi", admin::pengampu_validasi);
         route.get("/admin/audit-log", admin::audit_log_index);
         route.get("/admin/pengaturan", admin::pengaturan_get);
         route.put("/admin/pengaturan", admin::pengaturan_put);
@@ -95,7 +112,20 @@ pub fn routes(route: &mut Router) {
         route.get("/wali-kelas/kelas/{id}/kehadiran", wali::kehadiran_get);
         route.put("/wali-kelas/kelas/{id}/kehadiran/{siswa}", wali::kehadiran_put);
         route.get("/wali-kelas/kelas/{id}/rapor/{siswa}", wali::rapor);
+        route.get("/wali-kelas/kelas/{id}/ekstrakurikuler/{siswa}", wali::ekstrakurikuler_get);
+        route.put("/wali-kelas/kelas/{id}/ekstrakurikuler/{siswa}", wali::ekstrakurikuler_put);
+        route.get("/wali-kelas/kelas/{id}/prestasi/{siswa}", wali::prestasi_get);
+        route.put("/wali-kelas/kelas/{id}/prestasi/{siswa}", wali::prestasi_put);
+        route.get("/wali-kelas/kelas/{id}/kokurikuler/{siswa}", wali::kokurikuler_get);
+        route.put("/wali-kelas/kelas/{id}/kokurikuler/{siswa}", wali::kokurikuler_put);
+        route.get("/wali-kelas/kelas/{id}/pkl/{siswa}", wali::pkl_get);
+        route.put("/wali-kelas/kelas/{id}/pkl/{siswa}", wali::pkl_put);
+        route.delete("/wali-kelas/kelas/{id}/pkl/{siswa}", wali::pkl_delete);
+        route.get("/wali-kelas/kelas/{id}/keputusan", wali::keputusan_index);
+        route.put("/wali-kelas/kelas/{id}/keputusan/{siswa}", wali::keputusan_put);
+        route.get("/wali-kelas/riwayat/{siswa}/{ta}/{semester}", wali::riwayat);
         route.get("/wali-kelas/kelas/{id}/leger.pdf", ekspor::wali_leger_pdf);
+        route.get("/wali-kelas/kelas/{id}/rapor-massal.pdf", ekspor::wali_rapor_massal_pdf);
         route.get("/wali-kelas/kelas/{id}/rapor/{siswa}/pdf", ekspor::wali_rapor_pdf);
         route.get("/wali-kelas/kelas/{id}/rapor/{siswa}/docx", ekspor::wali_rapor_docx);
     });

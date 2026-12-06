@@ -18,7 +18,15 @@ import {
 interface GrupKelas {
     mapel_id: number;
     mapel_nama: string;
-    kelas: { id: number; kelas_id: number; kelas_label: string; status: string; status_label: string }[];
+    kelas: {
+        id: number;
+        kelas_id: number;
+        kelas_label: string;
+        status: string;
+        status_label: string;
+        status_validasi: string;
+        catatan_validasi: string | null;
+    }[];
 }
 
 interface Tp {
@@ -44,9 +52,35 @@ interface SiswaPenilaian {
     alasan: string | null;
 }
 
+interface BerandaGuru {
+    jumlah_mapel: number;
+    jumlah_kelas: number;
+    jumlah_siswa: number;
+    jumlah_pengampu: number;
+    jumlah_terkirim: number;
+    jumlah_tervalidasi: number;
+    jadwal: {
+        id: number;
+        hari: string;
+        jam_mulai: string;
+        jam_selesai: string;
+        ruang: string | null;
+        mapel_nama: string | null;
+        kelas_label: string | null;
+        semester: string;
+    }[];
+}
+
 export function GuruBeranda({ onBuka }: { onBuka: (gmkId: number, label: string) => void }) {
     const [grup, setGrup] = useState<GrupKelas[]>([]);
+    const [beranda, setBeranda] = useState<BerandaGuru | null>(null);
     const [galat, setGalat] = useState<string | null>(null);
+
+    useEffect(() => {
+        api.get<BerandaGuru>('/guru/beranda')
+            .then(setBeranda)
+            .catch(() => undefined);
+    }, []);
 
     useEffect(() => {
         api.get<GrupKelas[]>('/guru/kelas-anda')
@@ -58,6 +92,48 @@ export function GuruBeranda({ onBuka }: { onBuka: (gmkId: number, label: string)
         <div>
             <h2 className="mb-4 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">Kelas Anda</h2>
             <PesanGalat teks={galat} />
+            {beranda && (
+                <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-5">
+                    {[
+                        ['Mata Pelajaran', beranda.jumlah_mapel, 'text-slate-800'],
+                        ['Kelas Diampu', beranda.jumlah_kelas, 'text-slate-800'],
+                        ['Total Siswa', beranda.jumlah_siswa, 'text-slate-800'],
+                        [
+                            'Terkirim',
+                            `${beranda.jumlah_terkirim}/${beranda.jumlah_pengampu}`,
+                            'text-emerald-600',
+                        ],
+                        [
+                            'Tervalidasi',
+                            `${beranda.jumlah_tervalidasi}/${beranda.jumlah_pengampu}`,
+                            'text-blue-600',
+                        ],
+                    ].map(([label, nilai, warna]) => (
+                        <div key={label as string} className="rounded-xl bg-white p-4 shadow-sm">
+                            <div className={`text-2xl font-bold ${warna}`}>{nilai}</div>
+                            <div className="text-sm text-slate-500">{label}</div>
+                        </div>
+                    ))}
+                </div>
+            )}
+            {beranda && beranda.jadwal.length > 0 && (
+                <div className="mb-4 rounded-xl bg-white p-4 shadow-sm">
+                    <h3 className="mb-3 font-semibold text-slate-700">Jadwal Mengajar</h3>
+                    <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                        {beranda.jadwal.map((j) => (
+                            <div key={j.id} className="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+                                <div className="font-medium text-slate-800">
+                                    {j.hari} · {j.jam_mulai}–{j.jam_selesai}
+                                </div>
+                                <div className="text-slate-500">
+                                    {j.mapel_nama ?? '-'} — Kelas {j.kelas_label ?? '-'}
+                                    {j.ruang ? ` · Ruang ${j.ruang}` : ''} · <span className="capitalize">{j.semester}</span>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
             <div className="space-y-4">
                 {grup.map((g) => (
                     <div key={g.mapel_id} className="rounded-xl bg-white p-4 shadow-sm">
@@ -81,6 +157,22 @@ export function GuruBeranda({ onBuka }: { onBuka: (gmkId: number, label: string)
                                     >
                                         {k.status_label}
                                     </span>
+                                    {k.status === 'terkirim' && k.status_validasi === 'menunggu' && (
+                                        <span className="mt-1 ml-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
+                                            Menunggu Validasi
+                                        </span>
+                                    )}
+                                    {k.status_validasi === 'diterima' && (
+                                        <span className="mt-1 ml-1 inline-block rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">
+                                            Diterima Admin
+                                        </span>
+                                    )}
+                                    {k.status_validasi === 'dikembalikan' && (
+                                        <div className="mt-2 rounded-lg bg-red-50 px-2 py-1.5 text-xs text-red-700">
+                                            Dikembalikan admin{k.catatan_validasi ? `: ${k.catatan_validasi}` : ''} — silakan
+                                            perbaiki lalu kirim ulang.
+                                        </div>
+                                    )}
                                 </button>
                             ))}
                         </div>

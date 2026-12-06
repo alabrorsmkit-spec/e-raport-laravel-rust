@@ -33,6 +33,46 @@ pub fn tidak_valid(errors: Value) -> (StatusCode, Json<Value>) {
     )
 }
 
+pub async fn nilai_pengaturan(key: &str) -> laravel::Result<Option<String>> {
+    let row = crate::models::Pengaturan::first_where(
+        crate::models::Pengaturan::key.eq(key.to_string()),
+    )
+    .await?;
+    Ok(row.and_then(|r| r.value))
+}
+
+/// Periode pengisian nilai ditutup bila tanggal hari ini berada di luar
+/// rentang periode_mulai..periode_selesai yang diatur admin (bila diisi).
+pub async fn periode_ditutup() -> laravel::Result<bool> {
+    let hari_ini = laravel::time::today();
+    if let Some(mulai) = nilai_pengaturan("periode_mulai").await? {
+        if let Ok(batas) = mulai.trim().parse::<laravel::time::civil::Date>() {
+            if hari_ini < batas {
+                return Ok(true);
+            }
+        }
+    }
+    if let Some(selesai) = nilai_pengaturan("periode_selesai").await? {
+        if let Ok(batas) = selesai.trim().parse::<laravel::time::civil::Date>() {
+            if hari_ini > batas {
+                return Ok(true);
+            }
+        }
+    }
+    Ok(false)
+}
+
+pub async fn tolak_bila_periode_ditutup() -> laravel::Result<Option<(StatusCode, Json<Value>)>> {
+    if periode_ditutup().await? {
+        Ok(Some(pesan(
+            StatusCode::LOCKED,
+            "Periode pengisian nilai sedang ditutup oleh admin.",
+        )))
+    } else {
+        Ok(None)
+    }
+}
+
 pub async fn roles_pengguna(user_id: u64) -> laravel::Result<Vec<String>> {
     let rows = UserRole::query()
         .filter(UserRole::user_id.eq(user_id))

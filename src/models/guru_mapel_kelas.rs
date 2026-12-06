@@ -16,6 +16,10 @@ pub struct GuruMapelKelas {
     pub predikat_baik: Option<f64>,
     pub predikat_cukup: Option<f64>,
     pub dikirim_pada: Option<Timestamp>,
+    #[default]
+    pub status_validasi: String,
+    pub catatan_validasi: Option<String>,
+    pub divalidasi_pada: Option<Timestamp>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }

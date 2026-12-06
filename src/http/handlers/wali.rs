@@ -5,8 +5,9 @@ use serde_json::{Value, json};
 
 use crate::http::handlers::{Hasil, ok, pesan, tidak_valid};
 use crate::models::{
-    CatatanWaliKelas, Guru, GuruMapelKelas, Jurusan, Kehadiran, Kelas, KelasSiswa, Mapel,
-    NilaiRapor, Pengaturan, Siswa, TahunAjaran, User,
+    CatatanWaliKelas, Ekstrakurikuler, Guru, GuruMapelKelas, Jurusan, Kehadiran, KeputusanKenaikan,
+    Kelas, KelasSiswa, Kokurikuler, Mapel, NilaiRapor, Pengaturan, Pkl, Prestasi, Siswa,
+    TahunAjaran, User,
 };
 
 // ---------- Pembantu ----------
@@ -104,11 +105,20 @@ async fn pengampu_kelas(kelas_id: u64, semester: &str) -> laravel::Result<Vec<Gu
         .await?)
 }
 
-async fn ringkasan(kelas_id: u64, semester: &str) -> laravel::Result<(usize, usize, bool)> {
+async fn penerbitan_dibuka() -> laravel::Result<bool> {
+    Ok(pengaturan("penerbitan_dibuka").await?.as_deref() == Some("1"))
+}
+
+async fn ringkasan(kelas_id: u64, semester: &str) -> laravel::Result<(usize, usize, usize, bool)> {
     let gmks = pengampu_kelas(kelas_id, semester).await?;
     let total = gmks.len();
     let terkirim = gmks.iter().filter(|g| g.dikirim_pada.is_some()).count();
-    Ok((total, terkirim, total == 0 || terkirim < total))
+    let tervalidasi = gmks
+        .iter()
+        .filter(|g| g.status_validasi == "diterima")
+        .count();
+    let kunci = total == 0 || terkirim < total || tervalidasi < total || !penerbitan_dibuka().await?;
+    Ok((total, terkirim, tervalidasi, kunci))
 }
 
 async fn siswa_aktif(kelas_id: u64) -> laravel::Result<Vec<Siswa>> {
@@ -164,7 +174,25 @@ pub async fn kelas_saya(Authenticated(user): Authenticated<User>, request: Reque
         .get()
         .await?
     {
-        let (total, terkirim, kunci) = ringkasan(kelas.id, &semester).await?;
+        let (total, terkirim, tervalidasi, kunci) = ringkasan(kelas.id, &semester).await?;
+        let mut total_sakit = 0i64;
+        let mut total_izin = 0i64;
+        let mut total_alpa = 0i64;
+        for s in siswa_aktif(kelas.id).await? {
+            if let Some(h) = Kehadiran::query()
+                .filter(
+                    Kehadiran::kelas_id.eq(kelas.id)
+                        & Kehadiran::siswa_id.eq(s.id)
+                        & Kehadiran::semester.eq(semester.clone()),
+                )
+                .first()
+                .await?
+            {
+                total_sakit += h.sakit;
+                total_izin += h.izin;
+                total_alpa += h.alpa;
+            }
+        }
         hasil.push(json!({
             "id": kelas.id,
             "label": label_kelas(&kelas).await?,
@@ -173,7 +201,10 @@ pub async fn kelas_saya(Authenticated(user): Authenticated<User>, request: Reque
             "jumlah_siswa": siswa_aktif(kelas.id).await?.len(),
             "total_mapel": total,
             "mapel_terkirim": terkirim,
+            "mapel_tervalidasi": tervalidasi,
+            "penerbitan_dibuka": penerbitan_dibuka().await?,
             "rapor_cetak_terkunci": kunci,
+            "kehadiran_total": { "sakit": total_sakit, "izin": total_izin, "alpa": total_alpa },
         }));
     }
     Ok(ok(json!(hasil)))
@@ -203,15 +234,18 @@ pub async fn monitoring(
             "guru_nama": guru.map(|g| g.nama),
             "status": if gmk.dikirim_pada.is_some() { "terkirim" } else { "belum_upload" },
             "status_label": if gmk.dikirim_pada.is_some() { "Terkirim" } else { "Belum Upload" },
+            "status_validasi": gmk.status_validasi,
             "dikirim_pada": gmk.dikirim_pada,
         }));
     }
-    let (total, terkirim, kunci) = ringkasan(kelas.id, &semester).await?;
+    let (total, terkirim, tervalidasi, kunci) = ringkasan(kelas.id, &semester).await?;
     Ok(ok(json!({
         "kelas_id": kelas.id,
         "kelas_label": label_kelas(&kelas).await?,
         "total_mapel": total,
         "mapel_terkirim": terkirim,
+        "mapel_tervalidasi": tervalidasi,
+        "penerbitan_dibuka": penerbitan_dibuka().await?,
         "rapor_cetak_terkunci": kunci,
         "pengampu": daftar,
     })))
@@ -506,12 +540,27 @@ pub async fn susun_rapor(
     let Some(kelas) = kelas_walian(user, kelas_id).await? else {
         return Ok(RaporHasil::BukanWali);
     };
-    let (_, _, kunci) = ringkasan(kelas.id, semester).await?;
+    let (_, _, _, kunci) = ringkasan(kelas.id, semester).await?;
     if kunci {
         return Ok(RaporHasil::Terkunci);
     }
     let Some(siswa) = Siswa::find(siswa_id).await? else {
         return Ok(RaporHasil::SiswaTidakAda);
+    };
+    let _ = &siswa;
+    match susun_inti(&kelas, siswa_id, semester).await? {
+        Some(data) => Ok(RaporHasil::Siap(data)),
+        None => Ok(RaporHasil::SiswaTidakAda),
+    }
+}
+
+async fn susun_inti(
+    kelas: &Kelas,
+    siswa_id: u64,
+    semester: &str,
+) -> laravel::Result<Option<Value>> {
+    let Some(siswa) = Siswa::find(siswa_id).await? else {
+        return Ok(None);
     };
     let ta = TahunAjaran::find(kelas.tahun_ajaran_id).await?;
     let gmks = pengampu_kelas(kelas.id, &semester).await?;
@@ -557,10 +606,51 @@ pub async fn susun_rapor(
         )
         .first()
         .await?;
+    let ekskul = Ekstrakurikuler::query()
+        .filter(
+            Ekstrakurikuler::kelas_id.eq(kelas.id)
+                & Ekstrakurikuler::siswa_id.eq(siswa_id)
+                & Ekstrakurikuler::semester.eq(semester.clone()),
+        )
+        .get()
+        .await?;
+    let prestasi = Prestasi::query()
+        .filter(
+            Prestasi::kelas_id.eq(kelas.id)
+                & Prestasi::siswa_id.eq(siswa_id)
+                & Prestasi::semester.eq(semester.clone()),
+        )
+        .get()
+        .await?;
+    let kokurikuler = Kokurikuler::query()
+        .filter(
+            Kokurikuler::kelas_id.eq(kelas.id)
+                & Kokurikuler::siswa_id.eq(siswa_id)
+                & Kokurikuler::semester.eq(semester.clone()),
+        )
+        .first()
+        .await?;
+    let pkl = Pkl::query()
+        .filter(
+            Pkl::kelas_id.eq(kelas.id)
+                & Pkl::siswa_id.eq(siswa_id)
+                & Pkl::semester.eq(semester.clone()),
+        )
+        .first()
+        .await?;
+    let keputusan = KeputusanKenaikan::query()
+        .filter(
+            KeputusanKenaikan::kelas_id.eq(kelas.id)
+                & KeputusanKenaikan::siswa_id.eq(siswa_id),
+        )
+        .first()
+        .await?;
 
-    Ok(RaporHasil::Siap(json!({
+    Ok(Some(json!({
         "sekolah": {
             "nama": pengaturan("nama_sekolah").await?.unwrap_or_else(|| "SMK IT AL-ABROR".to_string()),
+            "npsn": pengaturan("npsn_sekolah").await?,
+            "logo": pengaturan("logo_sekolah").await?,
             "alamat": pengaturan("alamat_sekolah").await?,
             "kepala_sekolah": pengaturan("nama_kepala_sekolah").await?,
             "nip_kepala_sekolah": pengaturan("nip_kepala_sekolah").await?,
@@ -584,6 +674,36 @@ pub async fn susun_rapor(
             "izin": hadir.as_ref().map(|h| h.izin).unwrap_or(0),
             "alpa": hadir.as_ref().map(|h| h.alpa).unwrap_or(0),
         },
+        "ekstrakurikuler": ekskul.iter().map(|e| json!({
+            "kegiatan": e.kegiatan,
+            "predikat": e.predikat,
+            "keterangan": e.keterangan,
+        })).collect::<Vec<_>>(),
+        "prestasi": prestasi.iter().map(|p| json!({
+            "nama_prestasi": p.nama_prestasi,
+            "tingkat": p.tingkat,
+            "keterangan": p.keterangan,
+        })).collect::<Vec<_>>(),
+        "kokurikuler_plain": kokurikuler.and_then(|k| k.deskripsi_plain),
+        "pkl": pkl.map(|p| json!({
+            "nama_perusahaan": p.nama_perusahaan,
+            "alamat": p.alamat,
+            "tanggal_mulai": p.tanggal_mulai,
+            "tanggal_selesai": p.tanggal_selesai,
+            "nilai": p.nilai,
+            "keterangan": p.keterangan,
+        })),
+        "keputusan": keputusan.map(|k| json!({
+            "keputusan": k.keputusan,
+            "label": match k.keputusan.as_str() {
+                "naik" => "Naik Kelas",
+                "tidak_naik" => "Tidak Naik Kelas",
+                "lulus" => "Lulus",
+                "tidak_lulus" => "Tidak Lulus",
+                _ => "-",
+            },
+            "keterangan": k.keterangan,
+        })),
     })))
 }
 
@@ -600,12 +720,541 @@ pub async fn rapor(
         RaporHasil::Siap(data) => Ok(ok(data)),
         RaporHasil::Terkunci => Ok(pesan(
             StatusCode::LOCKED,
-            "Rapor belum dapat dicetak: masih ada mata pelajaran yang belum dikirim.",
+            "Rapor belum dapat dicetak: nilai belum lengkap, belum divalidasi admin, atau penerbitan belum dibuka.",
         )),
         RaporHasil::SiswaTidakAda => Ok(pesan(StatusCode::NOT_FOUND, "Siswa tidak ditemukan.")),
         RaporHasil::BukanWali => Ok(pesan(
             StatusCode::NOT_FOUND,
             "Kelas tidak ditemukan atau Anda bukan wali kelasnya.",
         )),
+    }
+}
+
+// ---------- Paket A: ekstrakurikuler, prestasi, kokurikuler, PKL, keputusan ----------
+
+async fn pastikan_wali_siswa(
+    user: &User,
+    kelas_id: u64,
+    siswa_id: u64,
+) -> laravel::Result<Result<Kelas, (StatusCode, Json<Value>)>> {
+    let Some(kelas) = kelas_walian(user, kelas_id).await? else {
+        return Ok(Err(pesan(
+            StatusCode::NOT_FOUND,
+            "Kelas tidak ditemukan atau Anda bukan wali kelasnya.",
+        )));
+    };
+    if !siswa_aktif(kelas.id).await?.iter().any(|s| s.id == siswa_id) {
+        return Ok(Err(pesan(
+            StatusCode::NOT_FOUND,
+            "Siswa tidak ditemukan di kelas ini.",
+        )));
+    }
+    Ok(Ok(kelas))
+}
+
+pub async fn ekstrakurikuler_get(
+    Authenticated(user): Authenticated<User>,
+    Params((id, siswa_id)): Params<(u64, u64)>,
+    request: Request,
+) -> Hasil {
+    let kelas = match pastikan_wali_siswa(&user, id, siswa_id).await? {
+        Ok(k) => k,
+        Err(e) => return Ok(e),
+    };
+    let semester = match semester_dari(&request) {
+        Ok(s) => s,
+        Err(e) => return Ok(e),
+    };
+    let rows = Ekstrakurikuler::query()
+        .filter(
+            Ekstrakurikuler::kelas_id.eq(kelas.id)
+                & Ekstrakurikuler::siswa_id.eq(siswa_id)
+                & Ekstrakurikuler::semester.eq(semester),
+        )
+        .get()
+        .await?;
+    Ok(ok(json!({ "items": rows.iter().map(|r| json!({
+        "kegiatan": r.kegiatan, "predikat": r.predikat, "keterangan": r.keterangan,
+    })).collect::<Vec<_>>() })))
+}
+
+#[laravel::input]
+pub struct EkskulItem {
+    pub kegiatan: Option<String>,
+    pub predikat: Option<String>,
+    pub keterangan: Option<String>,
+}
+
+#[laravel::input]
+pub struct EkskulBody {
+    pub items: Vec<EkskulItem>,
+}
+
+pub async fn ekstrakurikuler_put(
+    Authenticated(user): Authenticated<User>,
+    Params((id, siswa_id)): Params<(u64, u64)>,
+    request: Request,
+) -> Hasil {
+    let kelas = match pastikan_wali_siswa(&user, id, siswa_id).await? {
+        Ok(k) => k,
+        Err(e) => return Ok(e),
+    };
+    let semester = match semester_dari(&request) {
+        Ok(s) => s,
+        Err(e) => return Ok(e),
+    };
+    let body: EkskulBody = request.json()?;
+    for row in Ekstrakurikuler::query()
+        .filter(
+            Ekstrakurikuler::kelas_id.eq(kelas.id)
+                & Ekstrakurikuler::siswa_id.eq(siswa_id)
+                & Ekstrakurikuler::semester.eq(semester.clone()),
+        )
+        .get()
+        .await?
+    {
+        row.delete().await?;
+    }
+    for item in &body.items {
+        let Some(kegiatan) = item.kegiatan.clone().filter(|s| !s.trim().is_empty()) else {
+            continue;
+        };
+        create!(Ekstrakurikuler {
+            kelas_id: kelas.id,
+            siswa_id,
+            semester: semester.clone(),
+            kegiatan,
+            predikat: item.predikat.clone(),
+            keterangan: item.keterangan.clone(),
+        })
+        .await?;
+    }
+    Ok(pesan(StatusCode::OK, "Ekstrakurikuler disimpan."))
+}
+
+pub async fn prestasi_get(
+    Authenticated(user): Authenticated<User>,
+    Params((id, siswa_id)): Params<(u64, u64)>,
+    request: Request,
+) -> Hasil {
+    let kelas = match pastikan_wali_siswa(&user, id, siswa_id).await? {
+        Ok(k) => k,
+        Err(e) => return Ok(e),
+    };
+    let semester = match semester_dari(&request) {
+        Ok(s) => s,
+        Err(e) => return Ok(e),
+    };
+    let rows = Prestasi::query()
+        .filter(
+            Prestasi::kelas_id.eq(kelas.id)
+                & Prestasi::siswa_id.eq(siswa_id)
+                & Prestasi::semester.eq(semester),
+        )
+        .get()
+        .await?;
+    Ok(ok(json!({ "items": rows.iter().map(|r| json!({
+        "nama_prestasi": r.nama_prestasi, "tingkat": r.tingkat, "keterangan": r.keterangan,
+    })).collect::<Vec<_>>() })))
+}
+
+#[laravel::input]
+pub struct PrestasiItem {
+    pub nama_prestasi: Option<String>,
+    pub tingkat: Option<String>,
+    pub keterangan: Option<String>,
+}
+
+#[laravel::input]
+pub struct PrestasiBody {
+    pub items: Vec<PrestasiItem>,
+}
+
+pub async fn prestasi_put(
+    Authenticated(user): Authenticated<User>,
+    Params((id, siswa_id)): Params<(u64, u64)>,
+    request: Request,
+) -> Hasil {
+    let kelas = match pastikan_wali_siswa(&user, id, siswa_id).await? {
+        Ok(k) => k,
+        Err(e) => return Ok(e),
+    };
+    let semester = match semester_dari(&request) {
+        Ok(s) => s,
+        Err(e) => return Ok(e),
+    };
+    let body: PrestasiBody = request.json()?;
+    for row in Prestasi::query()
+        .filter(
+            Prestasi::kelas_id.eq(kelas.id)
+                & Prestasi::siswa_id.eq(siswa_id)
+                & Prestasi::semester.eq(semester.clone()),
+        )
+        .get()
+        .await?
+    {
+        row.delete().await?;
+    }
+    for item in &body.items {
+        let Some(nama) = item.nama_prestasi.clone().filter(|s| !s.trim().is_empty()) else {
+            continue;
+        };
+        create!(Prestasi {
+            kelas_id: kelas.id,
+            siswa_id,
+            semester: semester.clone(),
+            nama_prestasi: nama,
+            tingkat: item.tingkat.clone(),
+            keterangan: item.keterangan.clone(),
+        })
+        .await?;
+    }
+    Ok(pesan(StatusCode::OK, "Prestasi disimpan."))
+}
+
+pub async fn kokurikuler_get(
+    Authenticated(user): Authenticated<User>,
+    Params((id, siswa_id)): Params<(u64, u64)>,
+    request: Request,
+) -> Hasil {
+    let kelas = match pastikan_wali_siswa(&user, id, siswa_id).await? {
+        Ok(k) => k,
+        Err(e) => return Ok(e),
+    };
+    let semester = match semester_dari(&request) {
+        Ok(s) => s,
+        Err(e) => return Ok(e),
+    };
+    let row = Kokurikuler::query()
+        .filter(
+            Kokurikuler::kelas_id.eq(kelas.id)
+                & Kokurikuler::siswa_id.eq(siswa_id)
+                & Kokurikuler::semester.eq(semester),
+        )
+        .first()
+        .await?;
+    Ok(ok(json!({
+        "siswa_id": siswa_id,
+        "deskripsi_html": row.as_ref().and_then(|r| r.deskripsi_html.clone()),
+        "deskripsi_plain": row.and_then(|r| r.deskripsi_plain),
+    })))
+}
+
+#[laravel::input]
+pub struct KokurikulerBody {
+    pub deskripsi_html: Option<String>,
+}
+
+pub async fn kokurikuler_put(
+    Authenticated(user): Authenticated<User>,
+    Params((id, siswa_id)): Params<(u64, u64)>,
+    request: Request,
+) -> Hasil {
+    let kelas = match pastikan_wali_siswa(&user, id, siswa_id).await? {
+        Ok(k) => k,
+        Err(e) => return Ok(e),
+    };
+    let semester = match semester_dari(&request) {
+        Ok(s) => s,
+        Err(e) => return Ok(e),
+    };
+    let body: KokurikulerBody = request.json()?;
+    let html = sanitasi_html(body.deskripsi_html.as_deref().unwrap_or_default());
+    let plain = teks_polosan(&html);
+    let ada = Kokurikuler::query()
+        .filter(
+            Kokurikuler::kelas_id.eq(kelas.id)
+                & Kokurikuler::siswa_id.eq(siswa_id)
+                & Kokurikuler::semester.eq(semester.clone()),
+        )
+        .first()
+        .await?;
+    match ada {
+        Some(mut row) => {
+            update!(row {
+                deskripsi_html: Some(html),
+                deskripsi_plain: Some(plain),
+            })
+            .await?;
+        }
+        None => {
+            create!(Kokurikuler {
+                kelas_id: kelas.id,
+                siswa_id,
+                semester,
+                deskripsi_html: Some(html),
+                deskripsi_plain: Some(plain),
+            })
+            .await?;
+        }
+    }
+    Ok(pesan(StatusCode::OK, "Kokurikuler disimpan."))
+}
+
+pub async fn pkl_get(
+    Authenticated(user): Authenticated<User>,
+    Params((id, siswa_id)): Params<(u64, u64)>,
+    request: Request,
+) -> Hasil {
+    let kelas = match pastikan_wali_siswa(&user, id, siswa_id).await? {
+        Ok(k) => k,
+        Err(e) => return Ok(e),
+    };
+    let semester = match semester_dari(&request) {
+        Ok(s) => s,
+        Err(e) => return Ok(e),
+    };
+    let row = Pkl::query()
+        .filter(
+            Pkl::kelas_id.eq(kelas.id)
+                & Pkl::siswa_id.eq(siswa_id)
+                & Pkl::semester.eq(semester),
+        )
+        .first()
+        .await?;
+    Ok(ok(json!({ "pkl": row.map(|p| json!({
+        "nama_perusahaan": p.nama_perusahaan,
+        "alamat": p.alamat,
+        "tanggal_mulai": p.tanggal_mulai,
+        "tanggal_selesai": p.tanggal_selesai,
+        "nilai": p.nilai,
+        "keterangan": p.keterangan,
+    })) })))
+}
+
+#[laravel::input]
+pub struct PklBody {
+    pub nama_perusahaan: Option<String>,
+    pub alamat: Option<String>,
+    pub tanggal_mulai: Option<laravel::time::civil::Date>,
+    pub tanggal_selesai: Option<laravel::time::civil::Date>,
+    pub nilai: Option<f64>,
+    pub keterangan: Option<String>,
+}
+
+pub async fn pkl_put(
+    Authenticated(user): Authenticated<User>,
+    Params((id, siswa_id)): Params<(u64, u64)>,
+    request: Request,
+) -> Hasil {
+    let kelas = match pastikan_wali_siswa(&user, id, siswa_id).await? {
+        Ok(k) => k,
+        Err(e) => return Ok(e),
+    };
+    let semester = match semester_dari(&request) {
+        Ok(s) => s,
+        Err(e) => return Ok(e),
+    };
+    let body: PklBody = request.json()?;
+    let Some(nama) = body.nama_perusahaan.clone().filter(|s| !s.trim().is_empty()) else {
+        return Ok(err_field_wali("nama_perusahaan", "Nama perusahaan/tempat PKL wajib diisi."));
+    };
+    if let Some(n) = body.nilai {
+        if !(0.0..=100.0).contains(&n) {
+            return Ok(err_field_wali("nilai", "Nilai PKL harus antara 0 sampai 100."));
+        }
+    }
+    let ada = Pkl::query()
+        .filter(
+            Pkl::kelas_id.eq(kelas.id)
+                & Pkl::siswa_id.eq(siswa_id)
+                & Pkl::semester.eq(semester.clone()),
+        )
+        .first()
+        .await?;
+    match ada {
+        Some(mut row) => {
+            update!(row {
+                nama_perusahaan: nama,
+                alamat: body.alamat.clone(),
+                tanggal_mulai: body.tanggal_mulai,
+                tanggal_selesai: body.tanggal_selesai,
+                nilai: body.nilai,
+                keterangan: body.keterangan.clone(),
+            })
+            .await?;
+        }
+        None => {
+            create!(Pkl {
+                kelas_id: kelas.id,
+                siswa_id,
+                semester,
+                nama_perusahaan: nama,
+                alamat: body.alamat.clone(),
+                tanggal_mulai: body.tanggal_mulai,
+                tanggal_selesai: body.tanggal_selesai,
+                nilai: body.nilai,
+                keterangan: body.keterangan.clone(),
+            })
+            .await?;
+        }
+    }
+    Ok(pesan(StatusCode::OK, "Data PKL disimpan."))
+}
+
+pub async fn pkl_delete(
+    Authenticated(user): Authenticated<User>,
+    Params((id, siswa_id)): Params<(u64, u64)>,
+    request: Request,
+) -> Hasil {
+    let kelas = match pastikan_wali_siswa(&user, id, siswa_id).await? {
+        Ok(k) => k,
+        Err(e) => return Ok(e),
+    };
+    let semester = match semester_dari(&request) {
+        Ok(s) => s,
+        Err(e) => return Ok(e),
+    };
+    if let Some(row) = Pkl::query()
+        .filter(
+            Pkl::kelas_id.eq(kelas.id)
+                & Pkl::siswa_id.eq(siswa_id)
+                & Pkl::semester.eq(semester),
+        )
+        .first()
+        .await?
+    {
+        row.delete().await?;
+    }
+    Ok(pesan(StatusCode::OK, "Data PKL dihapus."))
+}
+
+fn err_field_wali(field: &str, teks: &str) -> (StatusCode, Json<Value>) {
+    tidak_valid(json!({ field: [teks] }))
+}
+
+pub async fn keputusan_index(
+    Authenticated(user): Authenticated<User>,
+    Params(id): Params<u64>,
+    _request: Request,
+) -> Hasil {
+    let Some(kelas) = kelas_walian(&user, id).await? else {
+        return Ok(pesan(StatusCode::NOT_FOUND, "Kelas tidak ditemukan atau Anda bukan wali kelasnya."));
+    };
+    let mut daftar = Vec::new();
+    for siswa in siswa_aktif(kelas.id).await? {
+        let row = KeputusanKenaikan::query()
+            .filter(
+                KeputusanKenaikan::kelas_id.eq(kelas.id)
+                    & KeputusanKenaikan::siswa_id.eq(siswa.id),
+            )
+            .first()
+            .await?;
+        daftar.push(json!({
+            "siswa_id": siswa.id,
+            "nama": siswa.nama,
+            "keputusan": row.as_ref().map(|r| r.keputusan.clone()),
+            "keterangan": row.and_then(|r| r.keterangan),
+        }));
+    }
+    Ok(ok(json!({
+        "kelas_id": kelas.id,
+        "tingkat": kelas.tingkat,
+        "siswa": daftar,
+    })))
+}
+
+#[laravel::input]
+pub struct KeputusanBody {
+    pub keputusan: Option<String>,
+    pub keterangan: Option<String>,
+}
+
+pub async fn keputusan_put(
+    Authenticated(user): Authenticated<User>,
+    Params((id, siswa_id)): Params<(u64, u64)>,
+    request: Request,
+) -> Hasil {
+    let kelas = match pastikan_wali_siswa(&user, id, siswa_id).await? {
+        Ok(k) => k,
+        Err(e) => return Ok(e),
+    };
+    let body: KeputusanBody = request.json()?;
+    let keputusan = body.keputusan.clone().unwrap_or_default();
+    let sah: &[&str] = if kelas.tingkat >= 12 {
+        &["lulus", "tidak_lulus"]
+    } else {
+        &["naik", "tidak_naik"]
+    };
+    if !sah.contains(&keputusan.as_str()) {
+        return Ok(err_field_wali(
+            "keputusan",
+            if kelas.tingkat >= 12 {
+                "Keputusan untuk kelas XII: lulus atau tidak_lulus."
+            } else {
+                "Keputusan: naik atau tidak_naik."
+            },
+        ));
+    }
+    let ada = KeputusanKenaikan::query()
+        .filter(
+            KeputusanKenaikan::kelas_id.eq(kelas.id)
+                & KeputusanKenaikan::siswa_id.eq(siswa_id),
+        )
+        .first()
+        .await?;
+    match ada {
+        Some(mut row) => {
+            update!(row {
+                keputusan: keputusan.clone(),
+                keterangan: body.keterangan.clone(),
+            })
+            .await?;
+        }
+        None => {
+            create!(KeputusanKenaikan {
+                kelas_id: kelas.id,
+                siswa_id,
+                tahun_ajaran_id: kelas.tahun_ajaran_id,
+                keputusan,
+                keterangan: body.keterangan.clone(),
+            })
+            .await?;
+        }
+    }
+    Ok(pesan(StatusCode::OK, "Keputusan kenaikan disimpan."))
+}
+
+// ---------- Riwayat rapor (tahun ajaran/semester lain) ----------
+
+pub async fn riwayat(
+    Authenticated(user): Authenticated<User>,
+    Params((siswa_id, ta_id, semester)): Params<(u64, u64, String)>,
+) -> Hasil {
+    let semester = if semester == "genap" { "genap" } else { "ganjil" };
+    if Siswa::find(siswa_id).await?.is_none() {
+        return Ok(pesan(StatusCode::NOT_FOUND, "Siswa tidak ditemukan."));
+    }
+    let saya = guru_dari(&user).await?;
+    let adalah_admin = crate::http::handlers::cek_admin(&user).await?;
+    let mut kelas_tujuan: Option<Kelas> = None;
+    for ks in KelasSiswa::query()
+        .filter(KelasSiswa::siswa_id.eq(siswa_id))
+        .get()
+        .await?
+    {
+        if let Some(k) = Kelas::find(ks.kelas_id).await? {
+            if k.tahun_ajaran_id == ta_id {
+                kelas_tujuan = Some(k);
+                break;
+            }
+        }
+    }
+    let Some(kelas) = kelas_tujuan else {
+        return Ok(pesan(
+            StatusCode::NOT_FOUND,
+            "Siswa tidak terdaftar di kelas mana pun pada tahun ajaran tersebut.",
+        ));
+    };
+    let wali_sah = saya.map(|g| g.id) == kelas.wali_kelas_id && kelas.wali_kelas_id.is_some();
+    if !adalah_admin && !wali_sah {
+        return Ok(pesan(
+            StatusCode::NOT_FOUND,
+            "Anda bukan wali kelas siswa ini pada tahun ajaran tersebut.",
+        ));
+    }
+    match susun_inti(&kelas, siswa_id, semester).await? {
+        Some(data) => Ok(ok(data)),
+        None => Ok(pesan(StatusCode::NOT_FOUND, "Siswa tidak ditemukan.")),
     }
 }

@@ -19,7 +19,10 @@ interface KelasSaya {
     jumlah_siswa: number;
     total_mapel: number;
     mapel_terkirim: number;
+    mapel_tervalidasi: number;
+    penerbitan_dibuka: boolean;
     rapor_cetak_terkunci: boolean;
+    kehadiran_total: { sakit: number; izin: number; alpa: number };
 }
 
 export function WaliBeranda({ onBuka }: { onBuka: (kelasId: number, label: string) => void }) {
@@ -45,7 +48,13 @@ export function WaliBeranda({ onBuka }: { onBuka: (kelasId: number, label: strin
                     >
                         <div className="font-semibold text-slate-800">Kelas {k.label}</div>
                         <div className="mt-1 text-sm text-slate-500">
-                            {k.jumlah_siswa} siswa · Nilai terkirim {k.mapel_terkirim}/{k.total_mapel} mapel
+                            {k.jumlah_siswa} siswa · Nilai terkirim {k.mapel_terkirim}/{k.total_mapel} mapel · Tervalidasi{' '}
+                            {k.mapel_tervalidasi}/{k.total_mapel}
+                            {!k.penerbitan_dibuka ? ' · Penerbitan belum dibuka admin' : ''}
+                        </div>
+                        <div className="mt-0.5 text-sm text-slate-500">
+                            Ketidakhadiran kelas: Sakit {k.kehadiran_total.sakit} · Izin {k.kehadiran_total.izin} · Alpa{' '}
+                            {k.kehadiran_total.alpa} hari
                         </div>
                         <span
                             className={`mt-2 inline-block rounded-full px-2 py-0.5 text-xs font-medium ${
@@ -68,12 +77,15 @@ interface PengampuMon {
     guru_nama: string | null;
     status: string;
     status_label: string;
+    status_validasi: string;
 }
 
 interface Monitoring {
     pengampu: PengampuMon[];
     total_mapel: number;
     mapel_terkirim: number;
+    mapel_tervalidasi: number;
+    penerbitan_dibuka: boolean;
     rapor_cetak_terkunci: boolean;
 }
 
@@ -92,7 +104,7 @@ interface Rekap {
 }
 
 interface Rapor {
-    sekolah: { nama: string; kepala_sekolah: string | null };
+    sekolah: { nama: string; npsn: string | null; logo: string | null; kepala_sekolah: string | null };
     siswa: { id: number; nama: string; nis: string; nisn: string | null };
     kelas_label: string;
     fase: string;
@@ -108,6 +120,18 @@ interface Rapor {
     peringkat: number | null;
     catatan_wali_kelas: string | null;
     kehadiran: { sakit: number; izin: number; alpa: number };
+    ekstrakurikuler: { kegiatan: string; predikat: string | null; keterangan: string | null }[];
+    prestasi: { nama_prestasi: string; tingkat: string | null; keterangan: string | null }[];
+    kokurikuler_plain: string | null;
+    pkl: {
+        nama_perusahaan: string;
+        alamat: string | null;
+        tanggal_mulai: string | null;
+        tanggal_selesai: string | null;
+        nilai: number | null;
+        keterangan: string | null;
+    } | null;
+    keputusan: { keputusan: string; label: string; keterangan: string | null } | null;
 }
 
 type Tab = 'monitoring' | 'rekap' | 'siswa';
@@ -147,7 +171,9 @@ export function WaliKelas({
                 {monitoring &&
                     (monitoring.rapor_cetak_terkunci ? (
                         <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
-                            Cetak rapor terkunci ({monitoring.mapel_terkirim}/{monitoring.total_mapel} terkirim)
+                            Cetak rapor terkunci ({monitoring.mapel_terkirim}/{monitoring.total_mapel} terkirim ·{' '}
+                            {monitoring.mapel_tervalidasi}/{monitoring.total_mapel} tervalidasi
+                            {!monitoring.penerbitan_dibuka ? ' · penerbitan ditutup' : ''})
                         </span>
                     ) : (
                         <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">
@@ -192,15 +218,32 @@ export function WaliKelas({
                                     <td className="px-4 py-3">{p.mapel_nama ?? '-'}</td>
                                     <td className="px-4 py-3">{p.guru_nama ?? '-'}</td>
                                     <td className="px-4 py-3">
-                                        {p.status === 'terkirim' ? (
-                                            <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs text-emerald-700">
-                                                Terkirim
-                                            </span>
-                                        ) : (
-                                            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-700">
-                                                Belum Upload
-                                            </span>
-                                        )}
+                                        <div className="flex flex-wrap gap-1">
+                                            {p.status === 'terkirim' ? (
+                                                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs text-emerald-700">
+                                                    Terkirim
+                                                </span>
+                                            ) : (
+                                                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-700">
+                                                    Belum Upload
+                                                </span>
+                                            )}
+                                            {p.status === 'terkirim' && p.status_validasi === 'menunggu' && (
+                                                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-700">
+                                                    Menunggu Validasi
+                                                </span>
+                                            )}
+                                            {p.status_validasi === 'diterima' && (
+                                                <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs text-blue-700">
+                                                    Diterima
+                                                </span>
+                                            )}
+                                            {p.status_validasi === 'dikembalikan' && (
+                                                <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-700">
+                                                    Dikembalikan
+                                                </span>
+                                            )}
+                                        </div>
                                     </td>
                                 </tr>
                             ))}
@@ -300,6 +343,44 @@ function TabSiswa({
     const [hadirUntuk, setHadirUntuk] = useState<BarisHadir | null>(null);
     const [formHadir, setFormHadir] = useState({ sakit: 0, izin: 0, alpa: 0 });
     const [rapor, setRapor] = useState<Rapor | null>(null);
+    const [pelengkapUntuk, setPelengkapUntuk] = useState<BarisHadir | null>(null);
+    const [ekskul, setEkskul] = useState<{ kegiatan: string; predikat: string; keterangan: string }[]>([]);
+    const [prestasi, setPrestasi] = useState<{ nama_prestasi: string; tingkat: string; keterangan: string }[]>([]);
+    const [kokurikulerHtml, setKokurikulerHtml] = useState('');
+    const [pkl, setPkl] = useState<{
+        nama_perusahaan: string;
+        alamat: string;
+        tanggal_mulai: string;
+        tanggal_selesai: string;
+        nilai: string;
+        keterangan: string;
+    } | null>(null);
+    const [keputusan, setKeputusan] = useState('');
+    const [keputusanKet, setKeputusanKet] = useState('');
+    const [tingkatKelas, setTingkatKelas] = useState(10);
+    const [riwayatUntuk, setRiwayatUntuk] = useState<BarisHadir | null>(null);
+    const [daftarTa, setDaftarTa] = useState<{ id: number; nama: string }[]>([]);
+    const [riwayatTa, setRiwayatTa] = useState('');
+    const [riwayatSemester, setRiwayatSemester] = useState('ganjil');
+    const [riwayatData, setRiwayatData] = useState<Rapor | null>(null);
+    const [riwayatGalat, setRiwayatGalat] = useState<string | null>(null);
+
+    useEffect(() => {
+        api.get<{ id: number; nama: string }[]>('/tahun-ajaran')
+            .then(setDaftarTa)
+            .catch(() => undefined);
+    }, []);
+
+    async function muatRiwayat(siswaId: number, ta: string, semester: string) {
+        if (!ta) return;
+        setRiwayatGalat(null);
+        setRiwayatData(null);
+        try {
+            setRiwayatData(await api.get<Rapor>(`/wali-kelas/riwayat/${siswaId}/${ta}/${semester}`));
+        } catch (e) {
+            setRiwayatGalat(e instanceof Error ? e.message : 'Riwayat rapor tidak ditemukan.');
+        }
+    }
 
     const muat = useCallback(async () => {
         try {
@@ -355,8 +436,155 @@ function TabSiswa({
         }
     }
 
+    async function bukaPelengkap(s: BarisHadir) {
+        try {
+            const dasar = `/wali-kelas/kelas/${kelasId}`;
+            const [e, p, k, pk, kep] = await Promise.all([
+                api.get<{ items: { kegiatan: string; predikat: string | null; keterangan: string | null }[] }>(
+                    `${dasar}/ekstrakurikuler/${s.siswa_id}`,
+                ),
+                api.get<{ items: { nama_prestasi: string; tingkat: string | null; keterangan: string | null }[] }>(
+                    `${dasar}/prestasi/${s.siswa_id}`,
+                ),
+                api.get<{ deskripsi_html: string | null }>(`${dasar}/kokurikuler/${s.siswa_id}`),
+                api.get<{
+                    pkl: {
+                        nama_perusahaan: string;
+                        alamat: string | null;
+                        tanggal_mulai: string | null;
+                        tanggal_selesai: string | null;
+                        nilai: number | null;
+                        keterangan: string | null;
+                    } | null;
+                }>(`${dasar}/pkl/${s.siswa_id}`),
+                api.get<{
+                    tingkat: number;
+                    siswa: { siswa_id: number; keputusan: string | null; keterangan: string | null }[];
+                }>(`${dasar}/keputusan`),
+            ]);
+            setEkskul(
+                e.items.map((x) => ({
+                    kegiatan: x.kegiatan,
+                    predikat: x.predikat ?? '',
+                    keterangan: x.keterangan ?? '',
+                })),
+            );
+            setPrestasi(
+                p.items.map((x) => ({
+                    nama_prestasi: x.nama_prestasi,
+                    tingkat: x.tingkat ?? '',
+                    keterangan: x.keterangan ?? '',
+                })),
+            );
+            setKokurikulerHtml(k.deskripsi_html ?? '');
+            setPkl(
+                pk.pkl
+                    ? {
+                          nama_perusahaan: pk.pkl.nama_perusahaan,
+                          alamat: pk.pkl.alamat ?? '',
+                          tanggal_mulai: pk.pkl.tanggal_mulai ?? '',
+                          tanggal_selesai: pk.pkl.tanggal_selesai ?? '',
+                          nilai: pk.pkl.nilai !== null ? String(pk.pkl.nilai) : '',
+                          keterangan: pk.pkl.keterangan ?? '',
+                      }
+                    : null,
+            );
+            setTingkatKelas(kep.tingkat);
+            const milik = kep.siswa.find((x) => x.siswa_id === s.siswa_id);
+            setKeputusan(milik?.keputusan ?? '');
+            setKeputusanKet(milik?.keterangan ?? '');
+            setPelengkapUntuk(s);
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Gagal memuat pelengkap rapor.');
+        }
+    }
+
+    async function simpanEkskul() {
+        if (!pelengkapUntuk) return;
+        try {
+            await api.put(`/wali-kelas/kelas/${kelasId}/ekstrakurikuler/${pelengkapUntuk.siswa_id}`, { items: ekskul });
+            setGalat(null);
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Gagal menyimpan ekstrakurikuler.');
+        }
+    }
+
+    async function simpanPrestasi() {
+        if (!pelengkapUntuk) return;
+        try {
+            await api.put(`/wali-kelas/kelas/${kelasId}/prestasi/${pelengkapUntuk.siswa_id}`, { items: prestasi });
+            setGalat(null);
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Gagal menyimpan prestasi.');
+        }
+    }
+
+    async function simpanKokurikuler() {
+        if (!pelengkapUntuk) return;
+        try {
+            await api.put(`/wali-kelas/kelas/${kelasId}/kokurikuler/${pelengkapUntuk.siswa_id}`, {
+                deskripsi_html: kokurikulerHtml,
+            });
+            setGalat(null);
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Gagal menyimpan kokurikuler.');
+        }
+    }
+
+    async function simpanPkl() {
+        if (!pelengkapUntuk || !pkl) return;
+        try {
+            await api.put(`/wali-kelas/kelas/${kelasId}/pkl/${pelengkapUntuk.siswa_id}`, {
+                nama_perusahaan: pkl.nama_perusahaan,
+                alamat: pkl.alamat || null,
+                tanggal_mulai: pkl.tanggal_mulai || null,
+                tanggal_selesai: pkl.tanggal_selesai || null,
+                nilai: pkl.nilai === '' ? null : Number(pkl.nilai),
+                keterangan: pkl.keterangan || null,
+            });
+            setGalat(null);
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Gagal menyimpan PKL.');
+        }
+    }
+
+    async function hapusPkl() {
+        if (!pelengkapUntuk) return;
+        try {
+            await api.del(`/wali-kelas/kelas/${kelasId}/pkl/${pelengkapUntuk.siswa_id}`);
+            setPkl(null);
+            setGalat(null);
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Gagal menghapus PKL.');
+        }
+    }
+
+    async function simpanKeputusan() {
+        if (!pelengkapUntuk || !keputusan) return;
+        try {
+            await api.put(`/wali-kelas/kelas/${kelasId}/keputusan/${pelengkapUntuk.siswa_id}`, {
+                keputusan,
+                keterangan: keputusanKet || null,
+            });
+            setGalat(null);
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Gagal menyimpan keputusan.');
+        }
+    }
+
     return (
         <div>
+            <div className="mb-3 flex items-center justify-between">
+                <p className="text-sm text-slate-500">Isi catatan, kehadiran, dan pelengkap rapor setiap siswa di sini.</p>
+                <button
+                    className="rounded-lg border border-red-300 bg-red-50 px-3 py-1.5 text-sm font-medium text-red-700 shadow-sm hover:bg-red-100 disabled:opacity-40"
+                    disabled={terkunci}
+                    title={terkunci ? 'Terkunci: belum semua mapel terkirim' : ''}
+                    onClick={() => void unduh(`/wali-kelas/kelas/${kelasId}/rapor-massal.pdf`, 'rapor-massal.pdf')}
+                >
+                    Cetak Rapor Massal (PDF)
+                </button>
+            </div>
             <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
                 <table className="w-full text-sm">
                     <thead>
@@ -388,6 +616,23 @@ function TabSiswa({
                                         >
                                             <Ikon.Kalender className="h-3.5 w-3.5" />
                                             Kehadiran
+                                        </button>
+                                        <button className={aksiBiru} onClick={() => void bukaPelengkap(s)}>
+                                            <Ikon.Lapisan className="h-3.5 w-3.5" />
+                                            Pelengkap
+                                        </button>
+                                        <button
+                                            className={aksiHijau}
+                                            onClick={() => {
+                                                setRiwayatUntuk(s);
+                                                setRiwayatData(null);
+                                                setRiwayatGalat(null);
+                                                setRiwayatTa('');
+                                                setRiwayatSemester('ganjil');
+                                            }}
+                                        >
+                                            <Ikon.Daftar className="h-3.5 w-3.5" />
+                                            Riwayat
                                         </button>
                                         <button
                                             className={aksiUngu}
@@ -460,10 +705,330 @@ function TabSiswa({
                 </Modal>
             )}
 
+            {riwayatUntuk && (
+                <Modal judul={`Riwayat Rapor — ${riwayatUntuk.nama}`} onTutup={() => setRiwayatUntuk(null)} lebar="max-w-3xl">
+                    <div className="mb-3 grid grid-cols-[1fr_140px_auto] gap-2">
+                        <select
+                            className={kelasInput}
+                            value={riwayatTa}
+                            onChange={(e) => {
+                                setRiwayatTa(e.target.value);
+                                void muatRiwayat(riwayatUntuk.siswa_id, e.target.value, riwayatSemester);
+                            }}
+                        >
+                            <option value="">— Pilih Tahun Ajaran —</option>
+                            {daftarTa.map((t) => (
+                                <option key={t.id} value={t.id}>
+                                    {t.nama}
+                                </option>
+                            ))}
+                        </select>
+                        <select
+                            className={kelasInput}
+                            value={riwayatSemester}
+                            onChange={(e) => {
+                                setRiwayatSemester(e.target.value);
+                                void muatRiwayat(riwayatUntuk.siswa_id, riwayatTa, e.target.value);
+                            }}
+                        >
+                            <option value="ganjil">Ganjil</option>
+                            <option value="genap">Genap</option>
+                        </select>
+                        <button
+                            className={kelasTombol}
+                            disabled={!riwayatTa}
+                            onClick={() => void muatRiwayat(riwayatUntuk.siswa_id, riwayatTa, riwayatSemester)}
+                        >
+                            Lihat
+                        </button>
+                    </div>
+                    {riwayatGalat && <p className="mb-2 text-sm text-red-600">{riwayatGalat}</p>}
+                    {riwayatData && (
+                        <div>
+                            <div className="mb-2 text-sm text-slate-600">
+                                Kelas {riwayatData.kelas_label} · {riwayatData.tahun_ajaran} · Semester{' '}
+                                <span className="capitalize">{riwayatData.semester}</span>
+                                {riwayatData.rata_rata !== null ? ` · Rata-rata ${formatNilai(riwayatData.rata_rata)}` : ''}
+                                {riwayatData.peringkat ? ` · Peringkat ${riwayatData.peringkat}` : ''}
+                            </div>
+                            <table className="w-full text-sm">
+                                <thead>
+                                    <tr className="border-b border-slate-200 bg-slate-100 text-left text-slate-600">
+                                        <th className="px-3 py-3 text-xs font-semibold tracking-wider uppercase">Mata Pelajaran</th>
+                                        <th className="px-3 py-3 text-xs font-semibold tracking-wider uppercase">Nilai</th>
+                                        <th className="px-3 py-3 text-xs font-semibold tracking-wider uppercase">Predikat</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {riwayatData.nilai.map((n, i) => (
+                                        <tr key={i} className="border-b border-slate-100 last:border-0">
+                                            <td className="px-3 py-2">{n.mapel_nama}</td>
+                                            <td className="px-3 py-2 font-semibold">{formatNilai(n.nilai_rapor)}</td>
+                                            <td className="px-3 py-2">{n.predikat ?? '—'}</td>
+                                        </tr>
+                                    ))}
+                                    {riwayatData.nilai.length === 0 && (
+                                        <tr>
+                                            <td colSpan={3} className="px-3 py-4 text-center text-slate-400">
+                                                Belum ada nilai pada periode ini.
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+                </Modal>
+            )}
+
+            {pelengkapUntuk && (
+                <Modal judul={`Pelengkap Rapor — ${pelengkapUntuk.nama}`} onTutup={() => setPelengkapUntuk(null)} lebar="max-w-3xl">
+                    <div className="max-h-[70vh] space-y-6 overflow-y-auto pr-1">
+                        <section>
+                            <div className="mb-2 flex items-center justify-between">
+                                <h4 className="font-semibold text-slate-700">Ekstrakurikuler</h4>
+                                <button
+                                    className={kelasTombolKedua}
+                                    onClick={() => setEkskul([...ekskul, { kegiatan: '', predikat: '', keterangan: '' }])}
+                                >
+                                    + Kegiatan
+                                </button>
+                            </div>
+                            {ekskul.map((x, i) => (
+                                <div key={i} className="mb-2 grid grid-cols-[1fr_110px_1fr_auto] gap-2">
+                                    <input
+                                        className={kelasInput}
+                                        placeholder="Kegiatan"
+                                        value={x.kegiatan}
+                                        onChange={(e) => setEkskul(ekskul.map((y, j) => (j === i ? { ...y, kegiatan: e.target.value } : y)))}
+                                    />
+                                    <input
+                                        className={kelasInput}
+                                        placeholder="Predikat"
+                                        value={x.predikat}
+                                        onChange={(e) => setEkskul(ekskul.map((y, j) => (j === i ? { ...y, predikat: e.target.value } : y)))}
+                                    />
+                                    <input
+                                        className={kelasInput}
+                                        placeholder="Keterangan"
+                                        value={x.keterangan}
+                                        onChange={(e) =>
+                                            setEkskul(ekskul.map((y, j) => (j === i ? { ...y, keterangan: e.target.value } : y)))
+                                        }
+                                    />
+                                    <button className={aksiUngu} onClick={() => setEkskul(ekskul.filter((_, j) => j !== i))}>
+                                        Hapus
+                                    </button>
+                                </div>
+                            ))}
+                            {ekskul.length === 0 && <p className="text-sm text-slate-400">Belum ada kegiatan.</p>}
+                            <div className="mt-2 flex justify-end">
+                                <button className={kelasTombol} onClick={() => void simpanEkskul()}>
+                                    Simpan Ekstrakurikuler
+                                </button>
+                            </div>
+                        </section>
+
+                        <section>
+                            <div className="mb-2 flex items-center justify-between">
+                                <h4 className="font-semibold text-slate-700">Prestasi</h4>
+                                <button
+                                    className={kelasTombolKedua}
+                                    onClick={() => setPrestasi([...prestasi, { nama_prestasi: '', tingkat: '', keterangan: '' }])}
+                                >
+                                    + Prestasi
+                                </button>
+                            </div>
+                            {prestasi.map((x, i) => (
+                                <div key={i} className="mb-2 grid grid-cols-[1fr_130px_1fr_auto] gap-2">
+                                    <input
+                                        className={kelasInput}
+                                        placeholder="Nama prestasi"
+                                        value={x.nama_prestasi}
+                                        onChange={(e) =>
+                                            setPrestasi(prestasi.map((y, j) => (j === i ? { ...y, nama_prestasi: e.target.value } : y)))
+                                        }
+                                    />
+                                    <input
+                                        className={kelasInput}
+                                        placeholder="Tingkat"
+                                        value={x.tingkat}
+                                        onChange={(e) =>
+                                            setPrestasi(prestasi.map((y, j) => (j === i ? { ...y, tingkat: e.target.value } : y)))
+                                        }
+                                    />
+                                    <input
+                                        className={kelasInput}
+                                        placeholder="Keterangan"
+                                        value={x.keterangan}
+                                        onChange={(e) =>
+                                            setPrestasi(prestasi.map((y, j) => (j === i ? { ...y, keterangan: e.target.value } : y)))
+                                        }
+                                    />
+                                    <button className={aksiUngu} onClick={() => setPrestasi(prestasi.filter((_, j) => j !== i))}>
+                                        Hapus
+                                    </button>
+                                </div>
+                            ))}
+                            {prestasi.length === 0 && <p className="text-sm text-slate-400">Belum ada prestasi.</p>}
+                            <div className="mt-2 flex justify-end">
+                                <button className={kelasTombol} onClick={() => void simpanPrestasi()}>
+                                    Simpan Prestasi
+                                </button>
+                            </div>
+                        </section>
+
+                        <section>
+                            <h4 className="mb-2 font-semibold text-slate-700">Kokurikuler</h4>
+                            <RichText value={kokurikulerHtml} onChange={setKokurikulerHtml} />
+                            <div className="mt-2 flex justify-end">
+                                <button className={kelasTombol} onClick={() => void simpanKokurikuler()}>
+                                    Simpan Kokurikuler
+                                </button>
+                            </div>
+                        </section>
+
+                        <section>
+                            <div className="mb-2 flex items-center justify-between">
+                                <h4 className="font-semibold text-slate-700">Praktik Kerja Lapangan (PKL)</h4>
+                                {!pkl && (
+                                    <button
+                                        className={kelasTombolKedua}
+                                        onClick={() =>
+                                            setPkl({
+                                                nama_perusahaan: '',
+                                                alamat: '',
+                                                tanggal_mulai: '',
+                                                tanggal_selesai: '',
+                                                nilai: '',
+                                                keterangan: '',
+                                            })
+                                        }
+                                    >
+                                        + Data PKL
+                                    </button>
+                                )}
+                            </div>
+                            {pkl ? (
+                                <div>
+                                    <div className="grid gap-3 sm:grid-cols-2">
+                                        <label className="block">
+                                            <span className="mb-1 block text-sm font-medium text-slate-600">Nama Perusahaan</span>
+                                            <input
+                                                className={kelasInput}
+                                                value={pkl.nama_perusahaan}
+                                                onChange={(e) => setPkl({ ...pkl, nama_perusahaan: e.target.value })}
+                                            />
+                                        </label>
+                                        <label className="block">
+                                            <span className="mb-1 block text-sm font-medium text-slate-600">Nilai PKL</span>
+                                            <input
+                                                type="number"
+                                                min={0}
+                                                max={100}
+                                                className={kelasInput}
+                                                value={pkl.nilai}
+                                                onChange={(e) => setPkl({ ...pkl, nilai: e.target.value })}
+                                            />
+                                        </label>
+                                        <label className="block">
+                                            <span className="mb-1 block text-sm font-medium text-slate-600">Tanggal Mulai</span>
+                                            <input
+                                                type="date"
+                                                className={kelasInput}
+                                                value={pkl.tanggal_mulai}
+                                                onChange={(e) => setPkl({ ...pkl, tanggal_mulai: e.target.value })}
+                                            />
+                                        </label>
+                                        <label className="block">
+                                            <span className="mb-1 block text-sm font-medium text-slate-600">Tanggal Selesai</span>
+                                            <input
+                                                type="date"
+                                                className={kelasInput}
+                                                value={pkl.tanggal_selesai}
+                                                onChange={(e) => setPkl({ ...pkl, tanggal_selesai: e.target.value })}
+                                            />
+                                        </label>
+                                        <label className="block sm:col-span-2">
+                                            <span className="mb-1 block text-sm font-medium text-slate-600">Alamat</span>
+                                            <input
+                                                className={kelasInput}
+                                                value={pkl.alamat}
+                                                onChange={(e) => setPkl({ ...pkl, alamat: e.target.value })}
+                                            />
+                                        </label>
+                                        <label className="block sm:col-span-2">
+                                            <span className="mb-1 block text-sm font-medium text-slate-600">Keterangan</span>
+                                            <input
+                                                className={kelasInput}
+                                                value={pkl.keterangan}
+                                                onChange={(e) => setPkl({ ...pkl, keterangan: e.target.value })}
+                                            />
+                                        </label>
+                                    </div>
+                                    <div className="mt-2 flex justify-end gap-2">
+                                        <button className={aksiUngu} onClick={() => void hapusPkl()}>
+                                            Hapus PKL
+                                        </button>
+                                        <button className={kelasTombol} onClick={() => void simpanPkl()}>
+                                            Simpan PKL
+                                        </button>
+                                    </div>
+                                </div>
+                            ) : (
+                                <p className="text-sm text-slate-400">Tidak ada data PKL semester ini.</p>
+                            )}
+                        </section>
+
+                        <section>
+                            <h4 className="mb-2 font-semibold text-slate-700">
+                                {tingkatKelas >= 12 ? 'Keputusan Kelulusan' : 'Keputusan Kenaikan Kelas'}
+                            </h4>
+                            <div className="grid gap-3 sm:grid-cols-2">
+                                <label className="block">
+                                    <span className="mb-1 block text-sm font-medium text-slate-600">Keputusan</span>
+                                    <select className={kelasInput} value={keputusan} onChange={(e) => setKeputusan(e.target.value)}>
+                                        <option value="">— Belum diputuskan —</option>
+                                        {tingkatKelas >= 12 ? (
+                                            <>
+                                                <option value="lulus">Lulus</option>
+                                                <option value="tidak_lulus">Tidak Lulus</option>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <option value="naik">Naik Kelas</option>
+                                                <option value="tidak_naik">Tidak Naik Kelas</option>
+                                            </>
+                                        )}
+                                    </select>
+                                </label>
+                                <label className="block">
+                                    <span className="mb-1 block text-sm font-medium text-slate-600">Keterangan</span>
+                                    <input
+                                        className={kelasInput}
+                                        value={keputusanKet}
+                                        onChange={(e) => setKeputusanKet(e.target.value)}
+                                    />
+                                </label>
+                            </div>
+                            <div className="mt-2 flex justify-end">
+                                <button className={kelasTombol} disabled={!keputusan} onClick={() => void simpanKeputusan()}>
+                                    Simpan Keputusan
+                                </button>
+                            </div>
+                        </section>
+                    </div>
+                </Modal>
+            )}
+
             {rapor && (
                 <Modal judul={`Rapor — ${rapor.siswa.nama}`} onTutup={() => setRapor(null)} lebar="max-w-3xl">
                     <div className="mb-3 text-center">
+                        {rapor.sekolah.logo ? (
+                            <img src={rapor.sekolah.logo} alt="Logo sekolah" className="mx-auto mb-1 h-14 w-14 object-contain" />
+                        ) : null}
                         <div className="text-lg font-bold">{rapor.sekolah.nama}</div>
+                        {rapor.sekolah.npsn ? <div className="text-xs text-slate-500">NPSN {rapor.sekolah.npsn}</div> : null}
                         <div className="text-sm text-slate-500">
                             Kelas {rapor.kelas_label} · Fase {rapor.fase} · {rapor.tahun_ajaran} · Semester{' '}
                             <span className="capitalize">{rapor.semester}</span>
@@ -506,6 +1071,57 @@ function TabSiswa({
                             </p>
                         </div>
                     </div>
+                    {(rapor.ekstrakurikuler.length > 0 || rapor.prestasi.length > 0 || rapor.kokurikuler_plain || rapor.pkl) && (
+                        <div className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
+                            {rapor.ekstrakurikuler.length > 0 && (
+                                <div className="rounded-lg bg-slate-50 p-3">
+                                    <div className="font-medium text-slate-600">Ekstrakurikuler</div>
+                                    <ul className="mt-1 list-inside list-disc">
+                                        {rapor.ekstrakurikuler.map((e, i) => (
+                                            <li key={i}>
+                                                {e.kegiatan}
+                                                {e.predikat ? ` — ${e.predikat}` : ''}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
+                            {rapor.prestasi.length > 0 && (
+                                <div className="rounded-lg bg-slate-50 p-3">
+                                    <div className="font-medium text-slate-600">Prestasi</div>
+                                    <ul className="mt-1 list-inside list-disc">
+                                        {rapor.prestasi.map((p, i) => (
+                                            <li key={i}>
+                                                {p.nama_prestasi}
+                                                {p.tingkat ? ` (${p.tingkat})` : ''}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
+                            {rapor.kokurikuler_plain && (
+                                <div className="rounded-lg bg-slate-50 p-3">
+                                    <div className="font-medium text-slate-600">Kokurikuler</div>
+                                    <p>{rapor.kokurikuler_plain}</p>
+                                </div>
+                            )}
+                            {rapor.pkl && (
+                                <div className="rounded-lg bg-slate-50 p-3">
+                                    <div className="font-medium text-slate-600">PKL</div>
+                                    <p>
+                                        {rapor.pkl.nama_perusahaan}
+                                        {rapor.pkl.nilai !== null ? ` — Nilai ${formatNilai(rapor.pkl.nilai)}` : ''}
+                                    </p>
+                                </div>
+                            )}
+                        </div>
+                    )}
+                    {rapor.keputusan && (
+                        <div className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm">
+                            <span className="font-medium text-emerald-800">Keputusan: {rapor.keputusan.label}</span>
+                            {rapor.keputusan.keterangan ? <span className="text-emerald-700"> — {rapor.keputusan.keterangan}</span> : null}
+                        </div>
+                    )}
                     <div className="mt-4 flex justify-end gap-2">
                         <button
                             className="rounded-lg border border-red-300 bg-red-50 px-3 py-1.5 text-sm font-medium text-red-700 shadow-sm hover:bg-red-100"

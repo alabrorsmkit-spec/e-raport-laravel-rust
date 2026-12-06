@@ -317,6 +317,9 @@ pub async fn guru_impor(
     if gmk.dikirim_pada.is_some() {
         return Ok(pesan(StatusCode::LOCKED, "Nilai sudah dikirim dan terkunci."));
     }
+    if let Some(tolak) = crate::http::handlers::tolak_bila_periode_ditutup().await? {
+        return Ok(tolak);
+    }
     let bytes = form.file.bytes().await?;
     let mut buku = match buka_buku(bytes) {
         Ok(b) => b,
@@ -542,8 +545,9 @@ pub async fn guru_daftar_nilai_pdf(
 
 // ---------- Admin: template, impor, ekspor siswa ----------
 
-const KOLOM_SISWA: [&str; 8] = [
+const KOLOM_SISWA: [&str; 12] = [
     "NIS", "NISN", "Nama", "Jenis Kelamin", "Tempat Lahir", "Tanggal Lahir", "Agama", "Alamat",
+    "Nama Ayah", "Nama Ibu", "Telepon Ortu", "Status",
 ];
 
 pub async fn admin_siswa_template(
@@ -576,6 +580,10 @@ pub async fn admin_siswa_ekspor(
                 Sel::Teks(s.tanggal_lahir.map(|t| t.to_string()).unwrap_or_default()),
                 Sel::Teks(s.agama.clone().unwrap_or_default()),
                 Sel::Teks(s.alamat.clone().unwrap_or_default()),
+                Sel::Teks(s.nama_ayah.clone().unwrap_or_default()),
+                Sel::Teks(s.nama_ibu.clone().unwrap_or_default()),
+                Sel::Teks(s.telepon_ortu.clone().unwrap_or_default()),
+                Sel::Teks(s.status.clone()),
             ]
         })
         .collect();
@@ -629,6 +637,12 @@ pub async fn admin_siswa_impor(
         }
         let kosong_none = |s: String| if s.is_empty() { None } else { Some(s) };
         let tanggal = baris.get(5).and_then(sel_tanggal);
+        let status_mentah = ambil(11).to_lowercase();
+        let status = if ["pindah", "keluar", "lulus"].contains(&status_mentah.as_str()) {
+            status_mentah
+        } else {
+            "aktif".to_string()
+        };
         create!(Siswa {
             nama,
             nis,
@@ -638,6 +652,14 @@ pub async fn admin_siswa_impor(
             tanggal_lahir: tanggal.and_then(|t| t.parse::<laravel::time::civil::Date>().ok()),
             agama: kosong_none(ambil(6)),
             alamat: kosong_none(ambil(7)),
+            nama_ayah: kosong_none(ambil(8)),
+            pekerjaan_ayah: None,
+            nama_ibu: kosong_none(ambil(9)),
+            pekerjaan_ibu: None,
+            nama_wali: None,
+            pekerjaan_wali: None,
+            telepon_ortu: kosong_none(ambil(10)),
+            status,
         })
         .await?;
         terisi += 1;
@@ -658,7 +680,7 @@ async fn ambil_rapor(
         RaporHasil::Siap(data) => Ok(data),
         RaporHasil::Terkunci => Err(laravel::abort_with(
             423,
-            "Rapor belum dapat dicetak: masih ada mata pelajaran yang belum dikirim.",
+            "Rapor belum dapat dicetak: nilai belum lengkap, belum divalidasi admin, atau penerbitan belum dibuka.",
         )),
         RaporHasil::SiswaTidakAda => Err(laravel::abort_with(404, "Siswa tidak ditemukan.")),
         RaporHasil::BukanWali => Err(laravel::abort_with(
@@ -749,16 +771,10 @@ pub async fn wali_leger_pdf(
     Ok(Download::new(format!("leger-kelas-{id}.pdf"), doc.selesai()))
 }
 
-pub async fn wali_rapor_pdf(
-    Authenticated(user): Authenticated<User>,
-    Params((id, siswa_id)): Params<(u64, u64)>,
-    request: Request,
-) -> laravel::Result<Download> {
-    let data = ambil_rapor(&user, id, siswa_id, &request).await?;
+fn gambar_rapor_pdf(doc: &mut DokumenPdf, data: &Value) {
     let sekolah = &data["sekolah"];
     let siswa = &data["siswa"];
 
-    let mut doc = DokumenPdf::baru();
     doc.teks_tengah(52.0, 16.0, true, &teks_json(sekolah, "nama"));
     doc.teks_tengah(72.0, 13.0, true, "LAPORAN HASIL BELAJAR");
     doc.garis(40.0, 84.0, 555.0, 84.0, 1.2);
@@ -767,11 +783,11 @@ pub async fn wali_rapor_pdf(
     let identitas = [
         ("Nama Siswa", teks_json(siswa, "nama")),
         ("NIS / NISN", format!("{} / {}", teks_json(siswa, "nis"), teks_json(siswa, "nisn"))),
-        ("Kelas", teks_json(&data, "kelas_label")),
-        ("Fase", teks_json(&data, "fase")),
+        ("Kelas", teks_json(data, "kelas_label")),
+        ("Fase", teks_json(data, "fase")),
         (
             "Tahun Ajaran / Semester",
-            format!("{} / {}", teks_json(&data, "tahun_ajaran"), teks_json(&data, "semester")),
+            format!("{} / {}", teks_json(data, "tahun_ajaran"), teks_json(data, "semester")),
         ),
     ];
     for (label, nilai) in identitas {
@@ -798,7 +814,7 @@ pub async fn wali_rapor_pdf(
             ]);
         }
     }
-    y = crate::pdf::tabel(&mut doc, y, 40.0, &kolom, &baris);
+    y = crate::pdf::tabel(doc, y, 40.0, &kolom, &baris);
     y += 10.0;
     doc.teks(
         40.0,
@@ -807,14 +823,88 @@ pub async fn wali_rapor_pdf(
         false,
         &format!(
             "Rata-rata: {}    Peringkat: {}",
-            fmt(angka_json(&data, "rata_rata")),
+            fmt(angka_json(data, "rata_rata")),
             data["peringkat"].as_i64().map(|p| p.to_string()).unwrap_or_else(|| "-".to_string())
         ),
     );
     y += 22.0;
+
+    // Ekstrakurikuler
+    if let Some(daftar) = data["ekstrakurikuler"].as_array() {
+        if !daftar.is_empty() {
+            doc.teks(40.0, y, 10.5, true, "Ekstrakurikuler");
+            y += 6.0;
+            let kolom_ekskul: Vec<(&str, f64)> = vec![
+                ("Kegiatan", 200.0),
+                ("Predikat", 100.0),
+                ("Keterangan", 215.0),
+            ];
+            let baris_ekskul: Vec<Vec<String>> = daftar
+                .iter()
+                .map(|e| {
+                    vec![
+                        teks_json(e, "kegiatan"),
+                        teks_json(e, "predikat"),
+                        teks_json(e, "keterangan"),
+                    ]
+                })
+                .collect();
+            y = crate::pdf::tabel(doc, y, 40.0, &kolom_ekskul, &baris_ekskul);
+            y += 10.0;
+        }
+    }
+
+    // Kokurikuler
+    let kokurikuler = data["kokurikuler_plain"].as_str().unwrap_or("");
+    if !kokurikuler.trim().is_empty() {
+        doc.teks(40.0, y, 10.5, true, "Kokurikuler");
+        y += 15.0;
+        doc.teks(40.0, y, 10.5, false, kokurikuler);
+        y += 22.0;
+    }
+
+    // Prestasi
+    if let Some(daftar) = data["prestasi"].as_array() {
+        if !daftar.is_empty() {
+            doc.teks(40.0, y, 10.5, true, "Prestasi");
+            y += 15.0;
+            for p in daftar {
+                let tingkat = p["tingkat"].as_str().unwrap_or("");
+                let ket = p["keterangan"].as_str().unwrap_or("");
+                doc.teks(
+                    40.0,
+                    y,
+                    10.5,
+                    false,
+                    &format!("- {} {} {}", teks_json(p, "nama_prestasi"), if tingkat.is_empty() { "".into() } else { format!("({tingkat})") }, ket),
+                );
+                y += 14.0;
+            }
+            y += 8.0;
+        }
+    }
+
+    // PKL
+    if let Some(pkl) = data["pkl"].as_object() {
+        doc.teks(40.0, y, 10.5, true, "Praktik Kerja Lapangan (PKL)");
+        y += 15.0;
+        doc.teks(
+            40.0,
+            y,
+            10.5,
+            false,
+            &format!(
+                "{} — Nilai: {}",
+                teks_json(&Value::Object(pkl.clone()), "nama_perusahaan"),
+                fmt(angka_json(&Value::Object(pkl.clone()), "nilai"))
+            ),
+        );
+        y += 22.0;
+    }
+
     doc.teks(40.0, y, 10.5, true, "Catatan Wali Kelas");
     y += 15.0;
-    doc.teks(40.0, y, 10.5, false, &teks_json(&data, "catatan_wali_kelas"));
+    doc.teks(40.0, y, 10.5, false, &teks_json(data, "catatan_wali_kelas"));
     y += 22.0;
     let hadir = &data["kehadiran"];
     doc.teks(
@@ -829,7 +919,25 @@ pub async fn wali_rapor_pdf(
             hadir["alpa"].as_i64().unwrap_or(0)
         ),
     );
-    y += 40.0;
+    y += 22.0;
+
+    // Keputusan kenaikan / kelulusan
+    if let Some(kep) = data["keputusan"].as_object() {
+        doc.teks(
+            40.0,
+            y,
+            11.0,
+            true,
+            &format!("Keputusan: {}", teks_json(&Value::Object(kep.clone()), "label")),
+        );
+        y += 20.0;
+    }
+
+    if y > 700.0 {
+        doc.halaman_baru();
+        y = 60.0;
+    }
+    y += 18.0;
     doc.teks(360.0, y, 10.5, false, "Mengetahui,");
     y += 15.0;
     doc.teks(360.0, y, 10.5, false, "Kepala Sekolah");
@@ -837,11 +945,69 @@ pub async fn wali_rapor_pdf(
     doc.teks(360.0, y, 10.5, true, &teks_json(sekolah, "kepala_sekolah"));
     y += 14.0;
     doc.teks(360.0, y, 10.5, false, &format!("NIP. {}", teks_json(sekolah, "nip_kepala_sekolah")));
+}
 
+pub async fn wali_rapor_pdf(
+    Authenticated(user): Authenticated<User>,
+    Params((id, siswa_id)): Params<(u64, u64)>,
+    request: Request,
+) -> laravel::Result<Download> {
+    let data = ambil_rapor(&user, id, siswa_id, &request).await?;
+    let siswa = &data["siswa"];
+    let mut doc = DokumenPdf::baru();
+    gambar_rapor_pdf(&mut doc, &data);
     Ok(Download::new(
         format!("rapor-{}-{}.pdf", teks_json(siswa, "nis"), siswa_id),
         doc.selesai(),
     ))
+}
+
+pub async fn wali_rapor_massal_pdf(
+    Authenticated(user): Authenticated<User>,
+    Params(id): Params<u64>,
+    request: Request,
+) -> laravel::Result<Download> {
+    let semester = semester_dari(&request);
+    let mut anggota: Vec<Siswa> = Vec::new();
+    for ks in KelasSiswa::query()
+        .filter(KelasSiswa::kelas_id.eq(id) & KelasSiswa::status.eq("aktif".to_string()))
+        .get()
+        .await?
+    {
+        if let Some(siswa) = Siswa::find(ks.siswa_id).await? {
+            anggota.push(siswa);
+        }
+    }
+    anggota.sort_by(|a, b| a.nama.cmp(&b.nama));
+    if anggota.is_empty() {
+        return Err(laravel::abort_with(404, "Tidak ada siswa aktif di kelas ini."));
+    }
+    let mut doc = DokumenPdf::baru();
+    let mut pertama = true;
+    for siswa in &anggota {
+        let data = match susun_rapor(&user, id, siswa.id, &semester).await? {
+            RaporHasil::Siap(d) => d,
+            RaporHasil::Terkunci => {
+                return Err(laravel::abort_with(
+                    423,
+                    "Rapor belum dapat dicetak: nilai belum lengkap, belum divalidasi admin, atau penerbitan belum dibuka.",
+                ));
+            }
+            RaporHasil::SiswaTidakAda => continue,
+            RaporHasil::BukanWali => {
+                return Err(laravel::abort_with(
+                    404,
+                    "Kelas tidak ditemukan atau Anda bukan wali kelasnya.",
+                ));
+            }
+        };
+        if !pertama {
+            doc.halaman_baru();
+        }
+        pertama = false;
+        gambar_rapor_pdf(&mut doc, &data);
+    }
+    Ok(Download::new(format!("rapor-massal-kelas-{id}.pdf"), doc.selesai()))
 }
 
 pub async fn wali_rapor_docx(
@@ -886,6 +1052,42 @@ pub async fn wali_rapor_docx(
         fmt(angka_json(&data, "rata_rata")),
         data["peringkat"].as_i64().map(|p| p.to_string()).unwrap_or_else(|| "-".to_string())
     ));
+    if let Some(daftar) = data["ekstrakurikuler"].as_array() {
+        if !daftar.is_empty() {
+            doc.paragraf_tebal("Ekstrakurikuler");
+            let baris_ekskul: Vec<Vec<String>> = daftar
+                .iter()
+                .map(|e| vec![teks_json(e, "kegiatan"), teks_json(e, "predikat"), teks_json(e, "keterangan")])
+                .collect();
+            doc.tabel(&["Kegiatan", "Predikat", "Keterangan"], &baris_ekskul);
+        }
+    }
+    let kokurikuler = data["kokurikuler_plain"].as_str().unwrap_or("");
+    if !kokurikuler.trim().is_empty() {
+        doc.paragraf_tebal("Kokurikuler");
+        doc.paragraf(kokurikuler);
+    }
+    if let Some(daftar) = data["prestasi"].as_array() {
+        if !daftar.is_empty() {
+            doc.paragraf_tebal("Prestasi");
+            for p in daftar {
+                doc.paragraf(&format!(
+                    "- {} ({}) {}",
+                    teks_json(p, "nama_prestasi"),
+                    teks_json(p, "tingkat"),
+                    teks_json(p, "keterangan")
+                ));
+            }
+        }
+    }
+    if data["pkl"].is_object() {
+        doc.paragraf_tebal("Praktik Kerja Lapangan (PKL)");
+        doc.paragraf(&format!(
+            "{} — Nilai: {}",
+            teks_json(&data["pkl"], "nama_perusahaan"),
+            fmt(angka_json(&data["pkl"], "nilai"))
+        ));
+    }
     doc.paragraf_tebal("Catatan Wali Kelas");
     doc.paragraf(&teks_json(&data, "catatan_wali_kelas"));
     let hadir = &data["kehadiran"];
@@ -895,6 +1097,9 @@ pub async fn wali_rapor_docx(
         hadir["izin"].as_i64().unwrap_or(0),
         hadir["alpa"].as_i64().unwrap_or(0)
     ));
+    if data["keputusan"].is_object() {
+        doc.paragraf_tebal(&format!("Keputusan: {}", teks_json(&data["keputusan"], "label")));
+    }
     doc.paragraf("");
     doc.paragraf(&format!(
         "Mengetahui, Kepala Sekolah: {} (NIP. {})",

@@ -5,8 +5,8 @@ use serde_json::{Value, json};
 
 use crate::http::handlers::{Hasil, ok, pesan, tidak_valid};
 use crate::models::{
-    Guru, GuruMapelKelas, Kelas, KelasSiswa, Mapel, NilaiRapor, NilaiSas, NilaiSumatif, Siswa,
-    TpLingkupMateri, User,
+    Guru, GuruMapelKelas, JadwalMengajar, Kelas, KelasSiswa, Mapel, NilaiRapor, NilaiSas,
+    NilaiSumatif, Siswa, TpLingkupMateri, User,
 };
 
 // ---------- Pembantu ----------
@@ -291,6 +291,8 @@ fn gmk_json(gmk: &GuruMapelKelas) -> Value {
         "bobot_sumatif": gmk.bobot_sumatif,
         "bobot_sas": gmk.bobot_sas,
         "dikirim_pada": gmk.dikirim_pada,
+        "status_validasi": gmk.status_validasi,
+        "catatan_validasi": gmk.catatan_validasi,
     })
 }
 
@@ -305,10 +307,62 @@ pub async fn beranda(Authenticated(user): Authenticated<User>) -> Hasil {
         .get()
         .await?;
     let terkirim = semua.iter().filter(|g| g.dikirim_pada.is_some()).count();
+    let tervalidasi = semua.iter().filter(|g| g.status_validasi == "diterima").count();
+
+    let mut mapel_ids: Vec<u64> = semua.iter().map(|g| g.mapel_id).collect();
+    mapel_ids.sort_unstable();
+    mapel_ids.dedup();
+    let mut kelas_ids: Vec<u64> = semua.iter().map(|g| g.kelas_id).collect();
+    kelas_ids.sort_unstable();
+    kelas_ids.dedup();
+    let mut total_siswa = 0usize;
+    for kelas_id in &kelas_ids {
+        total_siswa += siswa_aktif(*kelas_id).await?.len();
+    }
+
+    let hari_urutan = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    let mut jadwal: Vec<Value> = Vec::new();
+    for gmk in &semua {
+        for j in JadwalMengajar::query()
+            .filter(JadwalMengajar::guru_mapel_kelas_id.eq(gmk.id))
+            .get()
+            .await?
+        {
+            let mapel = Mapel::find(gmk.mapel_id).await?;
+            let kelas = Kelas::find(gmk.kelas_id).await?;
+            jadwal.push(json!({
+                "id": j.id,
+                "hari": j.hari,
+                "jam_mulai": j.jam_mulai,
+                "jam_selesai": j.jam_selesai,
+                "ruang": j.ruang,
+                "mapel_nama": mapel.map(|m| m.nama),
+                "kelas_label": kelas.map(|k| format!("{} {}", k.tingkat, k.nomor_rombel)),
+                "semester": gmk.semester,
+            }));
+        }
+    }
+    jadwal.sort_by(|a, b| {
+        let urutan = |v: &Value| {
+            hari_urutan
+                .iter()
+                .position(|h| *h == v["hari"].as_str().unwrap_or(""))
+                .unwrap_or(9)
+        };
+        urutan(a)
+            .cmp(&urutan(b))
+            .then_with(|| a["jam_mulai"].as_str().unwrap_or("").cmp(b["jam_mulai"].as_str().unwrap_or("")))
+    });
+
     Ok(ok(json!({
         "guru": { "id": guru.id, "nama": guru.nama, "nik": guru.nik },
         "jumlah_pengampu": semua.len(),
+        "jumlah_mapel": mapel_ids.len(),
+        "jumlah_kelas": kelas_ids.len(),
+        "jumlah_siswa": total_siswa,
         "jumlah_terkirim": terkirim,
+        "jumlah_tervalidasi": tervalidasi,
+        "jadwal": jadwal,
     })))
 }
 
@@ -357,6 +411,8 @@ pub async fn kelas_anda(Authenticated(user): Authenticated<User>, request: Reque
             "kelas_label": format!("{} {}", kelas.tingkat, kelas.nomor_rombel),
             "status": status,
             "status_label": label_status,
+            "status_validasi": gmk.status_validasi,
+            "catatan_validasi": gmk.catatan_validasi,
         });
         if let Some(g) = grup.iter_mut().find(|g| g["mapel_id"] == json!(mapel.id)) {
             g["kelas"].as_array_mut().unwrap().push(entri_kelas);
@@ -415,6 +471,9 @@ pub async fn bobot_put(
     if let Some(tolak) = tolak_terkirim(&gmk) {
         return Ok(tolak);
     }
+    if let Some(tolak) = crate::http::handlers::tolak_bila_periode_ditutup().await? {
+        return Ok(tolak);
+    }
     let body: BobotBody = request.json()?;
     let bs = body.bobot_sumatif.unwrap_or(gmk.bobot_sumatif);
     let ba = body.bobot_sas.unwrap_or(gmk.bobot_sas);
@@ -459,6 +518,9 @@ pub async fn predikat_put(
         return Ok(pesan(StatusCode::NOT_FOUND, "Pengampu tidak ditemukan."));
     };
     if let Some(tolak) = tolak_terkirim(&gmk) {
+        return Ok(tolak);
+    }
+    if let Some(tolak) = crate::http::handlers::tolak_bila_periode_ditutup().await? {
         return Ok(tolak);
     }
     let body: PredikatBody = request.json()?;
@@ -520,6 +582,9 @@ pub async fn tp_store(
     if let Some(tolak) = tolak_terkirim(&gmk) {
         return Ok(tolak);
     }
+    if let Some(tolak) = crate::http::handlers::tolak_bila_periode_ditutup().await? {
+        return Ok(tolak);
+    }
     let body: TpBody = request.json()?;
     let Some(judul) = body.judul.clone().filter(|s| !s.trim().is_empty()) else {
         return Ok(tidak_valid(json!({ "judul": ["Judul TP wajib diisi."] })));
@@ -556,6 +621,9 @@ pub async fn tp_update(
     if let Some(tolak) = tolak_terkirim(&gmk) {
         return Ok(tolak);
     }
+    if let Some(tolak) = crate::http::handlers::tolak_bila_periode_ditutup().await? {
+        return Ok(tolak);
+    }
     let Some(mut tp) = TpLingkupMateri::find(tp_id).await? else {
         return Ok(pesan(StatusCode::NOT_FOUND, "TP tidak ditemukan."));
     };
@@ -587,6 +655,9 @@ pub async fn tp_destroy(
         return Ok(pesan(StatusCode::NOT_FOUND, "Pengampu tidak ditemukan."));
     };
     if let Some(tolak) = tolak_terkirim(&gmk) {
+        return Ok(tolak);
+    }
+    if let Some(tolak) = crate::http::handlers::tolak_bila_periode_ditutup().await? {
         return Ok(tolak);
     }
     let Some(tp) = TpLingkupMateri::find(tp_id).await? else {
@@ -661,6 +732,9 @@ pub async fn nilai_sumatif_put(
         return Ok(pesan(StatusCode::NOT_FOUND, "Pengampu tidak ditemukan."));
     };
     if let Some(tolak) = tolak_terkirim(&gmk) {
+        return Ok(tolak);
+    }
+    if let Some(tolak) = crate::http::handlers::tolak_bila_periode_ditutup().await? {
         return Ok(tolak);
     }
     let body: SumatifBody = request.json()?;
@@ -741,6 +815,9 @@ pub async fn nilai_sas_put(
         return Ok(pesan(StatusCode::NOT_FOUND, "Pengampu tidak ditemukan."));
     };
     if let Some(tolak) = tolak_terkirim(&gmk) {
+        return Ok(tolak);
+    }
+    if let Some(tolak) = crate::http::handlers::tolak_bila_periode_ditutup().await? {
         return Ok(tolak);
     }
     let body: SasBody = request.json()?;
@@ -857,6 +934,9 @@ pub async fn capaian_put(
     if let Some(tolak) = tolak_terkirim(&gmk) {
         return Ok(tolak);
     }
+    if let Some(tolak) = crate::http::handlers::tolak_bila_periode_ditutup().await? {
+        return Ok(tolak);
+    }
     if !siswa_aktif(gmk.kelas_id).await?.iter().any(|s| s.id == siswa_id) {
         return Ok(pesan(StatusCode::NOT_FOUND, "Siswa tidak ditemukan di kelas ini."));
     }
@@ -895,6 +975,9 @@ pub async fn capaian_regenerasi(
     if let Some(tolak) = tolak_terkirim(&gmk) {
         return Ok(tolak);
     }
+    if let Some(tolak) = crate::http::handlers::tolak_bila_periode_ditutup().await? {
+        return Ok(tolak);
+    }
     let body: RegenerasiBody = request.json()?;
     let Some(siswa_id) = body.siswa_id else {
         return Ok(tidak_valid(json!({ "siswa_id": ["siswa_id wajib diisi."] })));
@@ -919,6 +1002,9 @@ pub async fn kirim(Authenticated(user): Authenticated<User>, Params(id): Params<
     if gmk.dikirim_pada.is_some() {
         return Ok(pesan(StatusCode::LOCKED, "Nilai sudah dikirim sebelumnya."));
     }
+    if let Some(tolak) = crate::http::handlers::tolak_bila_periode_ditutup().await? {
+        return Ok(tolak);
+    }
     let tps = daftar_tp(gmk.id).await?;
     let siswa_list = siswa_aktif(gmk.kelas_id).await?;
     let mut belum: Vec<Value> = Vec::new();
@@ -937,9 +1023,15 @@ pub async fn kirim(Authenticated(user): Authenticated<User>, Params(id): Params<
     for siswa in &siswa_list {
         simpan_rapor(&gmk, siswa.id).await?;
     }
-    update!(gmk { dikirim_pada: Some(laravel::now()) }).await?;
+    update!(gmk {
+        dikirim_pada: Some(laravel::now()),
+        status_validasi: "menunggu".to_string(),
+        catatan_validasi: None,
+        divalidasi_pada: None,
+    })
+    .await?;
     Ok(ok(json!({
-        "message": "Nilai berhasil dikirim dan terkunci.",
+        "message": "Nilai berhasil dikirim dan terkunci, menunggu validasi admin.",
         "jumlah_siswa": siswa_list.len(),
     })))
 }

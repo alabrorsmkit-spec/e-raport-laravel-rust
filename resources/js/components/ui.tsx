@@ -216,7 +216,7 @@ export function KartuStatistik({
 export interface KolomForm {
     kunci: string;
     label: string;
-    tipe?: 'text' | 'number' | 'select' | 'textarea';
+    tipe?: 'text' | 'number' | 'select' | 'textarea' | 'date';
     opsi?: { nilai: string | number; label: string }[];
     wajib?: boolean;
 }
@@ -401,7 +401,7 @@ export function CrudPage<T extends { id: number }>({
                                 ) : (
                                     <input
                                         className={kelasInput}
-                                        type={k.tipe === 'number' ? 'number' : 'text'}
+                                        type={k.tipe === 'number' ? 'number' : k.tipe === 'date' ? 'date' : 'text'}
                                         value={form.data[k.kunci]}
                                         onChange={(e) => setForm({ ...form, data: { ...form.data, [k.kunci]: e.target.value } })}
                                     />

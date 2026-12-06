@@ -1,0 +1,145 @@
+import { useEffect, useState } from 'react';
+import { api } from '../lib/api';
+import { PesanGalat, kelasInput, kelasTombol } from '../components/ui';
+
+interface Profil {
+    id: number;
+    name: string;
+    username: string | null;
+    email: string;
+    roles: string[];
+    guru: {
+        nama: string;
+        nik: string;
+        nip: string | null;
+        telepon: string | null;
+        status_kepegawaian: string | null;
+    } | null;
+}
+
+export default function ProfilView() {
+    const [profil, setProfil] = useState<Profil | null>(null);
+    const [nama, setNama] = useState('');
+    const [email, setEmail] = useState('');
+    const [galat, setGalat] = useState<string | null>(null);
+    const [info, setInfo] = useState<string | null>(null);
+    const [sandiLama, setSandiLama] = useState('');
+    const [sandiBaru, setSandiBaru] = useState('');
+    const [sandiUlang, setSandiUlang] = useState('');
+
+    useEffect(() => {
+        api.get<Profil>('/auth/profil')
+            .then((p) => {
+                setProfil(p);
+                setNama(p.name);
+                setEmail(p.email);
+            })
+            .catch((e) => setGalat(e instanceof Error ? e.message : 'Gagal memuat profil.'));
+    }, []);
+
+    async function simpanProfil() {
+        setGalat(null);
+        setInfo(null);
+        try {
+            await api.put('/auth/profil', { name: nama, email });
+            setInfo('Profil tersimpan. Nama baru tampil setelah Anda masuk kembali.');
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Gagal menyimpan profil.');
+        }
+    }
+
+    async function gantiSandi() {
+        setGalat(null);
+        setInfo(null);
+        if (sandiBaru !== sandiUlang) {
+            setGalat('Kata sandi baru dan ulangi kata sandi tidak sama.');
+            return;
+        }
+        try {
+            await api.put('/auth/password', { sandi_lama: sandiLama, sandi_baru: sandiBaru });
+            setInfo('Kata sandi berhasil diubah. Sesi lain telah dicabut.');
+            setSandiLama('');
+            setSandiBaru('');
+            setSandiUlang('');
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Gagal mengubah kata sandi.');
+        }
+    }
+
+    return (
+        <div className="max-w-xl">
+            <h2 className="mb-4 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">Profil Saya</h2>
+            <PesanGalat teks={galat} />
+            {info && <div className="mb-3 rounded-lg bg-emerald-50 px-4 py-2 text-sm text-emerald-700">{info}</div>}
+            <div className="space-y-3 rounded-xl bg-white p-5 shadow-sm">
+                <div className="grid grid-cols-2 gap-3 text-sm">
+                    <div>
+                        <div className="text-slate-500">Username</div>
+                        <div className="font-medium text-slate-800">{profil?.username ?? '-'}</div>
+                    </div>
+                    <div>
+                        <div className="text-slate-500">Peran</div>
+                        <div className="font-medium text-slate-800 capitalize">{profil?.roles.join(', ') || '-'}</div>
+                    </div>
+                    {profil?.guru && (
+                        <>
+                            <div>
+                                <div className="text-slate-500">NIK</div>
+                                <div className="font-medium text-slate-800">{profil.guru.nik}</div>
+                            </div>
+                            <div>
+                                <div className="text-slate-500">NIP</div>
+                                <div className="font-medium text-slate-800">{profil.guru.nip ?? '-'}</div>
+                            </div>
+                        </>
+                    )}
+                </div>
+                <label className="block">
+                    <span className="mb-1 block text-sm font-medium text-slate-600">Nama</span>
+                    <input className={kelasInput} value={nama} onChange={(e) => setNama(e.target.value)} />
+                </label>
+                <label className="block">
+                    <span className="mb-1 block text-sm font-medium text-slate-600">Email</span>
+                    <input className={kelasInput} value={email} onChange={(e) => setEmail(e.target.value)} />
+                </label>
+                <button className={kelasTombol} onClick={() => void simpanProfil()}>
+                    Simpan Profil
+                </button>
+            </div>
+
+            <h3 className="mt-6 mb-3 text-lg font-semibold text-slate-800">Ganti Kata Sandi</h3>
+            <div className="space-y-3 rounded-xl bg-white p-5 shadow-sm">
+                <label className="block">
+                    <span className="mb-1 block text-sm font-medium text-slate-600">Kata Sandi Lama</span>
+                    <input
+                        type="password"
+                        className={kelasInput}
+                        value={sandiLama}
+                        onChange={(e) => setSandiLama(e.target.value)}
+                    />
+                </label>
+                <label className="block">
+                    <span className="mb-1 block text-sm font-medium text-slate-600">Kata Sandi Baru (min. 6 karakter)</span>
+                    <input
+                        type="password"
+                        className={kelasInput}
+                        value={sandiBaru}
+                        onChange={(e) => setSandiBaru(e.target.value)}
+                    />
+                </label>
+                <label className="block">
+                    <span className="mb-1 block text-sm font-medium text-slate-600">Ulangi Kata Sandi Baru</span>
+                    <input
+                        type="password"
+                        className={kelasInput}
+                        value={sandiUlang}
+                        onChange={(e) => setSandiUlang(e.target.value)}
+                    />
+                </label>
+                <button className={kelasTombol} onClick={() => void gantiSandi()}>
+                    Ganti Kata Sandi
+                </button>
+            </div>
+        </div>
+    );
+}

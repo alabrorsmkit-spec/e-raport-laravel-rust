@@ -13,6 +13,15 @@ pub struct Siswa {
     pub tanggal_lahir: Option<Date>,
     pub agama: Option<String>,
     pub alamat: Option<String>,
+    pub nama_ayah: Option<String>,
+    pub pekerjaan_ayah: Option<String>,
+    pub nama_ibu: Option<String>,
+    pub pekerjaan_ibu: Option<String>,
+    pub nama_wali: Option<String>,
+    pub pekerjaan_wali: Option<String>,
+    pub telepon_ortu: Option<String>,
+    #[default]
+    pub status: String,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }
