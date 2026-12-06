@@ -687,6 +687,16 @@ pub async fn pengampu_index(Authenticated(user): Authenticated<User>) -> Hasil {
     Ok(ok(json!(hasil)))
 }
 
+async fn bobot_default(kunci: &str) -> i64 {
+    crate::http::handlers::nilai_pengaturan(kunci)
+        .await
+        .ok()
+        .flatten()
+        .and_then(|v| v.trim().parse::<i64>().ok())
+        .filter(|v| *v >= 0)
+        .unwrap_or(1)
+}
+
 pub async fn pengampu_store(
     Authenticated(user): Authenticated<User>,
     request: Request,
@@ -717,6 +727,10 @@ pub async fn pengampu_store(
         mapel_id,
         kelas_id,
         semester,
+        bobot_tugas: bobot_default("bobot_default_tugas").await,
+        bobot_uh: bobot_default("bobot_default_uh").await,
+        bobot_uts: bobot_default("bobot_default_uts").await,
+        bobot_uas: bobot_default("bobot_default_uas").await,
     })
     .await?;
     Ok(dibuat(pengampu_json(&row).await?))
@@ -968,7 +982,7 @@ pub struct PengaturanBody {
     pub penerbitan_dibuka: Option<String>,
 }
 
-const KUNCI_PENGATURAN: [&str; 12] = [
+const KUNCI_PENGATURAN: [&str; 19] = [
     "nama_sekolah",
     "npsn_sekolah",
     "alamat_sekolah",
@@ -981,6 +995,13 @@ const KUNCI_PENGATURAN: [&str; 12] = [
     "periode_mulai",
     "periode_selesai",
     "penerbitan_dibuka",
+    "bobot_default_tugas",
+    "bobot_default_uh",
+    "bobot_default_uts",
+    "bobot_default_uas",
+    "predikat_default_sangat_baik",
+    "predikat_default_baik",
+    "predikat_default_cukup",
 ];
 
 pub async fn pengaturan_get(Authenticated(user): Authenticated<User>) -> Hasil {

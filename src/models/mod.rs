@@ -1,3 +1,4 @@
+mod absensi;
 mod audit_log;
 mod catatan_wali_kelas;
 mod ekstrakurikuler;
@@ -12,6 +13,7 @@ mod kelas_siswa;
 mod kokurikuler;
 mod log_aktivitas;
 mod mapel;
+mod nilai_komponen;
 mod nilai_rapor;
 mod nilai_sas;
 mod nilai_sumatif;
@@ -25,6 +27,7 @@ mod tp_lingkup_materi;
 mod user;
 mod user_role;
 
+pub use absensi::Absensi;
 pub use audit_log::AuditLog;
 pub use catatan_wali_kelas::CatatanWaliKelas;
 pub use ekstrakurikuler::Ekstrakurikuler;
@@ -39,6 +42,7 @@ pub use kelas_siswa::KelasSiswa;
 pub use kokurikuler::Kokurikuler;
 pub use log_aktivitas::LogAktivitas;
 pub use mapel::Mapel;
+pub use nilai_komponen::NilaiKomponen;
 pub use nilai_rapor::NilaiRapor;
 pub use nilai_sas::NilaiSas;
 pub use nilai_sumatif::NilaiSumatif;

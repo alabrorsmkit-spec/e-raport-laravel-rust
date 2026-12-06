@@ -12,6 +12,14 @@ pub struct GuruMapelKelas {
     pub bobot_sumatif: i64,
     #[default]
     pub bobot_sas: i64,
+    #[default]
+    pub bobot_tugas: i64,
+    #[default]
+    pub bobot_uh: i64,
+    #[default]
+    pub bobot_uts: i64,
+    #[default]
+    pub bobot_uas: i64,
     pub predikat_sangat_baik: Option<f64>,
     pub predikat_baik: Option<f64>,
     pub predikat_cukup: Option<f64>,

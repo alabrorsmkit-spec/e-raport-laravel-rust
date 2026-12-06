@@ -307,10 +307,7 @@ async fn hitung_rekap(kelas_id: u64, semester: &str) -> laravel::Result<Vec<Bari
     Ok(baris)
 }
 
-pub async fn rekap_json(user: &User, kelas_id: u64, semester: &str) -> laravel::Result<Option<Value>> {
-    let Some(kelas) = kelas_walian(user, kelas_id).await? else {
-        return Ok(None);
-    };
+async fn rekap_dari_kelas(kelas: &Kelas, semester: &str) -> laravel::Result<Value> {
     let gmks = pengampu_kelas(kelas.id, semester).await?;
     let mut daftar_mapel = Vec::new();
     for gmk in &gmks {
@@ -319,9 +316,9 @@ pub async fn rekap_json(user: &User, kelas_id: u64, semester: &str) -> laravel::
         }
     }
     let baris = hitung_rekap(kelas.id, semester).await?;
-    Ok(Some(json!({
+    Ok(json!({
         "kelas_id": kelas.id,
-        "kelas_label": label_kelas(&kelas).await?,
+        "kelas_label": label_kelas(kelas).await?,
         "mapel": daftar_mapel,
         "siswa": baris.iter().map(|b| json!({
             "siswa_id": b.siswa.id,
@@ -331,7 +328,22 @@ pub async fn rekap_json(user: &User, kelas_id: u64, semester: &str) -> laravel::
             "rata_rata": b.rata,
             "peringkat": b.peringkat,
         })).collect::<Vec<_>>(),
-    })))
+    }))
+}
+
+/// Rekap untuk admin (Pengelolaan Rapor) — tanpa pemeriksaan wali kelas.
+pub async fn rekap_json_admin(kelas_id: u64, semester: &str) -> laravel::Result<Option<Value>> {
+    let Some(kelas) = Kelas::find(kelas_id).await? else {
+        return Ok(None);
+    };
+    Ok(Some(rekap_dari_kelas(&kelas, semester).await?))
+}
+
+pub async fn rekap_json(user: &User, kelas_id: u64, semester: &str) -> laravel::Result<Option<Value>> {
+    let Some(kelas) = kelas_walian(user, kelas_id).await? else {
+        return Ok(None);
+    };
+    Ok(Some(rekap_dari_kelas(&kelas, semester).await?))
 }
 
 pub async fn rekap(
@@ -554,7 +566,7 @@ pub async fn susun_rapor(
     }
 }
 
-async fn susun_inti(
+pub async fn susun_inti(
     kelas: &Kelas,
     siswa_id: u64,
     semester: &str,

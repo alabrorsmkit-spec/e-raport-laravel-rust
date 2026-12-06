@@ -1,7 +1,16 @@
 import { useEffect, useState, type ComponentType } from 'react';
 import { api, ambilSesi, simpanSesi, type Sesi } from '../lib/api';
 import { Ikon, PesanGalat, kelasInput } from '../components/ui';
-import { AdminAktivitas, AdminAkun, AdminAudit, AdminBeranda, AdminPengaturan, HalamanMaster } from '../views/AdminViews';
+import {
+    AdminAktivitas,
+    AdminAkun,
+    AdminAudit,
+    AdminBeranda,
+    AdminPengaturan,
+    AdminPengaturanPenilaian,
+    AdminPengelolaanRapor,
+    HalamanMaster,
+} from '../views/AdminViews';
 import ProfilView from '../views/ProfilView';
 import { GuruBeranda, GuruPengampu } from '../views/GuruViews';
 import { WaliBeranda, WaliKelas } from '../views/WaliViews';
@@ -149,6 +158,8 @@ const MENU_ADMIN: { kunci: string; label: string; ikon: ComponentType<{ classNam
     { kunci: 'kelas', label: 'Data Kelas', ikon: Ikon.Kotak },
     { kunci: 'pengampu', label: 'Pengampu', ikon: Ikon.Tautan },
     { kunci: 'jadwal', label: 'Jadwal Mengajar', ikon: Ikon.Kalender },
+    { kunci: 'pengelolaan-rapor', label: 'Pengelolaan Rapor', ikon: Ikon.Printer },
+    { kunci: 'pengaturan-penilaian', label: 'Pengaturan Penilaian', ikon: Ikon.Papan },
     { kunci: 'pengaturan', label: 'Pengaturan', ikon: Ikon.Pengaturan },
     { kunci: 'akun-admin', label: 'Akun Admin', ikon: Ikon.Perisai },
     { kunci: 'aktivitas', label: 'Aktivitas Login', ikon: Ikon.Daftar },
@@ -360,6 +371,10 @@ export default function App() {
                         <AdminBeranda onKeAktivitas={() => setTampilan({ area: 'admin', halaman: 'aktivitas' })} />
                     )}
                     {tampilan.area === 'admin' && tampilan.halaman === 'pengaturan' && <AdminPengaturan />}
+                    {tampilan.area === 'admin' && tampilan.halaman === 'pengelolaan-rapor' && <AdminPengelolaanRapor />}
+                    {tampilan.area === 'admin' && tampilan.halaman === 'pengaturan-penilaian' && (
+                        <AdminPengaturanPenilaian />
+                    )}
                     {tampilan.area === 'admin' && tampilan.halaman === 'akun-admin' && <AdminAkun />}
                     {tampilan.area === 'admin' && tampilan.halaman === 'aktivitas' && <AdminAktivitas />}
                     {tampilan.area === 'admin' && tampilan.halaman === 'audit-log' && <AdminAudit />}

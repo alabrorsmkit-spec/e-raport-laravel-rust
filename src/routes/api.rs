@@ -80,14 +80,10 @@ pub fn routes(route: &mut Router) {
         route.put("/guru/guru-mapel-kelas/{id}/bobot", guru::bobot_put);
         route.get("/guru/guru-mapel-kelas/{id}/predikat", guru::predikat_get);
         route.put("/guru/guru-mapel-kelas/{id}/predikat", guru::predikat_put);
-        route.get("/guru/guru-mapel-kelas/{id}/tp", guru::tp_index);
-        route.post("/guru/guru-mapel-kelas/{id}/tp", guru::tp_store);
-        route.put("/guru/guru-mapel-kelas/{id}/tp/{tp}", guru::tp_update);
-        route.delete("/guru/guru-mapel-kelas/{id}/tp/{tp}", guru::tp_destroy);
-        route.get("/guru/guru-mapel-kelas/{id}/nilai-sumatif", guru::nilai_sumatif_get);
-        route.put("/guru/guru-mapel-kelas/{id}/nilai-sumatif", guru::nilai_sumatif_put);
-        route.get("/guru/guru-mapel-kelas/{id}/nilai-sas", guru::nilai_sas_get);
-        route.put("/guru/guru-mapel-kelas/{id}/nilai-sas", guru::nilai_sas_put);
+        route.put("/guru/guru-mapel-kelas/{id}/komponen", guru::komponen_put);
+        route.get("/guru/guru-mapel-kelas/{id}/absensi/{tanggal}", guru::absensi_get);
+        route.put("/guru/guru-mapel-kelas/{id}/absensi/{tanggal}", guru::absensi_put);
+        route.get("/guru/guru-mapel-kelas/{id}/absensi-rekap/{bulan}", guru::absensi_rekap);
         route.get("/guru/guru-mapel-kelas/{id}/penilaian", guru::penilaian_get);
         route.put("/guru/guru-mapel-kelas/{id}/capaian/{siswa}", guru::capaian_put);
         route.post("/guru/guru-mapel-kelas/{id}/capaian/regenerasi", guru::capaian_regenerasi);
@@ -104,6 +100,9 @@ pub fn routes(route: &mut Router) {
         route.get("/admin/audit-log", admin::audit_log_index);
         route.get("/admin/pengaturan", admin::pengaturan_get);
         route.put("/admin/pengaturan", admin::pengaturan_put);
+        route.get("/admin/kelas/{id}/leger.pdf", ekspor::admin_leger_pdf);
+        route.get("/admin/kelas/{id}/rapor-massal.pdf", ekspor::admin_rapor_massal_pdf);
+        route.get("/admin/laporan.xlsx", ekspor::admin_laporan_xlsx);
 
         route.get("/wali-kelas/kelas-saya", wali::kelas_saya);
         route.get("/wali-kelas/kelas/{id}/monitoring", wali::monitoring);

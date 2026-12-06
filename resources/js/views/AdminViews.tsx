@@ -179,6 +179,12 @@ export function AdminBeranda({ onKeAktivitas }: { onKeAktivitas?: () => void }) 
                 <div className="rounded-xl bg-white p-4 shadow-sm lg:col-span-2">
                     <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
                         <h3 className="font-semibold text-slate-700">Statistik Akademik</h3>
+                        <button
+                            className={kelasTombolKedua}
+                            onClick={() => void unduh('/admin/laporan.xlsx', 'laporan-statistik.xlsx')}
+                        >
+                            Export Laporan (Excel)
+                        </button>
                         <div className="flex items-center gap-4 text-xs text-slate-500">
                             <span className="flex items-center gap-1.5">
                                 <span className="inline-block h-3 w-3 rounded-sm bg-sky-500" /> Jumlah Siswa
@@ -1292,6 +1298,228 @@ export function AdminAktivitas() {
                             <tr>
                                 <td colSpan={5} className="px-4 py-6 text-center text-slate-400">
                                     Belum ada aktivitas tercatat.
+                                </td>
+                            </tr>
+                        )}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    );
+}
+
+// ---------- Pengaturan Penilaian (komponen & ambang bawaan) ----------
+
+export function AdminPengaturanPenilaian() {
+    const [data, setData] = useState<Record<string, string>>({});
+    const [galat, setGalat] = useState<string | null>(null);
+    const [info, setInfo] = useState<string | null>(null);
+
+    useEffect(() => {
+        api.get<Record<string, string | null>>('/admin/pengaturan')
+            .then((p) => {
+                const bersih: Record<string, string> = {};
+                for (const [k, v] of Object.entries(p)) bersih[k] = v ?? '';
+                setData(bersih);
+            })
+            .catch((e) => setGalat(e instanceof Error ? e.message : 'Gagal memuat pengaturan penilaian.'));
+    }, []);
+
+    async function simpan() {
+        try {
+            await api.put('/admin/pengaturan', {
+                bobot_default_tugas: data.bobot_default_tugas || '1',
+                bobot_default_uh: data.bobot_default_uh || '1',
+                bobot_default_uts: data.bobot_default_uts || '1',
+                bobot_default_uas: data.bobot_default_uas || '1',
+                predikat_default_sangat_baik: data.predikat_default_sangat_baik || '90',
+                predikat_default_baik: data.predikat_default_baik || '80',
+                predikat_default_cukup: data.predikat_default_cukup || '70',
+            });
+            setInfo('Pengaturan penilaian tersimpan.');
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Gagal menyimpan.');
+        }
+    }
+
+    const komponen: [string, string, string][] = [
+        ['Tugas', 'Nilai tugas dan latihan siswa', 'bobot_default_tugas'],
+        ['Ulangan Harian (UH)', 'Ulangan per bab/materi', 'bobot_default_uh'],
+        ['UTS', 'Ujian Tengah Semester', 'bobot_default_uts'],
+        ['UAS', 'Ujian Akhir Semester', 'bobot_default_uas'],
+        ['Keterampilan', 'Praktik, proyek, dan unjuk kerja (diisi guru per siswa)', ''],
+        ['Sikap', 'Predikat sikap per siswa: Sangat Baik / Baik / Cukup / Kurang', ''],
+    ];
+
+    return (
+        <div className="max-w-3xl">
+            <h2 className="mb-1 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">Pengaturan Penilaian</h2>
+            <p className="mb-4 text-sm text-slate-500">
+                Komponen penilaian yang dipakai semua guru. Bobot bawaan di bawah berlaku untuk pengampu yang baru dibuat;
+                guru tetap dapat menyesuaikan bobot di kelasnya masing-masing. Nilai Akhir rapor = rata-rata Pengetahuan
+                (berbobot Tugas/UH/UTS/UAS) dan Keterampilan.
+            </p>
+            <PesanGalat teks={galat} />
+            {info && <div className="mb-3 rounded-lg bg-emerald-50 px-4 py-2 text-sm text-emerald-700">{info}</div>}
+            <div className="mb-4 overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                <table className="w-full text-sm">
+                    <thead>
+                        <tr className="border-b border-slate-200 bg-slate-100 text-left text-slate-600">
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Komponen</th>
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Keterangan</th>
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Bobot Bawaan</th>
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {komponen.map(([nama, ket, kunci]) => (
+                            <tr key={nama} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 last:border-0">
+                                <td className="px-4 py-3 font-medium text-slate-700">{nama}</td>
+                                <td className="px-4 py-3 text-slate-500">{ket}</td>
+                                <td className="px-4 py-3">
+                                    {kunci ? (
+                                        <input
+                                            type="number"
+                                            min={0}
+                                            className="w-20 rounded-md border border-slate-300 px-2 py-1.5 text-center shadow-sm focus:border-blue-500 focus:outline-none"
+                                            value={data[kunci] ?? ''}
+                                            placeholder="1"
+                                            onChange={(e) => setData({ ...data, [kunci]: e.target.value })}
+                                        />
+                                    ) : (
+                                        <span className="text-slate-400">—</span>
+                                    )}
+                                </td>
+                                <td className="px-4 py-3">
+                                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">
+                                        Aktif
+                                    </span>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+            <div className="space-y-3 rounded-xl bg-white p-5 shadow-sm">
+                <h3 className="font-semibold text-slate-700">Ambang Predikat Bawaan</h3>
+                {(
+                    [
+                        ['predikat_default_sangat_baik', 'Sangat Baik ≥'],
+                        ['predikat_default_baik', 'Baik ≥'],
+                        ['predikat_default_cukup', 'Cukup ≥'],
+                    ] as const
+                ).map(([kunci, label]) => (
+                    <label key={kunci} className="block">
+                        <span className="mb-1 block text-sm text-slate-600">{label}</span>
+                        <input
+                            type="number"
+                            className={kelasInput}
+                            value={data[kunci] ?? ''}
+                            placeholder={kunci.endsWith('sangat_baik') ? '90' : kunci.endsWith('_baik') ? '80' : '70'}
+                            onChange={(e) => setData({ ...data, [kunci]: e.target.value })}
+                        />
+                    </label>
+                ))}
+                <button className={kelasTombol} onClick={() => void simpan()}>
+                    Simpan Pengaturan Penilaian
+                </button>
+            </div>
+        </div>
+    );
+}
+
+// ---------- Pengelolaan Rapor (generate leger & rapor massal per kelas) ----------
+
+interface KelasBaris extends Baris {
+    tingkat: number;
+    jurusan_nama: string | null;
+    nomor_rombel: string;
+    wali_kelas_nama?: string | null;
+    jumlah_siswa?: number;
+}
+
+export function AdminPengelolaanRapor() {
+    const [kelas, setKelas] = useState<KelasBaris[]>([]);
+    const [monitoring, setMonitoring] = useState<Baris[]>([]);
+    const [galat, setGalat] = useState<string | null>(null);
+
+    useEffect(() => {
+        Promise.all([api.get<KelasBaris[]>('/admin/kelas'), api.get<Baris[]>('/admin/monitoring')])
+            .then(([k, m]) => {
+                setKelas(k);
+                setMonitoring(m);
+            })
+            .catch((e) => setGalat(e instanceof Error ? e.message : 'Gagal memuat data kelas.'));
+    }, []);
+
+    function kesiapan(kelasId: number) {
+        const terkait = monitoring.filter((m) => m.kelas_id === kelasId);
+        const terkirim = terkait.filter((m) => m.status === 'terkirim').length;
+        const tervalidasi = terkait.filter((m) => m.status_validasi === 'diterima').length;
+        return { total: terkait.length, terkirim, tervalidasi };
+    }
+
+    return (
+        <div>
+            <h2 className="mb-1 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">Pengelolaan Rapor</h2>
+            <p className="mb-4 text-sm text-slate-500">
+                Unduh leger nilai dan rapor massal per kelas langsung dari admin, tanpa menunggu wali kelas. Kesiapan
+                mengikuti status pengiriman dan validasi nilai pada semester yang sedang aktif.
+            </p>
+            <PesanGalat teks={galat} />
+            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                <table className="w-full text-sm">
+                    <thead>
+                        <tr className="border-b border-slate-200 bg-slate-100 text-left text-slate-600">
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">No</th>
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Kelas</th>
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Wali Kelas</th>
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Kesiapan Nilai</th>
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {kelas.map((k, i) => {
+                            const siap = kesiapan(k.id);
+                            return (
+                                <tr key={k.id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 last:border-0">
+                                    <td className="px-4 py-3">{i + 1}</td>
+                                    <td className="px-4 py-3 font-medium text-slate-700">
+                                        {k.tingkat} {k.jurusan_nama ?? ''} {k.nomor_rombel}
+                                    </td>
+                                    <td className="px-4 py-3">{k.wali_kelas_nama ?? '—'}</td>
+                                    <td className="px-4 py-3">
+                                        {siap.total === 0
+                                            ? 'Belum ada pengampu'
+                                            : `${siap.terkirim}/${siap.total} terkirim · ${siap.tervalidasi}/${siap.total} tervalidasi`}
+                                    </td>
+                                    <td className="px-4 py-3 whitespace-nowrap">
+                                        <div className="flex gap-1.5">
+                                            <button
+                                                className={aksiBiru}
+                                                onClick={() => void unduh(`/admin/kelas/${k.id}/leger.pdf`, 'leger.pdf')}
+                                            >
+                                                <Ikon.Printer className="h-3.5 w-3.5" />
+                                                Leger PDF
+                                            </button>
+                                            <button
+                                                className={aksiHijau}
+                                                onClick={() =>
+                                                    void unduh(`/admin/kelas/${k.id}/rapor-massal.pdf`, 'rapor-massal.pdf')
+                                                }
+                                            >
+                                                <Ikon.Berkas className="h-3.5 w-3.5" />
+                                                Rapor Massal PDF
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            );
+                        })}
+                        {kelas.length === 0 && (
+                            <tr>
+                                <td className="px-4 py-3 text-slate-400" colSpan={5}>
+                                    Belum ada kelas.
                                 </td>
                             </tr>
                         )}

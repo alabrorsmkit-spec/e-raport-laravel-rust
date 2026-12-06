@@ -5,8 +5,8 @@ use serde_json::{Value, json};
 
 use crate::http::handlers::{Hasil, ok, pesan, tidak_valid};
 use crate::models::{
-    Guru, GuruMapelKelas, JadwalMengajar, Kelas, KelasSiswa, Mapel, NilaiRapor, NilaiSas,
-    NilaiSumatif, Siswa, TpLingkupMateri, User,
+    Absensi, Guru, GuruMapelKelas, JadwalMengajar, Kelas, KelasSiswa, Mapel, NilaiKomponen,
+    NilaiRapor, Siswa, User,
 };
 
 // ---------- Pembantu ----------
@@ -54,62 +54,66 @@ async fn siswa_aktif(kelas_id: u64) -> laravel::Result<Vec<Siswa>> {
     Ok(hasil)
 }
 
-async fn daftar_tp(gmk_id: u64) -> laravel::Result<Vec<TpLingkupMateri>> {
-    let mut rows = TpLingkupMateri::query()
-        .filter(TpLingkupMateri::guru_mapel_kelas_id.eq(gmk_id))
-        .get()
-        .await?;
-    rows.sort_by_key(|t| t.urutan);
-    Ok(rows)
-}
-
-async fn nilai_sumatif_siswa(gmk_id: u64, siswa_id: u64) -> laravel::Result<Vec<NilaiSumatif>> {
-    Ok(NilaiSumatif::query()
+async fn komponen_siswa(gmk_id: u64, siswa_id: u64) -> laravel::Result<Option<NilaiKomponen>> {
+    Ok(NilaiKomponen::query()
         .filter(
-            NilaiSumatif::guru_mapel_kelas_id.eq(gmk_id) & NilaiSumatif::siswa_id.eq(siswa_id),
+            NilaiKomponen::guru_mapel_kelas_id.eq(gmk_id)
+                & NilaiKomponen::siswa_id.eq(siswa_id),
         )
-        .get()
-        .await?)
-}
-
-async fn nilai_sas_siswa(gmk_id: u64, siswa_id: u64) -> laravel::Result<Option<f64>> {
-    let row = NilaiSas::query()
-        .filter(NilaiSas::guru_mapel_kelas_id.eq(gmk_id) & NilaiSas::siswa_id.eq(siswa_id))
         .first()
-        .await?;
-    Ok(row.map(|r| r.nilai))
+        .await?)
 }
 
 fn bulat2(x: f64) -> f64 {
     (x * 100.0).round() / 100.0
 }
 
-fn hitung_rapor(
-    gmk: &GuruMapelKelas,
-    sumatif: &[NilaiSumatif],
-    sas: Option<f64>,
-) -> (Option<f64>, Option<f64>) {
-    let rerata = if sumatif.is_empty() {
-        None
-    } else {
-        Some(bulat2(
-            sumatif.iter().map(|n| n.nilai).sum::<f64>() / sumatif.len() as f64,
-        ))
+struct HasilHitung {
+    pengetahuan: Option<f64>,
+    keterampilan: Option<f64>,
+    nilai_akhir: Option<f64>,
+}
+
+/// Pengetahuan = rata-rata berbobot Tugas/UH/UTS/UAS dari komponen yang terisi
+/// (bobot komponen yang kosong tidak ikut dihitung; bobot 0 = komponen tidak dipakai).
+/// Nilai akhir rapor = rata-rata Pengetahuan dan Keterampilan, hanya bila keduanya ada.
+fn hitung_komponen(gmk: &GuruMapelKelas, komp: Option<&NilaiKomponen>) -> HasilHitung {
+    let Some(k) = komp else {
+        return HasilHitung {
+            pengetahuan: None,
+            keterampilan: None,
+            nilai_akhir: None,
+        };
     };
-    let rapor = if gmk.bobot_sas == 0 {
-        rerata
-    } else if gmk.bobot_sumatif == 0 {
-        sas
-    } else {
-        match (rerata, sas) {
-            (Some(r), Some(s)) => Some(bulat2(
-                (r * gmk.bobot_sumatif as f64 + s * gmk.bobot_sas as f64)
-                    / (gmk.bobot_sumatif + gmk.bobot_sas) as f64,
-            )),
-            _ => None,
+    let mut bobot = [gmk.bobot_tugas, gmk.bobot_uh, gmk.bobot_uts, gmk.bobot_uas];
+    if bobot.iter().all(|b| *b == 0) {
+        bobot = [1, 1, 1, 1];
+    }
+    let nilai = [k.tugas, k.uh, k.uts, k.uas];
+    let mut total_bobot = 0.0f64;
+    let mut total_nilai = 0.0f64;
+    for (b, n) in bobot.iter().zip(nilai.iter()) {
+        if let Some(v) = n {
+            if *b > 0 {
+                total_bobot += *b as f64;
+                total_nilai += *b as f64 * v;
+            }
         }
+    }
+    let pengetahuan = if total_bobot > 0.0 {
+        Some(bulat2(total_nilai / total_bobot))
+    } else {
+        None
     };
-    (rerata, rapor)
+    let nilai_akhir = match (pengetahuan, k.keterampilan) {
+        (Some(p), Some(ket)) => Some(bulat2((p + ket) / 2.0)),
+        _ => None,
+    };
+    HasilHitung {
+        pengetahuan,
+        keterampilan: k.keterampilan,
+        nilai_akhir,
+    }
 }
 
 fn ambang(gmk: &GuruMapelKelas) -> (f64, f64, f64) {
@@ -170,36 +174,29 @@ fn sanitasi_html(html: &str) -> String {
     bersih
 }
 
-fn capaian_otomatis(tps: &[TpLingkupMateri], sumatif: &[NilaiSumatif]) -> (String, String) {
-    if tps.is_empty() || sumatif.is_empty() {
-        return (String::new(), String::new());
+fn frasa_aspek(gmk: &GuruMapelKelas, nilai: f64, aspek: &str) -> String {
+    let (sb, b, c) = ambang(gmk);
+    if nilai >= sb {
+        format!("Menunjukkan penguasaan yang sangat baik pada aspek {aspek}.")
+    } else if nilai >= b {
+        format!("Menunjukkan penguasaan yang baik pada aspek {aspek}.")
+    } else if nilai >= c {
+        format!("Menunjukkan penguasaan yang cukup pada aspek {aspek}.")
+    } else {
+        format!("Perlu bimbingan lebih lanjut pada aspek {aspek}.")
     }
-    let mut terbaik: Option<(&TpLingkupMateri, f64)> = None;
-    let mut terendah: Option<(&TpLingkupMateri, f64)> = None;
-    for tp in tps {
-        if let Some(n) = sumatif.iter().find(|n| n.tp_id == tp.id) {
-            if terbaik.is_none() || n.nilai > terbaik.unwrap().1 {
-                terbaik = Some((tp, n.nilai));
-            }
-            if terendah.is_none() || n.nilai < terendah.unwrap().1 {
-                terendah = Some((tp, n.nilai));
-            }
-        }
+}
+
+fn capaian_otomatis(gmk: &GuruMapelKelas, hasil: &HasilHitung) -> (String, String) {
+    let mut kalimat = Vec::new();
+    if let Some(p) = hasil.pengetahuan {
+        kalimat.push(frasa_aspek(gmk, p, "pengetahuan"));
     }
-    let Some((tp_baik, _)) = terbaik else {
+    if let Some(k) = hasil.keterampilan {
+        kalimat.push(frasa_aspek(gmk, k, "keterampilan"));
+    }
+    if kalimat.is_empty() {
         return (String::new(), String::new());
-    };
-    let mut kalimat = vec![format!(
-        "Menunjukkan penguasaan yang sangat baik pada materi {}.",
-        tp_baik.judul
-    )];
-    if let Some((tp_rendah, nilai_rendah)) = terendah {
-        if tp_rendah.id != tp_baik.id && nilai_rendah < tp_rendah.batas_ketercapaian {
-            kalimat.push(format!(
-                "Perlu bimbingan lebih lanjut pada materi {}.",
-                tp_rendah.judul
-            ));
-        }
     }
     let plain = kalimat.join(" ");
     (format!("<p>{plain}</p>"), plain)
@@ -208,19 +205,16 @@ fn capaian_otomatis(tps: &[TpLingkupMateri], sumatif: &[NilaiSumatif]) -> (Strin
 async fn alasan_belum_lengkap(
     gmk: &GuruMapelKelas,
     siswa_id: u64,
-    tps: &[TpLingkupMateri],
 ) -> laravel::Result<Option<String>> {
-    if tps.is_empty() {
-        return Ok(Some("Belum ada TP/Lingkup Materi".to_string()));
+    let komp = komponen_siswa(gmk.id, siswa_id).await?;
+    let hasil = hitung_komponen(gmk, komp.as_ref());
+    if hasil.pengetahuan.is_none() {
+        return Ok(Some(
+            "Nilai Pengetahuan (Tugas/UH/UTS/UAS) belum terisi".to_string(),
+        ));
     }
-    let sumatif = nilai_sumatif_siswa(gmk.id, siswa_id).await?;
-    for tp in tps {
-        if !sumatif.iter().any(|n| n.tp_id == tp.id) {
-            return Ok(Some(format!("TP Ke-{} kosong", tp.urutan)));
-        }
-    }
-    if nilai_sas_siswa(gmk.id, siswa_id).await?.is_none() {
-        return Ok(Some("SAS kosong".to_string()));
+    if hasil.keterampilan.is_none() {
+        return Ok(Some("Nilai Keterampilan kosong".to_string()));
     }
     Ok(None)
 }
@@ -229,9 +223,8 @@ async fn status_gmk(gmk: &GuruMapelKelas) -> laravel::Result<String> {
     if gmk.dikirim_pada.is_some() {
         return Ok("terkirim".to_string());
     }
-    let tps = daftar_tp(gmk.id).await?;
     for siswa in siswa_aktif(gmk.kelas_id).await? {
-        if alasan_belum_lengkap(gmk, siswa.id, &tps).await?.is_some() {
+        if alasan_belum_lengkap(gmk, siswa.id).await?.is_some() {
             return Ok("belum_upload".to_string());
         }
     }
@@ -239,11 +232,9 @@ async fn status_gmk(gmk: &GuruMapelKelas) -> laravel::Result<String> {
 }
 
 async fn simpan_rapor(gmk: &GuruMapelKelas, siswa_id: u64) -> laravel::Result<NilaiRapor> {
-    let sumatif = nilai_sumatif_siswa(gmk.id, siswa_id).await?;
-    let sas = nilai_sas_siswa(gmk.id, siswa_id).await?;
-    let (rerata, rapor) = hitung_rapor(gmk, &sumatif, sas);
-    let tps = daftar_tp(gmk.id).await?;
-    let (auto_html, auto_plain) = capaian_otomatis(&tps, &sumatif);
+    let komp = komponen_siswa(gmk.id, siswa_id).await?;
+    let hasil = hitung_komponen(gmk, komp.as_ref());
+    let (auto_html, auto_plain) = capaian_otomatis(gmk, &hasil);
 
     let ada = NilaiRapor::query()
         .filter(NilaiRapor::guru_mapel_kelas_id.eq(gmk.id) & NilaiRapor::siswa_id.eq(siswa_id))
@@ -258,9 +249,11 @@ async fn simpan_rapor(gmk: &GuruMapelKelas, siswa_id: u64) -> laravel::Result<Ni
                 (Some(auto_html), Some(auto_plain))
             };
             update!(row {
-                rerata_sumatif: rerata,
-                nilai_sas_snapshot: sas,
-                nilai_rapor: rapor,
+                pengetahuan: hasil.pengetahuan,
+                keterampilan: hasil.keterampilan,
+                rerata_sumatif: hasil.pengetahuan,
+                nilai_sas_snapshot: hasil.keterampilan,
+                nilai_rapor: hasil.nilai_akhir,
                 capaian_html: html,
                 capaian_plain: plain,
             })
@@ -270,9 +263,11 @@ async fn simpan_rapor(gmk: &GuruMapelKelas, siswa_id: u64) -> laravel::Result<Ni
         None => Ok(create!(NilaiRapor {
             guru_mapel_kelas_id: gmk.id,
             siswa_id,
-            rerata_sumatif: rerata,
-            nilai_sas_snapshot: sas,
-            nilai_rapor: rapor,
+            pengetahuan: hasil.pengetahuan,
+            keterampilan: hasil.keterampilan,
+            rerata_sumatif: hasil.pengetahuan,
+            nilai_sas_snapshot: hasil.keterampilan,
+            nilai_rapor: hasil.nilai_akhir,
             capaian_html: Some(auto_html),
             capaian_plain: Some(auto_plain),
             capaian_manual: false,
@@ -290,6 +285,10 @@ fn gmk_json(gmk: &GuruMapelKelas) -> Value {
         "semester": gmk.semester,
         "bobot_sumatif": gmk.bobot_sumatif,
         "bobot_sas": gmk.bobot_sas,
+        "bobot_tugas": gmk.bobot_tugas,
+        "bobot_uh": gmk.bobot_uh,
+        "bobot_uts": gmk.bobot_uts,
+        "bobot_uas": gmk.bobot_uas,
         "dikirim_pada": gmk.dikirim_pada,
         "status_validasi": gmk.status_validasi,
         "catatan_validasi": gmk.catatan_validasi,
@@ -431,25 +430,30 @@ pub async fn kelas_anda(Authenticated(user): Authenticated<User>, request: Reque
 
 #[laravel::input]
 pub struct BobotBody {
-    pub bobot_sumatif: Option<i64>,
-    pub bobot_sas: Option<i64>,
+    pub bobot_tugas: Option<i64>,
+    pub bobot_uh: Option<i64>,
+    pub bobot_uts: Option<i64>,
+    pub bobot_uas: Option<i64>,
 }
 
 fn bobot_json(gmk: &GuruMapelKelas) -> Value {
-    let total = gmk.bobot_sumatif + gmk.bobot_sas;
-    let (ps, pa) = if total > 0 {
-        (
-            bulat2(gmk.bobot_sumatif as f64 / total as f64 * 100.0),
-            bulat2(gmk.bobot_sas as f64 / total as f64 * 100.0),
-        )
-    } else {
-        (0.0, 0.0)
+    let total = gmk.bobot_tugas + gmk.bobot_uh + gmk.bobot_uts + gmk.bobot_uas;
+    let persen = |b: i64| {
+        if total > 0 {
+            bulat2(b as f64 / total as f64 * 100.0)
+        } else {
+            0.0
+        }
     };
     json!({
-        "bobot_sumatif": gmk.bobot_sumatif,
-        "bobot_sas": gmk.bobot_sas,
-        "persentase_sumatif": ps,
-        "persentase_sas": pa,
+        "bobot_tugas": gmk.bobot_tugas,
+        "bobot_uh": gmk.bobot_uh,
+        "bobot_uts": gmk.bobot_uts,
+        "bobot_uas": gmk.bobot_uas,
+        "persentase_tugas": persen(gmk.bobot_tugas),
+        "persentase_uh": persen(gmk.bobot_uh),
+        "persentase_uts": persen(gmk.bobot_uts),
+        "persentase_uas": persen(gmk.bobot_uas),
     })
 }
 
@@ -475,14 +479,16 @@ pub async fn bobot_put(
         return Ok(tolak);
     }
     let body: BobotBody = request.json()?;
-    let bs = body.bobot_sumatif.unwrap_or(gmk.bobot_sumatif);
-    let ba = body.bobot_sas.unwrap_or(gmk.bobot_sas);
-    if bs < 0 || ba < 0 || bs + ba == 0 {
+    let bt = body.bobot_tugas.unwrap_or(gmk.bobot_tugas);
+    let bu = body.bobot_uh.unwrap_or(gmk.bobot_uh);
+    let buts = body.bobot_uts.unwrap_or(gmk.bobot_uts);
+    let buas = body.bobot_uas.unwrap_or(gmk.bobot_uas);
+    if bt < 0 || bu < 0 || buts < 0 || buas < 0 || bt + bu + buts + buas == 0 {
         return Ok(tidak_valid(json!({
             "bobot": ["Bobot tidak boleh negatif dan total bobot harus lebih dari 0."]
         })));
     }
-    update!(gmk { bobot_sumatif: bs, bobot_sas: ba }).await?;
+    update!(gmk { bobot_tugas: bt, bobot_uh: bu, bobot_uts: buts, bobot_uas: buas }).await?;
     let segar = GuruMapelKelas::find_or_fail(id).await?;
     Ok(ok(bobot_json(&segar)))
 }
@@ -543,187 +549,31 @@ pub async fn predikat_put(
     Ok(ok(predikat_json(&segar)))
 }
 
-// ---------- TP / Lingkup Materi ----------
+// ---------- Nilai komponen (Tugas, UH, UTS, UAS, Keterampilan, Sikap) ----------
 
 #[laravel::input]
-pub struct TpBody {
-    pub judul: Option<String>,
-    pub ringkasan_html: Option<String>,
-    pub batas_ketercapaian: Option<f64>,
-}
-
-fn tp_json(tp: &TpLingkupMateri) -> Value {
-    json!({
-        "id": tp.id,
-        "urutan": tp.urutan,
-        "judul": tp.judul,
-        "ringkasan_html": tp.ringkasan_html,
-        "ringkasan_plain": tp.ringkasan_plain,
-        "batas_ketercapaian": tp.batas_ketercapaian,
-    })
-}
-
-pub async fn tp_index(Authenticated(user): Authenticated<User>, Params(id): Params<u64>) -> Hasil {
-    let Some(gmk) = milik_guru(&user, id).await? else {
-        return Ok(pesan(StatusCode::NOT_FOUND, "Pengampu tidak ditemukan."));
-    };
-    let rows = daftar_tp(gmk.id).await?;
-    Ok(ok(json!(rows.iter().map(tp_json).collect::<Vec<_>>())))
-}
-
-pub async fn tp_store(
-    Authenticated(user): Authenticated<User>,
-    Params(id): Params<u64>,
-    request: Request,
-) -> Hasil {
-    let Some(gmk) = milik_guru(&user, id).await? else {
-        return Ok(pesan(StatusCode::NOT_FOUND, "Pengampu tidak ditemukan."));
-    };
-    if let Some(tolak) = tolak_terkirim(&gmk) {
-        return Ok(tolak);
-    }
-    if let Some(tolak) = crate::http::handlers::tolak_bila_periode_ditutup().await? {
-        return Ok(tolak);
-    }
-    let body: TpBody = request.json()?;
-    let Some(judul) = body.judul.clone().filter(|s| !s.trim().is_empty()) else {
-        return Ok(tidak_valid(json!({ "judul": ["Judul TP wajib diisi."] })));
-    };
-    let urutan = daftar_tp(gmk.id)
-        .await?
-        .iter()
-        .map(|t| t.urutan)
-        .max()
-        .unwrap_or(0)
-        + 1;
-    let html = body.ringkasan_html.clone().map(|h| sanitasi_html(&h));
-    let plain = html.as_deref().map(teks_polosan);
-    let tp = create!(TpLingkupMateri {
-        guru_mapel_kelas_id: gmk.id,
-        urutan,
-        judul,
-        ringkasan_html: html,
-        ringkasan_plain: plain,
-        batas_ketercapaian: body.batas_ketercapaian.unwrap_or(75.0),
-    })
-    .await?;
-    Ok((StatusCode::CREATED, Json(json!({ "data": tp_json(&tp) }))))
-}
-
-pub async fn tp_update(
-    Authenticated(user): Authenticated<User>,
-    Params((id, tp_id)): Params<(u64, u64)>,
-    request: Request,
-) -> Hasil {
-    let Some(gmk) = milik_guru(&user, id).await? else {
-        return Ok(pesan(StatusCode::NOT_FOUND, "Pengampu tidak ditemukan."));
-    };
-    if let Some(tolak) = tolak_terkirim(&gmk) {
-        return Ok(tolak);
-    }
-    if let Some(tolak) = crate::http::handlers::tolak_bila_periode_ditutup().await? {
-        return Ok(tolak);
-    }
-    let Some(mut tp) = TpLingkupMateri::find(tp_id).await? else {
-        return Ok(pesan(StatusCode::NOT_FOUND, "TP tidak ditemukan."));
-    };
-    if tp.guru_mapel_kelas_id != gmk.id {
-        return Ok(pesan(StatusCode::NOT_FOUND, "TP tidak ditemukan."));
-    }
-    let body: TpBody = request.json()?;
-    let html = match &body.ringkasan_html {
-        Some(h) => Some(sanitasi_html(h)),
-        None => tp.ringkasan_html.clone(),
-    };
-    let plain = html.as_deref().map(teks_polosan);
-    update!(tp {
-        judul: body.judul.clone().unwrap_or_else(|| tp.judul.clone()),
-        ringkasan_html: html,
-        ringkasan_plain: plain,
-        batas_ketercapaian: body.batas_ketercapaian.unwrap_or(tp.batas_ketercapaian),
-    })
-    .await?;
-    let segar = TpLingkupMateri::find_or_fail(tp_id).await?;
-    Ok(ok(tp_json(&segar)))
-}
-
-pub async fn tp_destroy(
-    Authenticated(user): Authenticated<User>,
-    Params((id, tp_id)): Params<(u64, u64)>,
-) -> Hasil {
-    let Some(gmk) = milik_guru(&user, id).await? else {
-        return Ok(pesan(StatusCode::NOT_FOUND, "Pengampu tidak ditemukan."));
-    };
-    if let Some(tolak) = tolak_terkirim(&gmk) {
-        return Ok(tolak);
-    }
-    if let Some(tolak) = crate::http::handlers::tolak_bila_periode_ditutup().await? {
-        return Ok(tolak);
-    }
-    let Some(tp) = TpLingkupMateri::find(tp_id).await? else {
-        return Ok(pesan(StatusCode::NOT_FOUND, "TP tidak ditemukan."));
-    };
-    if tp.guru_mapel_kelas_id != gmk.id {
-        return Ok(pesan(StatusCode::NOT_FOUND, "TP tidak ditemukan."));
-    }
-    tp.delete().await?;
-    Ok(pesan(StatusCode::OK, "TP dihapus."))
-}
-
-// ---------- Nilai sumatif & SAS ----------
-
-#[laravel::input]
-pub struct EntriSumatif {
+pub struct KomponenBaris {
     pub siswa_id: Option<u64>,
-    pub tp_id: Option<u64>,
-    pub nilai: Option<f64>,
+    pub tugas: Option<f64>,
+    pub uh: Option<f64>,
+    pub uts: Option<f64>,
+    pub uas: Option<f64>,
+    pub keterampilan: Option<f64>,
+    pub sikap_predikat: Option<String>,
 }
 
 #[laravel::input]
-pub struct SumatifBody {
-    pub entri: Vec<EntriSumatif>,
+pub struct KomponenBody {
+    pub baris: Vec<KomponenBaris>,
 }
 
-#[laravel::input]
-pub struct EntriSas {
-    pub siswa_id: Option<u64>,
-    pub nilai: Option<f64>,
+const SIKAP_SAH: [&str; 4] = ["Sangat Baik", "Baik", "Cukup", "Kurang"];
+
+fn nilai_sah(v: Option<f64>) -> bool {
+    v.map(|x| (0.0..=100.0).contains(&x)).unwrap_or(true)
 }
 
-#[laravel::input]
-pub struct SasBody {
-    pub entri: Vec<EntriSas>,
-}
-
-pub async fn nilai_sumatif_get(
-    Authenticated(user): Authenticated<User>,
-    Params(id): Params<u64>,
-) -> Hasil {
-    let Some(gmk) = milik_guru(&user, id).await? else {
-        return Ok(pesan(StatusCode::NOT_FOUND, "Pengampu tidak ditemukan."));
-    };
-    let tps = daftar_tp(gmk.id).await?;
-    let mut daftar_siswa = Vec::new();
-    for siswa in siswa_aktif(gmk.kelas_id).await? {
-        let rows = nilai_sumatif_siswa(gmk.id, siswa.id).await?;
-        let mut peta = serde_json::Map::new();
-        for n in rows {
-            peta.insert(n.tp_id.to_string(), json!(n.nilai));
-        }
-        daftar_siswa.push(json!({
-            "siswa_id": siswa.id,
-            "nama": siswa.nama,
-            "nis": siswa.nis,
-            "nilai": peta,
-        }));
-    }
-    Ok(ok(json!({
-        "tp": tps.iter().map(tp_json).collect::<Vec<_>>(),
-        "siswa": daftar_siswa,
-    })))
-}
-
-pub async fn nilai_sumatif_put(
+pub async fn komponen_put(
     Authenticated(user): Authenticated<User>,
     Params(id): Params<u64>,
     request: Request,
@@ -737,131 +587,215 @@ pub async fn nilai_sumatif_put(
     if let Some(tolak) = crate::http::handlers::tolak_bila_periode_ditutup().await? {
         return Ok(tolak);
     }
-    let body: SumatifBody = request.json()?;
-    let tps = daftar_tp(gmk.id).await?;
-    let siswa_sah: Vec<u64> = siswa_aktif(gmk.kelas_id)
-        .await?
-        .into_iter()
-        .map(|s| s.id)
-        .collect();
-    for e in &body.entri {
-        let (Some(siswa_id), Some(tp_id)) = (e.siswa_id, e.tp_id) else {
-            return Ok(tidak_valid(json!({ "entri": ["siswa_id dan tp_id wajib diisi."] })));
+    let body: KomponenBody = request.json()?;
+    let siswa_ids: Vec<u64> = siswa_aktif(gmk.kelas_id).await?.iter().map(|s| s.id).collect();
+    for b in &body.baris {
+        let Some(siswa_id) = b.siswa_id else {
+            return Ok(tidak_valid(json!({
+                "baris": ["Setiap baris wajib memiliki siswa_id."]
+            })));
         };
-        if !siswa_sah.contains(&siswa_id) || !tps.iter().any(|t| t.id == tp_id) {
-            return Ok(tidak_valid(json!({ "entri": ["Siswa atau TP tidak termasuk pengampu ini."] })));
+        if !siswa_ids.contains(&siswa_id) {
+            return Ok(tidak_valid(json!({
+                "baris": ["Ada siswa yang tidak terdaftar di kelas ini."]
+            })));
         }
-        if let Some(n) = e.nilai {
-            if !(0.0..=100.0).contains(&n) {
-                return Ok(tidak_valid(json!({ "nilai": ["Nilai harus antara 0 dan 100."] })));
+        if !nilai_sah(b.tugas)
+            || !nilai_sah(b.uh)
+            || !nilai_sah(b.uts)
+            || !nilai_sah(b.uas)
+            || !nilai_sah(b.keterampilan)
+        {
+            return Ok(tidak_valid(json!({
+                "baris": ["Nilai komponen harus berada pada rentang 0-100."]
+            })));
+        }
+        if let Some(s) = &b.sikap_predikat {
+            if !SIKAP_SAH.contains(&s.as_str()) {
+                return Ok(tidak_valid(json!({
+                    "baris": ["Predikat sikap tidak dikenal."]
+                })));
             }
         }
-        let ada = NilaiSumatif::query()
+        let ada = NilaiKomponen::query()
             .filter(
-                NilaiSumatif::guru_mapel_kelas_id.eq(gmk.id)
-                    & NilaiSumatif::siswa_id.eq(siswa_id)
-                    & NilaiSumatif::tp_id.eq(tp_id),
+                NilaiKomponen::guru_mapel_kelas_id.eq(gmk.id)
+                    & NilaiKomponen::siswa_id.eq(siswa_id),
             )
             .first()
             .await?;
-        match (ada, e.nilai) {
-            (Some(row), Some(n)) => {
-                let mut row = row;
-                update!(row { nilai: n }).await?;
-            }
-            (Some(row), None) => {
-                row.delete().await?;
-            }
-            (None, Some(n)) => {
-                create!(NilaiSumatif {
-                    guru_mapel_kelas_id: gmk.id,
-                    siswa_id,
-                    tp_id,
-                    nilai: n,
+        match ada {
+            Some(mut row) => {
+                update!(row {
+                    tugas: b.tugas,
+                    uh: b.uh,
+                    uts: b.uts,
+                    uas: b.uas,
+                    keterampilan: b.keterampilan,
+                    sikap_predikat: b.sikap_predikat.clone(),
                 })
                 .await?;
             }
-            (None, None) => {}
+            None => {
+                create!(NilaiKomponen {
+                    guru_mapel_kelas_id: gmk.id,
+                    siswa_id,
+                    tugas: b.tugas,
+                    uh: b.uh,
+                    uts: b.uts,
+                    uas: b.uas,
+                    keterampilan: b.keterampilan,
+                    sikap_predikat: b.sikap_predikat.clone(),
+                    sikap_deskripsi: None,
+                })
+                .await?;
+            }
         }
     }
-    Ok(pesan(StatusCode::OK, "Nilai sumatif disimpan."))
+    Ok(pesan(StatusCode::OK, "Nilai komponen disimpan."))
 }
 
-pub async fn nilai_sas_get(
+// ---------- Absensi harian oleh guru ----------
+
+#[laravel::input]
+pub struct AbsensiBaris {
+    pub siswa_id: Option<u64>,
+    pub status: Option<String>,
+}
+
+#[laravel::input]
+pub struct AbsensiBody {
+    pub baris: Vec<AbsensiBaris>,
+}
+
+const ABSENSI_SAH: [&str; 4] = ["hadir", "izin", "sakit", "alpa"];
+
+pub async fn absensi_get(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<u64>,
+    Params((id, tanggal)): Params<(u64, String)>,
 ) -> Hasil {
     let Some(gmk) = milik_guru(&user, id).await? else {
         return Ok(pesan(StatusCode::NOT_FOUND, "Pengampu tidak ditemukan."));
     };
-    let mut daftar_siswa = Vec::new();
+    let Ok(tgl) = tanggal.parse::<laravel::time::civil::Date>() else {
+        return Ok(tidak_valid(json!({
+            "tanggal": ["Format tanggal harus YYYY-MM-DD."]
+        })));
+    };
+    let mut daftar = Vec::new();
     for siswa in siswa_aktif(gmk.kelas_id).await? {
-        daftar_siswa.push(json!({
+        let row = Absensi::query()
+            .filter(
+                Absensi::guru_mapel_kelas_id.eq(gmk.id)
+                    & Absensi::siswa_id.eq(siswa.id)
+                    & Absensi::tanggal.eq(tgl),
+            )
+            .first()
+            .await?;
+        daftar.push(json!({
             "siswa_id": siswa.id,
             "nama": siswa.nama,
             "nis": siswa.nis,
-            "nilai": nilai_sas_siswa(gmk.id, siswa.id).await?,
+            "status": row.map(|r| r.status),
         }));
     }
-    Ok(ok(json!({ "siswa": daftar_siswa })))
+    Ok(ok(json!({ "tanggal": tanggal, "siswa": daftar })))
 }
 
-pub async fn nilai_sas_put(
+pub async fn absensi_put(
     Authenticated(user): Authenticated<User>,
-    Params(id): Params<u64>,
+    Params((id, tanggal)): Params<(u64, String)>,
     request: Request,
 ) -> Hasil {
     let Some(gmk) = milik_guru(&user, id).await? else {
         return Ok(pesan(StatusCode::NOT_FOUND, "Pengampu tidak ditemukan."));
     };
-    if let Some(tolak) = tolak_terkirim(&gmk) {
-        return Ok(tolak);
-    }
     if let Some(tolak) = crate::http::handlers::tolak_bila_periode_ditutup().await? {
         return Ok(tolak);
     }
-    let body: SasBody = request.json()?;
-    let siswa_sah: Vec<u64> = siswa_aktif(gmk.kelas_id)
-        .await?
-        .into_iter()
-        .map(|s| s.id)
-        .collect();
-    for e in &body.entri {
-        let Some(siswa_id) = e.siswa_id else {
-            return Ok(tidak_valid(json!({ "entri": ["siswa_id wajib diisi."] })));
+    let Ok(tgl) = tanggal.parse::<laravel::time::civil::Date>() else {
+        return Ok(tidak_valid(json!({
+            "tanggal": ["Format tanggal harus YYYY-MM-DD."]
+        })));
+    };
+    let body: AbsensiBody = request.json()?;
+    let siswa_ids: Vec<u64> = siswa_aktif(gmk.kelas_id).await?.iter().map(|s| s.id).collect();
+    for b in &body.baris {
+        let (Some(siswa_id), Some(status)) = (b.siswa_id, &b.status) else {
+            return Ok(tidak_valid(json!({
+                "baris": ["Setiap baris wajib memiliki siswa_id dan status."]
+            })));
         };
-        if !siswa_sah.contains(&siswa_id) {
-            return Ok(tidak_valid(json!({ "entri": ["Siswa tidak termasuk kelas ini."] })));
+        if !siswa_ids.contains(&siswa_id) || !ABSENSI_SAH.contains(&status.as_str()) {
+            return Ok(tidak_valid(json!({
+                "baris": ["Siswa atau status absensi tidak sah."]
+            })));
         }
-        if let Some(n) = e.nilai {
-            if !(0.0..=100.0).contains(&n) {
-                return Ok(tidak_valid(json!({ "nilai": ["Nilai harus antara 0 dan 100."] })));
-            }
-        }
-        let ada = NilaiSas::query()
-            .filter(NilaiSas::guru_mapel_kelas_id.eq(gmk.id) & NilaiSas::siswa_id.eq(siswa_id))
+        let ada = Absensi::query()
+            .filter(
+                Absensi::guru_mapel_kelas_id.eq(gmk.id)
+                    & Absensi::siswa_id.eq(siswa_id)
+                    & Absensi::tanggal.eq(tgl),
+            )
             .first()
             .await?;
-        match (ada, e.nilai) {
-            (Some(row), Some(n)) => {
-                let mut row = row;
-                update!(row { nilai: n }).await?;
+        match ada {
+            Some(mut row) => {
+                update!(row { status: status.clone() }).await?;
             }
-            (Some(row), None) => {
-                row.delete().await?;
-            }
-            (None, Some(n)) => {
-                create!(NilaiSas {
+            None => {
+                create!(Absensi {
                     guru_mapel_kelas_id: gmk.id,
                     siswa_id,
-                    nilai: n,
+                    tanggal: tgl,
+                    status: status.clone(),
                 })
                 .await?;
             }
-            (None, None) => {}
         }
     }
-    Ok(pesan(StatusCode::OK, "Nilai SAS disimpan."))
+    Ok(pesan(StatusCode::OK, "Absensi disimpan."))
+}
+
+pub async fn absensi_rekap(
+    Authenticated(user): Authenticated<User>,
+    Params((id, bulan)): Params<(u64, String)>,
+) -> Hasil {
+    let Some(gmk) = milik_guru(&user, id).await? else {
+        return Ok(pesan(StatusCode::NOT_FOUND, "Pengampu tidak ditemukan."));
+    };
+    let semua = Absensi::query()
+        .filter(Absensi::guru_mapel_kelas_id.eq(gmk.id))
+        .get()
+        .await?;
+    let mut daftar = Vec::new();
+    for siswa in siswa_aktif(gmk.kelas_id).await? {
+        let mut hadir = 0u32;
+        let mut izin = 0u32;
+        let mut sakit = 0u32;
+        let mut alpa = 0u32;
+        for a in semua
+            .iter()
+            .filter(|a| a.siswa_id == siswa.id && a.tanggal.to_string().starts_with(&bulan))
+        {
+            match a.status.as_str() {
+                "hadir" => hadir += 1,
+                "izin" => izin += 1,
+                "sakit" => sakit += 1,
+                "alpa" => alpa += 1,
+                _ => {}
+            }
+        }
+        daftar.push(json!({
+            "siswa_id": siswa.id,
+            "nama": siswa.nama,
+            "hadir": hadir,
+            "izin": izin,
+            "sakit": sakit,
+            "alpa": alpa,
+        }));
+    }
+    Ok(ok(json!({ "bulan": bulan, "siswa": daftar })))
 }
 
 // ---------- Penilaian, capaian, kirim ----------
@@ -873,12 +807,10 @@ pub async fn penilaian_get(
     let Some(gmk) = milik_guru(&user, id).await? else {
         return Ok(pesan(StatusCode::NOT_FOUND, "Pengampu tidak ditemukan."));
     };
-    let tps = daftar_tp(gmk.id).await?;
     let mut daftar = Vec::new();
     for siswa in siswa_aktif(gmk.kelas_id).await? {
-        let sumatif = nilai_sumatif_siswa(gmk.id, siswa.id).await?;
-        let sas = nilai_sas_siswa(gmk.id, siswa.id).await?;
-        let (rerata, rapor) = hitung_rapor(&gmk, &sumatif, sas);
+        let komp = komponen_siswa(gmk.id, siswa.id).await?;
+        let hasil = hitung_komponen(&gmk, komp.as_ref());
         let tersimpan = NilaiRapor::query()
             .filter(NilaiRapor::guru_mapel_kelas_id.eq(gmk.id) & NilaiRapor::siswa_id.eq(siswa.id))
             .first()
@@ -890,19 +822,24 @@ pub async fn penilaian_get(
                 true,
             ),
             _ => {
-                let (h, p) = capaian_otomatis(&tps, &sumatif);
+                let (h, p) = capaian_otomatis(&gmk, &hasil);
                 (Some(h), Some(p), false)
             }
         };
-        let alasan = alasan_belum_lengkap(&gmk, siswa.id, &tps).await?;
+        let alasan = alasan_belum_lengkap(&gmk, siswa.id).await?;
         daftar.push(json!({
             "siswa_id": siswa.id,
             "nama": siswa.nama,
             "nis": siswa.nis,
-            "rerata_sumatif": rerata,
-            "nilai_sas": sas,
-            "nilai_rapor": rapor,
-            "predikat": label_predikat(&gmk, rapor),
+            "tugas": komp.as_ref().and_then(|k| k.tugas),
+            "uh": komp.as_ref().and_then(|k| k.uh),
+            "uts": komp.as_ref().and_then(|k| k.uts),
+            "uas": komp.as_ref().and_then(|k| k.uas),
+            "keterampilan": hasil.keterampilan,
+            "sikap_predikat": komp.as_ref().and_then(|k| k.sikap_predikat.clone()),
+            "pengetahuan": hasil.pengetahuan,
+            "nilai_rapor": hasil.nilai_akhir,
+            "predikat": label_predikat(&gmk, hasil.nilai_akhir),
             "capaian_html": c_html,
             "capaian_plain": c_plain,
             "capaian_manual": c_manual,
@@ -983,9 +920,9 @@ pub async fn capaian_regenerasi(
         return Ok(tidak_valid(json!({ "siswa_id": ["siswa_id wajib diisi."] })));
     };
     let mut row = simpan_rapor(&gmk, siswa_id).await?;
-    let sumatif = nilai_sumatif_siswa(gmk.id, siswa_id).await?;
-    let tps = daftar_tp(gmk.id).await?;
-    let (html, plain) = capaian_otomatis(&tps, &sumatif);
+    let komp = komponen_siswa(gmk.id, siswa_id).await?;
+    let hasil = hitung_komponen(&gmk, komp.as_ref());
+    let (html, plain) = capaian_otomatis(&gmk, &hasil);
     update!(row {
         capaian_html: Some(html),
         capaian_plain: Some(plain),
@@ -1005,11 +942,10 @@ pub async fn kirim(Authenticated(user): Authenticated<User>, Params(id): Params<
     if let Some(tolak) = crate::http::handlers::tolak_bila_periode_ditutup().await? {
         return Ok(tolak);
     }
-    let tps = daftar_tp(gmk.id).await?;
     let siswa_list = siswa_aktif(gmk.kelas_id).await?;
     let mut belum: Vec<Value> = Vec::new();
     for siswa in &siswa_list {
-        if let Some(alasan) = alasan_belum_lengkap(&gmk, siswa.id, &tps).await? {
+        if let Some(alasan) = alasan_belum_lengkap(&gmk, siswa.id).await? {
             belum.push(json!({
                 "siswa_id": siswa.id,
                 "nama": siswa.nama,
