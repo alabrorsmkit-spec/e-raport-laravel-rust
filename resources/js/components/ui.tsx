@@ -181,6 +181,13 @@ export const Ikon = {
     ),
     Centang: buatIkon(<path d="M20 6 9 17l-5-5" />),
     PanahBawah: buatIkon(<path d="m6 9 6 6 6-6" />),
+    Menu: buatIkon(
+        <>
+            <path d="M4 6h16" />
+            <path d="M4 12h16" />
+            <path d="M4 18h16" />
+        </>,
+    ),
 };
 
 /** Tombol aksi kecil berwarna di dalam tabel — target klik besar, ada ikon. */

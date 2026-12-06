@@ -386,8 +386,65 @@ pub async fn catatan_get(
     Ok(ok(json!({
         "siswa_id": siswa_id,
         "catatan_html": row.as_ref().and_then(|r| r.catatan_html.clone()),
-        "catatan_plain": row.and_then(|r| r.catatan_plain),
+        "catatan_plain": row.as_ref().and_then(|r| r.catatan_plain.clone()),
+        "karakter_html": row.as_ref().and_then(|r| r.karakter_html.clone()),
+        "karakter_plain": row.and_then(|r| r.karakter_plain),
     })))
+}
+
+#[laravel::input]
+pub struct KarakterBody {
+    pub karakter_html: Option<String>,
+}
+
+pub async fn karakter_put(
+    Authenticated(user): Authenticated<User>,
+    Params((id, siswa_id)): Params<(u64, u64)>,
+    request: Request,
+) -> Hasil {
+    let Some(kelas) = kelas_walian(&user, id).await? else {
+        return Ok(pesan(StatusCode::NOT_FOUND, "Kelas tidak ditemukan atau Anda bukan wali kelasnya."));
+    };
+    let semester = match semester_dari(&request) {
+        Ok(s) => s,
+        Err(e) => return Ok(e),
+    };
+    if !siswa_aktif(kelas.id).await?.iter().any(|s| s.id == siswa_id) {
+        return Ok(pesan(StatusCode::NOT_FOUND, "Siswa tidak ditemukan di kelas ini."));
+    }
+    let body: KarakterBody = request.json()?;
+    let html = sanitasi_html(body.karakter_html.as_deref().unwrap_or_default());
+    let plain = teks_polosan(&html);
+    let ada = CatatanWaliKelas::query()
+        .filter(
+            CatatanWaliKelas::kelas_id.eq(kelas.id)
+                & CatatanWaliKelas::siswa_id.eq(siswa_id)
+                & CatatanWaliKelas::semester.eq(semester.clone()),
+        )
+        .first()
+        .await?;
+    match ada {
+        Some(mut row) => {
+            update!(row {
+                karakter_html: Some(html),
+                karakter_plain: Some(plain),
+            })
+            .await?;
+        }
+        None => {
+            create!(CatatanWaliKelas {
+                kelas_id: kelas.id,
+                siswa_id,
+                semester,
+                catatan_html: None,
+                catatan_plain: None,
+                karakter_html: Some(html),
+                karakter_plain: Some(plain),
+            })
+            .await?;
+        }
+    }
+    Ok(pesan(StatusCode::OK, "Perkembangan karakter disimpan."))
 }
 
 #[laravel::input]

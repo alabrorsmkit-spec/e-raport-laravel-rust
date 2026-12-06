@@ -76,6 +76,16 @@ pub fn routes(route: &mut Router) {
 
         route.get("/guru/beranda", guru::beranda);
         route.get("/guru/kelas-anda", guru::kelas_anda);
+        route.get("/guru/kelas-saya", guru::kelas_saya);
+        route.get("/guru/kelas/{kelas}/siswa", guru::kelas_siswa);
+        route.get("/guru/guru-mapel-kelas/{id}/tp", guru::tp_index);
+        route.post("/guru/guru-mapel-kelas/{id}/tp", guru::tp_store);
+        route.put("/guru/guru-mapel-kelas/{id}/tp/{tp}", guru::tp_update);
+        route.delete("/guru/guru-mapel-kelas/{id}/tp/{tp}", guru::tp_destroy);
+        route.get("/guru/guru-mapel-kelas/{id}/materi", guru::materi_index);
+        route.post("/guru/guru-mapel-kelas/{id}/materi", guru::materi_store);
+        route.put("/guru/guru-mapel-kelas/{id}/materi/{materi}", guru::materi_update);
+        route.delete("/guru/guru-mapel-kelas/{id}/materi/{materi}", guru::materi_destroy);
         route.get("/guru/guru-mapel-kelas/{id}/bobot", guru::bobot_get);
         route.put("/guru/guru-mapel-kelas/{id}/bobot", guru::bobot_put);
         route.get("/guru/guru-mapel-kelas/{id}/predikat", guru::predikat_get);
@@ -109,6 +119,7 @@ pub fn routes(route: &mut Router) {
         route.get("/wali-kelas/kelas/{id}/rekap", wali::rekap);
         route.get("/wali-kelas/kelas/{id}/catatan/{siswa}", wali::catatan_get);
         route.put("/wali-kelas/kelas/{id}/catatan/{siswa}", wali::catatan_put);
+        route.put("/wali-kelas/kelas/{id}/karakter/{siswa}", wali::karakter_put);
         route.get("/wali-kelas/kelas/{id}/kehadiran", wali::kehadiran_get);
         route.put("/wali-kelas/kelas/{id}/kehadiran/{siswa}", wali::kehadiran_put);
         route.get("/wali-kelas/kelas/{id}/rapor/{siswa}", wali::rapor);

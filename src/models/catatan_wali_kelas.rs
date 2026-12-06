@@ -9,6 +9,8 @@ pub struct CatatanWaliKelas {
     pub semester: String,
     pub catatan_html: Option<String>,
     pub catatan_plain: Option<String>,
+    pub karakter_html: Option<String>,
+    pub karakter_plain: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }

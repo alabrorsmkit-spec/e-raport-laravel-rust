@@ -12,7 +12,7 @@ import {
     HalamanMaster,
 } from '../views/AdminViews';
 import ProfilView from '../views/ProfilView';
-import { GuruBeranda, GuruPengampu } from '../views/GuruViews';
+import { GuruBeranda, GuruDataSiswa, GuruJadwal, GuruKelasSaya, GuruPengampu } from '../views/GuruViews';
 import { WaliBeranda, WaliKelas } from '../views/WaliViews';
 
 interface TahunAjaran {
@@ -21,12 +21,12 @@ interface TahunAjaran {
     is_active: boolean;
 }
 
+type TabPengampu = 'bobot' | 'input' | 'tp' | 'materi' | 'absensi' | 'penilaian';
+
 type Tampilan =
     | { area: 'admin'; halaman: string }
-    | { area: 'guru' }
-    | { area: 'guru-pengampu'; gmkId: number; label: string }
-    | { area: 'wali' }
-    | { area: 'wali-kelas'; kelasId: number; label: string }
+    | { area: 'guru'; halaman: string; tabAwal?: TabPengampu }
+    | { area: 'wali'; halaman: string }
     | { area: 'profil' };
 
 function Login({ onMasuk }: { onMasuk: (sesi: Sesi) => void }) {
@@ -147,7 +147,6 @@ function Login({ onMasuk }: { onMasuk: (sesi: Sesi) => void }) {
         </div>
     );
 }
-
 const MENU_ADMIN: { kunci: string; label: string; ikon: ComponentType<{ className?: string }> }[] = [
     { kunci: 'beranda', label: 'Beranda & Monitoring', ikon: Ikon.Beranda },
     { kunci: 'tahun-ajaran', label: 'Tahun Ajaran', ikon: Ikon.Kalender },
@@ -180,11 +179,52 @@ const GRUP_ADMIN: { label: string; ikon: ComponentType<{ className?: string }>; 
     },
 ];
 
+type ItemMenu = { kunci: string; label: string; ikon: ComponentType<{ className?: string }> };
+
+const MENU_GURU: ItemMenu[] = [
+    { kunci: 'dashboard', label: 'Dashboard Guru', ikon: Ikon.Beranda },
+    { kunci: 'jadwal', label: 'Jadwal Mengajar', ikon: Ikon.Kalender },
+    { kunci: 'kelas-saya', label: 'Kelas Saya', ikon: Ikon.ParaPengguna },
+    { kunci: 'data-siswa', label: 'Data Siswa', ikon: Ikon.Pengguna },
+];
+
+const MENU_PENGAMPU: { kunci: TabPengampu; label: string; ikon: ComponentType<{ className?: string }> }[] = [
+    { kunci: 'input', label: 'Input Penilaian', ikon: Ikon.Pensil },
+    { kunci: 'tp', label: 'Tujuan Pembelajaran', ikon: Ikon.Buku },
+    { kunci: 'materi', label: 'Materi Pembelajaran', ikon: Ikon.Berkas },
+    { kunci: 'absensi', label: 'Absensi', ikon: Ikon.Daftar },
+    { kunci: 'penilaian', label: 'Rekap & Pengiriman', ikon: Ikon.Papan },
+    { kunci: 'bobot', label: 'Komponen & Bobot', ikon: Ikon.Pengaturan },
+];
+
+const MENU_WALI: ItemMenu[] = [
+    { kunci: 'dashboard', label: 'Dashboard Wali Kelas', ikon: Ikon.Beranda },
+    { kunci: 'info', label: 'Informasi Kelas', ikon: Ikon.Berkas },
+    { kunci: 'data-siswa', label: 'Data Siswa', ikon: Ikon.ParaPengguna },
+    { kunci: 'rekap-absensi', label: 'Rekap Absensi', ikon: Ikon.Kalender },
+    { kunci: 'rekap-nilai', label: 'Rekap Nilai', ikon: Ikon.Papan },
+    { kunci: 'ekstrakurikuler', label: 'Ekstrakurikuler', ikon: Ikon.Kotak },
+    { kunci: 'prestasi', label: 'Prestasi', ikon: Ikon.Piala },
+    { kunci: 'catatan', label: 'Catatan Wali Kelas', ikon: Ikon.Berkas },
+    { kunci: 'karakter', label: 'Perkembangan Karakter', ikon: Ikon.Perisai },
+    { kunci: 'pemeriksaan', label: 'Pemeriksaan Rapor', ikon: Ikon.Centang },
+    { kunci: 'cetak', label: 'Pratinjau & Cetak Rapor', ikon: Ikon.Printer },
+    { kunci: 'kenaikan', label: 'Rekomendasi Kenaikan', ikon: Ikon.PutarUlang },
+    { kunci: 'riwayat', label: 'Riwayat Rapor', ikon: Ikon.Daftar },
+];
+
+
 export default function App() {
     const [sesi, setSesi] = useState<Sesi | null>(() => ambilSesi());
-    const [tampilan, setTampilan] = useState<Tampilan>({ area: 'guru' });
+    const [tampilan, setTampilan] = useState<Tampilan>({ area: 'guru', halaman: 'dashboard' });
     const [grupTerbuka, setGrupTerbuka] = useState<string | null>(null);
-    const [punyaKelasWali, setPunyaKelasWali] = useState(false);
+    const [sidebarBuka, setSidebarBuka] = useState<boolean>(
+        () => typeof window === 'undefined' || window.innerWidth >= 1024,
+    );
+    const [gmkPilihan, setGmkPilihan] = useState<{ id: number; label: string } | null>(null);
+    const [kelasDataSiswa, setKelasDataSiswa] = useState<number | undefined>(undefined);
+    const [kelasWaliPilihan, setKelasWaliPilihan] = useState<{ id: number; label: string } | null>(null);
+    const [daftarKelasWali, setDaftarKelasWali] = useState<{ id: number; label: string }[]>([]);
     const [namaTa, setNamaTa] = useState('');
     const [logoSekolah, setLogoSekolah] = useState('');
 
@@ -199,17 +239,22 @@ export default function App() {
 
     const isAdmin = sesi?.roles.includes('admin') ?? false;
     const isGuru = sesi?.roles.includes('guru') ?? false;
+    const punyaKelasWali = daftarKelasWali.length > 0;
 
     useEffect(() => {
-        if (sesi && isAdmin) setTampilan({ area: 'admin', halaman: 'beranda' });
-        else if (sesi) setTampilan({ area: 'guru' });
+        if (!sesi) return;
+        if (isAdmin) setTampilan({ area: 'admin', halaman: 'beranda' });
+        else setTampilan({ area: 'guru', halaman: 'dashboard' });
     }, [sesi?.token]); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
         if (!sesi || !isGuru) return;
-        api.get<unknown[]>('/wali-kelas/kelas-saya')
-            .then((k) => setPunyaKelasWali(k.length > 0))
-            .catch(() => setPunyaKelasWali(false));
+        api.get<{ id: number; label: string }[]>('/wali-kelas/kelas-saya')
+            .then((k) => {
+                setDaftarKelasWali(k);
+                if (k.length > 0) setKelasWaliPilihan((lama) => lama ?? { id: k[0].id, label: k[0].label });
+            })
+            .catch(() => setDaftarKelasWali([]));
     }, [sesi?.token]); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
@@ -234,6 +279,13 @@ export default function App() {
         simpanSesi(null);
         setSesi(null);
     }
+
+    function bukaPengampu(gmkId: number, label: string, tabAwal: TabPengampu = 'input') {
+        setGmkPilihan({ id: gmkId, label });
+        setTampilan({ area: 'guru', halaman: 'pengampu', tabAwal });
+    }
+
+    const areaAktif = tampilan.area;
 
     const menuAktif = (cocok: boolean) =>
         `flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm transition-colors ${
@@ -273,26 +325,47 @@ export default function App() {
         );
     };
 
+    const tombolGuru = (m: ItemMenu) => (
+        <button
+            key={m.kunci}
+            className={menuAktif(tampilan.area === 'guru' && tampilan.halaman === m.kunci)}
+            onClick={() => setTampilan({ area: 'guru', halaman: m.kunci })}
+        >
+            <m.ikon className="h-5 w-5 shrink-0" />
+            {m.label}
+        </button>
+    );
+
+    const tombolWali = (m: ItemMenu) => (
+        <button
+            key={m.kunci}
+            className={menuAktif(tampilan.area === 'wali' && tampilan.halaman === m.kunci)}
+            onClick={() => setTampilan({ area: 'wali', halaman: m.kunci })}
+        >
+            <m.ikon className="h-5 w-5 shrink-0" />
+            {m.label}
+        </button>
+    );
+
     const judulHalaman =
         tampilan.area === 'admin'
             ? (MENU_ADMIN.find((m) => m.kunci === tampilan.halaman)?.label ?? 'Admin')
             : tampilan.area === 'guru'
-              ? 'Kelas Anda'
-              : tampilan.area === 'guru-pengampu'
-                ? tampilan.label
-                : tampilan.area === 'wali'
-                  ? 'Kelas Saya'
-                  : tampilan.area === 'profil'
-                    ? 'Profil'
-                    : tampilan.label;
+              ? tampilan.halaman === 'pengampu'
+                  ? (gmkPilihan?.label ?? 'Pengampu')
+                  : (MENU_GURU.find((m) => m.kunci === tampilan.halaman)?.label ?? 'Guru')
+              : tampilan.area === 'wali'
+                ? (MENU_WALI.find((m) => m.kunci === tampilan.halaman)?.label ?? 'Wali Kelas')
+                : 'Profil & Keamanan Akun';
 
-    const areaLabel = tampilan.area.startsWith('admin')
-        ? 'Admin'
-        : tampilan.area.startsWith('wali')
-          ? 'Wali Kelas'
-          : tampilan.area === 'profil'
-            ? 'Pengguna'
-            : 'Guru';
+    const areaLabel =
+        tampilan.area === 'admin'
+            ? 'Admin'
+            : tampilan.area === 'wali'
+              ? 'Wali Kelas'
+              : tampilan.area === 'profil'
+                ? 'Pengguna'
+                : 'Guru';
 
     const inisial = sesi.user.name
         .split(' ')
@@ -300,9 +373,28 @@ export default function App() {
         .map((k) => k.charAt(0).toUpperCase())
         .join('');
 
+    const areaTersedia: { kunci: 'admin' | 'guru' | 'wali'; label: string }[] = [
+        ...(isAdmin ? [{ kunci: 'admin' as const, label: 'Admin' }] : []),
+        ...(isGuru ? [{ kunci: 'guru' as const, label: 'Guru' }] : []),
+        ...(punyaKelasWali ? [{ kunci: 'wali' as const, label: 'Wali Kelas' }] : []),
+    ];
+
+    function pindahArea(kunci: 'admin' | 'guru' | 'wali') {
+        if (kunci === 'admin') setTampilan({ area: 'admin', halaman: 'beranda' });
+        else if (kunci === 'guru') setTampilan({ area: 'guru', halaman: 'dashboard' });
+        else setTampilan({ area: 'wali', halaman: 'dashboard' });
+    }
+
     return (
         <div className="flex min-h-screen bg-latar">
-            <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col bg-samping shadow-lg">
+            {sidebarBuka && (
+                <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={() => setSidebarBuka(false)} />
+            )}
+            <aside
+                className={`fixed inset-y-0 left-0 z-50 flex h-screen w-64 shrink-0 flex-col bg-samping shadow-lg transition-transform duration-200 lg:sticky lg:top-0 lg:z-auto ${
+                    sidebarBuka ? 'translate-x-0' : '-translate-x-full lg:hidden'
+                }`}
+            >
                 <div className="flex items-center gap-3 px-4 pt-5 pb-3">
                     <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-lg bg-blue-600 text-white">
                         {logoSekolah ? (
@@ -320,8 +412,28 @@ export default function App() {
                     Semester {sesi.konteks.semester}
                     {namaTa ? ` · ${namaTa}` : ''}
                 </div>
-                <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-3">
-                    {isAdmin && (
+                {areaTersedia.length > 1 && (
+                    <div className="mx-3 mb-3 grid grid-cols-3 gap-1 rounded-lg bg-white/10 p-1">
+                        {areaTersedia.map((a) => (
+                            <button
+                                key={a.kunci}
+                                onClick={() => pindahArea(a.kunci)}
+                                className={`rounded-md px-1 py-1.5 text-[11px] font-semibold transition-colors ${
+                                    areaAktif === a.kunci ? 'bg-blue-600 text-white shadow' : 'text-slate-300 hover:text-white'
+                                }`}
+                            >
+                                {a.label}
+                            </button>
+                        ))}
+                    </div>
+                )}
+                <nav
+                    className="flex-1 space-y-1 overflow-y-auto px-3 pb-3"
+                    onClick={(e) => {
+                        if (window.innerWidth < 1024 && (e.target as HTMLElement).closest('button')) setSidebarBuka(false);
+                    }}
+                >
+                    {areaAktif === 'admin' && (
                         <>
                             <div className="px-3 pt-2 pb-1 text-[11px] font-semibold tracking-widest text-slate-400">
                                 ADMIN
@@ -332,33 +444,70 @@ export default function App() {
                             {grupMenu(GRUP_ADMIN[1])}
                         </>
                     )}
-                    {isGuru && (
+                    {areaAktif === 'guru' && (
                         <>
                             <div className="px-3 pt-2 pb-1 text-[11px] font-semibold tracking-widest text-slate-400">
                                 GURU
                             </div>
-                            <button
-                                className={menuAktif(tampilan.area === 'guru' || tampilan.area === 'guru-pengampu')}
-                                onClick={() => setTampilan({ area: 'guru' })}
-                            >
-                                <Ikon.Papan className="h-5 w-5 shrink-0" />
-                                Kelas Anda
-                            </button>
-                            {punyaKelasWali && (
+                            {MENU_GURU.map(tombolGuru)}
+                            <div className="px-3 pt-3 pb-1 text-[11px] font-semibold tracking-widest text-slate-400">
+                                PENGAMPU DIPILIH
+                            </div>
+                            {gmkPilihan ? (
                                 <>
-                                    <div className="px-3 pt-3 pb-1 text-[11px] font-semibold tracking-widest text-slate-400">
-                                        WALI KELAS
-                                    </div>
-                                    <button
-                                        className={menuAktif(tampilan.area === 'wali' || tampilan.area === 'wali-kelas')}
-                                        onClick={() => setTampilan({ area: 'wali' })}
-                                    >
-                                        <Ikon.Perisai className="h-5 w-5 shrink-0" />
-                                        Kelas Saya
-                                    </button>
+                                    <div className="px-3 pb-1 text-xs font-medium text-slate-200">{gmkPilihan.label}</div>
+                                    {MENU_PENGAMPU.map((m) => (
+                                        <button
+                                            key={m.kunci}
+                                            className={menuAktif(
+                                                tampilan.area === 'guru' &&
+                                                    tampilan.halaman === 'pengampu' &&
+                                                    tampilan.tabAwal === m.kunci,
+                                            )}
+                                            onClick={() =>
+                                                setTampilan({ area: 'guru', halaman: 'pengampu', tabAwal: m.kunci })
+                                            }
+                                        >
+                                            <m.ikon className="h-5 w-5 shrink-0" />
+                                            {m.label}
+                                        </button>
+                                    ))}
                                 </>
+                            ) : (
+                                <p className="px-3 text-xs text-slate-400">
+                                    Pilih mata pelajaran dari Dashboard atau Kelas Saya untuk membuka menu pengampu.
+                                </p>
                             )}
                         </>
+                    )}
+                    {areaAktif === 'wali' && (
+                        <>
+                            <div className="px-3 pt-2 pb-1 text-[11px] font-semibold tracking-widest text-slate-400">
+                                WALI KELAS
+                            </div>
+                            {daftarKelasWali.length > 1 && (
+                                <select
+                                    className="mb-2 w-full rounded-md border border-white/15 bg-white/10 px-2 py-1.5 text-sm text-white"
+                                    value={kelasWaliPilihan?.id ?? ''}
+                                    onChange={(e) => {
+                                        const k = daftarKelasWali.find((x) => x.id === Number(e.target.value));
+                                        if (k) setKelasWaliPilihan({ id: k.id, label: k.label });
+                                    }}
+                                >
+                                    {daftarKelasWali.map((k) => (
+                                        <option key={k.id} value={k.id} className="text-slate-800">
+                                            Kelas {k.label}
+                                        </option>
+                                    ))}
+                                </select>
+                            )}
+                            {MENU_WALI.map(tombolWali)}
+                        </>
+                    )}
+                    {areaAktif === 'profil' && (
+                        <div className="px-3 pt-2 text-xs text-slate-400">
+                            Anda sedang membuka profil. Gunakan pengalih area di atas untuk kembali ke menu peran Anda.
+                        </div>
                     )}
                 </nav>
                 <div className="border-t border-white/10 px-4 py-3">
@@ -389,10 +538,19 @@ export default function App() {
             </aside>
             <div className="flex min-w-0 flex-1 flex-col">
                 <header className="sticky top-0 z-40 flex items-center justify-between border-b border-slate-200 bg-white px-6 py-3 shadow-sm">
-                    <div>
-                        <div className="text-base font-bold text-slate-800">{judulHalaman}</div>
-                        <div className="text-xs text-slate-400">
-                            Home / {areaLabel} / {judulHalaman}
+                    <div className="flex items-center gap-3">
+                        <button
+                            className="rounded-md border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50"
+                            onClick={() => setSidebarBuka(!sidebarBuka)}
+                            title={sidebarBuka ? 'Sembunyikan menu' : 'Tampilkan menu'}
+                        >
+                            <Ikon.Menu className="h-5 w-5" />
+                        </button>
+                        <div>
+                            <div className="text-base font-bold text-slate-800">{judulHalaman}</div>
+                            <div className="text-xs text-slate-400">
+                                Home / {areaLabel} / {judulHalaman}
+                            </div>
                         </div>
                     </div>
                     <div className="flex items-center gap-3">
@@ -425,27 +583,48 @@ export default function App() {
                         ['tahun-ajaran', 'jurusan', 'mapel', 'guru', 'siswa', 'kelas', 'pengampu', 'jadwal'].includes(
                             tampilan.halaman,
                         ) && <HalamanMaster halaman={tampilan.halaman} />}
-                    {tampilan.area === 'guru' && (
+                    {tampilan.area === 'guru' && tampilan.halaman === 'dashboard' && (
                         <GuruBeranda
-                            onBuka={(gmkId, label) => setTampilan({ area: 'guru-pengampu', gmkId, label })}
+                            onBuka={(gmkId, label) => bukaPengampu(gmkId, label, 'input')}
                             onProfil={() => setTampilan({ area: 'profil' })}
                         />
                     )}
-                    {tampilan.area === 'guru-pengampu' && (
-                        <GuruPengampu
-                            gmkId={tampilan.gmkId}
-                            label={tampilan.label}
-                            onKembali={() => setTampilan({ area: 'guru' })}
+                    {tampilan.area === 'guru' && tampilan.halaman === 'jadwal' && <GuruJadwal />}
+                    {tampilan.area === 'guru' && tampilan.halaman === 'kelas-saya' && (
+                        <GuruKelasSaya
+                            onBuka={(gmkId, label) => bukaPengampu(gmkId, label, 'input')}
+                            onDataSiswa={(kelasId) => {
+                                setKelasDataSiswa(kelasId);
+                                setTampilan({ area: 'guru', halaman: 'data-siswa' });
+                            }}
                         />
                     )}
-                    {tampilan.area === 'wali' && (
-                        <WaliBeranda onBuka={(kelasId, label) => setTampilan({ area: 'wali-kelas', kelasId, label })} />
+                    {tampilan.area === 'guru' && tampilan.halaman === 'data-siswa' && (
+                        <GuruDataSiswa key={kelasDataSiswa ?? 'semua'} kelasIdAwal={kelasDataSiswa} />
                     )}
-                    {tampilan.area === 'wali-kelas' && (
+                    {tampilan.area === 'guru' && tampilan.halaman === 'pengampu' && gmkPilihan && (
+                        <GuruPengampu
+                            key={`${gmkPilihan.id}-${tampilan.tabAwal ?? 'input'}`}
+                            gmkId={gmkPilihan.id}
+                            label={gmkPilihan.label}
+                            tabAwal={tampilan.tabAwal ?? 'input'}
+                            onKembali={() => setTampilan({ area: 'guru', halaman: 'dashboard' })}
+                        />
+                    )}
+                    {tampilan.area === 'wali' && tampilan.halaman === 'dashboard' && (
+                        <WaliBeranda
+                            onBuka={(kelasId, label) => {
+                                setKelasWaliPilihan({ id: kelasId, label });
+                                setTampilan({ area: 'wali', halaman: 'info' });
+                            }}
+                        />
+                    )}
+                    {tampilan.area === 'wali' && tampilan.halaman !== 'dashboard' && kelasWaliPilihan && (
                         <WaliKelas
-                            kelasId={tampilan.kelasId}
-                            label={tampilan.label}
-                            onKembali={() => setTampilan({ area: 'wali' })}
+                            key={`${kelasWaliPilihan.id}-${tampilan.halaman}`}
+                            kelasId={kelasWaliPilihan.id}
+                            label={kelasWaliPilihan.label}
+                            halaman={tampilan.halaman}
                         />
                     )}
                 </main>

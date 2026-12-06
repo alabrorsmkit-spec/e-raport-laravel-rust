@@ -77,7 +77,9 @@ cek "S3 nilai akhir (80+90)/2 = 85" "85.0" "$(echo "$NILAI3" | ambil "[s for s i
 KODEK=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/guru/guru-mapel-kelas/$GMK/kirim -H "$G")
 cek "kirim berhasil setelah lengkap (200)" "200" "$KODEK"
 KODETP=$(curl -s -o /dev/null -w "%{http_code}" $B/guru/guru-mapel-kelas/$GMK/tp -H "$G")
-cek "endpoint TP lama sudah tidak ada (404)" "404" "$KODETP"
+cek "endpoint TP tersedia lagi sesuai spesifikasi (200)" "200" "$KODETP"
+KODETP2=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/guru/guru-mapel-kelas/$GMK/tp -H "$G" -H 'Content-Type: application/json' -d '{"judul":"TP uji"}')
+cek "tambah TP setelah kirim terkunci (423)" "423" "$KODETP2"
 
 echo "-- Excel guru model baru (template, impor, ekspor) --"
 KODET=$(curl -s -o /tmp/template-model.xlsx -w "%{http_code}" $B/guru/guru-mapel-kelas/$GMK2/template-nilai -H "$G")
