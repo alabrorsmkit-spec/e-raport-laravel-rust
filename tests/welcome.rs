@@ -1,1 +1,6 @@
-dXNlIGxhcmF2ZWw6OnRlc3Rpbmc6OnByZWx1ZGU6Oio7CgojW2xhcmF2ZWw6OnRlc3RdCmFzeW5jIGZuIHRoZV93ZWxjb21lX3BhZ2VfcmVuZGVycyhhcHA6IEFwcGxpY2F0aW9uKSB7CiAgICBhcHAuZ2V0KCIvIikuYXdhaXQuYXNzZXJ0X29rKCk7Cn0K
+use laravel::testing::prelude::*;
+
+#[laravel::test]
+async fn the_welcome_page_renders(app: Application) {
+    app.get("/").await.assert_ok();
+}

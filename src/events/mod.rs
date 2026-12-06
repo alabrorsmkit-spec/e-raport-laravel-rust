@@ -1,1 +1,6 @@
-dXNlIGxhcmF2ZWw6OmV2ZW50OjpFdmVudDsKCiNbZGVyaXZlKEV2ZW50KV0KcHViIHN0cnVjdCBFeGFtcGxlRXZlbnQgewogICAgcHViIGlkOiB1NjQsCn0K
+use laravel::event::Event;
+
+#[derive(Event)]
+pub struct ExampleEvent {
+    pub id: u64,
+}

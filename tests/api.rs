@@ -1,1 +1,9 @@
-dXNlIGxhcmF2ZWw6OnRlc3Rpbmc6OnByZWx1ZGU6Oio7CgojW2xhcmF2ZWw6OnRlc3RdCmFzeW5jIGZuIHRoZV9hcGlfcmVwb3J0c19sYXJhdmVsc192ZXJzaW9uKGFwcDogQXBwbGljYXRpb24pIHsKICAgIGFwcC5nZXQoIi9hcGkvdmVyc2lvbiIpCiAgICAgICAgLmF3YWl0CiAgICAgICAgLmFzc2VydF9vaygpCiAgICAgICAgLmFzc2VydF9qc29uKGpzb24hKHsgImxhcmF2ZWwiOiBsYXJhdmVsOjpWRVJTSU9OIH0pKTsKfQo=
+use laravel::testing::prelude::*;
+
+#[laravel::test]
+async fn the_api_reports_laravels_version(app: Application) {
+    app.get("/api/version")
+        .await
+        .assert_ok()
+        .assert_json(json!({ "laravel": laravel::VERSION }));
+}

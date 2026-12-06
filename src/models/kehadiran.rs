@@ -1,1 +1,18 @@
-dXNlIGxhcmF2ZWw6Om1vZGVsOjptb2RlbDsKdXNlIGxhcmF2ZWw6OnRpbWU6OlRpbWVzdGFtcDsKCiNbbW9kZWwodGFibGUgPSAia2VoYWRpcmFuIildCnB1YiBzdHJ1Y3QgS2VoYWRpcmFuIHsKICAgIHB1YiBpZDogdTY0LAogICAgcHViIGtlbGFzX2lkOiB1NjQsCiAgICBwdWIgc2lzd2FfaWQ6IHU2NCwKICAgIHB1YiBzZW1lc3RlcjogU3RyaW5nLAogICAgI1tkZWZhdWx0XQogICAgcHViIHNha2l0OiBpNjQsCiAgICAjW2RlZmF1bHRdCiAgICBwdWIgaXppbjogaTY0LAogICAgI1tkZWZhdWx0XQogICAgcHViIGFscGE6IGk2NCwKICAgIHB1YiBjcmVhdGVkX2F0OiBUaW1lc3RhbXAsCiAgICBwdWIgdXBkYXRlZF9hdDogVGltZXN0YW1wLAp9Cg==
+use laravel::model::model;
+use laravel::time::Timestamp;
+
+#[model(table = "kehadiran")]
+pub struct Kehadiran {
+    pub id: u64,
+    pub kelas_id: u64,
+    pub siswa_id: u64,
+    pub semester: String,
+    #[default]
+    pub sakit: i64,
+    #[default]
+    pub izin: i64,
+    #[default]
+    pub alpa: i64,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+}

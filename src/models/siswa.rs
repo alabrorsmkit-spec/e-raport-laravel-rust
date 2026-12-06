@@ -1,1 +1,18 @@
-dXNlIGxhcmF2ZWw6Om1vZGVsOjptb2RlbDsKdXNlIGxhcmF2ZWw6OnRpbWU6OmNpdmlsOjpEYXRlOwp1c2UgbGFyYXZlbDo6dGltZTo6VGltZXN0YW1wOwoKI1ttb2RlbCh0YWJsZSA9ICJzaXN3YSIpXQpwdWIgc3RydWN0IFNpc3dhIHsKICAgIHB1YiBpZDogdTY0LAogICAgcHViIG5hbWE6IFN0cmluZywKICAgIHB1YiBuaXM6IFN0cmluZywKICAgIHB1YiBuaXNuOiBPcHRpb248U3RyaW5nPiwKICAgIHB1YiBqZW5pc19rZWxhbWluOiBPcHRpb248U3RyaW5nPiwKICAgIHB1YiB0ZW1wYXRfbGFoaXI6IE9wdGlvbjxTdHJpbmc+LAogICAgcHViIHRhbmdnYWxfbGFoaXI6IE9wdGlvbjxEYXRlPiwKICAgIHB1YiBhZ2FtYTogT3B0aW9uPFN0cmluZz4sCiAgICBwdWIgYWxhbWF0OiBPcHRpb248U3RyaW5nPiwKICAgIHB1YiBjcmVhdGVkX2F0OiBUaW1lc3RhbXAsCiAgICBwdWIgdXBkYXRlZF9hdDogVGltZXN0YW1wLAp9Cg==
+use laravel::model::model;
+use laravel::time::civil::Date;
+use laravel::time::Timestamp;
+
+#[model(table = "siswa")]
+pub struct Siswa {
+    pub id: u64,
+    pub nama: String,
+    pub nis: String,
+    pub nisn: Option<String>,
+    pub jenis_kelamin: Option<String>,
+    pub tempat_lahir: Option<String>,
+    pub tanggal_lahir: Option<Date>,
+    pub agama: Option<String>,
+    pub alamat: Option<String>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+}

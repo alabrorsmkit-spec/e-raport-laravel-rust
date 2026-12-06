@@ -1,1 +1,18 @@
-dXNlIGxhcmF2ZWw6Om1vZGVsOjptb2RlbDsKdXNlIGxhcmF2ZWw6OnRpbWU6OlRpbWVzdGFtcDsKCiNbbW9kZWwodGFibGUgPSAibmlsYWlfcmFwb3IiKV0KcHViIHN0cnVjdCBOaWxhaVJhcG9yIHsKICAgIHB1YiBpZDogdTY0LAogICAgcHViIGd1cnVfbWFwZWxfa2VsYXNfaWQ6IHU2NCwKICAgIHB1YiBzaXN3YV9pZDogdTY0LAogICAgcHViIHJlcmF0YV9zdW1hdGlmOiBPcHRpb248ZjY0PiwKICAgIHB1YiBuaWxhaV9zYXNfc25hcHNob3Q6IE9wdGlvbjxmNjQ+LAogICAgcHViIG5pbGFpX3JhcG9yOiBPcHRpb248ZjY0PiwKICAgIHB1YiBjYXBhaWFuX2h0bWw6IE9wdGlvbjxTdHJpbmc+LAogICAgcHViIGNhcGFpYW5fcGxhaW46IE9wdGlvbjxTdHJpbmc+LAogICAgI1tkZWZhdWx0XQogICAgcHViIGNhcGFpYW5fbWFudWFsOiBib29sLAogICAgcHViIGNyZWF0ZWRfYXQ6IFRpbWVzdGFtcCwKICAgIHB1YiB1cGRhdGVkX2F0OiBUaW1lc3RhbXAsCn0K
+use laravel::model::model;
+use laravel::time::Timestamp;
+
+#[model(table = "nilai_rapor")]
+pub struct NilaiRapor {
+    pub id: u64,
+    pub guru_mapel_kelas_id: u64,
+    pub siswa_id: u64,
+    pub rerata_sumatif: Option<f64>,
+    pub nilai_sas_snapshot: Option<f64>,
+    pub nilai_rapor: Option<f64>,
+    pub capaian_html: Option<String>,
+    pub capaian_plain: Option<String>,
+    #[default]
+    pub capaian_manual: bool,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+}

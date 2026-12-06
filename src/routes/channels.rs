@@ -1,1 +1,5 @@
-dXNlIGxhcmF2ZWw6OmJyb2FkY2FzdDo6Q2hhbm5lbHM7CgpwdWIgZm4gcm91dGVzKGNoYW5uZWw6ICZtdXQgQ2hhbm5lbHMpIHsKICAgIGNoYW5uZWwucHJpdmF0ZSgiZXhhbXBsZS1jaGFubmVsIiwgYXN5bmMgfHwgdHJ1ZSk7Cn0K
+use laravel::broadcast::Channels;
+
+pub fn routes(channel: &mut Channels) {
+    channel.private("example-channel", async || true);
+}

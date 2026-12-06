@@ -1,1 +1,181 @@
-LS0tCm5hbWU6IHdyaXRpbmctbGFyYXZlbC1ydXN0LWFwcHMKZGVzY3JpcHRpb246IEJ1aWxkcyBhbmQgcmVmYWN0b3JzIExhcmF2ZWwgZm9yIFJ1c3QgYXBwbGljYXRpb24gY29kZSB1c2luZyB0aGUgaW5zdGFsbGVkIGZyYW1ld29yaydzIE1hcmtkb3duIGRvY3VtZW50YXRpb24sIHJlc291cmNlLW9yaWVudGVkIGhhbmRsZXJzLCBhbmQgaWRpb21hdGljIExhcmF2ZWwgZm9yIFJ1c3QgcGF0dGVybnMuIFVzZSB3aGVuIGFkZGluZyBmZWF0dXJlcywgcm91dGVzLCBoYW5kbGVycywgbW9kZWxzLCBtaWdyYXRpb25zLCB2YWxpZGF0aW9uLCBqb2JzLCBtYWlsLCBldmVudHMsIHNjaGVkdWxpbmcsIG9yIGFueSBiYWNrZW5kIGFwcGxpY2F0aW9uIGNvZGUuCi0tLQoKIyBXcml0aW5nIExhcmF2ZWwgZm9yIFJ1c3QgQXBwbGljYXRpb25zCgojIyAxLiBDb25zdWx0IHRoZSBJbnN0YWxsZWQgRnJhbWV3b3JrIERvY3MKClRoZSBgbGFyYXZlbC1ydXN0YCBjcmF0ZSBidW5kbGVzIHRoZSBjb21wbGV0ZSBNYXJrZG93biBkb2N1bWVudGF0aW9uIGZvciB0aGUgZXhhY3QgdmVyc2lvbiB0aGlzIGFwcGxpY2F0aW9uIGRlcGVuZHMgb24uIEFsd2F5cyBjaGVjayB0aGUgcmVsZXZhbnQgZ3VpZGUgYmVmb3JlIHVzaW5nIG9yIGNoYW5naW5nIGEgZnJhbWV3b3JrIEFQSeKAlG5ldmVyIGd1ZXNzIGZyb20gTGFyYXZlbCBQSFAgb3Igb3RoZXIgUnVzdCBmcmFtZXdvcmtzLgoKTG9jYXRlIHRoZSBkb2NzIGRpcmVjdG9yeSBmb3IgdGhpcyBwcm9qZWN0OgoKYGBgc2gKLmFnZW50cy9za2lsbHMvd3JpdGluZy1sYXJhdmVsLXJ1c3QtYXBwcy9zY3JpcHRzL2RvY3MtcGF0aC5zaApgYGAKClN0YXJ0IHdpdGggYDxkb2NzPi9kb2N1bWVudGF0aW9uLm1kYCBmb3IgdGhlIGZ1bGwgdGFibGUgb2YgY29udGVudHMsIG9yIG9wZW4gdGhlIGd1aWRlIHlvdSBuZWVkIGRpcmVjdGx5OgoKfCBUb3BpYyB8IEd1aWRlIHwKfCAtLS0gfCAtLS0gfAp8IEFwcCBsYXlvdXQsIGNvbmZpZywgcHJlbHVkZSB8IGBzdHJ1Y3R1cmUubWRgLCBgY29uZmlndXJhdGlvbi5tZGAsIGBwcmVsdWRlLm1kYCB8CnwgUm91dGluZywgaGFuZGxlcnMsIG1pZGRsZXdhcmUsIHJlcXVlc3RzLCByZXNwb25zZXMgfCBgcm91dGluZy5tZGAsIGBoYW5kbGVycy5tZGAsIGBtaWRkbGV3YXJlLm1kYCwgYHJlcXVlc3RzLm1kYCwgYHJlc3BvbnNlcy5tZGAsIGB1cmxzLm1kYCB8CnwgVmFsaWRhdGlvbiAmIGVycm9ycyB8IGB2YWxpZGF0aW9uLm1kYCwgYGVycm9ycy5tZGAgfAp8IE1vZGVscywgcmVsYXRpb25zaGlwcywgZmFjdG9yaWVzLCBxdWVyaWVzLCBtaWdyYXRpb25zIHwgYG1vZGVscy5tZGAsIGBtb2RlbC1yZWxhdGlvbnNoaXBzLm1kYCwgYGZhY3Rvcmllcy5tZGAsIGBxdWVyaWVzLm1kYCwgYG1pZ3JhdGlvbnMubWRgLCBgcGFnaW5hdGlvbi5tZGAgfAp8IEF1dGgsIGF1dGhvcml6YXRpb24sIHZlcmlmaWNhdGlvbiwgcGFzc3dvcmRzIHwgYGF1dGhlbnRpY2F0aW9uLm1kYCwgYGF1dGhvcml6YXRpb24ubWRgLCBgdmVyaWZpY2F0aW9uLm1kYCwgYHBhc3N3b3Jkcy5tZGAgfAp8IFF1ZXVlcywgZXZlbnRzLCBtYWlsLCBub3RpZmljYXRpb25zLCBzY2hlZHVsaW5nLCB3b3JrZmxvd3MgfCBgcXVldWVzLm1kYCwgYGV2ZW50cy5tZGAsIGBtYWlsLm1kYCwgYG5vdGlmaWNhdGlvbnMubWRgLCBgc2NoZWR1bGluZy5tZGAsIGB3b3JrZmxvd3MubWRgIHwKfCBDYWNoZSwgc2Vzc2lvbiwgc3RvcmFnZSwgSFRUUCBjbGllbnQsIHJhdGUgbGltaXRpbmcgfCBgY2FjaGUubWRgLCBgc2Vzc2lvbi5tZGAsIGBmaWxlc3lzdGVtLm1kYCwgYGh0dHAtY2xpZW50Lm1kYCwgYHJhdGUtbGltaXRpbmcubWRgIHwKfCBJbmVydGlhLCB2aWV3cywgaGVhZCBtZXRhZGF0YSB8IGBpbmVydGlhLm1kYCwgYHZpZXdzLm1kYCwgYGhlYWQubWRgIHwKfCBUaW1lLCBzdHJpbmdzLCBjb25zb2xlIGNvbW1hbmRzIHwgYHRpbWUubWRgLCBgc3RyaW5ncy5tZGAsIGBjb25zb2xlLm1kYCB8CnwgVGVzdGluZyB8IGB0ZXN0aW5nLm1kYCB8CgojIyAyLiBDb2RlIFBoaWxvc29waHkgJiBGaWxlIE9yZ2FuaXphdGlvbgoKV3JpdGUgaWRpb21hdGljIFJ1c3QgZ3VpZGVkIGJ5IExhcmF2ZWwncyBlbXBoYXNpcyBvbiBjbGFyaXR5IGFuZCBkZXZlbG9wZXIgZXJnb25vbWljczoKCi0gQmVmb3JlIHdyaXRpbmcgY29kZSwgY2hlY2sgc2libGluZyBmaWxlcyAobmVhcmJ5IGhhbmRsZXJzLCBtb2RlbHMsIHRlc3RzKSBhbmQgZm9sbG93IHRoZSBhcHBsaWNhdGlvbidzIGVzdGFibGlzaGVkIHBhdHRlcm5zIHJhdGhlciB0aGFuIGludHJvZHVjaW5nIGEgc2Vjb25kIHdheSB0byBkbyB0aGUgc2FtZSBqb2IuCi0gTmFtZSB0eXBlcyB3aXRoIGRvbWFpbiBub3Vucywgb3BlcmF0aW9ucyB3aXRoIHZlcmJzLCBhbmQgcHJlZGljYXRlcyB3aXRoIGBpc19gLCBgaGFzX2AsIGBjYW5fYCwgb3IgYHNob3VsZF9gIChgUG9zdDo6cHVibGlzaGVkKClgLCBgc2VuZF93ZWxjb21lX2VtYWlsYCwgYGlzX2V4cGlyZWRgKSByYXRoZXIgdGhhbiBnZW5lcmljIG9yIGFiYnJldmlhdGVkIG5hbWVzIChgcHJvY2Vzc2AsIGBoYW5kbGVfZGF0YWAsIGBtZ3JgKS4gS2VlcCBmdW5jdGlvbiBuYW1lcyBzaG9ydCB3aGVuIHRoZSBtb2R1bGUgb3IgcmVjZWl2ZXIgYWxyZWFkeSBzdXBwbGllcyB0aGUgY29udGV4dC4KLSBQdXQgaGlnaC1sZXZlbCBvcGVyYXRpb25zIGZpcnN0LCBmb2xsb3dlZCBieSB0aGUgcHJpdmF0ZSBoZWxwZXJzIHRoZXkgY2FsbCBzbyBmaWxlcyByZWFkIHRvcC1kb3duIHJhdGhlciB0aGFuIGFscGhhYmV0aWNhbGx5LiBLZWVwIGNvZGUgaW4gaXRzIG93bmluZyBkb21haW4gYW5kIGF2b2lkIGNhdGNoLWFsbCBgaGVscGVyc2AsIGBjb21tb25gLCBvciBgdXRpbHNgIG1vZHVsZXMuCi0gRXh0cmFjdCBhIGhlbHBlciBmdW5jdGlvbiBvciBtZXRob2Qgd2hlbiBpdHMgbmFtZSBjbGFyaWZpZXMgdGhlIGNhbGxlciwgaXNvbGF0ZXMgYSBtZWFuaW5nZnVsIHBvbGljeSBvciBkZWNpc2lvbiwgcmVtb3ZlcyByZWFsIGR1cGxpY2F0aW9uLCBvciBtYXJrcyBhIGRpc3RpbmN0IGJvdW5kYXJ5LiBEbyBub3QgZXh0cmFjdCBtZWNoYW5pY2FsbHkgdG8gaGl0IGEgbGluZSBsaW1pdCwgYW5kIGtlZXAgb3JkZXJlZCBzdGVwcyB0b2dldGhlciB3aGVuIHNwbGl0dGluZyB0aGVtIHdvdWxkIGhpZGUgc2VxdWVuY2luZyBvciBmb3JjZSBwYXNzaW5nIGEgYnVuZGxlIG9mIGludGVybWVkaWF0ZSBzdGF0ZeKAlGFzayB3aGV0aGVyIHRoZSBjYWxsZXIgYmVjb21lcyBhIGNsZWFyZXIgZXhwbGFuYXRpb24gb3IgbWVyZWx5IHNob3J0ZXIuCi0gUHJlZmVyIGRpcmVjdCBtb2RlbCBxdWVyaWVzLCBjb25jcmV0ZSB0eXBlcywgYW5kIHZpc2libGUgY29udHJvbCBmbG93IG92ZXIgc3BlY3VsYXRpdmUgYWJzdHJhY3Rpb25zLiBVc2UgZWFybHktcmV0dXJuIGd1YXJkcyBhbmQgYD9gIHRvIGtlZXAgdGhlIG1haW4gcGF0aCBmbGF0LCBrZWVwIGV4cGxpY2l0IGBtYXRjaGAvYGlmYCBicmFuY2hlcyB3aGVuIHRoZXkgcmVhZCBjbGVhcmVyIHRoYW4gZGVuc2UgZXhwcmVzc2lvbnMsIGFuZCBhdm9pZCByZXBvc2l0b3J5IHRyYWl0cyBvciBtYW5hZ2VyIHdyYXBwZXJzIHVubGVzcyB0aGVyZSBpcyBhIHJlYWwsIGltbWVkaWF0ZSBuZWVkLgotIFVzZSBzaW5nbGUgYmxhbmsgbGluZXMgbGlrZSBwYXJhZ3JhcGhzIHRvIHNlcGFyYXRlIGxvZ2ljYWwgcGhhc2VzIChzZXR1cCwgZ3VhcmRzLCBtYWluIHdvcmssIGZpbmFsIHJldHVybiksIGtlZXBpbmcgdGlnaHRseSByZWxhdGVkIGxpbmVzIHRvZ2V0aGVyIGFuZCBhdm9pZGluZyBibGFuayBsaW5lcyBpbW1lZGlhdGVseSBpbnNpZGUgYmxvY2tzLgotIFVzZSBjb21tZW50cyBzcGFyaW5nbHnigJRhbG1vc3QgbmV2ZXIuIExldCBjbGVhciBuYW1lcyBhbmQgc21hbGwgZnVuY3Rpb25zIGV4cGxhaW4gdGhlIGNvZGU7IG5ldmVyIHdyaXRlIGNvbW1lbnRzIHRoYXQgbmFycmF0ZSB3aGF0IGEgYmxvY2sgZG9lcy4gV2hlbiBhIHJhcmUgYC8vYCBpbXBsZW1lbnRhdGlvbiBjb21tZW50IGlzIGdlbnVpbmVseSB3YXJyYW50ZWQgZm9yIGEgbm9uLW9idmlvdXMgKndoeSogKHN1Y2ggYXMgYW4gZXh0ZXJuYWwgQVBJIHF1aXJrIG9yIHN1YnRsZSBpbnZhcmlhbnQpLCBwcmVmZXIgYSBjb25jaXNlIHNpbmdsZSBsaW5lIGVuZGluZyB3aXRoIGAuLi5gLgotIEJlIGRpc2NpcGxpbmVkIGFib3V0IGNyZWF0aW5nIG5ldyBmb2xkZXJzIGFuZCBmaWxlc+KAlHNwbGl0IGEgbW9kdWxlIHdoZW4gaXQgaG9sZHMgZGlzdGluY3QgcmVzcG9uc2liaWxpdGllcywgbm90IHdoZW4gaXQgY3Jvc3NlcyBhIGxpbmUgY291bnQsIGFuZCByZW1lbWJlciBSdXN0IGRvZXNuJ3QgcmVxdWlyZSBvbmUgdHlwZSBwZXIgZmlsZToKICAtIEtlZXAgYSBtb2RlbCwgaXRzIG1vZGVsLXNwZWNpZmljIGVudW1zLCBpdHMgYXV0aG9yaXphdGlvbiBwb2xpY3ksIGFuZCBpdHMgZmFjdG9yeSB0b2dldGhlciBpbiB0aGUgc2FtZSBtb2RlbCBmaWxlIChlLmcuLCBgc3JjL21vZGVscy9wb3N0LnJzYCksIG9yZGVyZWQgdG9wLWRvd24gYXMgbW9kZWwsIHRoZW4gcG9saWN5LCB0aGVuIGZhY3RvcnkuCiAgLSBHcm91cCByZWxhdGVkIGV2ZW50cyBieSBkb21haW4gaW4gYSBzaW5nbGUgZmlsZTsgaWYgYW4gYXBwIG9ubHkgaGFzIGEgaGFuZGZ1bCBvZiBldmVudHMgb3IgbGlzdGVuZXJzLCBrZWVwaW5nIHRoZW0gaW4gb25lIGBldmVudHNgIG9yIGBsaXN0ZW5lcnNgIGZpbGUgaXMgY29tcGxldGVseSBmaW5lLiBTcGxpdCBpbnRvIGRvbWFpbiBmaWxlcyBvbmx5IHdoZW4gYSBmaWxlIGFjdHVhbGx5IGdyb3dzIGxhcmdlLgogIC0gU3RpY2sgdG8gdGhlIHNrZWxldG9uJ3MgZGlyZWN0b3J5IHN0cnVjdHVyZSBhbmQgb3JnYW5pemUgbmVhdGx5IGJ5IGRvbWFpbjsgZG9uJ3QgY3JlYXRlIHVuc29saWNpdGVkIGRvY3VtZW50YXRpb24gZmlsZXMuCgojIyMgV2hlcmUgVGhpbmdzIExpdmUKCnwgVGhpbmcgfCBMb2NhdGlvbiB8CnwgLS0tIHwgLS0tIHwKfCBSb3V0ZXMgJiByYXRlIGxpbWl0ZXJzIHwgYHNyYy9yb3V0ZXMvYCAoYHdlYi5yc2AsIGBhcGkucnNgLCBgY2hhbm5lbHMucnNgKSwgb3IgYHNyYy9hcHAucnNgIGZvciBnbG9iYWwgcmF0ZSBsaW1pdGVycyB8CnwgUmVzb3VyY2UgaGFuZGxlcnMgfCBgc3JjL2h0dHAvaGFuZGxlcnMvYCB8CnwgUmV1c2FibGUgSFRUUCBtaWRkbGV3YXJlIHwgYHNyYy9odHRwL21pZGRsZXdhcmUvYCB8CnwgQ3VzdG9tIHZhbGlkYXRpb24gcnVsZXMgfCBJbmxpbmUgaW4gdGhlIGhhbmRsZXIgZmlsZSBpZiB1c2VkIG9uY2U7IGBzcmMvcnVsZXMucnNgIG9yIGBzcmMvcnVsZXMvYCBpZiByZXVzZWQgfAp8IE1vZGVscywgZmFjdG9yaWVzICYgcG9saWNpZXMgfCBgc3JjL21vZGVscy9gIChrZWVwIGVhY2ggbW9kZWwncyBmYWN0b3J5LCBlbnVtcywgYW5kIHBvbGljeSBpbiB0aGUgbW9kZWwncyBmaWxlKSB8CnwgUmV1c2FibGUgZG9tYWluIGFjdGlvbnMgfCBgc3JjL2FjdGlvbnMvYCAoZ3JvdXAgYnkgZG9tYWluIGFzIGl0IGdyb3dzLCBlLmcuLCBgc3JjL2FjdGlvbnMvYmlsbGluZy9gKSB8CnwgUXVldWVkIGpvYnMgJiBqb2IgbWlkZGxld2FyZSB8IGBzcmMvam9icy9gIHwKfCBXb3JrZmxvd3MgfCBgc3JjL3dvcmtmbG93cy9gIHwKfCBNYWlsYWJsZXMgfCBgc3JjL21haWwvYCB8CnwgTm90aWZpY2F0aW9ucyB8IGBzcmMvbm90aWZpY2F0aW9ucy5yc2AgKG9yIGBzcmMvbm90aWZpY2F0aW9ucy9gIGlmIG1hbnkpIHwKfCBFdmVudHMgJiBsaXN0ZW5lcnMgfCBgc3JjL2V2ZW50cy9gIGFuZCBgc3JjL2xpc3RlbmVycy9gIHwKfCBGZWF0dXJlIGZsYWdzIHwgYHNyYy9mZWF0dXJlcy5yc2AgfAp8IENvbnNvbGUgY29tbWFuZHMgJiBzY2hlZHVsZSB8IGBzcmMvY29uc29sZS9gIChgc3JjL2NvbnNvbGUvbW9kLnJzYCBmb3IgdGhlIHNjaGVkdWxlKSB8CnwgQ29udGFpbmVyIHNlcnZpY2VzICYgQVBJIGNsaWVudHMgfCBgc3JjL3NlcnZpY2VzL2AgfAp8IFNoYXJlZCB2YWx1ZSBvYmplY3RzLCBlbnVtcywgY3VzdG9tIGVycm9ycyAmIGN1c3RvbSBkcml2ZXJzIHwgYHNyYy9zdXBwb3J0L2AgKG9yZ2FuaXplZCBieSBkb21haW4gd2hlbiBuZWVkZWQsIGUuZy4sIGBzcmMvc3VwcG9ydC9iaWxsaW5nL2ApIHwKCiMjIDMuIFJlc291cmNlLU9yaWVudGVkLCBMZWFuIEhhbmRsZXJzCgpPcmdhbml6ZSBgc3JjL2h0dHAvaGFuZGxlcnMvYCBieSByZXNvdXJjZSwga2VlcGluZyBlYWNoIG1vZHVsZSBmb2N1c2VkIG9uIHN0YW5kYXJkIENSVUQgYWN0aW9ucyAod2hldGhlciByb3V0ZXMgYXJlIHJlZ2lzdGVyZWQgaW5kaXZpZHVhbGx5IG9yIGluIGdyb3Vwcyk6CgotIGBpbmRleGAg4oCUIGxpc3QgcmVzb3VyY2VzCi0gYGNyZWF0ZWAg4oCUIHNob3cgY3JlYXRpb24gZm9ybQotIGBzdG9yZWAg4oCUIHZhbGlkYXRlIGFuZCBjcmVhdGUgYSByZXNvdXJjZQotIGBzaG93YCDigJQgZGlzcGxheSBhIHNpbmdsZSByZXNvdXJjZQotIGBlZGl0YCDigJQgc2hvdyBlZGl0IGZvcm0KLSBgdXBkYXRlYCDigJQgdmFsaWRhdGUgYW5kIHVwZGF0ZSBhIHJlc291cmNlCi0gYGRlc3Ryb3lgIOKAlCBkZWxldGUgYSByZXNvdXJjZQoKIyMjIEV4dHJhY3QgU3ViLVJlc291cmNlcyBJbnN0ZWFkIG9mIEN1c3RvbSBWZXJicwoKV2hlbiBhbiBvcGVyYXRpb24gZG9lc24ndCBmaXQgdGhvc2Ugc2V2ZW4gYWN0aW9ucywgaW50cm9kdWNlIGEgbmV3IHJlc291cmNlIG1vZHVsZSBpbnN0ZWFkIG9mIGFkZGluZyBjdXN0b20gdmVyYnMgbGlrZSBgcHVibGlzaGAsIGBhcmNoaXZlYCwgb3IgYHJlc2VuZGAgdG8gYW4gZXhpc3RpbmcgaGFuZGxlciBtb2R1bGU6CgotIFB1Ymxpc2hpbmcgYSBwb3N0IOKGkiBgc3JjL2h0dHAvaGFuZGxlcnMvcHVibGlzaGVkX3Bvc3RzLnJzYCAoYHN0b3JlYCwgYGRlc3Ryb3lgKQotIEFyY2hpdmluZyBhIHByb2plY3Qg4oaSIGBzcmMvaHR0cC9oYW5kbGVycy9wcm9qZWN0X2FyY2hpdmVzLnJzYCAoYHN0b3JlYCwgYGRlc3Ryb3lgKQotIFJlc2VuZGluZyBhbiBpbnZpdGF0aW9uIOKGkiBgc3JjL2h0dHAvaGFuZGxlcnMvaW52aXRhdGlvbl9yZXNlbmRzLnJzYCAoYHN0b3JlYCkKLSBFeHBvcnRpbmcgYW4gaW52b2ljZSDihpIgYHNyYy9odHRwL2hhbmRsZXJzL2ludm9pY2VfZXhwb3J0cy5yc2AgKGBzdG9yZWAsIGBzaG93YCkKClRoaXMga2VlcHMgZXZlcnkgaGFuZGxlciBtb2R1bGUgc21hbGwsIHByZWRpY3RhYmxlLCBhbmQgZWFzeSB0byBuYXZpZ2F0ZS4KCiMjIyBLZWVwIEhhbmRsZXJzIFRoaW4KCkEgaGFuZGxlciBzaG91bGQgcmVhZCBsaWtlIGEgc2hvcnQgc3VtbWFyeSBvZiB0aGUgSFRUUCBleGNoYW5nZToKCjEuIFJlY2VpdmUgdHlwZWQgaW5wdXRzIHZpYSBoYW5kbGVyIGFyZ3VtZW50czogcm91dGUgbW9kZWwgYmluZGluZyAoYHBvc3Q6IFBvc3RgKSwgdmFsaWRhdGVkIGJvZHkgaW5wdXQgKGBWYWxpZChpbnB1dCk6IFZhbGlkPE5ld1Bvc3Q+YCB3aXRoIGAjW2xhcmF2ZWw6OmlucHV0XWA7IGJvZHkgb25seSwgb3IgYHJlcXVlc3QucGFyc2UoKWApLCBxdWVyeSBwYXJhbWV0ZXJzIChgUXVlcnkoZmlsdGVycyk6IFF1ZXJ5PFBvc3RGaWx0ZXJzPmAgd2l0aCBgI1tsYXJhdmVsOjpxdWVyeV1gOyBxdWVyeSBzdHJpbmcgb25seSwgb3IgYHJlcXVlc3QucXVlcnkoKWApLCBhdXRoZW50aWNhdGVkIHVzZXIgKGBBdXRoZW50aWNhdGVkKHVzZXIpOiBBdXRoZW50aWNhdGVkPFVzZXI+YCksIG9yIGNvbnRhaW5lciBzZXJ2aWNlcyAoYEluamVjdChiaWxsaW5nKTogSW5qZWN0PEJpbGxpbmc+YCkuCjIuIEF1dGhvcml6ZSB2aWEgcG9saWNpZXMvZ2F0ZXMgb3IgYCNbdmFsaWRhdGUoLi4uKV1gIHJ1bGVzIG9uIHRoZSBpbnB1dCBzdHJ1Y3QuCjMuIFBlcmZvcm0gdGhlIGFjdGlvbuKAlGEgbW9kZWwgb3BlcmF0aW9uIChgY3JlYXRlIWAsIGB1cGRhdGUhYCwgYGRlbGV0ZWApLCBhIGZvY3VzZWQgZG9tYWluIGZ1bmN0aW9uL3NlcnZpY2UsIG9yIGRpc3BhdGNoaW5nIGEgam9iL2V2ZW50L21haWwuCjQuIFJldHVybiB0aGUgcmVzcG9uc2XigJRgaW5lcnRpYTo6cmVuZGVyKC4uLilgLCBgcmVkaXJlY3QhKC4uLilgLCBvciBKU09OLgoKUHVzaCByZXVzYWJsZSBtdWx0aS1zdGVwIGRvbWFpbiBvcGVyYXRpb25zIGludG8gc2luZ2xlLXB1cnBvc2UgYWN0aW9ucyB1bmRlciBgc3JjL2FjdGlvbnMvYCAoZ3JvdXBlZCBieSBkb21haW4gYXMgbmVlZGVkLCBlLmcuLCBgc3JjL2FjdGlvbnMvYmlsbGluZy9gKSwgYW5kIHB1c2ggZXh0ZXJuYWwgQVBJIGNhbGxzIG9yIHNsb3cgc2lkZSBlZmZlY3RzIGludG8gam9icyAoYHNyYy9qb2JzL2ApIG9yIHNlcnZpY2VzIChgc3JjL3NlcnZpY2VzL2ApIHJhdGhlciB0aGFuIGdyb3dpbmcgaGFuZGxlciBib2RpZXMuCgpgYGBydXN0CnVzZSBsYXJhdmVsOjppbmVydGlhOjp7c2VsZiwgUGFnZSwgcHJvcHN9Owp1c2UgbGFyYXZlbDo6bW9kZWw6OmNyZWF0ZTsKdXNlIGxhcmF2ZWw6OnByZWx1ZGU6Oio7Cgp1c2UgY3JhdGU6Om1vZGVsczo6UG9zdDsKCiNbbGFyYXZlbDo6aW5wdXQoZmlsbHMgPSBQb3N0KV0KI1t2YWxpZGF0ZShhdXRoZW50aWNhdGVkKV0KcHViIHN0cnVjdCBOZXdQb3N0IHsKICAgICNbdmFsaWRhdGUocmVxdWlyZWQsIG1heF9sZW5ndGgoMjU1KSldCiAgICBwdWIgdGl0bGU6IFN0cmluZywKICAgICNbdmFsaWRhdGUocmVxdWlyZWQpXQogICAgcHViIGJvZHk6IFN0cmluZywKfQoKcHViIGFzeW5jIGZuIGluZGV4KCkgLT4gbGFyYXZlbDo6UmVzdWx0PFBhZ2U+IHsKICAgIGxldCBwb3N0cyA9IFBvc3Q6OnF1ZXJ5KCkubGF0ZXN0KFBvc3Q6OmNyZWF0ZWRfYXQpLmdldCgpLmF3YWl0PzsKCiAgICBPayhpbmVydGlhOjpyZW5kZXIoIlBvc3RzL0luZGV4IiwgcHJvcHMhIHsgcG9zdHMgfSkpCn0KCnB1YiBhc3luYyBmbiBzaG93KHBvc3Q6IFBvc3QpIC0+IFBhZ2UgewogICAgaW5lcnRpYTo6cmVuZGVyKCJQb3N0cy9TaG93IiwgcHJvcHMhIHsgcG9zdCB9KQp9CgpwdWIgYXN5bmMgZm4gc3RvcmUoVmFsaWQoaW5wdXQpOiBWYWxpZDxOZXdQb3N0PikgLT4gbGFyYXZlbDo6UmVzdWx0PFJlZGlyZWN0PiB7CiAgICBsZXQgcG9zdCA9IGNyZWF0ZSEoUG9zdCB7IC4uaW5wdXQgfSkuYXdhaXQ/OwoKICAgIE9rKHJlZGlyZWN0IShzaG93LCAmcG9zdCkpCn0KYGBgCgojIyMgQWN0aW9uIEZ1bmN0aW9ucwoKV2hlbiBhIG11bHRpLXN0ZXAgZG9tYWluIG9wZXJhdGlvbiBpcyByZXVzZWQgYWNyb3NzIGhhbmRsZXJzLCBqb2JzLCBvciBjb21tYW5kc+KAlG9yIHdvdWxkIG1ha2UgYSBoYW5kbGVyIG5vaXN54oCUZXh0cmFjdCBhIHBsYWluIGFzeW5jIGZ1bmN0aW9uIHVuZGVyIGBzcmMvYWN0aW9ucy9gIChvciBhIGRvbWFpbiBzdWJtb2R1bGUgbGlrZSBgc3JjL2FjdGlvbnMvYmlsbGluZy9gKS4gV3JpdGUgYSBkaXJlY3QgZnVuY3Rpb24gcmF0aGVyIHRoYW4gd3JhcHBpbmcgaXQgaW4gYW4gZW1wdHkgc3RydWN0LCBhbmQgZHJvcCB0aGUgcmVwZWF0ZWQgbm91biB3aGVuIGdyb3VwaW5nIGJ5IGRvbWFpbiBzbyBjYWxsIHNpdGVzIHJlYWQgY2xlYW5seSAoZS5nLiwgYGFjdGlvbnM6OnBvc3RzOjpwdWJsaXNoKHBvc3QpYCByYXRoZXIgdGhhbiBgYWN0aW9uczo6cG9zdHM6OnB1Ymxpc2hfcG9zdChwb3N0KWApOgoKYGBgcnVzdAovLyBzcmMvYWN0aW9ucy9wdWJsaXNoX3Bvc3QucnMKdXNlIGxhcmF2ZWw6Om1vZGVsOjp1cGRhdGU7CnVzZSBsYXJhdmVsOjpwcmVsdWRlOjoqOwoKdXNlIGNyYXRlOjpldmVudHM6OlBvc3RQdWJsaXNoZWQ7CnVzZSBjcmF0ZTo6bW9kZWxzOjpQb3N0OwoKcHViIGFzeW5jIGZuIHB1Ymxpc2hfcG9zdChtdXQgcG9zdDogUG9zdCkgLT4gbGFyYXZlbDo6UmVzdWx0PFBvc3Q+IHsKICAgIHVwZGF0ZSEocG9zdCB7IHB1Ymxpc2hlZF9hdDogbGFyYXZlbDo6bm93KCkgfSkuYXdhaXQ/OwoKICAgIFBvc3RQdWJsaXNoZWQgeyBwb3N0X2lkOiBwb3N0LmlkIH0uZGlzcGF0Y2goKS5hd2FpdD87CgogICAgT2socG9zdCkKfQpgYGAKClRoZW4gY2FsbCBpdCBjbGVhbmx5IGZyb20gYSBoYW5kbGVyLCBqb2IsIG9yIGNvbW1hbmQ6CgpgYGBydXN0CnB1YiBhc3luYyBmbiBzdG9yZShwb3N0OiBQb3N0KSAtPiBsYXJhdmVsOjpSZXN1bHQ8UmVkaXJlY3Q+IHsKICAgIGxldCBwb3N0ID0gYWN0aW9uczo6cHVibGlzaF9wb3N0KHBvc3QpLmF3YWl0PzsKCiAgICBPayhyZWRpcmVjdCEocG9zdHM6OnNob3csICZwb3N0KSkKfQpgYGAKCiMjIDQuIE9yZ2FuaXppbmcgU2NoZWR1bGVkIFdvcmsgJiBCYWNrZ3JvdW5kIEpvYnMKCktlZXAgc2NoZWR1bGVkIHRhc2sgY2FsbGJhY2tzIHRoaW46IHBvaW50IHRoZSBzY2hlZHVsZXIgYXQgYSBqb2Igb3IgYSBwbGFpbiBhc3luYyBmdW5jdGlvbi9zZXJ2aWNlIG1ldGhvZCBzbyB0aGUgdW5kZXJseWluZyBsb2dpYyBjYW4gYmUgaW52b2tlZCBhbmQgdGVzdGVkIGRpcmVjdGx5IHdpdGhvdXQgZ29pbmcgdGhyb3VnaCB0aGUgc2NoZWR1bGVyLgoKIyMgNS4gUXVlcmllcywgU2VjdXJpdHkgJiBGcmFtZXdvcmsgSWRpb21zCgotIEVhZ2VyIGxvYWQgcmVsYXRpb25zaGlwcyB3aGVuIGRpc3BsYXlpbmcgbGlzdHMsIHVzZSByZWxhdGlvbnNoaXAgY291bnRzIChgd2l0aF9jb3VudGApIGluc3RlYWQgb2YgbG9hZGluZyBmdWxsIHJlbGF0aW9ucyBqdXN0IHRvIGNvdW50IHRoZW0sIGNodW5rIGxhcmdlIGRhdGFzZXRzLCBhbmQgYWx3YXlzIHBhaXIgcGFnaW5hdGlvbiB3aXRoIGEgZGV0ZXJtaW5pc3RpYyBgT1JERVIgQllgIChpbmNsdWRpbmcgYSB1bmlxdWUgdGllLWJyZWFrZXIgbGlrZSBgaWRgIHdoZW4gbmVlZGVkKS4KLSBBdXRoZW50aWNhdGlvbiBpcyBub3QgYXV0aG9yaXphdGlvbiwgYW5kIHZhbGlkYXRpb24gaXMgbm90IGF1dGhvcml6YXRpb27igJRleHBsaWNpdGx5IGF1dGhvcml6ZSBwcm90ZWN0ZWQgYWN0aW9ucyB2aWEgcG9saWNpZXMgb3IgZ2F0ZXMgKHByZWZlciBgNDA0YCBvdmVyIGA0MDNgIHdoZW4gY3Jvc3MtdGVuYW50IGlzb2xhdGlvbiBzaG91bGRuJ3QgcmV2ZWFsIHdoZXRoZXIgYSByZWNvcmQgZXhpc3RzKS4gTmV2ZXIgaW50ZXJwb2xhdGUgdW50cnVzdGVkIGlucHV0IGludG8gcmF3IFNRTCAoYWx3YXlzIGJpbmQgcGFyYW1ldGVycyBhbmQgYWxsb3ctbGlzdCB1c2VyLWNob3NlbiBzb3J0IGNvbHVtbnMpLCBhbmQgcmVhZCBlbnZpcm9ubWVudCB2YXJpYWJsZXMgdGhyb3VnaCBgc3JjL2NvbmZpZy9gIHJhdGhlciB0aGFuIHNjYXR0ZXJpbmcgZW52IHJlYWRzIGluIGhhbmRsZXJzLgotIFB1dCBgVmFsaWQ8VD5gIGFzIHRoZSBoYW5kbGVyJ3MgbGFzdCBhcmd1bWVudCBiZWNhdXNlIGl0IGNvbnN1bWVzIHRoZSByZXF1ZXN0IGJvZHkgKHVzZSBgVmFsaWRSZXF1ZXN0PFQ+YCB3aGVuIHlvdSBhbHNvIG5lZWQgYFJlcXVlc3RgKSwgYW5kIGRlY2xhcmUgYCNbdmFsaWRhdGUoYW55b25lKV1gLCBgI1t2YWxpZGF0ZShhdXRoZW50aWNhdGVkKV1gLCBvciBhbiBgYXV0aG9yaXplYCBob29rIG9uIGV2ZXJ5IHJlcXVlc3QtdmFsaWRhdGVkIGAjW2xhcmF2ZWw6OmlucHV0XWAgc3RydWN0LgotIFByZWZlciBgdXNlIGxhcmF2ZWw6OnByZWx1ZGU6Oio7YCBpbiBoYW5kbGVycyBhbmQgcm91dGVzOyBjaGVjayBgZG9jcy9wcmVsdWRlLm1kYCBmb3Igd2hhdCdzIGluY2x1ZGVkLgotIEFsd2F5cyByZWFkIHRoZSBjdXJyZW50IHRpbWUgdmlhIGBsYXJhdmVsOjpub3coKWAgKG5vdCBgU3lzdGVtVGltZTo6bm93KClgIG9yIGBab25lZERhdGVUaW1lOjpub3coKWApIHNvIHRlc3RzIGNhbiBjb250cm9sIHRpbWUgd2l0aCBgYXBwLnRyYXZlbCguLi4pYC4KLSBQYXNzIHJlYWRhYmxlIGR1cmF0aW9uIGhlbHBlcnMgbGlrZSBgNS5taW51dGVzKClgLCBgMzAuc2Vjb25kcygpYCwgYDI0LmhvdXJzKClgLgotIE9wdGlvbmFsIGZyYW1ld29yayBjYXBhYmlsaXRpZXMgKGBkYXRhYmFzZS1wb3N0Z3Jlc2AsIGBkYXRhYmFzZS1zcWxpdGVgLCBgZGF0YWJhc2UtbXlzcWxgLCBgcmVkaXNgLCBgc3FzYCwgYHMzYCwgYHNlc2AsIGBvcGVudGVsZW1ldHJ5YCkgYXJlIENhcmdvIGZlYXR1cmVzIG9uIGBsYXJhdmVsLXJ1c3RgIGluIGBDYXJnby50b21sYC4gQ2hlY2sgYENhcmdvLnRvbWxgIGJlZm9yZSB1c2luZyBhbiBvcHRpb25hbCBkcml2ZXIuCi0gS2VlcCBgW2xpYl0gbmFtZSA9ICJhcHAiYCBpbiBgQ2FyZ28udG9tbGA7IHRlc3RzIGltcG9ydCBhcHBsaWNhdGlvbiB0eXBlcyBmcm9tIGBhcHA6OipgLgotIFJlZ2lzdGVyIHJvdXRlcywgbWlkZGxld2FyZSwgYXV0aCBndWFyZHMsIG1pZ3JhdGlvbnMsIHNjaGVkdWxlZCB0YXNrcywgYW5kIHByb3ZpZGVycyBpbiBgc3JjL2FwcC5yc2AuCg==
+---
+name: writing-laravel-rust-apps
+description: Builds and refactors Laravel for Rust application code using the installed framework's Markdown documentation, resource-oriented handlers, and idiomatic Laravel for Rust patterns. Use when adding features, routes, handlers, models, migrations, validation, jobs, mail, events, scheduling, or any backend application code.
+---
+
+# Writing Laravel for Rust Applications
+
+## 1. Consult the Installed Framework Docs
+
+The `laravel-rust` crate bundles the complete Markdown documentation for the exact version this application depends on. Always check the relevant guide before using or changing a framework API—never guess from Laravel PHP or other Rust frameworks.
+
+Locate the docs directory for this project:
+
+```sh
+.agents/skills/writing-laravel-rust-apps/scripts/docs-path.sh
+```
+
+Start with `<docs>/documentation.md` for the full table of contents, or open the guide you need directly:
+
+| Topic | Guide |
+| --- | --- |
+| App layout, config, prelude | `structure.md`, `configuration.md`, `prelude.md` |
+| Routing, handlers, middleware, requests, responses | `routing.md`, `handlers.md`, `middleware.md`, `requests.md`, `responses.md`, `urls.md` |
+| Validation & errors | `validation.md`, `errors.md` |
+| Models, relationships, factories, queries, migrations | `models.md`, `model-relationships.md`, `factories.md`, `queries.md`, `migrations.md`, `pagination.md` |
+| Auth, authorization, verification, passwords | `authentication.md`, `authorization.md`, `verification.md`, `passwords.md` |
+| Queues, events, mail, notifications, scheduling, workflows | `queues.md`, `events.md`, `mail.md`, `notifications.md`, `scheduling.md`, `workflows.md` |
+| Cache, session, storage, HTTP client, rate limiting | `cache.md`, `session.md`, `filesystem.md`, `http-client.md`, `rate-limiting.md` |
+| Inertia, views, head metadata | `inertia.md`, `views.md`, `head.md` |
+| Time, strings, console commands | `time.md`, `strings.md`, `console.md` |
+| Testing | `testing.md` |
+
+## 2. Code Philosophy & File Organization
+
+Write idiomatic Rust guided by Laravel's emphasis on clarity and developer ergonomics:
+
+- Before writing code, check sibling files (nearby handlers, models, tests) and follow the application's established patterns rather than introducing a second way to do the same job.
+- Name types with domain nouns, operations with verbs, and predicates with `is_`, `has_`, `can_`, or `should_` (`Post::published()`, `send_welcome_email`, `is_expired`) rather than generic or abbreviated names (`process`, `handle_data`, `mgr`). Keep function names short when the module or receiver already supplies the context.
+- Put high-level operations first, followed by the private helpers they call so files read top-down rather than alphabetically. Keep code in its owning domain and avoid catch-all `helpers`, `common`, or `utils` modules.
+- Extract a helper function or method when its name clarifies the caller, isolates a meaningful policy or decision, removes real duplication, or marks a distinct boundary. Do not extract mechanically to hit a line limit, and keep ordered steps together when splitting them would hide sequencing or force passing a bundle of intermediate state—ask whether the caller becomes a clearer explanation or merely shorter.
+- Prefer direct model queries, concrete types, and visible control flow over speculative abstractions. Use early-return guards and `?` to keep the main path flat, keep explicit `match`/`if` branches when they read clearer than dense expressions, and avoid repository traits or manager wrappers unless there is a real, immediate need.
+- Use single blank lines like paragraphs to separate logical phases (setup, guards, main work, final return), keeping tightly related lines together and avoiding blank lines immediately inside blocks.
+- Use comments sparingly—almost never. Let clear names and small functions explain the code; never write comments that narrate what a block does. When a rare `//` implementation comment is genuinely warranted for a non-obvious *why* (such as an external API quirk or subtle invariant), prefer a concise single line ending with `...`.
+- Be disciplined about creating new folders and files—split a module when it holds distinct responsibilities, not when it crosses a line count, and remember Rust doesn't require one type per file:
+  - Keep a model, its model-specific enums, its authorization policy, and its factory together in the same model file (e.g., `src/models/post.rs`), ordered top-down as model, then policy, then factory.
+  - Group related events by domain in a single file; if an app only has a handful of events or listeners, keeping them in one `events` or `listeners` file is completely fine. Split into domain files only when a file actually grows large.
+  - Stick to the skeleton's directory structure and organize neatly by domain; don't create unsolicited documentation files.
+
+### Where Things Live
+
+| Thing | Location |
+| --- | --- |
+| Routes & rate limiters | `src/routes/` (`web.rs`, `api.rs`, `channels.rs`), or `src/app.rs` for global rate limiters |
+| Resource handlers | `src/http/handlers/` |
+| Reusable HTTP middleware | `src/http/middleware/` |
+| Custom validation rules | Inline in the handler file if used once; `src/rules.rs` or `src/rules/` if reused |
+| Models, factories & policies | `src/models/` (keep each model's factory, enums, and policy in the model's file) |
+| Reusable domain actions | `src/actions/` (group by domain as it grows, e.g., `src/actions/billing/`) |
+| Queued jobs & job middleware | `src/jobs/` |
+| Workflows | `src/workflows/` |
+| Mailables | `src/mail/` |
+| Notifications | `src/notifications.rs` (or `src/notifications/` if many) |
+| Events & listeners | `src/events/` and `src/listeners/` |
+| Feature flags | `src/features.rs` |
+| Console commands & schedule | `src/console/` (`src/console/mod.rs` for the schedule) |
+| Container services & API clients | `src/services/` |
+| Shared value objects, enums, custom errors & custom drivers | `src/support/` (organized by domain when needed, e.g., `src/support/billing/`) |
+
+## 3. Resource-Oriented, Lean Handlers
+
+Organize `src/http/handlers/` by resource, keeping each module focused on standard CRUD actions (whether routes are registered individually or in groups):
+
+- `index` — list resources
+- `create` — show creation form
+- `store` — validate and create a resource
+- `show` — display a single resource
+- `edit` — show edit form
+- `update` — validate and update a resource
+- `destroy` — delete a resource
+
+### Extract Sub-Resources Instead of Custom Verbs
+
+When an operation doesn't fit those seven actions, introduce a new resource module instead of adding custom verbs like `publish`, `archive`, or `resend` to an existing handler module:
+
+- Publishing a post → `src/http/handlers/published_posts.rs` (`store`, `destroy`)
+- Archiving a project → `src/http/handlers/project_archives.rs` (`store`, `destroy`)
+- Resending an invitation → `src/http/handlers/invitation_resends.rs` (`store`)
+- Exporting an invoice → `src/http/handlers/invoice_exports.rs` (`store`, `show`)
+
+This keeps every handler module small, predictable, and easy to navigate.
+
+### Keep Handlers Thin
+
+A handler should read like a short summary of the HTTP exchange:
+
+1. Receive typed inputs via handler arguments: route model binding (`post: Post`), validated body input (`Valid(input): Valid<NewPost>` with `#[laravel::input]`; body only, or `request.parse()`), query parameters (`Query(filters): Query<PostFilters>` with `#[laravel::query]`; query string only, or `request.query()`), authenticated user (`Authenticated(user): Authenticated<User>`), or container services (`Inject(billing): Inject<Billing>`).
+2. Authorize via policies/gates or `#[validate(...)]` rules on the input struct.
+3. Perform the action—a model operation (`create!`, `update!`, `delete`), a focused domain function/service, or dispatching a job/event/mail.
+4. Return the response—`inertia::render(...)`, `redirect!(...)`, or JSON.
+
+Push reusable multi-step domain operations into single-purpose actions under `src/actions/` (grouped by domain as needed, e.g., `src/actions/billing/`), and push external API calls or slow side effects into jobs (`src/jobs/`) or services (`src/services/`) rather than growing handler bodies.
+
+```rust
+use laravel::inertia::{self, Page, props};
+use laravel::model::create;
+use laravel::prelude::*;
+
+use crate::models::Post;
+
+#[laravel::input(fills = Post)]
+#[validate(authenticated)]
+pub struct NewPost {
+    #[validate(required, max_length(255))]
+    pub title: String,
+    #[validate(required)]
+    pub body: String,
+}
+
+pub async fn index() -> laravel::Result<Page> {
+    let posts = Post::query().latest(Post::created_at).get().await?;
+
+    Ok(inertia::render("Posts/Index", props! { posts }))
+}
+
+pub async fn show(post: Post) -> Page {
+    inertia::render("Posts/Show", props! { post })
+}
+
+pub async fn store(Valid(input): Valid<NewPost>) -> laravel::Result<Redirect> {
+    let post = create!(Post { ..input }).await?;
+
+    Ok(redirect!(show, &post))
+}
+```
+
+### Action Functions
+
+When a multi-step domain operation is reused across handlers, jobs, or commands—or would make a handler noisy—extract a plain async function under `src/actions/` (or a domain submodule like `src/actions/billing/`). Write a direct function rather than wrapping it in an empty struct, and drop the repeated noun when grouping by domain so call sites read cleanly (e.g., `actions::posts::publish(post)` rather than `actions::posts::publish_post(post)`):
+
+```rust
+// src/actions/publish_post.rs
+use laravel::model::update;
+use laravel::prelude::*;
+
+use crate::events::PostPublished;
+use crate::models::Post;
+
+pub async fn publish_post(mut post: Post) -> laravel::Result<Post> {
+    update!(post { published_at: laravel::now() }).await?;
+
+    PostPublished { post_id: post.id }.dispatch().await?;
+
+    Ok(post)
+}
+```
+
+Then call it cleanly from a handler, job, or command:
+
+```rust
+pub async fn store(post: Post) -> laravel::Result<Redirect> {
+    let post = actions::publish_post(post).await?;
+
+    Ok(redirect!(posts::show, &post))
+}
+```
+
+## 4. Organizing Scheduled Work & Background Jobs
+
+Keep scheduled task callbacks thin: point the scheduler at a job or a plain async function/service method so the underlying logic can be invoked and tested directly without going through the scheduler.
+
+## 5. Queries, Security & Framework Idioms
+
+- Eager load relationships when displaying lists, use relationship counts (`with_count`) instead of loading full relations just to count them, chunk large datasets, and always pair pagination with a deterministic `ORDER BY` (including a unique tie-breaker like `id` when needed).
+- Authentication is not authorization, and validation is not authorization—explicitly authorize protected actions via policies or gates (prefer `404` over `403` when cross-tenant isolation shouldn't reveal whether a record exists). Never interpolate untrusted input into raw SQL (always bind parameters and allow-list user-chosen sort columns), and read environment variables through `src/config/` rather than scattering env reads in handlers.
+- Put `Valid<T>` as the handler's last argument because it consumes the request body (use `ValidRequest<T>` when you also need `Request`), and declare `#[validate(anyone)]`, `#[validate(authenticated)]`, or an `authorize` hook on every request-validated `#[laravel::input]` struct.
+- Prefer `use laravel::prelude::*;` in handlers and routes; check `docs/prelude.md` for what's included.
+- Always read the current time via `laravel::now()` (not `SystemTime::now()` or `ZonedDateTime::now()`) so tests can control time with `app.travel(...)`.
+- Pass readable duration helpers like `5.minutes()`, `30.seconds()`, `24.hours()`.
+- Optional framework capabilities (`database-postgres`, `database-sqlite`, `database-mysql`, `redis`, `sqs`, `s3`, `ses`, `opentelemetry`) are Cargo features on `laravel-rust` in `Cargo.toml`. Check `Cargo.toml` before using an optional driver.
+- Keep `[lib] name = "app"` in `Cargo.toml`; tests import application types from `app::*`.
+- Register routes, middleware, auth guards, migrations, scheduled tasks, and providers in `src/app.rs`.

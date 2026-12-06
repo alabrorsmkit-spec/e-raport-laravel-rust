@@ -1,1 +1,49 @@
-IyEvYmluL2Jhc2gKIyBVamkgZW5kLXRvLWVuZCB3YWxpIGtlbGFzICsgcGVsZW5na2FwIGFkbWluIChMYXJhdmVsIFJ1c3QsIGxva2FsKQpCPWh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9hcGkKSj0nQ29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9qc29uJwpIUz0nWC1TZW1lc3RlcjogZ2FuamlsJwpIVD0nWC1UYWh1bi1BamFyYW4tSWQ6IDInCgpHVD0kKGN1cmwgLXMgLVggUE9TVCAkQi9hdXRoL2xvZ2luIC1IICIkSiIgLWQgJ3sidXNlcm5hbWUiOiIxMjM0NTY3ODkwMTIzNDU2IiwicGFzc3dvcmQiOiIxMjM0NTY3ODkwMTIzNDU2IiwidGFodW5fYWphcmFuX2lkIjoyLCJzZW1lc3RlciI6ImdhbmppbCJ9JyB8IHB5dGhvbjMgLWMgJ2ltcG9ydCBzeXMsanNvbjtwcmludChqc29uLmxvYWQoc3lzLnN0ZGluKVsiZGF0YSJdWyJ0b2tlbiJdKScpCkc9IkF1dGhvcml6YXRpb246IEJlYXJlciAkR1QiCkFUPSQoY3VybCAtcyAtWCBQT1NUICRCL2F1dGgvbG9naW4gLUggIiRKIiAtZCAneyJ1c2VybmFtZSI6ImFkbWluIiwicGFzc3dvcmQiOiJhZG1pbjEyMzQ1IiwidGFodW5fYWphcmFuX2lkIjoyLCJzZW1lc3RlciI6ImdhbmppbCJ9JyB8IHB5dGhvbjMgLWMgJ2ltcG9ydCBzeXMsanNvbjtwcmludChqc29uLmxvYWQoc3lzLnN0ZGluKVsiZGF0YSJdWyJ0b2tlbiJdKScpCkE9IkF1dGhvcml6YXRpb246IEJlYXJlciAkQVQiCmVjaG8gIj09IGxvZ2luIGd1cnUgKHdhbGkpICsgYWRtaW4gb2sgPT0iCgplY2hvICItLSBrZWxhcy1zYXlhIChrdW5jaSBoYXJ1cyBmYWxzZSwgMS8xIHRlcmtpcmltKSAtLSIKY3VybCAtcyAkQi93YWxpLWtlbGFzL2tlbGFzLXNheWEgLUggIiRHIiAtSCAiJEhUIiAtSCAiJEhTIjsgZWNobwplY2hvICItLSBtb25pdG9yaW5nIGtlbGFzIDEgLS0iCmN1cmwgLXMgJEIvd2FsaS1rZWxhcy9rZWxhcy8xL21vbml0b3JpbmcgLUggIiRHIiAtSCAiJEhTIjsgZWNobwplY2hvICItLSByZWthcCAocmF0YSA3Ny41LCBwZXJpbmdrYXQgMSkgLS0iCmN1cmwgLXMgJEIvd2FsaS1rZWxhcy9rZWxhcy8xL3Jla2FwIC1IICIkRyIgLUggIiRIUyI7IGVjaG8KZWNobyAiLS0gc2ltcGFuIGNhdGF0YW4gLS0iCmN1cmwgLXMgLVggUFVUICRCL3dhbGkta2VsYXMva2VsYXMvMS9jYXRhdGFuLzEgLUggIiRKIiAtSCAiJEciIC1IICIkSFMiIC1kICd7ImNhdGF0YW5faHRtbCI6IjxwPlNpc3dhIDxiPnJhamluPC9iPiBkYW4gYWt0aWYuPC9wPiJ9JzsgZWNobwplY2hvICItLSBiYWNhIGNhdGF0YW4gLS0iCmN1cmwgLXMgJEIvd2FsaS1rZWxhcy9rZWxhcy8xL2NhdGF0YW4vMSAtSCAiJEciIC1IICIkSFMiOyBlY2hvCmVjaG8gIi0tIHNpbXBhbiBrZWhhZGlyYW4gUzEgSTIgQTAgLS0iCmN1cmwgLXMgLVggUFVUICRCL3dhbGkta2VsYXMva2VsYXMvMS9rZWhhZGlyYW4vMSAtSCAiJEoiIC1IICIkRyIgLUggIiRIUyIgLWQgJ3sic2FraXQiOjEsIml6aW4iOjIsImFscGEiOjB9JzsgZWNobwplY2hvICItLSByYXBvciBzaXN3YSAxIChoYXJ1cyAyMDAsIGZhc2UgRSwgcGVyaW5na2F0IDEpIC0tIgpjdXJsIC1zICRCL3dhbGkta2VsYXMva2VsYXMvMS9yYXBvci8xIC1IICIkRyIgLUggIiRIUyI7IGVjaG8KCmVjaG8gIi0tIGFkbWluOiB0YW1iYWggbWFwZWwgKyBwZW5nYW1wdSBiYXJ1IChiZWx1bSBraXJpbSkgLS0iCmN1cmwgLXMgLVggUE9TVCAkQi9hZG1pbi9tYXBlbCAtSCAiJEoiIC1IICIkQSIgLWQgJ3sibmFtYSI6IkluZm9ybWF0aWthIiwia2Vsb21wb2siOiJVbXVtIiwidXJ1dGFuX3JhcG9yIjoyfScgPiAvZGV2L251bGwKY3VybCAtcyAtWCBQT1NUICRCL2FkbWluL3BlbmdhbXB1IC1IICIkSiIgLUggIiRBIiAtZCAneyJndXJ1X2lkIjoxLCJtYXBlbF9pZCI6Miwia2VsYXNfaWQiOjEsInNlbWVzdGVyIjoiZ2FuamlsIn0nOyBlY2hvCmVjaG8gIi0tIHJhcG9yIHNla2FyYW5nIChoYXJ1cyA0MjMgdGVya3VuY2kpIC0tIgpjdXJsIC1zIC1vIC9kZXYvbnVsbCAtdyAiJXtodHRwX2NvZGV9XG4iICRCL3dhbGkta2VsYXMva2VsYXMvMS9yYXBvci8xIC1IICIkRyIgLUggIiRIUyIKZWNobyAiLS0gYWRtaW4gbW9uaXRvcmluZyAoMiBwZW5nYW1wdSkgLS0iCmN1cmwgLXMgJEIvYWRtaW4vbW9uaXRvcmluZyAtSCAiJEEiOyBlY2hvCmVjaG8gIi0tIGFkbWluIGhhcHVzIHBlbmdhbXB1IDIsIHJhcG9yIGxhZ2kgKGhhcnVzIDIwMCkgLS0iCmN1cmwgLXMgLVggREVMRVRFICRCL2FkbWluL3BlbmdhbXB1LzIgLUggIiRBIjsgZWNobwpjdXJsIC1zIC1vIC9kZXYvbnVsbCAtdyAiJXtodHRwX2NvZGV9XG4iICRCL3dhbGkta2VsYXMva2VsYXMvMS9yYXBvci8xIC1IICIkRyIgLUggIiRIUyIKCmVjaG8gIi0tIGFkbWluIGF0dXIgbmFtYSBzZWtvbGFoIC0tIgpjdXJsIC1zIC1YIFBVVCAkQi9hZG1pbi9wZW5nYXR1cmFuIC1IICIkSiIgLUggIiRBIiAtZCAneyJuYW1hX3Nla29sYWgiOiJTTUsgSVQgQUwtQUJST1IiLCJuYW1hX2tlcGFsYV9zZWtvbGFoIjoiS2VwYWxhIFNla29sYWggVWppIn0nOyBlY2hvCmVjaG8gIi0tIGFkbWluIHJlb3BlbiBwZW5nYW1wdSAxIHRhbnBhIGFsYXNhbiAoaGFydXMgNDIyKSAtLSIKY3VybCAtcyAtbyAvZGV2L251bGwgLXcgIiV7aHR0cF9jb2RlfVxuIiAtWCBQT1NUICRCL2FkbWluL2d1cnUtbWFwZWwta2VsYXMvMS9yZW9wZW4gLUggIiRKIiAtSCAiJEEiIC1kICd7fScKZWNobyAiLS0gYWRtaW4gcmVvcGVuIHBlbmdhbXB1IDEgZGVuZ2FuIGFsYXNhbiAtLSIKY3VybCAtcyAtWCBQT1NUICRCL2FkbWluL2d1cnUtbWFwZWwta2VsYXMvMS9yZW9wZW4gLUggIiRKIiAtSCAiJEEiIC1kICd7ImFsYXNhbiI6IlVqaSBidWthIGtlbWJhbGkifSc7IGVjaG8KZWNobyAiLS0gYXVkaXQgbG9nIC0tIgpjdXJsIC1zICRCL2FkbWluL2F1ZGl0LWxvZyAtSCAiJEEiOyBlY2hvCmVjaG8gIi0tIG1vbml0b3Jpbmcgd2FsaSBzZXRlbGFoIHJlb3BlbiAoYmVsdW1fdXBsb2FkKSAtLSIKY3VybCAtcyAkQi93YWxpLWtlbGFzL2tlbGFzLzEvbW9uaXRvcmluZyAtSCAiJEciIC1IICIkSFMiOyBlY2hvCg==
+#!/bin/bash
+# Uji end-to-end wali kelas + pelengkap admin (Laravel Rust, lokal)
+B=http://127.0.0.1:8000/api
+J='Content-Type: application/json'
+HS='X-Semester: ganjil'
+HT='X-Tahun-Ajaran-Id: 2'
+
+GT=$(curl -s -X POST $B/auth/login -H "$J" -d '{"username":"1234567890123456","password":"1234567890123456","tahun_ajaran_id":2,"semester":"ganjil"}' | python3 -c 'import sys,json;print(json.load(sys.stdin)["data"]["token"])')
+G="Authorization: Bearer $GT"
+AT=$(curl -s -X POST $B/auth/login -H "$J" -d '{"username":"admin","password":"admin12345","tahun_ajaran_id":2,"semester":"ganjil"}' | python3 -c 'import sys,json;print(json.load(sys.stdin)["data"]["token"])')
+A="Authorization: Bearer $AT"
+echo "== login guru (wali) + admin ok =="
+
+echo "-- kelas-saya (kunci harus false, 1/1 terkirim) --"
+curl -s $B/wali-kelas/kelas-saya -H "$G" -H "$HT" -H "$HS"; echo
+echo "-- monitoring kelas 1 --"
+curl -s $B/wali-kelas/kelas/1/monitoring -H "$G" -H "$HS"; echo
+echo "-- rekap (rata 77.5, peringkat 1) --"
+curl -s $B/wali-kelas/kelas/1/rekap -H "$G" -H "$HS"; echo
+echo "-- simpan catatan --"
+curl -s -X PUT $B/wali-kelas/kelas/1/catatan/1 -H "$J" -H "$G" -H "$HS" -d '{"catatan_html":"<p>Siswa <b>rajin</b> dan aktif.</p>"}'; echo
+echo "-- baca catatan --"
+curl -s $B/wali-kelas/kelas/1/catatan/1 -H "$G" -H "$HS"; echo
+echo "-- simpan kehadiran S1 I2 A0 --"
+curl -s -X PUT $B/wali-kelas/kelas/1/kehadiran/1 -H "$J" -H "$G" -H "$HS" -d '{"sakit":1,"izin":2,"alpa":0}'; echo
+echo "-- rapor siswa 1 (harus 200, fase E, peringkat 1) --"
+curl -s $B/wali-kelas/kelas/1/rapor/1 -H "$G" -H "$HS"; echo
+
+echo "-- admin: tambah mapel + pengampu baru (belum kirim) --"
+curl -s -X POST $B/admin/mapel -H "$J" -H "$A" -d '{"nama":"Informatika","kelompok":"Umum","urutan_rapor":2}' > /dev/null
+curl -s -X POST $B/admin/pengampu -H "$J" -H "$A" -d '{"guru_id":1,"mapel_id":2,"kelas_id":1,"semester":"ganjil"}'; echo
+echo "-- rapor sekarang (harus 423 terkunci) --"
+curl -s -o /dev/null -w "%{http_code}\n" $B/wali-kelas/kelas/1/rapor/1 -H "$G" -H "$HS"
+echo "-- admin monitoring (2 pengampu) --"
+curl -s $B/admin/monitoring -H "$A"; echo
+echo "-- admin hapus pengampu 2, rapor lagi (harus 200) --"
+curl -s -X DELETE $B/admin/pengampu/2 -H "$A"; echo
+curl -s -o /dev/null -w "%{http_code}\n" $B/wali-kelas/kelas/1/rapor/1 -H "$G" -H "$HS"
+
+echo "-- admin atur nama sekolah --"
+curl -s -X PUT $B/admin/pengaturan -H "$J" -H "$A" -d '{"nama_sekolah":"SMK IT AL-ABROR","nama_kepala_sekolah":"Kepala Sekolah Uji"}'; echo
+echo "-- admin reopen pengampu 1 tanpa alasan (harus 422) --"
+curl -s -o /dev/null -w "%{http_code}\n" -X POST $B/admin/guru-mapel-kelas/1/reopen -H "$J" -H "$A" -d '{}'
+echo "-- admin reopen pengampu 1 dengan alasan --"
+curl -s -X POST $B/admin/guru-mapel-kelas/1/reopen -H "$J" -H "$A" -d '{"alasan":"Uji buka kembali"}'; echo
+echo "-- audit log --"
+curl -s $B/admin/audit-log -H "$A"; echo
+echo "-- monitoring wali setelah reopen (belum_upload) --"
+curl -s $B/wali-kelas/kelas/1/monitoring -H "$G" -H "$HS"; echo

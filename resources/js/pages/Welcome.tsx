@@ -1,1 +1,77 @@
-aW1wb3J0IHsgdXNlRWZmZWN0LCB1c2VSZWYsIHVzZVN0YXRlIH0gZnJvbSAncmVhY3QnOwoKaW1wb3J0IGxhcmF2ZWwgZnJvbSAnLi4vLi4vaW1hZ2VzL2xhcmF2ZWwuc3ZnJzsKaW1wb3J0IHNreSBmcm9tICcuLi8uLi9pbWFnZXMvc2t5LndlYnAnOwoKaW50ZXJmYWNlIFByb3BzIHsKICAgIGxhcmF2ZWxWZXJzaW9uOiBzdHJpbmc7Cn0KCmNvbnN0IGRvY3MgPSAnaHR0cHM6Ly9sYXJhdmVsLmNvbS9ydXN0L2RvY3MnOwoKZXhwb3J0IGRlZmF1bHQgZnVuY3Rpb24gV2VsY29tZSh7IGxhcmF2ZWxWZXJzaW9uIH06IFByb3BzKSB7CiAgICByZXR1cm4gKAogICAgICAgIDw+CiAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPSJyZWxhdGl2ZSBmbGV4IG1pbi1oLXNjcmVlbiBmbGV4LWNvbCBpdGVtcy1jZW50ZXIganVzdGlmeS1jZW50ZXIgb3ZlcmZsb3ctaGlkZGVuIGJnLXdoaXRlIHRleHQtWyM3MDZmNmNdIj4KICAgICAgICAgICAgICAgIDxUZXJyYWluIC8+CgogICAgICAgICAgICAgICAgPGZvb3RlciBjbGFzc05hbWU9ImFic29sdXRlIGluc2V0LXgtMCBib3R0b20tNiBmbGV4IGl0ZW1zLWNlbnRlciBqdXN0aWZ5LWNlbnRlciBnYXAtNCI+CiAgICAgICAgICAgICAgICAgICAgPGltZwogICAgICAgICAgICAgICAgICAgICAgICBzcmM9e2xhcmF2ZWx9CiAgICAgICAgICAgICAgICAgICAgICAgIGFsdD0iTGFyYXZlbCIKICAgICAgICAgICAgICAgICAgICAgICAgdGl0bGU9e2BMYXJhdmVsIGZvciBSdXN0IHYke2xhcmF2ZWxWZXJzaW9ufWB9CiAgICAgICAgICAgICAgICAgICAgICAgIGNsYXNzTmFtZT0iaC02IHctYXV0byBvcGFjaXR5LTY1IgogICAgICAgICAgICAgICAgICAgIC8+CiAgICAgICAgICAgICAgICAgICAgPGEKICAgICAgICAgICAgICAgICAgICAgICAgaHJlZj17ZG9jc30KICAgICAgICAgICAgICAgICAgICAgICAgdGFyZ2V0PSJfYmxhbmsiCiAgICAgICAgICAgICAgICAgICAgICAgIGNsYXNzTmFtZT0iZm9udC1tZWRpdW0gdGV4dC16aW5jLTQwMCB1bmRlcmxpbmUgZGVjb3JhdGlvbi16aW5jLTUwMC8zMCB1bmRlcmxpbmUtb2Zmc2V0LTQgdHJhbnNpdGlvbiBob3ZlcjpkZWNvcmF0aW9uLXppbmMtNTAwIHRleHQtWzExcHhdIgogICAgICAgICAgICAgICAgICAgID4KICAgICAgICAgICAgICAgICAgICAgICAgRG9jdW1lbnRhdGlvbgogICAgICAgICAgICAgICAgICAgIDwvYT4KICAgICAgICAgICAgICAgIDwvZm9vdGVyPgogICAgICAgICAgICA8L2Rpdj4KICAgICAgICA8Lz4KICAgICk7Cn0KCi8qKiBEcmF3cyB0aGUgV2ViR1BVIHRlcnJhaW4sIGtlZXBpbmcgdGhlIHNreSBpbWFnZSBmb3IgYnJvd3NlcnMgd2l0aG91dCBXZWJHUFUuICovCmZ1bmN0aW9uIFRlcnJhaW4oKSB7CiAgICBjb25zdCBjYW52YXMgPSB1c2VSZWY8SFRNTENhbnZhc0VsZW1lbnQ+KG51bGwpOwogICAgY29uc3QgW3JlbmRlcmluZywgc2V0UmVuZGVyaW5nXSA9IHVzZVN0YXRlKGZhbHNlKTsKCiAgICB1c2VFZmZlY3QoKCkgPT4gewogICAgICAgIGxldCBzdG9wOiAoKCkgPT4gdm9pZCkgfCB1bmRlZmluZWQ7CiAgICAgICAgbGV0IGNhbmNlbGxlZCA9IGZhbHNlOwoKICAgICAgICBpbXBvcnQoJy4uL3dlbGNvbWUvdGVycmFpbicpCiAgICAgICAgICAgIC50aGVuKCh7IHJlbmRlclRlcnJhaW4gfSkgPT4gewogICAgICAgICAgICAgICAgaWYgKGNhbmNlbGxlZCB8fCAhY2FudmFzLmN1cnJlbnQpIHJldHVybjsKICAgICAgICAgICAgICAgIHJldHVybiByZW5kZXJUZXJyYWluKGNhbnZhcy5jdXJyZW50KTsKICAgICAgICAgICAgfSkKICAgICAgICAgICAgLnRoZW4oKGRpc3Bvc2UpID0+IHsKICAgICAgICAgICAgICAgIGlmICghZGlzcG9zZSkgcmV0dXJuOwogICAgICAgICAgICAgICAgaWYgKGNhbmNlbGxlZCkgcmV0dXJuIGRpc3Bvc2UoKTsKICAgICAgICAgICAgICAgIHN0b3AgPSBkaXNwb3NlOwogICAgICAgICAgICAgICAgc2V0UmVuZGVyaW5nKHRydWUpOwogICAgICAgICAgICB9KQogICAgICAgICAgICAuY2F0Y2goKCkgPT4gdW5kZWZpbmVkKTsKCiAgICAgICAgcmV0dXJuICgpID0+IHsKICAgICAgICAgICAgY2FuY2VsbGVkID0gdHJ1ZTsKICAgICAgICAgICAgc3RvcD8uKCk7CiAgICAgICAgfTsKICAgIH0sIFtdKTsKCiAgICByZXR1cm4gKAogICAgICAgIDw+CiAgICAgICAgICAgIHshcmVuZGVyaW5nICYmICgKICAgICAgICAgICAgICAgIDxkaXYKICAgICAgICAgICAgICAgICAgICBjbGFzc05hbWU9ImFic29sdXRlIGluc2V0LTAgYmctY292ZXIgYmctdG9wIGJnLW5vLXJlcGVhdCBvcGFjaXR5LTIwIgogICAgICAgICAgICAgICAgICAgIHN0eWxlPXt7IGJhY2tncm91bmRJbWFnZTogYHVybCgke3NreX0pYCB9fQogICAgICAgICAgICAgICAgLz4KICAgICAgICAgICAgKX0KICAgICAgICAgICAgPGNhbnZhcyByZWY9e2NhbnZhc30gYXJpYS1oaWRkZW4gY2xhc3NOYW1lPSJwb2ludGVyLWV2ZW50cy1ub25lIGFic29sdXRlIGluc2V0LTAgc2l6ZS1mdWxsIiAvPgogICAgICAgIDwvPgogICAgKTsKfQo=
+import { useEffect, useRef, useState } from 'react';
+
+import laravel from '../../images/laravel.svg';
+import sky from '../../images/sky.webp';
+
+interface Props {
+    laravelVersion: string;
+}
+
+const docs = 'https://laravel.com/rust/docs';
+
+export default function Welcome({ laravelVersion }: Props) {
+    return (
+        <>
+            <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-white text-[#706f6c]">
+                <Terrain />
+
+                <footer className="absolute inset-x-0 bottom-6 flex items-center justify-center gap-4">
+                    <img
+                        src={laravel}
+                        alt="Laravel"
+                        title={`Laravel for Rust v${laravelVersion}`}
+                        className="h-6 w-auto opacity-65"
+                    />
+                    <a
+                        href={docs}
+                        target="_blank"
+                        className="font-medium text-zinc-400 underline decoration-zinc-500/30 underline-offset-4 transition hover:decoration-zinc-500 text-[11px]"
+                    >
+                        Documentation
+                    </a>
+                </footer>
+            </div>
+        </>
+    );
+}
+
+/** Draws the WebGPU terrain, keeping the sky image for browsers without WebGPU. */
+function Terrain() {
+    const canvas = useRef<HTMLCanvasElement>(null);
+    const [rendering, setRendering] = useState(false);
+
+    useEffect(() => {
+        let stop: (() => void) | undefined;
+        let cancelled = false;
+
+        import('../welcome/terrain')
+            .then(({ renderTerrain }) => {
+                if (cancelled || !canvas.current) return;
+                return renderTerrain(canvas.current);
+            })
+            .then((dispose) => {
+                if (!dispose) return;
+                if (cancelled) return dispose();
+                stop = dispose;
+                setRendering(true);
+            })
+            .catch(() => undefined);
+
+        return () => {
+            cancelled = true;
+            stop?.();
+        };
+    }, []);
+
+    return (
+        <>
+            {!rendering && (
+                <div
+                    className="absolute inset-0 bg-cover bg-top bg-no-repeat opacity-20"
+                    style={{ backgroundImage: `url(${sky})` }}
+                />
+            )}
+            <canvas ref={canvas} aria-hidden className="pointer-events-none absolute inset-0 size-full" />
+        </>
+    );
+}

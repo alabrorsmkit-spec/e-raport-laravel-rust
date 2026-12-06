@@ -1,1 +1,71 @@
-LS0tCm5hbWU6IGRhdGFiYXNlLWFuZC1tb2RlbHMKZGVzY3JpcHRpb246IEJ1aWxkcyBtb2RlbHMsIHJlbGF0aW9uc2hpcHMsIHR5cGVkIHF1ZXJpZXMsIG1pZ3JhdGlvbnMsIHNjaGVtYSBjaGFuZ2VzLCBhbmQgZmFjdG9yaWVzIGluIExhcmF2ZWwgZm9yIFJ1c3QuIFVzZSB3aGVuIGNyZWF0aW5nIG9yIG1vZGlmeWluZyBtb2RlbHMgdW5kZXIgc3JjL21vZGVscy8sIHdyaXRpbmcgbWlncmF0aW9ucyB1bmRlciBkYXRhYmFzZS9taWdyYXRpb25zLywgcXVlcnlpbmcgdGhlIGRhdGFiYXNlLCBvciBkZWZpbmluZyBmYWN0b3JpZXMuCi0tLQoKIyBEYXRhYmFzZSwgTW9kZWxzICYgTWlncmF0aW9ucwoKQ29uc3VsdCB0aGUgaW5zdGFsbGVkIGZyYW1ld29yayBkb2NzIChsb2NhdGUgdmlhIGAuYWdlbnRzL3NraWxscy93cml0aW5nLWxhcmF2ZWwtcnVzdC1hcHBzL3NjcmlwdHMvZG9jcy1wYXRoLnNoYCkgZm9yIGZ1bGwgQVBJIGRldGFpbHM6IGBtb2RlbHMubWRgLCBgbW9kZWwtcmVsYXRpb25zaGlwcy5tZGAsIGBtaWdyYXRpb25zLm1kYCwgYHNjaGVtYS5tZGAsIGBxdWVyaWVzLm1kYCwgYHBhZ2luYXRpb24ubWRgLCBgZmFjdG9yaWVzLm1kYCwgYW5kIGBkYXRhYmFzZS5tZGAuCgojIyBNb2RlbHMgJiBSZWxhdGlvbnNoaXBzCgotIEFubm90YXRlIG1vZGVsIHN0cnVjdHMgd2l0aCBgI1ttb2RlbF1gLiBUaGUgbWFjcm8gYXV0b21hdGljYWxseSBkZXJpdmVzIGBDbG9uZWAsIGBEZWJ1Z2AsIGFuZCBgU2VyaWFsaXplYOKAlGRvIG5vdCBkZXJpdmUgdGhlbSBhZ2FpbiB5b3Vyc2VsZi4KLSBNYXJrIGNvbHVtbnMgdGhhdCBoYXZlIGRhdGFiYXNlIGRlZmF1bHRzIHdpdGggYCNbZGVmYXVsdF1gIHNvIGBjcmVhdGUhYCBsZXRzIHlvdSBvbWl0IHRoZW0gYW5kIHJldHVybnMgdGhlIGRhdGFiYXNlLWFzc2lnbmVkIHZhbHVlcy4gV3JhcCBudWxsYWJsZSBjb2x1bW5zIGluIGBPcHRpb248VD5gLgotIEtlZXAgZWFjaCBtb2RlbCwgaXRzIG1vZGVsLXNwZWNpZmljIGVudW1zLCBpdHMgYXV0aG9yaXphdGlvbiBwb2xpY3ksIGFuZCBpdHMgZmFjdG9yeSB0b2dldGhlciBpbiB0aGUgc2FtZSBgc3JjL21vZGVscy88bW9kZWw+LnJzYCBmaWxl4oCUb3JkZXJlZCB0b3AtZG93biBhcyBtb2RlbCwgdGhlbiBwb2xpY3ksIHRoZW4gZmFjdG9yeeKAlGFuZCByZS1leHBvcnQgdGhlbSBmcm9tIGBzcmMvbW9kZWxzL21vZC5yc2AuCi0gRmlsdGVyIGFuZCBvcmRlciB3aXRoIHR5cGVkIG1vZGVsIGNvbHVtbnMgKGBQb3N0Ojp2b3Rlcy5ndCgxMDApICYgUG9zdDo6cHVibGlzaGVkX2F0LmlzX25vdF9udWxsKClgLCBgUG9zdDo6cHVibGlzaGVkX2F0LmRlc2MoKWApIHNvIGNvbHVtbiBuYW1lcyBhbmQgdHlwZXMgYXJlIGNoZWNrZWQgYXQgY29tcGlsZSB0aW1lLgotIFdyaXRlIHJlY29yZHMgd2l0aCBgY3JlYXRlIWAgYW5kIGB1cGRhdGUhYCwgdXNpbmcgYCNbbGFyYXZlbDo6aW5wdXQoZmlsbHMgPSBQb3N0KV1gIGZpbGwgc3RydWN0cyBmb3IgcmVxdWVzdCBkYXRhIHNvIHVudHJ1c3RlZCBmaWVsZHMgY2FuIG5ldmVyIGJlIG1hc3MtYXNzaWduZWQuCi0gUmVsYXRpb25zaGlwcyAoYCNbYmVsb25nc190b11gLCBgI1toYXNfbWFueV1gLCBgI1toYXNfb25lXWAsIGAjW2JlbG9uZ3NfdG9fbWFueV1gKSBhcmUgbmV2ZXIgbGF6eS1sb2FkZWQgaW4gTGFyYXZlbCBmb3IgUnVzdC4gRWFnZXIgbG9hZCB3aGF0IHlvdSBuZWVkIHdpdGggYC53aXRoKC4uLilgIChlLmcuLCBgLndpdGgoKFBvc3Q6OnVzZXIsIFBvc3Q6OmNvbW1lbnRzKSlgKSwgb3IgcXVlcnkgdGhlbSBleHBsaWNpdGx5IHZpYSBgcG9zdC5jb21tZW50cygpYC4KLSBVc2UgYHdpdGhfY291bnRgIGluc3RlYWQgb2YgbG9hZGluZyBmdWxsIHJlbGF0aW9uc2hpcHMganVzdCB0byBjb3VudCB0aGVtLCBjaHVuayBsYXJnZSBkYXRhc2V0cyByYXRoZXIgdGhhbiBsb2FkaW5nIGV2ZXJ5dGhpbmcgaW50byBtZW1vcnksIGFuZCBwYWlyIHBhZ2luYXRpb24gd2l0aCBhIGRldGVybWluaXN0aWMgYG9yZGVyX2J5YCAoYWRkaW5nIGEgdW5pcXVlIHRpZS1icmVha2VyIGxpa2UgYFBvc3Q6OmlkLmRlc2MoKWAgd2hlbiBvcmRlciBtYXR0ZXJzKS4KLSBOZXZlciBpbnRlcnBvbGF0ZSB1bnRydXN0ZWQgaW5wdXQgaW50byByYXcgU1FMOyBiaW5kIHBhcmFtZXRlcnMgYW5kIGFsbG93LWxpc3QgYW55IHVzZXItY2hvc2VuIHNvcnQgY29sdW1ucy4KCmBgYHJ1c3QKLy8gc3JjL21vZGVscy9wb3N0LnJzCnVzZSBsYXJhdmVsOjptb2RlbDo6e0JlbG9uZ3NUbywgSGFzTWFueSwgbW9kZWx9Owp1c2UgbGFyYXZlbDo6dGltZTo6VGltZXN0YW1wOwoKdXNlIGNyYXRlOjptb2RlbHM6OntDb21tZW50LCBVc2VyfTsKCiNbbW9kZWxdCnB1YiBzdHJ1Y3QgUG9zdCB7CiAgICBwdWIgaWQ6IHU2NCwKICAgIHB1YiB1c2VyX2lkOiB1NjQsCiAgICBwdWIgdGl0bGU6IFN0cmluZywKICAgICNbZGVmYXVsdF0KICAgIHB1YiB2b3RlczogaTY0LAogICAgcHViIHB1Ymxpc2hlZF9hdDogT3B0aW9uPFRpbWVzdGFtcD4sCiAgICBwdWIgY3JlYXRlZF9hdDogVGltZXN0YW1wLAogICAgcHViIHVwZGF0ZWRfYXQ6IFRpbWVzdGFtcCwKCiAgICAjW2JlbG9uZ3NfdG9dCiAgICBwdWIgdXNlcjogQmVsb25nc1RvPFVzZXI+LAogICAgI1toYXNfbWFueV0KICAgIHB1YiBjb21tZW50czogSGFzTWFueTxDb21tZW50PiwKfQpgYGAKCiMjIE1pZ3JhdGlvbnMgJiBTY2hlbWEKCi0gR2VuZXJhdGUgbWlncmF0aW9ucyB3aXRoIGBsYXJhdmVsIG1ha2U6bWlncmF0aW9uIGNyZWF0ZV9wb3N0c190YWJsZWAgKG9yIGBjYXJnbyBydW4gLS0gbWFrZTptaWdyYXRpb24gLi4uYCkuIE1pZ3JhdGlvbnMgYXJlIFJ1c3QgZmlsZXMgaW4gYGRhdGFiYXNlL21pZ3JhdGlvbnMvYCB0aGF0IGNvbXBpbGUgaW50byB0aGUgYmluYXJ5IHZpYSBgYnVpbGQucnNgLgotIE1pZ3JhdGlvbnMgYXJlIGZvcndhcmQtb25seeKAlHRoZXJlIGlzIG5vIGBkb3duYCBmdW5jdGlvbiBvciByb2xsYmFjayBjb21tYW5kLiBOZXZlciBlZGl0IG9yIHJlbmFtZSBhIG1pZ3JhdGlvbiB0aGF0IGhhcyBhbHJlYWR5IHJ1biBpbiBhIHNoYXJlZCBvciBwcm9kdWN0aW9uIGVudmlyb25tZW50OyB3cml0ZSBhIG5ldyBmb3J3YXJkIG1pZ3JhdGlvbiBpbnN0ZWFkLiBEdXJpbmcgbG9jYWwgZGV2ZWxvcG1lbnQgYmVmb3JlIGRlcGxveSwgeW91IGNhbiBlZGl0IGFuIHVuc2hpcHBlZCBtaWdyYXRpb24gYW5kIHJlYnVpbGQgd2l0aCBgbGFyYXZlbCBtaWdyYXRlOmZyZXNoYC4KLSBBY2NlcHQgYCZtdXQgQW55VHJhbnNhY3Rpb248J18+YCBieSBkZWZhdWx0IHNvIExhcmF2ZWwgcnVucyB0aGUgbWlncmF0aW9uIGluc2lkZSBhIHRyYW5zYWN0aW9uLiBBY2NlcHQgYCZBbnlDb25uZWN0aW9uYCBvbmx5IHdoZW4gYSBzdGF0ZW1lbnQgY2Fubm90IHJ1biBpbiBhIHRyYW5zYWN0aW9uIChzdWNoIGFzIGEgY29uY3VycmVudCBQb3N0Z3JlU1FMIGluZGV4IGJ1aWxkIG9yIGEgYmF0Y2hlZCBiYWNrZmlsbCkuCi0gT24gTXlTUUwgYW5kIE1hcmlhREIsIERETCBzdGF0ZW1lbnRzIGNvbW1pdCBpbXBsaWNpdGx54oCUa2VlcCBlYWNoIHRhYmxlIGNoYW5nZSBpbiBpdHMgb3duIG1pZ3JhdGlvbiBmaWxlIGlmIHRhcmdldGluZyBNeVNRTC4KLSBVc2UgdGhlIGJ1aWx0LWluIG1hY3JvcyBmb3IgZnJhbWV3b3JrLW1hbmFnZWQgdGFibGVzIHJhdGhlciB0aGFuIGhhbmQtd3JpdGluZyB0aGVpciBzY2hlbWFzOiBgbGFyYXZlbDo6Y2FjaGU6OnRhYmxlcyEoKWAsIGBsYXJhdmVsOjpmZWF0dXJlOjp0YWJsZSEoKWAsIGBsYXJhdmVsOjpxdWV1ZTo6dGFibGVzISgpYCwgYGxhcmF2ZWw6OnNlc3Npb246OnRhYmxlISgpYCwgYW5kIGBsYXJhdmVsOjp3b3JrZmxvdzo6dGFibGVzISgpYC4KCmBgYHJ1c3QKLy8gZGF0YWJhc2UvbWlncmF0aW9ucy8yMDI2XzEwXzI3XzE0MzAwMF9jcmVhdGVfcG9zdHNfdGFibGUucnMKdXNlIGxhcmF2ZWw6OmRiOjpBbnlUcmFuc2FjdGlvbjsKCnB1YiBhc3luYyBmbiBtaWdyYXRlKHR4OiAmbXV0IEFueVRyYW5zYWN0aW9uPCdfPikgLT4gbGFyYXZlbDo6UmVzdWx0PCgpPiB7CiAgICB0eC5zY2hlbWEoKQogICAgICAgIC5jcmVhdGUoInBvc3RzIiwgfHRhYmxlfCB7CiAgICAgICAgICAgIHRhYmxlLmlkKCk7CiAgICAgICAgICAgIHRhYmxlLmZvcmVpZ25faWQoInVzZXJfaWQiKS5jb25zdHJhaW5lZCgpLmNhc2NhZGVfb25fZGVsZXRlKCk7CiAgICAgICAgICAgIHRhYmxlLnN0cmluZygidGl0bGUiKTsKICAgICAgICAgICAgdGFibGUudGltZXN0YW1wKCJwdWJsaXNoZWRfYXQiKS5udWxsYWJsZSgpOwogICAgICAgICAgICB0YWJsZS50aW1lc3RhbXBzKCk7CgogICAgICAgICAgICB0YWJsZS5pbmRleChbInVzZXJfaWQiLCAicHVibGlzaGVkX2F0Il0pOwogICAgICAgIH0pCiAgICAgICAgLmF3YWl0Cn0KYGBgCg==
+---
+name: database-and-models
+description: Builds models, relationships, typed queries, migrations, schema changes, and factories in Laravel for Rust. Use when creating or modifying models under src/models/, writing migrations under database/migrations/, querying the database, or defining factories.
+---
+
+# Database, Models & Migrations
+
+Consult the installed framework docs (locate via `.agents/skills/writing-laravel-rust-apps/scripts/docs-path.sh`) for full API details: `models.md`, `model-relationships.md`, `migrations.md`, `schema.md`, `queries.md`, `pagination.md`, `factories.md`, and `database.md`.
+
+## Models & Relationships
+
+- Annotate model structs with `#[model]`. The macro automatically derives `Clone`, `Debug`, and `Serialize`—do not derive them again yourself.
+- Mark columns that have database defaults with `#[default]` so `create!` lets you omit them and returns the database-assigned values. Wrap nullable columns in `Option<T>`.
+- Keep each model, its model-specific enums, its authorization policy, and its factory together in the same `src/models/<model>.rs` file—ordered top-down as model, then policy, then factory—and re-export them from `src/models/mod.rs`.
+- Filter and order with typed model columns (`Post::votes.gt(100) & Post::published_at.is_not_null()`, `Post::published_at.desc()`) so column names and types are checked at compile time.
+- Write records with `create!` and `update!`, using `#[laravel::input(fills = Post)]` fill structs for request data so untrusted fields can never be mass-assigned.
+- Relationships (`#[belongs_to]`, `#[has_many]`, `#[has_one]`, `#[belongs_to_many]`) are never lazy-loaded in Laravel for Rust. Eager load what you need with `.with(...)` (e.g., `.with((Post::user, Post::comments))`), or query them explicitly via `post.comments()`.
+- Use `with_count` instead of loading full relationships just to count them, chunk large datasets rather than loading everything into memory, and pair pagination with a deterministic `order_by` (adding a unique tie-breaker like `Post::id.desc()` when order matters).
+- Never interpolate untrusted input into raw SQL; bind parameters and allow-list any user-chosen sort columns.
+
+```rust
+// src/models/post.rs
+use laravel::model::{BelongsTo, HasMany, model};
+use laravel::time::Timestamp;
+
+use crate::models::{Comment, User};
+
+#[model]
+pub struct Post {
+    pub id: u64,
+    pub user_id: u64,
+    pub title: String,
+    #[default]
+    pub votes: i64,
+    pub published_at: Option<Timestamp>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+
+    #[belongs_to]
+    pub user: BelongsTo<User>,
+    #[has_many]
+    pub comments: HasMany<Comment>,
+}
+```
+
+## Migrations & Schema
+
+- Generate migrations with `laravel make:migration create_posts_table` (or `cargo run -- make:migration ...`). Migrations are Rust files in `database/migrations/` that compile into the binary via `build.rs`.
+- Migrations are forward-only—there is no `down` function or rollback command. Never edit or rename a migration that has already run in a shared or production environment; write a new forward migration instead. During local development before deploy, you can edit an unshipped migration and rebuild with `laravel migrate:fresh`.
+- Accept `&mut AnyTransaction<'_>` by default so Laravel runs the migration inside a transaction. Accept `&AnyConnection` only when a statement cannot run in a transaction (such as a concurrent PostgreSQL index build or a batched backfill).
+- On MySQL and MariaDB, DDL statements commit implicitly—keep each table change in its own migration file if targeting MySQL.
+- Use the built-in macros for framework-managed tables rather than hand-writing their schemas: `laravel::cache::tables!()`, `laravel::feature::table!()`, `laravel::queue::tables!()`, `laravel::session::table!()`, and `laravel::workflow::tables!()`.
+
+```rust
+// database/migrations/2026_10_27_143000_create_posts_table.rs
+use laravel::db::AnyTransaction;
+
+pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+    tx.schema()
+        .create("posts", |table| {
+            table.id();
+            table.foreign_id("user_id").constrained().cascade_on_delete();
+            table.string("title");
+            table.timestamp("published_at").nullable();
+            table.timestamps();
+
+            table.index(["user_id", "published_at"]);
+        })
+        .await
+}
+```

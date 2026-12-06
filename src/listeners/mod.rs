@@ -1,1 +1,8 @@
-dXNlIGxhcmF2ZWw6OmV2ZW50Ojp7RXZlbnQsIGxpc3RlbmVyfTsKCnVzZSBjcmF0ZTo6ZXZlbnRzOjpFeGFtcGxlRXZlbnQ7CgojW2xpc3RlbmVyXQpwdWIgYXN5bmMgZm4gaGFuZGxlX2V4YW1wbGUoZXZlbnQ6IEV2ZW50PEV4YW1wbGVFdmVudD4pIHsKICAgIHRyYWNpbmc6OmluZm8hKGlkID0gZXZlbnQuaWQsICJFeGFtcGxlIGV2ZW50IHJlY2VpdmVkIik7Cn0K
+use laravel::event::{Event, listener};
+
+use crate::events::ExampleEvent;
+
+#[listener]
+pub async fn handle_example(event: Event<ExampleEvent>) {
+    tracing::info!(id = event.id, "Example event received");
+}

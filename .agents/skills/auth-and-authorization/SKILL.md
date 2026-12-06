@@ -1,1 +1,45 @@
-LS0tCm5hbWU6IGF1dGgtYW5kLWF1dGhvcml6YXRpb24KZGVzY3JpcHRpb246IEltcGxlbWVudHMgYXV0aGVudGljYXRpb24sIGxvZ2luIGZsb3dzLCBzZXNzaW9uL3JlcXVlc3QgZ3VhcmRzLCBwb2xpY2llcywgYW5kIHBlcm1pc3Npb24gY2hlY2tzIGluIExhcmF2ZWwgZm9yIFJ1c3QuIFVzZSB3aGVuIHdvcmtpbmcgb24gbG9naW4sIHJlZ2lzdHJhdGlvbiwgbG9nb3V0LCBwcm90ZWN0ZWQgcm91dGVzLCBwb2xpY2llcywgZW1haWwgdmVyaWZpY2F0aW9uLCBwYXNzd29yZCByZXNldHMsIG9yIHNvY2lhbCBsb2dpbi4KLS0tCgojIEF1dGhlbnRpY2F0aW9uICYgQXV0aG9yaXphdGlvbgoKQ29uc3VsdCB0aGUgaW5zdGFsbGVkIGZyYW1ld29yayBkb2NzIChsb2NhdGUgdmlhIGAuYWdlbnRzL3NraWxscy93cml0aW5nLWxhcmF2ZWwtcnVzdC1hcHBzL3NjcmlwdHMvZG9jcy1wYXRoLnNoYCkgZm9yIGNvbXBsZXRlIGRldGFpbHM6IGBhdXRoZW50aWNhdGlvbi5tZGAsIGBhdXRob3JpemF0aW9uLm1kYCwgYHBhc3N3b3Jkcy5tZGAsIGB2ZXJpZmljYXRpb24ubWRgLCBhbmQgYHNvY2lhbC1sb2dpbi5tZGAuCgojIyBBdXRoZW50aWNhdGlvbgoKLSBZb3VyIHVzZXIgbW9kZWwgZGVyaXZlcyBgQXV0aGVudGljYXRhYmxlYCAod2lyZWQgdG8gdGhlIHNlc3Npb24gZ3VhcmQgaW4gYHNyYy9hcHAucnNgIHZpYSBgYXV0aC5zZXNzaW9uOjo8bW9kZWw6OlVzZXJzPFVzZXI+PigpYCkuCi0gTmVpdGhlciBgUGFzc3dvcmRIYXNoYCBub3IgYFJlbWVtYmVyVG9rZW5gIGltcGxlbWVudHMgYFNlcmlhbGl6ZWAsIHNvIGFsd2F5cyBhbm5vdGF0ZSBib3RoIHdpdGggYCNbc2VyZGUoc2tpcCldYCBvbiBgVXNlcmDigJR0aGlzIHByZXZlbnRzIHNlY3JldHMgZnJvbSBsZWFraW5nIGludG8gSW5lcnRpYSBwcm9wcyBvciBKU09OIHJlc3BvbnNlcy4KLSBNYXJrIGNvcmUgYXV0aCBwYWdlIGhhbmRsZXJzIHdpdGggYCNbbGFyYXZlbDo6YXV0aDo6cGFnZSguLi4pXWAgKGUuZy4sIGAjW2xhcmF2ZWw6OmF1dGg6OnBhZ2UobG9naW4pXWApIG9ubHkgZm9yIHRoZSBwYWdlcyB5b3VyIGFwcCB1c2VzIHNvIGd1ZXN0IHJlZGlyZWN0cywgcGFzc3dvcmQgcmVzZXRzLCBhbmQgZW1haWwgdmVyaWZpY2F0aW9uIGxpbmtzIHJlc29sdmUgdG8gdGhlIHJpZ2h0IHJvdXRlcy4KLSBFeHRyYWN0IHRoZSBzaWduZWQtaW4gdXNlciBpbiBoYW5kbGVycyB3aXRoIGBBdXRoZW50aWNhdGVkKHVzZXIpOiBBdXRoZW50aWNhdGVkPFVzZXI+YCAob3IgYEF1dGg8VXNlcj5gIGFuZCBgYXV0aC51c2VyKCkuYXdhaXQ/YCB3aGVuIGd1ZXN0cyBhcmUgYWxsb3dlZCkuIFByb3RlY3Qgcm91dGUgZ3JvdXBzIHdpdGggYXV0aCBtaWRkbGV3YXJl4oCUZG9uJ3QgaGFuZC1yb2xsIHNlc3Npb24gY2hlY2tzIGluc2lkZSBoYW5kbGVycy4KLSBSZWdpc3RlciBvbmUgc2Vzc2lvbiBndWFyZCBmb3Igb25lIGBVc2VyYCB0eXBlLiBSZXByZXNlbnQgcm9sZXMgKGxpa2UgYWRtaW4pIG9uIGBVc2VyYCBhbmQgY2hlY2sgdGhlbSBpbiBwb2xpY2llcyByYXRoZXIgdGhhbiBhZGRpbmcgZXh0cmEgZ3VhcmRzLgotIEFwcGx5IHJhdGUgbGltaXRpbmcgdG8gbG9naW4sIHBhc3N3b3JkIHJlc2V0LCBhbmQgdmVyaWZpY2F0aW9uIGVuZHBvaW50cy4KCiMjIEF1dGhvcml6YXRpb24gJiBQb2xpY2llcwoKLSBBdXRoZW50aWNhdGlvbiBpcyBub3QgYXV0aG9yaXphdGlvbiwgYW5kIHZhbGlkYXRpb24gaXMgbm90IGF1dGhvcml6YXRpb27igJRhbHdheXMgY2hlY2sgcGVybWlzc2lvbnMgZXhwbGljaXRseSBvbiBwcm90ZWN0ZWQgYWN0aW9ucy4gUHJlZmVyIGA0MDRgIG92ZXIgYDQwM2Agd2hlbiBjcm9zcy10ZW5hbnQgaXNvbGF0aW9uIHNob3VsZCBub3QgcmV2ZWFsIHdoZXRoZXIgYSByZWNvcmQgZXhpc3RzLgotIERlZmluZSBwb2xpY2llcyBieSBhcHBseWluZyBgI1twb2xpY3ldYCB0byBhbiBgaW1wbCBQb3N0UG9saWN5YCBibG9jayBvbiBhIHVuaXQgc3RydWN0LCBrZXB0IHJpZ2h0IGJlc2lkZSB0aGUgbW9kZWwgaW4gYHNyYy9tb2RlbHMvcG9zdC5yc2AgKG9yZGVyZWQgdG9wLWRvd24gYXMgbW9kZWwsIHRoZW4gcG9saWN5LCB0aGVuIGZhY3RvcnksIGFuZCByZS1leHBvcnRlZCBmcm9tIGBzcmMvbW9kZWxzL21vZC5yc2ApLgotIEV2ZXJ5IGZ1bmN0aW9uIGluc2lkZSBhIGAjW3BvbGljeV1gIGJsb2NrIGlzIHRyZWF0ZWQgYXMgYW4gYWJpbGl0eeKAlHB1dCBwcml2YXRlIGhlbHBlciBmdW5jdGlvbnMgaW4gYSBzZXBhcmF0ZSBgaW1wbCBQb3N0UG9saWN5YCBibG9jayB3aXRob3V0IGAjW3BvbGljeV1gLgotIFJldHVybiBgYm9vbGAgZm9yIHN0YW5kYXJkIGNoZWNrcyBvciBgQWNjZXNzYCAoYEFjY2Vzczo6YWxsb3coKWAgLyBgQWNjZXNzOjpkZW55KCIuLi4iKWApIHdoZW4geW91IG5lZWQgYSBjdXN0b20gZGVuaWFsIG1lc3NhZ2UuCi0gQ2hlY2sgYWJpbGl0aWVzIHdpdGggYHVzZXIuYXV0aG9yaXplKFBvc3RQb2xpY3k6OnVwZGF0ZSwgJnBvc3QpLmF3YWl0P2AgKHBhc3NpbmcgdGhlIHBvbGljeSBtZXRob2QgZGlyZWN0bHkgc28gbmFtZXMgYW5kIHR5cGVzIGFyZSB2ZXJpZmllZCBhdCBjb21waWxlIHRpbWUpLCBvciBhdXRob3JpemUgZGlyZWN0bHkgb24gYSBgI1tsYXJhdmVsOjppbnB1dF1gIHN0cnVjdCB2aWEgYFZhbGlkYXRlc1JlcXVlc3Q6OmF1dGhvcml6ZWAuCgpgYGBydXN0Ci8vIHNyYy9tb2RlbHMvcG9zdC5ycyAoYWxvbmdzaWRlIFBvc3QgYW5kIFBvc3RGYWN0b3J5KQp1c2UgbGFyYXZlbDo6YXV0aDo6cG9saWN5OwoKdXNlIGNyYXRlOjptb2RlbHM6OntQb3N0LCBVc2VyfTsKCnB1YiBzdHJ1Y3QgUG9zdFBvbGljeTsKCiNbcG9saWN5XQppbXBsIFBvc3RQb2xpY3kgewogICAgcHViIGZuIHVwZGF0ZSh1c2VyOiAmVXNlciwgcG9zdDogJlBvc3QpIC0+IGJvb2wgewogICAgICAgIHVzZXIuaWQgPT0gcG9zdC51c2VyX2lkCiAgICB9CgogICAgcHViIGZuIGRlbGV0ZSh1c2VyOiAmVXNlciwgcG9zdDogJlBvc3QpIC0+IGJvb2wgewogICAgICAgIHVzZXIuaWQgPT0gcG9zdC51c2VyX2lkCiAgICB9Cn0KYGBgCg==
+---
+name: auth-and-authorization
+description: Implements authentication, login flows, session/request guards, policies, and permission checks in Laravel for Rust. Use when working on login, registration, logout, protected routes, policies, email verification, password resets, or social login.
+---
+
+# Authentication & Authorization
+
+Consult the installed framework docs (locate via `.agents/skills/writing-laravel-rust-apps/scripts/docs-path.sh`) for complete details: `authentication.md`, `authorization.md`, `passwords.md`, `verification.md`, and `social-login.md`.
+
+## Authentication
+
+- Your user model derives `Authenticatable` (wired to the session guard in `src/app.rs` via `auth.session::<model::Users<User>>()`).
+- Neither `PasswordHash` nor `RememberToken` implements `Serialize`, so always annotate both with `#[serde(skip)]` on `User`—this prevents secrets from leaking into Inertia props or JSON responses.
+- Mark core auth page handlers with `#[laravel::auth::page(...)]` (e.g., `#[laravel::auth::page(login)]`) only for the pages your app uses so guest redirects, password resets, and email verification links resolve to the right routes.
+- Extract the signed-in user in handlers with `Authenticated(user): Authenticated<User>` (or `Auth<User>` and `auth.user().await?` when guests are allowed). Protect route groups with auth middleware—don't hand-roll session checks inside handlers.
+- Register one session guard for one `User` type. Represent roles (like admin) on `User` and check them in policies rather than adding extra guards.
+- Apply rate limiting to login, password reset, and verification endpoints.
+
+## Authorization & Policies
+
+- Authentication is not authorization, and validation is not authorization—always check permissions explicitly on protected actions. Prefer `404` over `403` when cross-tenant isolation should not reveal whether a record exists.
+- Define policies by applying `#[policy]` to an `impl PostPolicy` block on a unit struct, kept right beside the model in `src/models/post.rs` (ordered top-down as model, then policy, then factory, and re-exported from `src/models/mod.rs`).
+- Every function inside a `#[policy]` block is treated as an ability—put private helper functions in a separate `impl PostPolicy` block without `#[policy]`.
+- Return `bool` for standard checks or `Access` (`Access::allow()` / `Access::deny("...")`) when you need a custom denial message.
+- Check abilities with `user.authorize(PostPolicy::update, &post).await?` (passing the policy method directly so names and types are verified at compile time), or authorize directly on a `#[laravel::input]` struct via `ValidatesRequest::authorize`.
+
+```rust
+// src/models/post.rs (alongside Post and PostFactory)
+use laravel::auth::policy;
+
+use crate::models::{Post, User};
+
+pub struct PostPolicy;
+
+#[policy]
+impl PostPolicy {
+    pub fn update(user: &User, post: &Post) -> bool {
+        user.id == post.user_id
+    }
+
+    pub fn delete(user: &User, post: &Post) -> bool {
+        user.id == post.user_id
+    }
+}
+```

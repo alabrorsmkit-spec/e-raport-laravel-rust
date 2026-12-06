@@ -1,1 +1,19 @@
-ewogICAgImNvbXBpbGVyT3B0aW9ucyI6IHsKICAgICAgICAidGFyZ2V0IjogIkVTTmV4dCIsCiAgICAgICAgIm1vZHVsZSI6ICJFU05leHQiLAogICAgICAgICJtb2R1bGVSZXNvbHV0aW9uIjogImJ1bmRsZXIiLAogICAgICAgICJqc3giOiAicmVhY3QtanN4IiwKICAgICAgICAic3RyaWN0IjogdHJ1ZSwKICAgICAgICAibm9FbWl0IjogdHJ1ZSwKICAgICAgICAiaXNvbGF0ZWRNb2R1bGVzIjogdHJ1ZSwKICAgICAgICAiZXNNb2R1bGVJbnRlcm9wIjogdHJ1ZSwKICAgICAgICAic2tpcExpYkNoZWNrIjogdHJ1ZSwKICAgICAgICAiZm9yY2VDb25zaXN0ZW50Q2FzaW5nSW5GaWxlTmFtZXMiOiB0cnVlLAogICAgICAgICJ0eXBlcyI6IFsidml0ZS9jbGllbnQiLCAibm9kZSIsICJAdmdwdS93Z3NsL3dnc2wtdHlwZXMiXSwKICAgICAgICAicGF0aHMiOiB7CiAgICAgICAgICAgICJALyoiOiBbIi4vcmVzb3VyY2VzL2pzLyoiXQogICAgICAgIH0KICAgIH0sCiAgICAiaW5jbHVkZSI6IFsicmVzb3VyY2VzL2pzLyoqLyoudHMiLCAicmVzb3VyY2VzL2pzLyoqLyoudHN4IiwgInZpdGUuY29uZmlnLnRzIl0KfQo=
+{
+    "compilerOptions": {
+        "target": "ESNext",
+        "module": "ESNext",
+        "moduleResolution": "bundler",
+        "jsx": "react-jsx",
+        "strict": true,
+        "noEmit": true,
+        "isolatedModules": true,
+        "esModuleInterop": true,
+        "skipLibCheck": true,
+        "forceConsistentCasingInFileNames": true,
+        "types": ["vite/client", "node", "@vgpu/wgsl/wgsl-types"],
+        "paths": {
+            "@/*": ["./resources/js/*"]
+        }
+    },
+    "include": ["resources/js/**/*.ts", "resources/js/**/*.tsx", "vite.config.ts"]
+}

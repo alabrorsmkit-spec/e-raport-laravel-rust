@@ -1,1 +1,104 @@
-dXNlIGxhcmF2ZWw6OmF1dGg6OkF1dGhlbnRpY2F0ZTsKdXNlIGxhcmF2ZWw6OnByZWx1ZGU6Oio7CnVzZSBzZXJkZV9qc29uOjpqc29uOwoKdXNlIGNyYXRlOjpodHRwOjpndWFyZHM6OkFwaVRva2VuczsKdXNlIGNyYXRlOjpodHRwOjpoYW5kbGVyczo6e2FkbWluLCBhdXRoLCBla3Nwb3IsIGd1cnUsIHRhaHVuX2FqYXJhbiwgd2FsaX07CgpwdWIgZm4gcm91dGVzKHJvdXRlOiAmbXV0IFJvdXRlcikgewogICAgcm91dGUuZ2V0KCIvdmVyc2lvbiIsIGFzeW5jIHx8IEpzb24oanNvbiEoeyAibGFyYXZlbCI6IGxhcmF2ZWw6OlZFUlNJT04gfSkpKTsKCiAgICByb3V0ZS5nZXQoIi90YWh1bi1hamFyYW4iLCB0YWh1bl9hamFyYW46OmluZGV4KTsKICAgIHJvdXRlLnBvc3QoIi9hdXRoL2xvZ2luIiwgYXV0aDo6bG9naW4pOwoKICAgIHJvdXRlLm1pZGRsZXdhcmUoQXV0aGVudGljYXRlOjp2aWE6OjxBcGlUb2tlbnM+KCkpLmdyb3VwKHxyb3V0ZXwgewogICAgICAgIHJvdXRlLnBvc3QoIi9hdXRoL2xvZ291dCIsIGF1dGg6OmxvZ291dCk7CiAgICAgICAgcm91dGUuZ2V0KCIvYXV0aC9tZSIsIGF1dGg6Om1lKTsKCiAgICAgICAgLy8gRWtzcG9yL2ltcG9yIHNpc3dhIGRpZGFmdGFya2FuIHNlYmVsdW0gL2FkbWluL3Npc3dhL3tzaXN3YX0gYWdhciB0aWRhayB0ZXJ0dWthci4KICAgICAgICByb3V0ZS5nZXQoIi9hZG1pbi9zaXN3YS90ZW1wbGF0ZSIsIGVrc3Bvcjo6YWRtaW5fc2lzd2FfdGVtcGxhdGUpOwogICAgICAgIHJvdXRlLnBvc3QoIi9hZG1pbi9zaXN3YS9pbXBvciIsIGVrc3Bvcjo6YWRtaW5fc2lzd2FfaW1wb3IpOwogICAgICAgIHJvdXRlLmdldCgiL2FkbWluL3Npc3dhL2Vrc3BvciIsIGVrc3Bvcjo6YWRtaW5fc2lzd2FfZWtzcG9yKTsKCiAgICAgICAgcm91dGUucG9zdCgiL2FkbWluL3RhaHVuLWFqYXJhbiIsIGFkbWluOjp0YWh1bl9hamFyYW5fc3RvcmUpOwogICAgICAgIHJvdXRlLnB1dCgiL2FkbWluL3RhaHVuLWFqYXJhbi97dGFodW5fYWphcmFufSIsIGFkbWluOjp0YWh1bl9hamFyYW5fdXBkYXRlKTsKICAgICAgICByb3V0ZS5kZWxldGUoIi9hZG1pbi90YWh1bi1hamFyYW4ve3RhaHVuX2FqYXJhbn0iLCBhZG1pbjo6dGFodW5fYWphcmFuX2Rlc3Ryb3kpOwogICAgICAgIHJvdXRlLnB1dCgiL2FkbWluL3RhaHVuLWFqYXJhbi97dGFodW5fYWphcmFufS9ha3RpZmthbiIsIGFkbWluOjp0YWh1bl9hamFyYW5fYWt0aWZrYW4pOwoKICAgICAgICByb3V0ZS5nZXQoIi9hZG1pbi9qdXJ1c2FuIiwgYWRtaW46Omp1cnVzYW5faW5kZXgpOwogICAgICAgIHJvdXRlLnBvc3QoIi9hZG1pbi9qdXJ1c2FuIiwgYWRtaW46Omp1cnVzYW5fc3RvcmUpOwogICAgICAgIHJvdXRlLnB1dCgiL2FkbWluL2p1cnVzYW4ve2p1cnVzYW59IiwgYWRtaW46Omp1cnVzYW5fdXBkYXRlKTsKICAgICAgICByb3V0ZS5kZWxldGUoIi9hZG1pbi9qdXJ1c2FuL3tqdXJ1c2FufSIsIGFkbWluOjpqdXJ1c2FuX2Rlc3Ryb3kpOwoKICAgICAgICByb3V0ZS5nZXQoIi9hZG1pbi9tYXBlbCIsIGFkbWluOjptYXBlbF9pbmRleCk7CiAgICAgICAgcm91dGUucG9zdCgiL2FkbWluL21hcGVsIiwgYWRtaW46Om1hcGVsX3N0b3JlKTsKICAgICAgICByb3V0ZS5wdXQoIi9hZG1pbi9tYXBlbC97bWFwZWx9IiwgYWRtaW46Om1hcGVsX3VwZGF0ZSk7CiAgICAgICAgcm91dGUuZGVsZXRlKCIvYWRtaW4vbWFwZWwve21hcGVsfSIsIGFkbWluOjptYXBlbF9kZXN0cm95KTsKCiAgICAgICAgcm91dGUuZ2V0KCIvYWRtaW4vZ3VydSIsIGFkbWluOjpndXJ1X2luZGV4KTsKICAgICAgICByb3V0ZS5wb3N0KCIvYWRtaW4vZ3VydSIsIGFkbWluOjpndXJ1X3N0b3JlKTsKICAgICAgICByb3V0ZS5wdXQoIi9hZG1pbi9ndXJ1L3tndXJ1fSIsIGFkbWluOjpndXJ1X3VwZGF0ZSk7CiAgICAgICAgcm91dGUuZGVsZXRlKCIvYWRtaW4vZ3VydS97Z3VydX0iLCBhZG1pbjo6Z3VydV9kZXN0cm95KTsKICAgICAgICByb3V0ZS5wb3N0KCIvYWRtaW4vZ3VydS97Z3VydX0vcmVzZXQtcGFzc3dvcmQiLCBhZG1pbjo6Z3VydV9yZXNldF9wYXNzd29yZCk7CgogICAgICAgIHJvdXRlLmdldCgiL2FkbWluL3Npc3dhIiwgYWRtaW46OnNpc3dhX2luZGV4KTsKICAgICAgICByb3V0ZS5wb3N0KCIvYWRtaW4vc2lzd2EiLCBhZG1pbjo6c2lzd2Ffc3RvcmUpOwogICAgICAgIHJvdXRlLnB1dCgiL2FkbWluL3Npc3dhL3tzaXN3YX0iLCBhZG1pbjo6c2lzd2FfdXBkYXRlKTsKICAgICAgICByb3V0ZS5kZWxldGUoIi9hZG1pbi9zaXN3YS97c2lzd2F9IiwgYWRtaW46OnNpc3dhX2Rlc3Ryb3kpOwoKICAgICAgICByb3V0ZS5nZXQoIi9hZG1pbi9rZWxhcyIsIGFkbWluOjprZWxhc19pbmRleCk7CiAgICAgICAgcm91dGUucG9zdCgiL2FkbWluL2tlbGFzIiwgYWRtaW46OmtlbGFzX3N0b3JlKTsKICAgICAgICByb3V0ZS5wdXQoIi9hZG1pbi9rZWxhcy97a2VsYXN9IiwgYWRtaW46OmtlbGFzX3VwZGF0ZSk7CiAgICAgICAgcm91dGUuZGVsZXRlKCIvYWRtaW4va2VsYXMve2tlbGFzfSIsIGFkbWluOjprZWxhc19kZXN0cm95KTsKICAgICAgICByb3V0ZS5nZXQoIi9hZG1pbi9rZWxhcy97a2VsYXN9L3Npc3dhIiwgYWRtaW46OmtlbGFzX3Npc3dhX2luZGV4KTsKICAgICAgICByb3V0ZS5wdXQoIi9hZG1pbi9rZWxhcy97a2VsYXN9L3Npc3dhIiwgYWRtaW46OmtlbGFzX3Npc3dhX3N5bmMpOwoKICAgICAgICByb3V0ZS5nZXQoIi9hZG1pbi9wZW5nYW1wdSIsIGFkbWluOjpwZW5nYW1wdV9pbmRleCk7CiAgICAgICAgcm91dGUucG9zdCgiL2FkbWluL3BlbmdhbXB1IiwgYWRtaW46OnBlbmdhbXB1X3N0b3JlKTsKICAgICAgICByb3V0ZS5wdXQoIi9hZG1pbi9wZW5nYW1wdS97aWR9IiwgYWRtaW46OnBlbmdhbXB1X3VwZGF0ZSk7CiAgICAgICAgcm91dGUuZGVsZXRlKCIvYWRtaW4vcGVuZ2FtcHUve2lkfSIsIGFkbWluOjpwZW5nYW1wdV9kZXN0cm95KTsKCiAgICAgICAgcm91dGUuZ2V0KCIvZ3VydS9iZXJhbmRhIiwgZ3VydTo6YmVyYW5kYSk7CiAgICAgICAgcm91dGUuZ2V0KCIvZ3VydS9rZWxhcy1hbmRhIiwgZ3VydTo6a2VsYXNfYW5kYSk7CiAgICAgICAgcm91dGUuZ2V0KCIvZ3VydS9ndXJ1LW1hcGVsLWtlbGFzL3tpZH0vYm9ib3QiLCBndXJ1Ojpib2JvdF9nZXQpOwogICAgICAgIHJvdXRlLnB1dCgiL2d1cnUvZ3VydS1tYXBlbC1rZWxhcy97aWR9L2JvYm90IiwgZ3VydTo6Ym9ib3RfcHV0KTsKICAgICAgICByb3V0ZS5nZXQoIi9ndXJ1L2d1cnUtbWFwZWwta2VsYXMve2lkfS9wcmVkaWthdCIsIGd1cnU6OnByZWRpa2F0X2dldCk7CiAgICAgICAgcm91dGUucHV0KCIvZ3VydS9ndXJ1LW1hcGVsLWtlbGFzL3tpZH0vcHJlZGlrYXQiLCBndXJ1OjpwcmVkaWthdF9wdXQpOwogICAgICAgIHJvdXRlLmdldCgiL2d1cnUvZ3VydS1tYXBlbC1rZWxhcy97aWR9L3RwIiwgZ3VydTo6dHBfaW5kZXgpOwogICAgICAgIHJvdXRlLnBvc3QoIi9ndXJ1L2d1cnUtbWFwZWwta2VsYXMve2lkfS90cCIsIGd1cnU6OnRwX3N0b3JlKTsKICAgICAgICByb3V0ZS5wdXQoIi9ndXJ1L2d1cnUtbWFwZWwta2VsYXMve2lkfS90cC97dHB9IiwgZ3VydTo6dHBfdXBkYXRlKTsKICAgICAgICByb3V0ZS5kZWxldGUoIi9ndXJ1L2d1cnUtbWFwZWwta2VsYXMve2lkfS90cC97dHB9IiwgZ3VydTo6dHBfZGVzdHJveSk7CiAgICAgICAgcm91dGUuZ2V0KCIvZ3VydS9ndXJ1LW1hcGVsLWtlbGFzL3tpZH0vbmlsYWktc3VtYXRpZiIsIGd1cnU6Om5pbGFpX3N1bWF0aWZfZ2V0KTsKICAgICAgICByb3V0ZS5wdXQoIi9ndXJ1L2d1cnUtbWFwZWwta2VsYXMve2lkfS9uaWxhaS1zdW1hdGlmIiwgZ3VydTo6bmlsYWlfc3VtYXRpZl9wdXQpOwogICAgICAgIHJvdXRlLmdldCgiL2d1cnUvZ3VydS1tYXBlbC1rZWxhcy97aWR9L25pbGFpLXNhcyIsIGd1cnU6Om5pbGFpX3Nhc19nZXQpOwogICAgICAgIHJvdXRlLnB1dCgiL2d1cnUvZ3VydS1tYXBlbC1rZWxhcy97aWR9L25pbGFpLXNhcyIsIGd1cnU6Om5pbGFpX3Nhc19wdXQpOwogICAgICAgIHJvdXRlLmdldCgiL2d1cnUvZ3VydS1tYXBlbC1rZWxhcy97aWR9L3BlbmlsYWlhbiIsIGd1cnU6OnBlbmlsYWlhbl9nZXQpOwogICAgICAgIHJvdXRlLnB1dCgiL2d1cnUvZ3VydS1tYXBlbC1rZWxhcy97aWR9L2NhcGFpYW4ve3Npc3dhfSIsIGd1cnU6OmNhcGFpYW5fcHV0KTsKICAgICAgICByb3V0ZS5wb3N0KCIvZ3VydS9ndXJ1LW1hcGVsLWtlbGFzL3tpZH0vY2FwYWlhbi9yZWdlbmVyYXNpIiwgZ3VydTo6Y2FwYWlhbl9yZWdlbmVyYXNpKTsKICAgICAgICByb3V0ZS5wb3N0KCIvZ3VydS9ndXJ1LW1hcGVsLWtlbGFzL3tpZH0va2lyaW0iLCBndXJ1OjpraXJpbSk7CiAgICAgICAgcm91dGUuZ2V0KCIvZ3VydS9ndXJ1LW1hcGVsLWtlbGFzL3tpZH0vdGVtcGxhdGUtbmlsYWkiLCBla3Nwb3I6Omd1cnVfdGVtcGxhdGUpOwogICAgICAgIHJvdXRlLnBvc3QoIi9ndXJ1L2d1cnUtbWFwZWwta2VsYXMve2lkfS9pbXBvci1uaWxhaSIsIGVrc3Bvcjo6Z3VydV9pbXBvcik7CiAgICAgICAgcm91dGUuZ2V0KCIvZ3VydS9ndXJ1LW1hcGVsLWtlbGFzL3tpZH0vZWtzcG9yLW5pbGFpIiwgZWtzcG9yOjpndXJ1X2Vrc3Bvcik7CiAgICAgICAgcm91dGUuZ2V0KCIvZ3VydS9ndXJ1LW1hcGVsLWtlbGFzL3tpZH0vZGFmdGFyLW5pbGFpLnBkZiIsIGVrc3Bvcjo6Z3VydV9kYWZ0YXJfbmlsYWlfcGRmKTsKCiAgICAgICAgcm91dGUuZ2V0KCIvYWRtaW4vbW9uaXRvcmluZyIsIGFkbWluOjptb25pdG9yaW5nX2luZGV4KTsKICAgICAgICByb3V0ZS5wb3N0KCIvYWRtaW4vZ3VydS1tYXBlbC1rZWxhcy97aWR9L3Jlb3BlbiIsIGFkbWluOjpwZW5nYW1wdV9yZW9wZW4pOwogICAgICAgIHJvdXRlLmdldCgiL2FkbWluL2F1ZGl0LWxvZyIsIGFkbWluOjphdWRpdF9sb2dfaW5kZXgpOwogICAgICAgIHJvdXRlLmdldCgiL2FkbWluL3BlbmdhdHVyYW4iLCBhZG1pbjo6cGVuZ2F0dXJhbl9nZXQpOwogICAgICAgIHJvdXRlLnB1dCgiL2FkbWluL3BlbmdhdHVyYW4iLCBhZG1pbjo6cGVuZ2F0dXJhbl9wdXQpOwoKICAgICAgICByb3V0ZS5nZXQoIi93YWxpLWtlbGFzL2tlbGFzLXNheWEiLCB3YWxpOjprZWxhc19zYXlhKTsKICAgICAgICByb3V0ZS5nZXQoIi93YWxpLWtlbGFzL2tlbGFzL3tpZH0vbW9uaXRvcmluZyIsIHdhbGk6Om1vbml0b3JpbmcpOwogICAgICAgIHJvdXRlLmdldCgiL3dhbGkta2VsYXMva2VsYXMve2lkfS9yZWthcCIsIHdhbGk6OnJla2FwKTsKICAgICAgICByb3V0ZS5nZXQoIi93YWxpLWtlbGFzL2tlbGFzL3tpZH0vY2F0YXRhbi97c2lzd2F9Iiwgd2FsaTo6Y2F0YXRhbl9nZXQpOwogICAgICAgIHJvdXRlLnB1dCgiL3dhbGkta2VsYXMva2VsYXMve2lkfS9jYXRhdGFuL3tzaXN3YX0iLCB3YWxpOjpjYXRhdGFuX3B1dCk7CiAgICAgICAgcm91dGUuZ2V0KCIvd2FsaS1rZWxhcy9rZWxhcy97aWR9L2tlaGFkaXJhbiIsIHdhbGk6OmtlaGFkaXJhbl9nZXQpOwogICAgICAgIHJvdXRlLnB1dCgiL3dhbGkta2VsYXMva2VsYXMve2lkfS9rZWhhZGlyYW4ve3Npc3dhfSIsIHdhbGk6OmtlaGFkaXJhbl9wdXQpOwogICAgICAgIHJvdXRlLmdldCgiL3dhbGkta2VsYXMva2VsYXMve2lkfS9yYXBvci97c2lzd2F9Iiwgd2FsaTo6cmFwb3IpOwogICAgICAgIHJvdXRlLmdldCgiL3dhbGkta2VsYXMva2VsYXMve2lkfS9sZWdlci5wZGYiLCBla3Nwb3I6OndhbGlfbGVnZXJfcGRmKTsKICAgICAgICByb3V0ZS5nZXQoIi93YWxpLWtlbGFzL2tlbGFzL3tpZH0vcmFwb3Ive3Npc3dhfS9wZGYiLCBla3Nwb3I6OndhbGlfcmFwb3JfcGRmKTsKICAgICAgICByb3V0ZS5nZXQoIi93YWxpLWtlbGFzL2tlbGFzL3tpZH0vcmFwb3Ive3Npc3dhfS9kb2N4IiwgZWtzcG9yOjp3YWxpX3JhcG9yX2RvY3gpOwogICAgfSk7CgogICAgcm91dGUuZmFsbGJhY2soYXN5bmMgfHwgbGFyYXZlbDo6YWJvcnQoNDA0KSk7Cn0K
+use laravel::auth::Authenticate;
+use laravel::prelude::*;
+use serde_json::json;
+
+use crate::http::guards::ApiTokens;
+use crate::http::handlers::{admin, auth, ekspor, guru, tahun_ajaran, wali};
+
+pub fn routes(route: &mut Router) {
+    route.get("/version", async || Json(json!({ "laravel": laravel::VERSION })));
+
+    route.get("/tahun-ajaran", tahun_ajaran::index);
+    route.post("/auth/login", auth::login);
+
+    route.middleware(Authenticate::via::<ApiTokens>()).group(|route| {
+        route.post("/auth/logout", auth::logout);
+        route.get("/auth/me", auth::me);
+
+        // Ekspor/impor siswa didaftarkan sebelum /admin/siswa/{siswa} agar tidak tertukar.
+        route.get("/admin/siswa/template", ekspor::admin_siswa_template);
+        route.post("/admin/siswa/impor", ekspor::admin_siswa_impor);
+        route.get("/admin/siswa/ekspor", ekspor::admin_siswa_ekspor);
+
+        route.post("/admin/tahun-ajaran", admin::tahun_ajaran_store);
+        route.put("/admin/tahun-ajaran/{tahun_ajaran}", admin::tahun_ajaran_update);
+        route.delete("/admin/tahun-ajaran/{tahun_ajaran}", admin::tahun_ajaran_destroy);
+        route.put("/admin/tahun-ajaran/{tahun_ajaran}/aktifkan", admin::tahun_ajaran_aktifkan);
+
+        route.get("/admin/jurusan", admin::jurusan_index);
+        route.post("/admin/jurusan", admin::jurusan_store);
+        route.put("/admin/jurusan/{jurusan}", admin::jurusan_update);
+        route.delete("/admin/jurusan/{jurusan}", admin::jurusan_destroy);
+
+        route.get("/admin/mapel", admin::mapel_index);
+        route.post("/admin/mapel", admin::mapel_store);
+        route.put("/admin/mapel/{mapel}", admin::mapel_update);
+        route.delete("/admin/mapel/{mapel}", admin::mapel_destroy);
+
+        route.get("/admin/guru", admin::guru_index);
+        route.post("/admin/guru", admin::guru_store);
+        route.put("/admin/guru/{guru}", admin::guru_update);
+        route.delete("/admin/guru/{guru}", admin::guru_destroy);
+        route.post("/admin/guru/{guru}/reset-password", admin::guru_reset_password);
+
+        route.get("/admin/siswa", admin::siswa_index);
+        route.post("/admin/siswa", admin::siswa_store);
+        route.put("/admin/siswa/{siswa}", admin::siswa_update);
+        route.delete("/admin/siswa/{siswa}", admin::siswa_destroy);
+
+        route.get("/admin/kelas", admin::kelas_index);
+        route.post("/admin/kelas", admin::kelas_store);
+        route.put("/admin/kelas/{kelas}", admin::kelas_update);
+        route.delete("/admin/kelas/{kelas}", admin::kelas_destroy);
+        route.get("/admin/kelas/{kelas}/siswa", admin::kelas_siswa_index);
+        route.put("/admin/kelas/{kelas}/siswa", admin::kelas_siswa_sync);
+
+        route.get("/admin/pengampu", admin::pengampu_index);
+        route.post("/admin/pengampu", admin::pengampu_store);
+        route.put("/admin/pengampu/{id}", admin::pengampu_update);
+        route.delete("/admin/pengampu/{id}", admin::pengampu_destroy);
+
+        route.get("/guru/beranda", guru::beranda);
+        route.get("/guru/kelas-anda", guru::kelas_anda);
+        route.get("/guru/guru-mapel-kelas/{id}/bobot", guru::bobot_get);
+        route.put("/guru/guru-mapel-kelas/{id}/bobot", guru::bobot_put);
+        route.get("/guru/guru-mapel-kelas/{id}/predikat", guru::predikat_get);
+        route.put("/guru/guru-mapel-kelas/{id}/predikat", guru::predikat_put);
+        route.get("/guru/guru-mapel-kelas/{id}/tp", guru::tp_index);
+        route.post("/guru/guru-mapel-kelas/{id}/tp", guru::tp_store);
+        route.put("/guru/guru-mapel-kelas/{id}/tp/{tp}", guru::tp_update);
+        route.delete("/guru/guru-mapel-kelas/{id}/tp/{tp}", guru::tp_destroy);
+        route.get("/guru/guru-mapel-kelas/{id}/nilai-sumatif", guru::nilai_sumatif_get);
+        route.put("/guru/guru-mapel-kelas/{id}/nilai-sumatif", guru::nilai_sumatif_put);
+        route.get("/guru/guru-mapel-kelas/{id}/nilai-sas", guru::nilai_sas_get);
+        route.put("/guru/guru-mapel-kelas/{id}/nilai-sas", guru::nilai_sas_put);
+        route.get("/guru/guru-mapel-kelas/{id}/penilaian", guru::penilaian_get);
+        route.put("/guru/guru-mapel-kelas/{id}/capaian/{siswa}", guru::capaian_put);
+        route.post("/guru/guru-mapel-kelas/{id}/capaian/regenerasi", guru::capaian_regenerasi);
+        route.post("/guru/guru-mapel-kelas/{id}/kirim", guru::kirim);
+        route.get("/guru/guru-mapel-kelas/{id}/template-nilai", ekspor::guru_template);
+        route.post("/guru/guru-mapel-kelas/{id}/impor-nilai", ekspor::guru_impor);
+        route.get("/guru/guru-mapel-kelas/{id}/ekspor-nilai", ekspor::guru_ekspor);
+        route.get("/guru/guru-mapel-kelas/{id}/daftar-nilai.pdf", ekspor::guru_daftar_nilai_pdf);
+
+        route.get("/admin/monitoring", admin::monitoring_index);
+        route.post("/admin/guru-mapel-kelas/{id}/reopen", admin::pengampu_reopen);
+        route.get("/admin/audit-log", admin::audit_log_index);
+        route.get("/admin/pengaturan", admin::pengaturan_get);
+        route.put("/admin/pengaturan", admin::pengaturan_put);
+
+        route.get("/wali-kelas/kelas-saya", wali::kelas_saya);
+        route.get("/wali-kelas/kelas/{id}/monitoring", wali::monitoring);
+        route.get("/wali-kelas/kelas/{id}/rekap", wali::rekap);
+        route.get("/wali-kelas/kelas/{id}/catatan/{siswa}", wali::catatan_get);
+        route.put("/wali-kelas/kelas/{id}/catatan/{siswa}", wali::catatan_put);
+        route.get("/wali-kelas/kelas/{id}/kehadiran", wali::kehadiran_get);
+        route.put("/wali-kelas/kelas/{id}/kehadiran/{siswa}", wali::kehadiran_put);
+        route.get("/wali-kelas/kelas/{id}/rapor/{siswa}", wali::rapor);
+        route.get("/wali-kelas/kelas/{id}/leger.pdf", ekspor::wali_leger_pdf);
+        route.get("/wali-kelas/kelas/{id}/rapor/{siswa}/pdf", ekspor::wali_rapor_pdf);
+        route.get("/wali-kelas/kelas/{id}/rapor/{siswa}/docx", ekspor::wali_rapor_docx);
+    });
+
+    route.fallback(async || laravel::abort(404));
+}

@@ -1,1 +1,29 @@
-dXNlIGxhcmF2ZWw6OkFwcGxpY2F0aW9uOwp1c2UgbGFyYXZlbDo6Zm91bmRhdGlvbjo6QXBwbGljYXRpb25CdWlsZGVyOwoKLy8vIENyZWF0ZSBhIGZyZXNoIGFwcGxpY2F0aW9uIGZvciB0ZXN0cywgcmVhZGluZyBgLmVudi50ZXN0aW5nYCBvciBgLmVudmAgd2l0aCB0aGUgb3ZlcnJpZGVzIGJlbG93LgpwdWIgZm4gY3JlYXRlKCkgLT4gQXBwbGljYXRpb24gewogICAgY29uZmlndXJlKCkuY3JlYXRlKCkKfQoKcHViIGZuIGNvbmZpZ3VyZSgpIC0+IEFwcGxpY2F0aW9uQnVpbGRlciB7CiAgICBjcmF0ZTo6Y29uZmlndXJlKCkKICAgICAgICAuZm9yX3Rlc3RpbmcoZW52ISgiQ0FSR09fTUFOSUZFU1RfRElSIikpCiAgICAgICAgLndpdGhfZW52cyhbCiAgICAgICAgICAgICgiQVBQX0VOViIsICJ0ZXN0aW5nIiksCiAgICAgICAgICAgICgiQVBQX0RFQlVHIiwgInRydWUiKSwKICAgICAgICAgICAgKCJCQ1JZUFRfUk9VTkRTIiwgIjQiKSwKICAgICAgICAgICAgKCJCUk9BRENBU1RfQ09OTkVDVElPTiIsICJkaXNjYXJkIiksCiAgICAgICAgICAgICgiQ0FDSEVfU1RPUkUiLCAibWVtb3J5IiksCiAgICAgICAgICAgICgiRkVBVFVSRV9TVE9SRSIsICJtZW1vcnkiKSwKICAgICAgICAgICAgKCJJTkVSVElBX1NTUiIsICJmYWxzZSIpLAogICAgICAgICAgICAoIk1BSUxfTUFJTEVSIiwgImxvZyIpLAogICAgICAgICAgICAoIk9URUxfU0RLX0RJU0FCTEVEIiwgInRydWUiKSwKICAgICAgICAgICAgKCJRVUVVRV9DT05ORUNUSU9OIiwgInN5bmMiKSwKICAgICAgICAgICAgKCJTRUFSQ0hfRU5HSU5FIiwgImRhdGFiYXNlIiksCiAgICAgICAgICAgICgiU0VTU0lPTl9EUklWRVIiLCAibWVtb3J5IiksCiAgICAgICAgICAgICgiU01TX1NFTkRFUiIsICJsb2ciKSwKICAgICAgICAgICAgKCJXT1JLRkxPV19TVE9SRSIsICJtZW1vcnkiKSwKICAgICAgICBdKQogICAgICAgIC5yZWZyZXNoX2RhdGFiYXNlKCkKfQo=
+use laravel::Application;
+use laravel::foundation::ApplicationBuilder;
+
+/// Create a fresh application for tests, reading `.env.testing` or `.env` with the overrides below.
+pub fn create() -> Application {
+    configure().create()
+}
+
+pub fn configure() -> ApplicationBuilder {
+    crate::configure()
+        .for_testing(env!("CARGO_MANIFEST_DIR"))
+        .with_envs([
+            ("APP_ENV", "testing"),
+            ("APP_DEBUG", "true"),
+            ("BCRYPT_ROUNDS", "4"),
+            ("BROADCAST_CONNECTION", "discard"),
+            ("CACHE_STORE", "memory"),
+            ("FEATURE_STORE", "memory"),
+            ("INERTIA_SSR", "false"),
+            ("MAIL_MAILER", "log"),
+            ("OTEL_SDK_DISABLED", "true"),
+            ("QUEUE_CONNECTION", "sync"),
+            ("SEARCH_ENGINE", "database"),
+            ("SESSION_DRIVER", "memory"),
+            ("SMS_SENDER", "log"),
+            ("WORKFLOW_STORE", "memory"),
+        ])
+        .refresh_database()
+}

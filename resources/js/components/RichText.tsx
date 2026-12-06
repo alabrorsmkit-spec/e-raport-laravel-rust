@@ -1,1 +1,46 @@
-aW1wb3J0IFF1aWxsIGZyb20gJ3F1aWxsJzsKaW1wb3J0ICdxdWlsbC9kaXN0L3F1aWxsLnNub3cuY3NzJzsKaW1wb3J0IHsgdXNlRWZmZWN0LCB1c2VSZWYgfSBmcm9tICdyZWFjdCc7CgpleHBvcnQgZGVmYXVsdCBmdW5jdGlvbiBSaWNoVGV4dCh7CiAgICB2YWx1ZSwKICAgIG9uQ2hhbmdlLAogICAgcGxhY2Vob2xkZXIsCn06IHsKICAgIHZhbHVlOiBzdHJpbmc7CiAgICBvbkNoYW5nZTogKGh0bWw6IHN0cmluZykgPT4gdm9pZDsKICAgIHBsYWNlaG9sZGVyPzogc3RyaW5nOwp9KSB7CiAgICBjb25zdCB3YWRhaCA9IHVzZVJlZjxIVE1MRGl2RWxlbWVudD4obnVsbCk7CiAgICBjb25zdCBxdWlsbCA9IHVzZVJlZjxRdWlsbCB8IG51bGw+KG51bGwpOwogICAgY29uc3QgdGVyYWtoaXIgPSB1c2VSZWY8c3RyaW5nPignJyk7CgogICAgdXNlRWZmZWN0KCgpID0+IHsKICAgICAgICBpZiAoIXdhZGFoLmN1cnJlbnQgfHwgcXVpbGwuY3VycmVudCkgcmV0dXJuOwogICAgICAgIGNvbnN0IHEgPSBuZXcgUXVpbGwod2FkYWguY3VycmVudCwgewogICAgICAgICAgICB0aGVtZTogJ3Nub3cnLAogICAgICAgICAgICBwbGFjZWhvbGRlcjogcGxhY2Vob2xkZXIgPz8gJycsCiAgICAgICAgICAgIG1vZHVsZXM6IHsKICAgICAgICAgICAgICAgIHRvb2xiYXI6IFtbJ2JvbGQnLCAnaXRhbGljJywgJ3VuZGVybGluZSddLCBbeyBsaXN0OiAnb3JkZXJlZCcgfSwgeyBsaXN0OiAnYnVsbGV0JyB9XSwgWydjbGVhbiddXSwKICAgICAgICAgICAgfSwKICAgICAgICB9KTsKICAgICAgICBxdWlsbC5jdXJyZW50ID0gcTsKICAgICAgICB0ZXJha2hpci5jdXJyZW50ID0gdmFsdWUgfHwgJyc7CiAgICAgICAgcS5yb290LmlubmVySFRNTCA9IHRlcmFraGlyLmN1cnJlbnQ7CiAgICAgICAgcS5vbigndGV4dC1jaGFuZ2UnLCAoKSA9PiB7CiAgICAgICAgICAgIGNvbnN0IGh0bWwgPSBxLnJvb3QuaW5uZXJIVE1MID09PSAnPHA+PGJyPjwvcD4nID8gJycgOiBxLnJvb3QuaW5uZXJIVE1MOwogICAgICAgICAgICB0ZXJha2hpci5jdXJyZW50ID0gaHRtbDsKICAgICAgICAgICAgb25DaGFuZ2UoaHRtbCk7CiAgICAgICAgfSk7CiAgICAgICAgLy8gZXNsaW50LWRpc2FibGUtbmV4dC1saW5lIHJlYWN0LWhvb2tzL2V4aGF1c3RpdmUtZGVwcwogICAgfSwgW10pOwoKICAgIHVzZUVmZmVjdCgoKSA9PiB7CiAgICAgICAgaWYgKHF1aWxsLmN1cnJlbnQgJiYgdmFsdWUgIT09IHRlcmFraGlyLmN1cnJlbnQpIHsKICAgICAgICAgICAgdGVyYWtoaXIuY3VycmVudCA9IHZhbHVlIHx8ICcnOwogICAgICAgICAgICBxdWlsbC5jdXJyZW50LnJvb3QuaW5uZXJIVE1MID0gdGVyYWtoaXIuY3VycmVudDsKICAgICAgICB9CiAgICB9LCBbdmFsdWVdKTsKCiAgICByZXR1cm4gPGRpdiByZWY9e3dhZGFofSBjbGFzc05hbWU9ImJnLXdoaXRlIFsmXy5xbC1lZGl0b3JdOm1pbi1oLTI4IiAvPjsKfQo=
+import Quill from 'quill';
+import 'quill/dist/quill.snow.css';
+import { useEffect, useRef } from 'react';
+
+export default function RichText({
+    value,
+    onChange,
+    placeholder,
+}: {
+    value: string;
+    onChange: (html: string) => void;
+    placeholder?: string;
+}) {
+    const wadah = useRef<HTMLDivElement>(null);
+    const quill = useRef<Quill | null>(null);
+    const terakhir = useRef<string>('');
+
+    useEffect(() => {
+        if (!wadah.current || quill.current) return;
+        const q = new Quill(wadah.current, {
+            theme: 'snow',
+            placeholder: placeholder ?? '',
+            modules: {
+                toolbar: [['bold', 'italic', 'underline'], [{ list: 'ordered' }, { list: 'bullet' }], ['clean']],
+            },
+        });
+        quill.current = q;
+        terakhir.current = value || '';
+        q.root.innerHTML = terakhir.current;
+        q.on('text-change', () => {
+            const html = q.root.innerHTML === '<p><br></p>' ? '' : q.root.innerHTML;
+            terakhir.current = html;
+            onChange(html);
+        });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    useEffect(() => {
+        if (quill.current && value !== terakhir.current) {
+            terakhir.current = value || '';
+            quill.current.root.innerHTML = terakhir.current;
+        }
+    }, [value]);
+
+    return <div ref={wadah} className="bg-white [&_.ql-editor]:min-h-28" />;
+}

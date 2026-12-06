@@ -1,1 +1,81 @@
-dXNlIGxhcmF2ZWw6OmRiOjpBbnlUcmFuc2FjdGlvbjsKCnB1YiBhc3luYyBmbiBtaWdyYXRlKHR4OiAmbXV0IEFueVRyYW5zYWN0aW9uPCdfPikgLT4gbGFyYXZlbDo6UmVzdWx0PCgpPiB7CiAgICB0eC5zY2hlbWEoKQogICAgICAgIC5hbHRlcigiZ3VydV9tYXBlbF9rZWxhcyIsIHx0YWJsZXwgewogICAgICAgICAgICB0YWJsZS5pbnRlZ2VyKCJib2JvdF9zdW1hdGlmIikuZGVmYXVsdCgwKTsKICAgICAgICAgICAgdGFibGUuaW50ZWdlcigiYm9ib3Rfc2FzIikuZGVmYXVsdCgwKTsKICAgICAgICAgICAgdGFibGUuZG91YmxlKCJwcmVkaWthdF9zYW5nYXRfYmFpayIpLm51bGxhYmxlKCk7CiAgICAgICAgICAgIHRhYmxlLmRvdWJsZSgicHJlZGlrYXRfYmFpayIpLm51bGxhYmxlKCk7CiAgICAgICAgICAgIHRhYmxlLmRvdWJsZSgicHJlZGlrYXRfY3VrdXAiKS5udWxsYWJsZSgpOwogICAgICAgICAgICB0YWJsZS50aW1lc3RhbXAoImRpa2lyaW1fcGFkYSIpLm51bGxhYmxlKCk7CiAgICAgICAgfSkKICAgICAgICAuYXdhaXQ/OwoKICAgIHR4LnNjaGVtYSgpCiAgICAgICAgLmNyZWF0ZSgidHBfbGluZ2t1cF9tYXRlcmkiLCB8dGFibGV8IHsKICAgICAgICAgICAgdGFibGUuaWQoKTsKICAgICAgICAgICAgdGFibGUKICAgICAgICAgICAgICAgIC5mb3JlaWduX2lkKCJndXJ1X21hcGVsX2tlbGFzX2lkIikKICAgICAgICAgICAgICAgIC5yZWZlcmVuY2VzKCJndXJ1X21hcGVsX2tlbGFzIikKICAgICAgICAgICAgICAgIC5jYXNjYWRlX29uX2RlbGV0ZSgpOwogICAgICAgICAgICB0YWJsZS5pbnRlZ2VyKCJ1cnV0YW4iKTsKICAgICAgICAgICAgdGFibGUuc3RyaW5nKCJqdWR1bCIpOwogICAgICAgICAgICB0YWJsZS50ZXh0KCJyaW5na2FzYW5faHRtbCIpLm51bGxhYmxlKCk7CiAgICAgICAgICAgIHRhYmxlLnRleHQoInJpbmdrYXNhbl9wbGFpbiIpLm51bGxhYmxlKCk7CiAgICAgICAgICAgIHRhYmxlLmRvdWJsZSgiYmF0YXNfa2V0ZXJjYXBhaWFuIikuZGVmYXVsdCg3NS4wKTsKICAgICAgICAgICAgdGFibGUudGltZXN0YW1wcygpOwogICAgICAgIH0pCiAgICAgICAgLmF3YWl0PzsKCiAgICB0eC5zY2hlbWEoKQogICAgICAgIC5jcmVhdGUoIm5pbGFpX3N1bWF0aWYiLCB8dGFibGV8IHsKICAgICAgICAgICAgdGFibGUuaWQoKTsKICAgICAgICAgICAgdGFibGUKICAgICAgICAgICAgICAgIC5mb3JlaWduX2lkKCJndXJ1X21hcGVsX2tlbGFzX2lkIikKICAgICAgICAgICAgICAgIC5yZWZlcmVuY2VzKCJndXJ1X21hcGVsX2tlbGFzIikKICAgICAgICAgICAgICAgIC5jYXNjYWRlX29uX2RlbGV0ZSgpOwogICAgICAgICAgICB0YWJsZS5mb3JlaWduX2lkKCJzaXN3YV9pZCIpLnJlZmVyZW5jZXMoInNpc3dhIikuY2FzY2FkZV9vbl9kZWxldGUoKTsKICAgICAgICAgICAgdGFibGUKICAgICAgICAgICAgICAgIC5mb3JlaWduX2lkKCJ0cF9pZCIpCiAgICAgICAgICAgICAgICAucmVmZXJlbmNlcygidHBfbGluZ2t1cF9tYXRlcmkiKQogICAgICAgICAgICAgICAgLmNhc2NhZGVfb25fZGVsZXRlKCk7CiAgICAgICAgICAgIHRhYmxlLmRvdWJsZSgibmlsYWkiKTsKICAgICAgICAgICAgdGFibGUudGltZXN0YW1wcygpOwogICAgICAgICAgICB0YWJsZS51bmlxdWUoJlsiZ3VydV9tYXBlbF9rZWxhc19pZCIsICJzaXN3YV9pZCIsICJ0cF9pZCJdKTsKICAgICAgICB9KQogICAgICAgIC5hd2FpdD87CgogICAgdHguc2NoZW1hKCkKICAgICAgICAuY3JlYXRlKCJuaWxhaV9zYXMiLCB8dGFibGV8IHsKICAgICAgICAgICAgdGFibGUuaWQoKTsKICAgICAgICAgICAgdGFibGUKICAgICAgICAgICAgICAgIC5mb3JlaWduX2lkKCJndXJ1X21hcGVsX2tlbGFzX2lkIikKICAgICAgICAgICAgICAgIC5yZWZlcmVuY2VzKCJndXJ1X21hcGVsX2tlbGFzIikKICAgICAgICAgICAgICAgIC5jYXNjYWRlX29uX2RlbGV0ZSgpOwogICAgICAgICAgICB0YWJsZS5mb3JlaWduX2lkKCJzaXN3YV9pZCIpLnJlZmVyZW5jZXMoInNpc3dhIikuY2FzY2FkZV9vbl9kZWxldGUoKTsKICAgICAgICAgICAgdGFibGUuZG91YmxlKCJuaWxhaSIpOwogICAgICAgICAgICB0YWJsZS50aW1lc3RhbXBzKCk7CiAgICAgICAgICAgIHRhYmxlLnVuaXF1ZSgmWyJndXJ1X21hcGVsX2tlbGFzX2lkIiwgInNpc3dhX2lkIl0pOwogICAgICAgIH0pCiAgICAgICAgLmF3YWl0PzsKCiAgICB0eC5zY2hlbWEoKQogICAgICAgIC5jcmVhdGUoIm5pbGFpX3JhcG9yIiwgfHRhYmxlfCB7CiAgICAgICAgICAgIHRhYmxlLmlkKCk7CiAgICAgICAgICAgIHRhYmxlCiAgICAgICAgICAgICAgICAuZm9yZWlnbl9pZCgiZ3VydV9tYXBlbF9rZWxhc19pZCIpCiAgICAgICAgICAgICAgICAucmVmZXJlbmNlcygiZ3VydV9tYXBlbF9rZWxhcyIpCiAgICAgICAgICAgICAgICAuY2FzY2FkZV9vbl9kZWxldGUoKTsKICAgICAgICAgICAgdGFibGUuZm9yZWlnbl9pZCgic2lzd2FfaWQiKS5yZWZlcmVuY2VzKCJzaXN3YSIpLmNhc2NhZGVfb25fZGVsZXRlKCk7CiAgICAgICAgICAgIHRhYmxlLmRvdWJsZSgicmVyYXRhX3N1bWF0aWYiKS5udWxsYWJsZSgpOwogICAgICAgICAgICB0YWJsZS5kb3VibGUoIm5pbGFpX3Nhc19zbmFwc2hvdCIpLm51bGxhYmxlKCk7CiAgICAgICAgICAgIHRhYmxlLmRvdWJsZSgibmlsYWlfcmFwb3IiKS5udWxsYWJsZSgpOwogICAgICAgICAgICB0YWJsZS50ZXh0KCJjYXBhaWFuX2h0bWwiKS5udWxsYWJsZSgpOwogICAgICAgICAgICB0YWJsZS50ZXh0KCJjYXBhaWFuX3BsYWluIikubnVsbGFibGUoKTsKICAgICAgICAgICAgdGFibGUuYm9vbGVhbigiY2FwYWlhbl9tYW51YWwiKS5kZWZhdWx0KGZhbHNlKTsKICAgICAgICAgICAgdGFibGUudGltZXN0YW1wcygpOwogICAgICAgICAgICB0YWJsZS51bmlxdWUoJlsiZ3VydV9tYXBlbF9rZWxhc19pZCIsICJzaXN3YV9pZCJdKTsKICAgICAgICB9KQogICAgICAgIC5hd2FpdAp9Cg==
+use laravel::db::AnyTransaction;
+
+pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+    tx.schema()
+        .alter("guru_mapel_kelas", |table| {
+            table.integer("bobot_sumatif").default(0);
+            table.integer("bobot_sas").default(0);
+            table.double("predikat_sangat_baik").nullable();
+            table.double("predikat_baik").nullable();
+            table.double("predikat_cukup").nullable();
+            table.timestamp("dikirim_pada").nullable();
+        })
+        .await?;
+
+    tx.schema()
+        .create("tp_lingkup_materi", |table| {
+            table.id();
+            table
+                .foreign_id("guru_mapel_kelas_id")
+                .references("guru_mapel_kelas")
+                .cascade_on_delete();
+            table.integer("urutan");
+            table.string("judul");
+            table.text("ringkasan_html").nullable();
+            table.text("ringkasan_plain").nullable();
+            table.double("batas_ketercapaian").default(75.0);
+            table.timestamps();
+        })
+        .await?;
+
+    tx.schema()
+        .create("nilai_sumatif", |table| {
+            table.id();
+            table
+                .foreign_id("guru_mapel_kelas_id")
+                .references("guru_mapel_kelas")
+                .cascade_on_delete();
+            table.foreign_id("siswa_id").references("siswa").cascade_on_delete();
+            table
+                .foreign_id("tp_id")
+                .references("tp_lingkup_materi")
+                .cascade_on_delete();
+            table.double("nilai");
+            table.timestamps();
+            table.unique(&["guru_mapel_kelas_id", "siswa_id", "tp_id"]);
+        })
+        .await?;
+
+    tx.schema()
+        .create("nilai_sas", |table| {
+            table.id();
+            table
+                .foreign_id("guru_mapel_kelas_id")
+                .references("guru_mapel_kelas")
+                .cascade_on_delete();
+            table.foreign_id("siswa_id").references("siswa").cascade_on_delete();
+            table.double("nilai");
+            table.timestamps();
+            table.unique(&["guru_mapel_kelas_id", "siswa_id"]);
+        })
+        .await?;
+
+    tx.schema()
+        .create("nilai_rapor", |table| {
+            table.id();
+            table
+                .foreign_id("guru_mapel_kelas_id")
+                .references("guru_mapel_kelas")
+                .cascade_on_delete();
+            table.foreign_id("siswa_id").references("siswa").cascade_on_delete();
+            table.double("rerata_sumatif").nullable();
+            table.double("nilai_sas_snapshot").nullable();
+            table.double("nilai_rapor").nullable();
+            table.text("capaian_html").nullable();
+            table.text("capaian_plain").nullable();
+            table.boolean("capaian_manual").default(false);
+            table.timestamps();
+            table.unique(&["guru_mapel_kelas_id", "siswa_id"]);
+        })
+        .await
+}

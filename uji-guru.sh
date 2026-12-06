@@ -1,1 +1,38 @@
-IyEvYmluL2Jhc2gKIyBVamkgZW5kLXRvLWVuZCBwZW5pbGFpYW4gZ3VydSAoTGFyYXZlbCBSdXN0LCBsb2thbCkKQj1odHRwOi8vMTI3LjAuMC4xOjgwMDAvYXBpCko9J0NvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvbicKSDE9J1gtVGFodW4tQWphcmFuLUlkOiAyJwpIMj0nWC1TZW1lc3RlcjogZ2FuamlsJwoKR1Q9JChjdXJsIC1zIC1YIFBPU1QgJEIvYXV0aC9sb2dpbiAtSCAiJEoiIC1kICd7InVzZXJuYW1lIjoiMTIzNDU2Nzg5MDEyMzQ1NiIsInBhc3N3b3JkIjoiMTIzNDU2Nzg5MDEyMzQ1NiIsInRhaHVuX2FqYXJhbl9pZCI6Miwic2VtZXN0ZXIiOiJnYW5qaWwifScgfCBweXRob24zIC1jICdpbXBvcnQgc3lzLGpzb247cHJpbnQoanNvbi5sb2FkKHN5cy5zdGRpbilbImRhdGEiXVsidG9rZW4iXSknKQpHPSJBdXRob3JpemF0aW9uOiBCZWFyZXIgJEdUIgplY2hvICI9PSBsb2dpbiBndXJ1IG9rID09IgoKZWNobyAiLS0gYmVyYW5kYSAtLSIKY3VybCAtcyAkQi9ndXJ1L2JlcmFuZGEgLUggIiRHIjsgZWNobwplY2hvICItLSBrZWxhcy1hbmRhIChzdGF0dXMgYXdhbCkgLS0iCmN1cmwgLXMgJEIvZ3VydS9rZWxhcy1hbmRhIC1IICIkRyIgLUggIiRIMSIgLUggIiRIMiI7IGVjaG8KZWNobyAiLS0gYXR1ciBib2JvdCAxOjEgLS0iCmN1cmwgLXMgLVggUFVUICRCL2d1cnUvZ3VydS1tYXBlbC1rZWxhcy8xL2JvYm90IC1IICIkSiIgLUggIiRHIiAtZCAneyJib2JvdF9zdW1hdGlmIjoxLCJib2JvdF9zYXMiOjF9JzsgZWNobwplY2hvICItLSBidWF0IFRQIDEgKGRlbmdhbiBzY3JpcHQgdW50dWsgdWppIHNhbml0YXNpKSAtLSIKY3VybCAtcyAtWCBQT1NUICRCL2d1cnUvZ3VydS1tYXBlbC1rZWxhcy8xL3RwIC1IICIkSiIgLUggIiRHIiAtZCAneyJqdWR1bCI6Ik1lbWFoYW1pIGphcmluZ2FuIGRhc2FyIiwicmluZ2thc2FuX2h0bWwiOiI8cD5EYXNhciA8Yj5qYXJpbmdhbjwvYj48L3A+PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0PiJ9JzsgZWNobwplY2hvICItLSBidWF0IFRQIDIgLS0iCmN1cmwgLXMgLVggUE9TVCAkQi9ndXJ1L2d1cnUtbWFwZWwta2VsYXMvMS90cCAtSCAiJEoiIC1IICIkRyIgLWQgJ3sianVkdWwiOiJLb25maWd1cmFzaSBJUCBhZGRyZXNzIn0nOyBlY2hvCmVjaG8gIi0tIGlzaSBuaWxhaSBzdW1hdGlmOiBUUDE9OTAsIFRQMj02MCAtLSIKY3VybCAtcyAtWCBQVVQgJEIvZ3VydS9ndXJ1LW1hcGVsLWtlbGFzLzEvbmlsYWktc3VtYXRpZiAtSCAiJEoiIC1IICIkRyIgLWQgJ3siZW50cmkiOlt7InNpc3dhX2lkIjoxLCJ0cF9pZCI6MSwibmlsYWkiOjkwfSx7InNpc3dhX2lkIjoxLCJ0cF9pZCI6MiwibmlsYWkiOjYwfV19JzsgZWNobwplY2hvICItLSBraXJpbSBzZWJlbHVtIFNBUyBkaWlzaSAoaGFydXMgNDIyIFNBUyBrb3NvbmcpIC0tIgpjdXJsIC1zIC1YIFBPU1QgJEIvZ3VydS9ndXJ1LW1hcGVsLWtlbGFzLzEva2lyaW0gLUggIiRHIjsgZWNobwplY2hvICItLSBpc2kgU0FTPTgwIC0tIgpjdXJsIC1zIC1YIFBVVCAkQi9ndXJ1L2d1cnUtbWFwZWwta2VsYXMvMS9uaWxhaS1zYXMgLUggIiRKIiAtSCAiJEciIC1kICd7ImVudHJpIjpbeyJzaXN3YV9pZCI6MSwibmlsYWkiOjgwfV19JzsgZWNobwplY2hvICItLSBwZW5pbGFpYW4gKHJlcmF0YSA3NSwgcmFwb3IgNzcuNSwgcHJlZGlrYXQgQ3VrdXApIC0tIgpjdXJsIC1zICRCL2d1cnUvZ3VydS1tYXBlbC1rZWxhcy8xL3BlbmlsYWlhbiAtSCAiJEciOyBlY2hvCmVjaG8gIi0tIGtpcmltIChoYXJ1cyBzdWtzZXMpIC0tIgpjdXJsIC1zIC1YIFBPU1QgJEIvZ3VydS9ndXJ1LW1hcGVsLWtlbGFzLzEva2lyaW0gLUggIiRHIjsgZWNobwplY2hvICItLSB1YmFoIG5pbGFpIHNldGVsYWgga2lyaW0gKGhhcnVzIDQyMykgLS0iCmN1cmwgLXMgLW8gL2Rldi9udWxsIC13ICIle2h0dHBfY29kZX1cbiIgLVggUFVUICRCL2d1cnUvZ3VydS1tYXBlbC1rZWxhcy8xL25pbGFpLXNhcyAtSCAiJEoiIC1IICIkRyIgLWQgJ3siZW50cmkiOlt7InNpc3dhX2lkIjoxLCJuaWxhaSI6ODV9XX0nCmVjaG8gIi0tIGtlbGFzLWFuZGEgc2V0ZWxhaCBraXJpbSAoc3RhdHVzIHRlcmtpcmltKSAtLSIKY3VybCAtcyAkQi9ndXJ1L2tlbGFzLWFuZGEgLUggIiRHIiAtSCAiJEgxIiAtSCAiJEgyIjsgZWNobwplY2hvICItLSBhZG1pbiBtZW1idWthIGJvYm90IGd1cnUgKGhhcnVzIDQwNCwgYnVrYW4gcGVtaWxpaykgLS0iCkFUPSQoY3VybCAtcyAtWCBQT1NUICRCL2F1dGgvbG9naW4gLUggIiRKIiAtZCAneyJ1c2VybmFtZSI6ImFkbWluIiwicGFzc3dvcmQiOiJhZG1pbjEyMzQ1IiwidGFodW5fYWphcmFuX2lkIjoyLCJzZW1lc3RlciI6ImdhbmppbCJ9JyB8IHB5dGhvbjMgLWMgJ2ltcG9ydCBzeXMsanNvbjtwcmludChqc29uLmxvYWQoc3lzLnN0ZGluKVsiZGF0YSJdWyJ0b2tlbiJdKScpCmN1cmwgLXMgLW8gL2Rldi9udWxsIC13ICIle2h0dHBfY29kZX1cbiIgJEIvZ3VydS9ndXJ1LW1hcGVsLWtlbGFzLzEvYm9ib3QgLUggIkF1dGhvcml6YXRpb246IEJlYXJlciAkQVQiCg==
+#!/bin/bash
+# Uji end-to-end penilaian guru (Laravel Rust, lokal)
+B=http://127.0.0.1:8000/api
+J='Content-Type: application/json'
+H1='X-Tahun-Ajaran-Id: 2'
+H2='X-Semester: ganjil'
+
+GT=$(curl -s -X POST $B/auth/login -H "$J" -d '{"username":"1234567890123456","password":"1234567890123456","tahun_ajaran_id":2,"semester":"ganjil"}' | python3 -c 'import sys,json;print(json.load(sys.stdin)["data"]["token"])')
+G="Authorization: Bearer $GT"
+echo "== login guru ok =="
+
+echo "-- beranda --"
+curl -s $B/guru/beranda -H "$G"; echo
+echo "-- kelas-anda (status awal) --"
+curl -s $B/guru/kelas-anda -H "$G" -H "$H1" -H "$H2"; echo
+echo "-- atur bobot 1:1 --"
+curl -s -X PUT $B/guru/guru-mapel-kelas/1/bobot -H "$J" -H "$G" -d '{"bobot_sumatif":1,"bobot_sas":1}'; echo
+echo "-- buat TP 1 (dengan script untuk uji sanitasi) --"
+curl -s -X POST $B/guru/guru-mapel-kelas/1/tp -H "$J" -H "$G" -d '{"judul":"Memahami jaringan dasar","ringkasan_html":"<p>Dasar <b>jaringan</b></p><script>alert(1)</script>"}'; echo
+echo "-- buat TP 2 --"
+curl -s -X POST $B/guru/guru-mapel-kelas/1/tp -H "$J" -H "$G" -d '{"judul":"Konfigurasi IP address"}'; echo
+echo "-- isi nilai sumatif: TP1=90, TP2=60 --"
+curl -s -X PUT $B/guru/guru-mapel-kelas/1/nilai-sumatif -H "$J" -H "$G" -d '{"entri":[{"siswa_id":1,"tp_id":1,"nilai":90},{"siswa_id":1,"tp_id":2,"nilai":60}]}'; echo
+echo "-- kirim sebelum SAS diisi (harus 422 SAS kosong) --"
+curl -s -X POST $B/guru/guru-mapel-kelas/1/kirim -H "$G"; echo
+echo "-- isi SAS=80 --"
+curl -s -X PUT $B/guru/guru-mapel-kelas/1/nilai-sas -H "$J" -H "$G" -d '{"entri":[{"siswa_id":1,"nilai":80}]}'; echo
+echo "-- penilaian (rerata 75, rapor 77.5, predikat Cukup) --"
+curl -s $B/guru/guru-mapel-kelas/1/penilaian -H "$G"; echo
+echo "-- kirim (harus sukses) --"
+curl -s -X POST $B/guru/guru-mapel-kelas/1/kirim -H "$G"; echo
+echo "-- ubah nilai setelah kirim (harus 423) --"
+curl -s -o /dev/null -w "%{http_code}\n" -X PUT $B/guru/guru-mapel-kelas/1/nilai-sas -H "$J" -H "$G" -d '{"entri":[{"siswa_id":1,"nilai":85}]}'
+echo "-- kelas-anda setelah kirim (status terkirim) --"
+curl -s $B/guru/kelas-anda -H "$G" -H "$H1" -H "$H2"; echo
+echo "-- admin membuka bobot guru (harus 404, bukan pemilik) --"
+AT=$(curl -s -X POST $B/auth/login -H "$J" -d '{"username":"admin","password":"admin12345","tahun_ajaran_id":2,"semester":"ganjil"}' | python3 -c 'import sys,json;print(json.load(sys.stdin)["data"]["token"])')
+curl -s -o /dev/null -w "%{http_code}\n" $B/guru/guru-mapel-kelas/1/bobot -H "Authorization: Bearer $AT"

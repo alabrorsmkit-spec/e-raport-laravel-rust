@@ -1,1 +1,4 @@
-Zm4gbWFpbigpIHsKICAgIHByaW50bG4hKCJjYXJnbzo6cmVydW4taWYtY2hhbmdlZD1kYXRhYmFzZS9taWdyYXRpb25zIik7CiAgICBwcmludGxuISgiY2FyZ286OnJlcnVuLWlmLWNoYW5nZWQ9ZGF0YWJhc2Uvc2NoZW1hIik7Cn0K
+fn main() {
+    println!("cargo::rerun-if-changed=database/migrations");
+    println!("cargo::rerun-if-changed=database/schema");
+}

@@ -1,1 +1,47 @@
-IyBMYXJhdmVsIGZvciBSdXN0IEFwcGxpY2F0aW9uCgpUaGlzIGlzIGEgZnVsbC1zdGFjayBMYXJhdmVsIGZvciBSdXN0IGFwcGxpY2F0aW9uIHdpdGggYW4gSW5lcnRpYSArIFJlYWN0ICsgVHlwZVNjcmlwdCArIFRhaWx3aW5kIGZyb250ZW5kLgoKIyMgUHJvamVjdCBMYXlvdXQKCi0gYHNyYy9hcHAucnNgIOKAlCBBcHBsaWNhdGlvbiBjb25maWd1cmF0aW9uIChgQXBwbGljYXRpb246OmNvbmZpZ3VyZSgpYCksIG1pZ3JhdGlvbnMsIGF1dGgsIHJvdXRpbmcsIGFuZCBtaWRkbGV3YXJlLgotIGBzcmMvcm91dGVzL2Ag4oCUIFJvdXRlIGRlZmluaXRpb25zIChgd2ViLnJzYCwgYGFwaS5yc2AsIGBjaGFubmVscy5yc2ApLgotIGBzcmMvaHR0cC9oYW5kbGVycy9gIOKAlCBSZXF1ZXN0IGhhbmRsZXJzIG9yZ2FuaXplZCBieSByZXNvdXJjZS4KLSBgc3JjL2h0dHAvbWlkZGxld2FyZS9gIOKAlCBBcHBsaWNhdGlvbiBtaWRkbGV3YXJlIChpbmNsdWRpbmcgYEhhbmRsZUluZXJ0aWFSZXF1ZXN0c2ApLgotIGBzcmMvbW9kZWxzL2Ag4oCUIERhdGFiYXNlIG1vZGVscyBhbmQgZmFjdG9yaWVzLgotIGBzcmMvY29uZmlnL2Ag4oCUIEFwcGxpY2F0aW9uIGNvbmZpZ3VyYXRpb24gc3RydWN0cy4KLSBgc3JjL2NvbnNvbGUvYCDigJQgQ29uc29sZSBjb21tYW5kcy4KLSBgc3JjL2V2ZW50cy9gICYgYHNyYy9saXN0ZW5lcnMvYCDigJQgQXBwbGljYXRpb24gZXZlbnRzIGFuZCBsaXN0ZW5lcnMuCi0gYGRhdGFiYXNlL21pZ3JhdGlvbnMvYCDigJQgU1FMIG1pZ3JhdGlvbnMuCi0gYHJlc291cmNlcy9qcy9wYWdlcy9gIOKAlCBJbmVydGlhIFJlYWN0IHBhZ2UgY29tcG9uZW50cy4KLSBgdGVzdHMvYCDigJQgRmVhdHVyZSBhbmQgZGlyZWN0IGNvbXBvbmVudCB0ZXN0cyAoYCNbbGFyYXZlbDo6dGVzdF1gKS4KCiMjIENvbW1hbmRzCgotIFJ1biB0ZXN0czogYGNhcmdvIHRlc3RgIChmaWx0ZXIgYnkgbmFtZSwgZS5nLiBgY2FyZ28gdGVzdCBwb3N0c2ApCi0gUnVuIGFwcCBjb21tYW5kczogYGxhcmF2ZWwgPGNvbW1hbmQ+YCAoZS5nLiBgbGFyYXZlbCByb3V0ZTpsaXN0YCwgYGxhcmF2ZWwgbGlzdGAsIGBsYXJhdmVsIG1pZ3JhdGVgKSwgb3IgYGNhcmdvIHJ1biAtLSA8Y29tbWFuZD5gIGlmIHRoZSBgbGFyYXZlbGAgQ0xJIGlzIG5vdCBpbnN0YWxsZWQKLSBMaW50IFJ1c3Q6IGBjYXJnbyBjbGlwcHkgLS1hbGwtdGFyZ2V0c2AKLSBGb3JtYXQgUnVzdDogYGNhcmdvIGZtdGAKLSBUeXBlY2hlY2sgZnJvbnRlbmQ6IGBucG0gcnVuIHR5cGVzOmNoZWNrYAotIExpbnQvZm9ybWF0IGZyb250ZW5kOiBgbnBtIHJ1biBjaGVja2AgLyBgbnBtIHJ1biBjaGVjazpmaXhgCi0gQnVpbGQgZnJvbnRlbmQgYXNzZXRzOiBgbnBtIHJ1biBidWlsZGAgKG9yIGBucG0gcnVuIGJ1aWxkOnNzcmAgZm9yIFNTUikKCiMjIENvbnZlbnRpb25zCgotIENoZWNrIHRoZSBpbnN0YWxsZWQgZnJhbWV3b3JrIGRvY3MgZmlyc3QuIE5ldmVyIGd1ZXNzIExhcmF2ZWwgZm9yIFJ1c3QgQVBJcyBmcm9tIExhcmF2ZWwgUEhQIG9yIG90aGVyIFJ1c3QgZnJhbWV3b3Jrc+KAlHVzZSB0aGUgYHdyaXRpbmctbGFyYXZlbC1ydXN0LWFwcHNgIHNraWxsIHRvIGxvY2F0ZSBhbmQgcmVhZCB0aGUgZXhhY3QgTWFya2Rvd24gZG9jcyBmb3IgdGhlIGluc3RhbGxlZCBgbGFyYXZlbC1ydXN0YCB2ZXJzaW9uLgotIENoZWNrIHNpYmxpbmcgZmlsZXMgYmVmb3JlIGFkZGluZyBuZXcgY29kZSBhbmQgbWF0Y2ggdGhlIGFwcGxpY2F0aW9uJ3MgZXhpc3RpbmcgcGF0dGVybnMuIEJlIGRpc2NpcGxpbmVkIGFib3V0IGNyZWF0aW5nIG5ldyBmb2xkZXJz4oCUb3JnYW5pemUgY2xlYW5seSBieSBkb21haW4sIGtlZXAgYSBtb2RlbCdzIGZhY3RvcnkgYW5kIHBvbGljeSBpbiB0aGUgc2FtZSBmaWxlIGFzIHRoZSBtb2RlbCwgYW5kIGdyb3VwIHNtYWxsIHNldHMgb2YgZXZlbnRzIG9yIGxpc3RlbmVycyB0b2dldGhlciByYXRoZXIgdGhhbiBzcGxpdHRpbmcgZXZlcnkgdHlwZSBpbnRvIGl0cyBvd24gZmlsZS4KLSBLZWVwIGhhbmRsZXJzIGxlYW4gYW5kIHJlc291cmNlLW9yaWVudGVkLCB1c2luZyBzdGFuZGFyZCBDUlVEIGFjdGlvbnMgKGBpbmRleGAsIGBzaG93YCwgYGNyZWF0ZWAsIGBzdG9yZWAsIGBlZGl0YCwgYHVwZGF0ZWAsIGBkZXN0cm95YCkuIFdoZW4gYW4gb3BlcmF0aW9uIGRvZXNuJ3QgZml0IHRob3NlIHZlcmJzLCBjcmVhdGUgYSBmb2N1c2VkIHN1Yi1yZXNvdXJjZSBoYW5kbGVyIG1vZHVsZSByYXRoZXIgdGhhbiBhZGRpbmcgY3VzdG9tIHZlcmIgZnVuY3Rpb25zIHRvIGFuIGV4aXN0aW5nIHJlc291cmNlLgotIFdyaXRlIGV4cHJlc3NpdmUsIGRpcmVjdCwgaWRpb21hdGljIFJ1c3QuIEZhdm9yIGNsZWFyIGRvbWFpbiBuYW1lcywgc2hvcnQgY29oZXNpdmUgZnVuY3Rpb25zLCBhbmQgc2hhbGxvdyBzdHJ1Y3R1cmUgb3ZlciBsYXllcnMgb2YgaW5kaXJlY3Rpb24gKG5vIHNwZWN1bGF0aXZlIHJlcG9zaXRvcmllcyBvciBhYnN0cmFjdCB3cmFwcGVycykuIFVzZSBjb21tZW50cyBzcGFyaW5nbHnigJRvbmx5IGZvciBhIG5vbi1vYnZpb3VzICp3aHkqLCBuZXZlciB0byBuYXJyYXRlIHdoYXQgdGhlIGNvZGUgZG9lcy4KLSBLZWVwIHRlc3RzIHN0cmFpZ2h0Zm9yd2FyZCBhbmQgZm9jdXNlZCBvbiBhcHAgYmVoYXZpb3IuIFdyaXRlIEhUVFAgZmVhdHVyZSB0ZXN0cyAoYGFwcC5nZXRgLCBgYXBwLnBvc3RgLCBldGMuKSB3aXRoIHN1YnN5c3RlbSBmYWtlcyAoYHF1ZXVlOjpmYWtlYCwgYG1haWw6OmZha2VgLCBldGMuKSwgYW5kIHRlc3Qgam9icywgbGlzdGVuZXJzLCBhbmQgc2NoZWR1bGVkIGxvZ2ljIGRpcmVjdGx5IGluIHRoZWlyIG93biB0ZXN0IGZpbGVzLiBWZXJpZnkgY2hhbmdlcyB3aXRoIHJlYWwgdGVzdHMgcmF0aGVyIHRoYW4gdGhyb3dhd2F5IHNjcmlwdHMsIGFuZCBkbyBub3QgdGVzdCBmcmFtZXdvcmsgYmVoYXZpb3IgaXRzZWxmLgoKIyMgU2tpbGxzCgpMb2FkIHRoZSByZWxldmFudCBza2lsbCB1bmRlciBgLmFnZW50cy9za2lsbHMvYCB3aGVuIHdvcmtpbmcgb24gdGhlc2UgYXJlYXM6CgotIGB3cml0aW5nLWxhcmF2ZWwtcnVzdC1hcHBzYCDigJQgTG9jYXRpbmcgdmVyc2lvbi1tYXRjaGVkIGZyYW1ld29yayBkb2NzLCBhcHBsaWNhdGlvbiBzdHJ1Y3R1cmUsIHJlc291cmNlIGhhbmRsZXJzLCBhY3Rpb24gZnVuY3Rpb25zLCBhbmQgUnVzdCBzdHlsZS4KLSBgZGF0YWJhc2UtYW5kLW1vZGVsc2Ag4oCUIE1vZGVscywgdHlwZWQgcXVlcmllcywgcmVsYXRpb25zaGlwcywgZm9yd2FyZC1vbmx5IG1pZ3JhdGlvbnMsIHNjaGVtYSBidWlsZGVyLCBhbmQgZmFjdG9yaWVzLgotIGB2YWxpZGF0aW9uLWFuZC1pbnB1dGAg4oCUIFR5cGVkIHJlcXVlc3QgYm9kaWVzIChgVmFsaWQ8VD5gKSwgcXVlcnkgc3RydWN0cyAoYFF1ZXJ5PFQ+YCksIGF1dGhvcml6YXRpb24gaG9va3MsIGFuZCBjdXN0b20gcnVsZXMuCi0gYGF1dGgtYW5kLWF1dGhvcml6YXRpb25gIOKAlCBTZXNzaW9uL3JlcXVlc3QgYXV0aGVudGljYXRpb24sIGF1dGggcGFnZXMsIGAjW3BvbGljeV1gIHN0cnVjdHMsIGFuZCBwZXJtaXNzaW9uIGNoZWNrcy4KLSBgcXVldWVzLWFuZC13b3JrZmxvd3NgIOKAlCBRdWV1ZWQgam9icywgZHVyYWJsZSB3b3JrZmxvd3MsIGV2ZW50cywgbGlzdGVuZXJzLCBhbmQgc2NoZWR1bGVkIHRhc2tzLgotIGB0ZXN0aW5nLWxhcmF2ZWwtcnVzdC1hcHBzYCDigJQgV3JpdGluZyBmZWF0dXJlIHRlc3RzLCBkYXRhYmFzZS9mYWN0b3J5L3NlZWRlciBzZXR1cCwgZmFraW5nIHN1YnN5c3RlbXMsIGFuZCB0ZXN0aW5nIGpvYnMgYW5kIHNjaGVkdWxlZCBjb2RlIGRpcmVjdGx5LgotIGBpbmVydGlhLWZyb250ZW5kYCDigJQgQnVpbGRpbmcgSW5lcnRpYSB2MyArIFJlYWN0ICsgVHlwZVNjcmlwdCBwYWdlcywgZm9ybXMsIHNoYXJlZCBwcm9wcywgYW5kIFZpdGUgUGx1cyBhc3NldHMuCg==
+# Laravel for Rust Application
+
+This is a full-stack Laravel for Rust application with an Inertia + React + TypeScript + Tailwind frontend.
+
+## Project Layout
+
+- `src/app.rs` — Application configuration (`Application::configure()`), migrations, auth, routing, and middleware.
+- `src/routes/` — Route definitions (`web.rs`, `api.rs`, `channels.rs`).
+- `src/http/handlers/` — Request handlers organized by resource.
+- `src/http/middleware/` — Application middleware (including `HandleInertiaRequests`).
+- `src/models/` — Database models and factories.
+- `src/config/` — Application configuration structs.
+- `src/console/` — Console commands.
+- `src/events/` & `src/listeners/` — Application events and listeners.
+- `database/migrations/` — SQL migrations.
+- `resources/js/pages/` — Inertia React page components.
+- `tests/` — Feature and direct component tests (`#[laravel::test]`).
+
+## Commands
+
+- Run tests: `cargo test` (filter by name, e.g. `cargo test posts`)
+- Run app commands: `laravel <command>` (e.g. `laravel route:list`, `laravel list`, `laravel migrate`), or `cargo run -- <command>` if the `laravel` CLI is not installed
+- Lint Rust: `cargo clippy --all-targets`
+- Format Rust: `cargo fmt`
+- Typecheck frontend: `npm run types:check`
+- Lint/format frontend: `npm run check` / `npm run check:fix`
+- Build frontend assets: `npm run build` (or `npm run build:ssr` for SSR)
+
+## Conventions
+
+- Check the installed framework docs first. Never guess Laravel for Rust APIs from Laravel PHP or other Rust frameworks—use the `writing-laravel-rust-apps` skill to locate and read the exact Markdown docs for the installed `laravel-rust` version.
+- Check sibling files before adding new code and match the application's existing patterns. Be disciplined about creating new folders—organize cleanly by domain, keep a model's factory and policy in the same file as the model, and group small sets of events or listeners together rather than splitting every type into its own file.
+- Keep handlers lean and resource-oriented, using standard CRUD actions (`index`, `show`, `create`, `store`, `edit`, `update`, `destroy`). When an operation doesn't fit those verbs, create a focused sub-resource handler module rather than adding custom verb functions to an existing resource.
+- Write expressive, direct, idiomatic Rust. Favor clear domain names, short cohesive functions, and shallow structure over layers of indirection (no speculative repositories or abstract wrappers). Use comments sparingly—only for a non-obvious *why*, never to narrate what the code does.
+- Keep tests straightforward and focused on app behavior. Write HTTP feature tests (`app.get`, `app.post`, etc.) with subsystem fakes (`queue::fake`, `mail::fake`, etc.), and test jobs, listeners, and scheduled logic directly in their own test files. Verify changes with real tests rather than throwaway scripts, and do not test framework behavior itself.
+
+## Skills
+
+Load the relevant skill under `.agents/skills/` when working on these areas:
+
+- `writing-laravel-rust-apps` — Locating version-matched framework docs, application structure, resource handlers, action functions, and Rust style.
+- `database-and-models` — Models, typed queries, relationships, forward-only migrations, schema builder, and factories.
+- `validation-and-input` — Typed request bodies (`Valid<T>`), query structs (`Query<T>`), authorization hooks, and custom rules.
+- `auth-and-authorization` — Session/request authentication, auth pages, `#[policy]` structs, and permission checks.
+- `queues-and-workflows` — Queued jobs, durable workflows, events, listeners, and scheduled tasks.
+- `testing-laravel-rust-apps` — Writing feature tests, database/factory/seeder setup, faking subsystems, and testing jobs and scheduled code directly.
+- `inertia-frontend` — Building Inertia v3 + React + TypeScript pages, forms, shared props, and Vite Plus assets.

@@ -1,1 +1,242 @@
-aW1wb3J0IHsgdXNlRWZmZWN0LCB1c2VTdGF0ZSB9IGZyb20gJ3JlYWN0JzsKaW1wb3J0IHsgYXBpLCBhbWJpbFNlc2ksIHNpbXBhblNlc2ksIHR5cGUgU2VzaSB9IGZyb20gJy4uL2xpYi9hcGknOwppbXBvcnQgeyBQZXNhbkdhbGF0LCBrZWxhc0lucHV0LCBrZWxhc1RvbWJvbCB9IGZyb20gJy4uL2NvbXBvbmVudHMvdWknOwppbXBvcnQgeyBBZG1pbkF1ZGl0LCBBZG1pbkJlcmFuZGEsIEFkbWluUGVuZ2F0dXJhbiwgSGFsYW1hbk1hc3RlciB9IGZyb20gJy4uL3ZpZXdzL0FkbWluVmlld3MnOwppbXBvcnQgeyBHdXJ1QmVyYW5kYSwgR3VydVBlbmdhbXB1IH0gZnJvbSAnLi4vdmlld3MvR3VydVZpZXdzJzsKaW1wb3J0IHsgV2FsaUJlcmFuZGEsIFdhbGlLZWxhcyB9IGZyb20gJy4uL3ZpZXdzL1dhbGlWaWV3cyc7CgppbnRlcmZhY2UgVGFodW5BamFyYW4gewogICAgaWQ6IG51bWJlcjsKICAgIG5hbWE6IHN0cmluZzsKICAgIGlzX2FjdGl2ZTogYm9vbGVhbjsKfQoKdHlwZSBUYW1waWxhbiA9CiAgICB8IHsgYXJlYTogJ2FkbWluJzsgaGFsYW1hbjogc3RyaW5nIH0KICAgIHwgeyBhcmVhOiAnZ3VydScgfQogICAgfCB7IGFyZWE6ICdndXJ1LXBlbmdhbXB1JzsgZ21rSWQ6IG51bWJlcjsgbGFiZWw6IHN0cmluZyB9CiAgICB8IHsgYXJlYTogJ3dhbGknIH0KICAgIHwgeyBhcmVhOiAnd2FsaS1rZWxhcyc7IGtlbGFzSWQ6IG51bWJlcjsgbGFiZWw6IHN0cmluZyB9OwoKZnVuY3Rpb24gTG9naW4oeyBvbk1hc3VrIH06IHsgb25NYXN1azogKHNlc2k6IFNlc2kpID0+IHZvaWQgfSkgewogICAgY29uc3QgW2RhZnRhclRhLCBzZXREYWZ0YXJUYV0gPSB1c2VTdGF0ZTxUYWh1bkFqYXJhbltdPihbXSk7CiAgICBjb25zdCBbdXNlcm5hbWUsIHNldFVzZXJuYW1lXSA9IHVzZVN0YXRlKCcnKTsKICAgIGNvbnN0IFtzYW5kaSwgc2V0U2FuZGldID0gdXNlU3RhdGUoJycpOwogICAgY29uc3QgW3RhSWQsIHNldFRhSWRdID0gdXNlU3RhdGUoJycpOwogICAgY29uc3QgW3NlbWVzdGVyLCBzZXRTZW1lc3Rlcl0gPSB1c2VTdGF0ZSgnZ2FuamlsJyk7CiAgICBjb25zdCBbZ2FsYXQsIHNldEdhbGF0XSA9IHVzZVN0YXRlPHN0cmluZyB8IG51bGw+KG51bGwpOwogICAgY29uc3QgW3NpYnVrLCBzZXRTaWJ1a10gPSB1c2VTdGF0ZShmYWxzZSk7CgogICAgdXNlRWZmZWN0KCgpID0+IHsKICAgICAgICBmZXRjaCgnL2FwaS90YWh1bi1hamFyYW4nKQogICAgICAgICAgICAudGhlbigocikgPT4gci5qc29uKCkpCiAgICAgICAgICAgIC50aGVuKChqOiB7IGRhdGE6IFRhaHVuQWphcmFuW10gfSkgPT4gewogICAgICAgICAgICAgICAgc2V0RGFmdGFyVGEoai5kYXRhKTsKICAgICAgICAgICAgICAgIGNvbnN0IGFrdGlmID0gai5kYXRhLmZpbmQoKHQpID0+IHQuaXNfYWN0aXZlKSA/PyBqLmRhdGFbMF07CiAgICAgICAgICAgICAgICBpZiAoYWt0aWYpIHNldFRhSWQoU3RyaW5nKGFrdGlmLmlkKSk7CiAgICAgICAgICAgIH0pCiAgICAgICAgICAgIC5jYXRjaCgoKSA9PiBzZXRHYWxhdCgnVGlkYWsgZGFwYXQgbWVtdWF0IGRhZnRhciB0YWh1biBhamFyYW4uJykpOwogICAgfSwgW10pOwoKICAgIGFzeW5jIGZ1bmN0aW9uIG1hc3VrKCkgewogICAgICAgIHNldFNpYnVrKHRydWUpOwogICAgICAgIHNldEdhbGF0KG51bGwpOwogICAgICAgIHRyeSB7CiAgICAgICAgICAgIGNvbnN0IHJlc3BvbnMgPSBhd2FpdCBmZXRjaCgnL2FwaS9hdXRoL2xvZ2luJywgewogICAgICAgICAgICAgICAgbWV0aG9kOiAnUE9TVCcsCiAgICAgICAgICAgICAgICBoZWFkZXJzOiB7ICdDb250ZW50LVR5cGUnOiAnYXBwbGljYXRpb24vanNvbicgfSwKICAgICAgICAgICAgICAgIGJvZHk6IEpTT04uc3RyaW5naWZ5KHsKICAgICAgICAgICAgICAgICAgICB1c2VybmFtZSwKICAgICAgICAgICAgICAgICAgICBwYXNzd29yZDogc2FuZGksCiAgICAgICAgICAgICAgICAgICAgdGFodW5fYWphcmFuX2lkOiBOdW1iZXIodGFJZCksCiAgICAgICAgICAgICAgICAgICAgc2VtZXN0ZXIsCiAgICAgICAgICAgICAgICB9KSwKICAgICAgICAgICAgfSk7CiAgICAgICAgICAgIGNvbnN0IGpzb24gPSAoYXdhaXQgcmVzcG9ucy5qc29uKCkpIGFzIHsgZGF0YT86IFNlc2k7IG1lc3NhZ2U/OiBzdHJpbmcgfTsKICAgICAgICAgICAgaWYgKCFyZXNwb25zLm9rIHx8ICFqc29uLmRhdGEpIHRocm93IG5ldyBFcnJvcihqc29uLm1lc3NhZ2UgPz8gJ0xvZ2luIGdhZ2FsLicpOwogICAgICAgICAgICBzaW1wYW5TZXNpKGpzb24uZGF0YSk7CiAgICAgICAgICAgIG9uTWFzdWsoanNvbi5kYXRhKTsKICAgICAgICB9IGNhdGNoIChlKSB7CiAgICAgICAgICAgIHNldEdhbGF0KGUgaW5zdGFuY2VvZiBFcnJvciA/IGUubWVzc2FnZSA6ICdMb2dpbiBnYWdhbC4nKTsKICAgICAgICB9IGZpbmFsbHkgewogICAgICAgICAgICBzZXRTaWJ1ayhmYWxzZSk7CiAgICAgICAgfQogICAgfQoKICAgIHJldHVybiAoCiAgICAgICAgPGRpdiBjbGFzc05hbWU9ImZsZXggbWluLWgtc2NyZWVuIGl0ZW1zLWNlbnRlciBqdXN0aWZ5LWNlbnRlciBiZy1zbGF0ZS0xMDAgcC00Ij4KICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9InctZnVsbCBtYXgtdy1zbSByb3VuZGVkLTJ4bCBiZy13aGl0ZSBwLTYgc2hhZG93Ij4KICAgICAgICAgICAgICAgIDxoMSBjbGFzc05hbWU9InRleHQteGwgZm9udC1ib2xkIHRleHQtc2xhdGUtODAwIj5FLVJhcG9yPC9oMT4KICAgICAgICAgICAgICAgIDxwIGNsYXNzTmFtZT0ibWItNSB0ZXh0LXNtIHRleHQtc2xhdGUtNTAwIj5TTUsgSVQgQUwtQUJST1Ig4oCUIHZlcnNpIExhcmF2ZWwgUnVzdDwvcD4KICAgICAgICAgICAgICAgIDxQZXNhbkdhbGF0IHRla3M9e2dhbGF0fSAvPgogICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9InNwYWNlLXktMyI+CiAgICAgICAgICAgICAgICAgICAgPGxhYmVsIGNsYXNzTmFtZT0iYmxvY2siPgogICAgICAgICAgICAgICAgICAgICAgICA8c3BhbiBjbGFzc05hbWU9Im1iLTEgYmxvY2sgdGV4dC1zbSBmb250LW1lZGl1bSB0ZXh0LXNsYXRlLTYwMCI+VXNlcm5hbWUgLyBOSUs8L3NwYW4+CiAgICAgICAgICAgICAgICAgICAgICAgIDxpbnB1dCBjbGFzc05hbWU9e2tlbGFzSW5wdXR9IHZhbHVlPXt1c2VybmFtZX0gb25DaGFuZ2U9eyhlKSA9PiBzZXRVc2VybmFtZShlLnRhcmdldC52YWx1ZSl9IC8+CiAgICAgICAgICAgICAgICAgICAgPC9sYWJlbD4KICAgICAgICAgICAgICAgICAgICA8bGFiZWwgY2xhc3NOYW1lPSJibG9jayI+CiAgICAgICAgICAgICAgICAgICAgICAgIDxzcGFuIGNsYXNzTmFtZT0ibWItMSBibG9jayB0ZXh0LXNtIGZvbnQtbWVkaXVtIHRleHQtc2xhdGUtNjAwIj5LYXRhIFNhbmRpPC9zcGFuPgogICAgICAgICAgICAgICAgICAgICAgICA8aW5wdXQKICAgICAgICAgICAgICAgICAgICAgICAgICAgIGNsYXNzTmFtZT17a2VsYXNJbnB1dH0KICAgICAgICAgICAgICAgICAgICAgICAgICAgIHR5cGU9InBhc3N3b3JkIgogICAgICAgICAgICAgICAgICAgICAgICAgICAgdmFsdWU9e3NhbmRpfQogICAgICAgICAgICAgICAgICAgICAgICAgICAgb25DaGFuZ2U9eyhlKSA9PiBzZXRTYW5kaShlLnRhcmdldC52YWx1ZSl9CiAgICAgICAgICAgICAgICAgICAgICAgICAgICBvbktleURvd249eyhlKSA9PiBlLmtleSA9PT0gJ0VudGVyJyAmJiB2b2lkIG1hc3VrKCl9CiAgICAgICAgICAgICAgICAgICAgICAgIC8+CiAgICAgICAgICAgICAgICAgICAgPC9sYWJlbD4KICAgICAgICAgICAgICAgICAgICA8bGFiZWwgY2xhc3NOYW1lPSJibG9jayI+CiAgICAgICAgICAgICAgICAgICAgICAgIDxzcGFuIGNsYXNzTmFtZT0ibWItMSBibG9jayB0ZXh0LXNtIGZvbnQtbWVkaXVtIHRleHQtc2xhdGUtNjAwIj5UYWh1biBBamFyYW48L3NwYW4+CiAgICAgICAgICAgICAgICAgICAgICAgIDxzZWxlY3QgY2xhc3NOYW1lPXtrZWxhc0lucHV0fSB2YWx1ZT17dGFJZH0gb25DaGFuZ2U9eyhlKSA9PiBzZXRUYUlkKGUudGFyZ2V0LnZhbHVlKX0+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICB7ZGFmdGFyVGEubWFwKCh0KSA9PiAoCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPG9wdGlvbiBrZXk9e3QuaWR9IHZhbHVlPXt0LmlkfT4KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAge3QubmFtYX0KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAge3QuaXNfYWN0aXZlID8gJyAoYWt0aWYpJyA6ICcnfQogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDwvb3B0aW9uPgogICAgICAgICAgICAgICAgICAgICAgICAgICAgKSl9CiAgICAgICAgICAgICAgICAgICAgICAgIDwvc2VsZWN0PgogICAgICAgICAgICAgICAgICAgIDwvbGFiZWw+CiAgICAgICAgICAgICAgICAgICAgPGxhYmVsIGNsYXNzTmFtZT0iYmxvY2siPgogICAgICAgICAgICAgICAgICAgICAgICA8c3BhbiBjbGFzc05hbWU9Im1iLTEgYmxvY2sgdGV4dC1zbSBmb250LW1lZGl1bSB0ZXh0LXNsYXRlLTYwMCI+U2VtZXN0ZXI8L3NwYW4+CiAgICAgICAgICAgICAgICAgICAgICAgIDxzZWxlY3QgY2xhc3NOYW1lPXtrZWxhc0lucHV0fSB2YWx1ZT17c2VtZXN0ZXJ9IG9uQ2hhbmdlPXsoZSkgPT4gc2V0U2VtZXN0ZXIoZS50YXJnZXQudmFsdWUpfT4KICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxvcHRpb24gdmFsdWU9ImdhbmppbCI+R2FuamlsPC9vcHRpb24+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICA8b3B0aW9uIHZhbHVlPSJnZW5hcCI+R2VuYXA8L29wdGlvbj4KICAgICAgICAgICAgICAgICAgICAgICAgPC9zZWxlY3Q+CiAgICAgICAgICAgICAgICAgICAgPC9sYWJlbD4KICAgICAgICAgICAgICAgICAgICA8YnV0dG9uIGNsYXNzTmFtZT17YCR7a2VsYXNUb21ib2x9IHctZnVsbGB9IGRpc2FibGVkPXtzaWJ1a30gb25DbGljaz17KCkgPT4gdm9pZCBtYXN1aygpfT4KICAgICAgICAgICAgICAgICAgICAgICAgTWFzdWsKICAgICAgICAgICAgICAgICAgICA8L2J1dHRvbj4KICAgICAgICAgICAgICAgIDwvZGl2PgogICAgICAgICAgICA8L2Rpdj4KICAgICAgICA8L2Rpdj4KICAgICk7Cn0KCmNvbnN0IE1FTlVfQURNSU46IHsga3VuY2k6IHN0cmluZzsgbGFiZWw6IHN0cmluZyB9W10gPSBbCiAgICB7IGt1bmNpOiAnYmVyYW5kYScsIGxhYmVsOiAnQmVyYW5kYSAmIE1vbml0b3JpbmcnIH0sCiAgICB7IGt1bmNpOiAndGFodW4tYWphcmFuJywgbGFiZWw6ICdUYWh1biBBamFyYW4nIH0sCiAgICB7IGt1bmNpOiAnanVydXNhbicsIGxhYmVsOiAnSnVydXNhbicgfSwKICAgIHsga3VuY2k6ICdtYXBlbCcsIGxhYmVsOiAnTWF0YSBQZWxhamFyYW4nIH0sCiAgICB7IGt1bmNpOiAnZ3VydScsIGxhYmVsOiAnRGF0YSBHdXJ1JyB9LAogICAgeyBrdW5jaTogJ3Npc3dhJywgbGFiZWw6ICdEYXRhIFNpc3dhJyB9LAogICAgeyBrdW5jaTogJ2tlbGFzJywgbGFiZWw6ICdEYXRhIEtlbGFzJyB9LAogICAgeyBrdW5jaTogJ3BlbmdhbXB1JywgbGFiZWw6ICdQZW5nYW1wdScgfSwKICAgIHsga3VuY2k6ICdwZW5nYXR1cmFuJywgbGFiZWw6ICdQZW5nYXR1cmFuJyB9LAogICAgeyBrdW5jaTogJ2F1ZGl0LWxvZycsIGxhYmVsOiAnQXVkaXQgTG9nJyB9LApdOwoKZXhwb3J0IGRlZmF1bHQgZnVuY3Rpb24gQXBwKCkgewogICAgY29uc3QgW3Nlc2ksIHNldFNlc2ldID0gdXNlU3RhdGU8U2VzaSB8IG51bGw+KCgpID0+IGFtYmlsU2VzaSgpKTsKICAgIGNvbnN0IFt0YW1waWxhbiwgc2V0VGFtcGlsYW5dID0gdXNlU3RhdGU8VGFtcGlsYW4+KHsgYXJlYTogJ2d1cnUnIH0pOwogICAgY29uc3QgW3B1bnlhS2VsYXNXYWxpLCBzZXRQdW55YUtlbGFzV2FsaV0gPSB1c2VTdGF0ZShmYWxzZSk7CgogICAgY29uc3QgaXNBZG1pbiA9IHNlc2k/LnJvbGVzLmluY2x1ZGVzKCdhZG1pbicpID8/IGZhbHNlOwogICAgY29uc3QgaXNHdXJ1ID0gc2VzaT8ucm9sZXMuaW5jbHVkZXMoJ2d1cnUnKSA/PyBmYWxzZTsKCiAgICB1c2VFZmZlY3QoKCkgPT4gewogICAgICAgIGlmIChzZXNpICYmIGlzQWRtaW4pIHNldFRhbXBpbGFuKHsgYXJlYTogJ2FkbWluJywgaGFsYW1hbjogJ2JlcmFuZGEnIH0pOwogICAgICAgIGVsc2UgaWYgKHNlc2kpIHNldFRhbXBpbGFuKHsgYXJlYTogJ2d1cnUnIH0pOwogICAgfSwgW3Nlc2k/LnRva2VuXSk7IC8vIGVzbGludC1kaXNhYmxlLWxpbmUgcmVhY3QtaG9va3MvZXhoYXVzdGl2ZS1kZXBzCgogICAgdXNlRWZmZWN0KCgpID0+IHsKICAgICAgICBpZiAoIXNlc2kgfHwgIWlzR3VydSkgcmV0dXJuOwogICAgICAgIGFwaS5nZXQ8dW5rbm93bltdPignL3dhbGkta2VsYXMva2VsYXMtc2F5YScpCiAgICAgICAgICAgIC50aGVuKChrKSA9PiBzZXRQdW55YUtlbGFzV2FsaShrLmxlbmd0aCA+IDApKQogICAgICAgICAgICAuY2F0Y2goKCkgPT4gc2V0UHVueWFLZWxhc1dhbGkoZmFsc2UpKTsKICAgIH0sIFtzZXNpPy50b2tlbl0pOyAvLyBlc2xpbnQtZGlzYWJsZS1saW5lIHJlYWN0LWhvb2tzL2V4aGF1c3RpdmUtZGVwcwoKICAgIGlmICghc2VzaSkgcmV0dXJuIDxMb2dpbiBvbk1hc3VrPXtzZXRTZXNpfSAvPjsKCiAgICBhc3luYyBmdW5jdGlvbiBrZWx1YXIoKSB7CiAgICAgICAgdHJ5IHsKICAgICAgICAgICAgYXdhaXQgYXBpLnBvc3QoJy9hdXRoL2xvZ291dCcpOwogICAgICAgIH0gY2F0Y2ggewogICAgICAgICAgICAvLyB0b2tlbiBtdW5na2luIHN1ZGFoIHRpZGFrIGJlcmxha3U7IHRldGFwIGtlbHVhcgogICAgICAgIH0KICAgICAgICBzaW1wYW5TZXNpKG51bGwpOwogICAgICAgIHNldFNlc2kobnVsbCk7CiAgICB9CgogICAgY29uc3QgbWVudUFrdGlmID0gKGNvY29rOiBib29sZWFuKSA9PgogICAgICAgIGBibG9jayB3LWZ1bGwgcm91bmRlZC1sZyBweC0zIHB5LTIgdGV4dC1sZWZ0IHRleHQtc20gJHtjb2NvayA/ICdiZy1ibHVlLTcwMCB0ZXh0LXdoaXRlJyA6ICd0ZXh0LXNsYXRlLTYwMCBob3ZlcjpiZy1zbGF0ZS0xMDAnfWA7CgogICAgcmV0dXJuICgKICAgICAgICA8ZGl2IGNsYXNzTmFtZT0iZmxleCBtaW4taC1zY3JlZW4gYmctc2xhdGUtMTAwIj4KICAgICAgICAgICAgPGFzaWRlIGNsYXNzTmFtZT0ic3RpY2t5IHRvcC0wIGZsZXggaC1zY3JlZW4gdy02MCBzaHJpbmstMCBmbGV4LWNvbCBiZy13aGl0ZSBwLTQgc2hhZG93LXNtIj4KICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPSJtYi0xIHRleHQtbGcgZm9udC1ib2xkIHRleHQtc2xhdGUtODAwIj5FLVJhcG9yPC9kaXY+CiAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT0ibWItNCB0ZXh0LXhzIHRleHQtc2xhdGUtNDAwIj5MYXJhdmVsIFJ1c3Qgwrcge3Nlc2kua29udGVrcy5zZW1lc3Rlcn08L2Rpdj4KICAgICAgICAgICAgICAgIDxuYXYgY2xhc3NOYW1lPSJmbGV4LTEgc3BhY2UteS0xIG92ZXJmbG93LXktYXV0byI+CiAgICAgICAgICAgICAgICAgICAge2lzQWRtaW4gJiYgKAogICAgICAgICAgICAgICAgICAgICAgICA8PgogICAgICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9InB4LTMgcHQtMiB0ZXh0LXhzIGZvbnQtc2VtaWJvbGQgdHJhY2tpbmctd2lkZSB0ZXh0LXNsYXRlLTQwMCI+QURNSU48L2Rpdj4KICAgICAgICAgICAgICAgICAgICAgICAgICAgIHtNRU5VX0FETUlOLm1hcCgobSkgPT4gKAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxidXR0b24KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAga2V5PXttLmt1bmNpfQogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBjbGFzc05hbWU9e21lbnVBa3RpZih0YW1waWxhbi5hcmVhID09PSAnYWRtaW4nICYmIHRhbXBpbGFuLmhhbGFtYW4gPT09IG0ua3VuY2kpfQogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBvbkNsaWNrPXsoKSA9PiBzZXRUYW1waWxhbih7IGFyZWE6ICdhZG1pbicsIGhhbGFtYW46IG0ua3VuY2kgfSl9CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICB7bS5sYWJlbH0KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8L2J1dHRvbj4KICAgICAgICAgICAgICAgICAgICAgICAgICAgICkpfQogICAgICAgICAgICAgICAgICAgICAgICA8Lz4KICAgICAgICAgICAgICAgICAgICApfQogICAgICAgICAgICAgICAgICAgIHtpc0d1cnUgJiYgKAogICAgICAgICAgICAgICAgICAgICAgICA8PgogICAgICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9InB4LTMgcHQtMiB0ZXh0LXhzIGZvbnQtc2VtaWJvbGQgdHJhY2tpbmctd2lkZSB0ZXh0LXNsYXRlLTQwMCI+R1VSVTwvZGl2PgogICAgICAgICAgICAgICAgICAgICAgICAgICAgPGJ1dHRvbgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGNsYXNzTmFtZT17bWVudUFrdGlmKHRhbXBpbGFuLmFyZWEgPT09ICdndXJ1JyB8fCB0YW1waWxhbi5hcmVhID09PSAnZ3VydS1wZW5nYW1wdScpfQogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIG9uQ2xpY2s9eygpID0+IHNldFRhbXBpbGFuKHsgYXJlYTogJ2d1cnUnIH0pfQogICAgICAgICAgICAgICAgICAgICAgICAgICAgPgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIEtlbGFzIEFuZGEKICAgICAgICAgICAgICAgICAgICAgICAgICAgIDwvYnV0dG9uPgogICAgICAgICAgICAgICAgICAgICAgICAgICAge3B1bnlhS2VsYXNXYWxpICYmICgKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8PgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT0icHgtMyBwdC0yIHRleHQteHMgZm9udC1zZW1pYm9sZCB0cmFja2luZy13aWRlIHRleHQtc2xhdGUtNDAwIj4KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIFdBTEkgS0VMQVMKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxidXR0b24KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGNsYXNzTmFtZT17bWVudUFrdGlmKHRhbXBpbGFuLmFyZWEgPT09ICd3YWxpJyB8fCB0YW1waWxhbi5hcmVhID09PSAnd2FsaS1rZWxhcycpfQogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgb25DbGljaz17KCkgPT4gc2V0VGFtcGlsYW4oeyBhcmVhOiAnd2FsaScgfSl9CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID4KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIEtlbGFzIFNheWEKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPC9idXR0b24+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPC8+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICApfQogICAgICAgICAgICAgICAgICAgICAgICA8Lz4KICAgICAgICAgICAgICAgICAgICApfQogICAgICAgICAgICAgICAgPC9uYXY+CiAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT0iYm9yZGVyLXQgYm9yZGVyLXNsYXRlLTEwMCBwdC0zIj4KICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT0icHgtMyB0ZXh0LXNtIGZvbnQtbWVkaXVtIHRleHQtc2xhdGUtNzAwIj57c2VzaS51c2VyLm5hbWV9PC9kaXY+CiAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9InB4LTMgdGV4dC14cyB0ZXh0LXNsYXRlLTQwMCI+e3Nlc2kucm9sZXMuam9pbignLCAnKX08L2Rpdj4KICAgICAgICAgICAgICAgICAgICA8YnV0dG9uIGNsYXNzTmFtZT0ibXQtMiBweC0zIHRleHQtc20gdGV4dC1yZWQtNjAwIGhvdmVyOnVuZGVybGluZSIgb25DbGljaz17KCkgPT4gdm9pZCBrZWx1YXIoKX0+CiAgICAgICAgICAgICAgICAgICAgICAgIEtlbHVhcgogICAgICAgICAgICAgICAgICAgIDwvYnV0dG9uPgogICAgICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgICAgIDwvYXNpZGU+CiAgICAgICAgICAgIDxtYWluIGNsYXNzTmFtZT0ibWluLXctMCBmbGV4LTEgcC02Ij4KICAgICAgICAgICAgICAgIHt0YW1waWxhbi5hcmVhID09PSAnYWRtaW4nICYmIHRhbXBpbGFuLmhhbGFtYW4gPT09ICdiZXJhbmRhJyAmJiA8QWRtaW5CZXJhbmRhIC8+fQogICAgICAgICAgICAgICAge3RhbXBpbGFuLmFyZWEgPT09ICdhZG1pbicgJiYgdGFtcGlsYW4uaGFsYW1hbiA9PT0gJ3BlbmdhdHVyYW4nICYmIDxBZG1pblBlbmdhdHVyYW4gLz59CiAgICAgICAgICAgICAgICB7dGFtcGlsYW4uYXJlYSA9PT0gJ2FkbWluJyAmJiB0YW1waWxhbi5oYWxhbWFuID09PSAnYXVkaXQtbG9nJyAmJiA8QWRtaW5BdWRpdCAvPn0KICAgICAgICAgICAgICAgIHt0YW1waWxhbi5hcmVhID09PSAnYWRtaW4nICYmCiAgICAgICAgICAgICAgICAgICAgWyd0YWh1bi1hamFyYW4nLCAnanVydXNhbicsICdtYXBlbCcsICdndXJ1JywgJ3Npc3dhJywgJ2tlbGFzJywgJ3BlbmdhbXB1J10uaW5jbHVkZXModGFtcGlsYW4uaGFsYW1hbikgJiYgKAogICAgICAgICAgICAgICAgICAgICAgICA8SGFsYW1hbk1hc3RlciBoYWxhbWFuPXt0YW1waWxhbi5oYWxhbWFufSAvPgogICAgICAgICAgICAgICAgICAgICl9CiAgICAgICAgICAgICAgICB7dGFtcGlsYW4uYXJlYSA9PT0gJ2d1cnUnICYmICgKICAgICAgICAgICAgICAgICAgICA8R3VydUJlcmFuZGEgb25CdWthPXsoZ21rSWQsIGxhYmVsKSA9PiBzZXRUYW1waWxhbih7IGFyZWE6ICdndXJ1LXBlbmdhbXB1JywgZ21rSWQsIGxhYmVsIH0pfSAvPgogICAgICAgICAgICAgICAgKX0KICAgICAgICAgICAgICAgIHt0YW1waWxhbi5hcmVhID09PSAnZ3VydS1wZW5nYW1wdScgJiYgKAogICAgICAgICAgICAgICAgICAgIDxHdXJ1UGVuZ2FtcHUKICAgICAgICAgICAgICAgICAgICAgICAgZ21rSWQ9e3RhbXBpbGFuLmdta0lkfQogICAgICAgICAgICAgICAgICAgICAgICBsYWJlbD17dGFtcGlsYW4ubGFiZWx9CiAgICAgICAgICAgICAgICAgICAgICAgIG9uS2VtYmFsaT17KCkgPT4gc2V0VGFtcGlsYW4oeyBhcmVhOiAnZ3VydScgfSl9CiAgICAgICAgICAgICAgICAgICAgLz4KICAgICAgICAgICAgICAgICl9CiAgICAgICAgICAgICAgICB7dGFtcGlsYW4uYXJlYSA9PT0gJ3dhbGknICYmICgKICAgICAgICAgICAgICAgICAgICA8V2FsaUJlcmFuZGEgb25CdWthPXsoa2VsYXNJZCwgbGFiZWwpID0+IHNldFRhbXBpbGFuKHsgYXJlYTogJ3dhbGkta2VsYXMnLCBrZWxhc0lkLCBsYWJlbCB9KX0gLz4KICAgICAgICAgICAgICAgICl9CiAgICAgICAgICAgICAgICB7dGFtcGlsYW4uYXJlYSA9PT0gJ3dhbGkta2VsYXMnICYmICgKICAgICAgICAgICAgICAgICAgICA8V2FsaUtlbGFzIGtlbGFzSWQ9e3RhbXBpbGFuLmtlbGFzSWR9IGxhYmVsPXt0YW1waWxhbi5sYWJlbH0gb25LZW1iYWxpPXsoKSA9PiBzZXRUYW1waWxhbih7IGFyZWE6ICd3YWxpJyB9KX0gLz4KICAgICAgICAgICAgICAgICl9CiAgICAgICAgICAgIDwvbWFpbj4KICAgICAgICA8L2Rpdj4KICAgICk7Cn0K
+import { useEffect, useState } from 'react';
+import { api, ambilSesi, simpanSesi, type Sesi } from '../lib/api';
+import { PesanGalat, kelasInput, kelasTombol } from '../components/ui';
+import { AdminAudit, AdminBeranda, AdminPengaturan, HalamanMaster } from '../views/AdminViews';
+import { GuruBeranda, GuruPengampu } from '../views/GuruViews';
+import { WaliBeranda, WaliKelas } from '../views/WaliViews';
+
+interface TahunAjaran {
+    id: number;
+    nama: string;
+    is_active: boolean;
+}
+
+type Tampilan =
+    | { area: 'admin'; halaman: string }
+    | { area: 'guru' }
+    | { area: 'guru-pengampu'; gmkId: number; label: string }
+    | { area: 'wali' }
+    | { area: 'wali-kelas'; kelasId: number; label: string };
+
+function Login({ onMasuk }: { onMasuk: (sesi: Sesi) => void }) {
+    const [daftarTa, setDaftarTa] = useState<TahunAjaran[]>([]);
+    const [username, setUsername] = useState('');
+    const [sandi, setSandi] = useState('');
+    const [taId, setTaId] = useState('');
+    const [semester, setSemester] = useState('ganjil');
+    const [galat, setGalat] = useState<string | null>(null);
+    const [sibuk, setSibuk] = useState(false);
+
+    useEffect(() => {
+        fetch('/api/tahun-ajaran')
+            .then((r) => r.json())
+            .then((j: { data: TahunAjaran[] }) => {
+                setDaftarTa(j.data);
+                const aktif = j.data.find((t) => t.is_active) ?? j.data[0];
+                if (aktif) setTaId(String(aktif.id));
+            })
+            .catch(() => setGalat('Tidak dapat memuat daftar tahun ajaran.'));
+    }, []);
+
+    async function masuk() {
+        setSibuk(true);
+        setGalat(null);
+        try {
+            const respons = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    username,
+                    password: sandi,
+                    tahun_ajaran_id: Number(taId),
+                    semester,
+                }),
+            });
+            const json = (await respons.json()) as { data?: Sesi; message?: string };
+            if (!respons.ok || !json.data) throw new Error(json.message ?? 'Login gagal.');
+            simpanSesi(json.data);
+            onMasuk(json.data);
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Login gagal.');
+        } finally {
+            setSibuk(false);
+        }
+    }
+
+    return (
+        <div className="flex min-h-screen items-center justify-center bg-slate-100 p-4">
+            <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow">
+                <h1 className="text-xl font-bold text-slate-800">E-Rapor</h1>
+                <p className="mb-5 text-sm text-slate-500">SMK IT AL-ABROR — versi Laravel Rust</p>
+                <PesanGalat teks={galat} />
+                <div className="space-y-3">
+                    <label className="block">
+                        <span className="mb-1 block text-sm font-medium text-slate-600">Username / NIK</span>
+                        <input className={kelasInput} value={username} onChange={(e) => setUsername(e.target.value)} />
+                    </label>
+                    <label className="block">
+                        <span className="mb-1 block text-sm font-medium text-slate-600">Kata Sandi</span>
+                        <input
+                            className={kelasInput}
+                            type="password"
+                            value={sandi}
+                            onChange={(e) => setSandi(e.target.value)}
+                            onKeyDown={(e) => e.key === 'Enter' && void masuk()}
+                        />
+                    </label>
+                    <label className="block">
+                        <span className="mb-1 block text-sm font-medium text-slate-600">Tahun Ajaran</span>
+                        <select className={kelasInput} value={taId} onChange={(e) => setTaId(e.target.value)}>
+                            {daftarTa.map((t) => (
+                                <option key={t.id} value={t.id}>
+                                    {t.nama}
+                                    {t.is_active ? ' (aktif)' : ''}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                    <label className="block">
+                        <span className="mb-1 block text-sm font-medium text-slate-600">Semester</span>
+                        <select className={kelasInput} value={semester} onChange={(e) => setSemester(e.target.value)}>
+                            <option value="ganjil">Ganjil</option>
+                            <option value="genap">Genap</option>
+                        </select>
+                    </label>
+                    <button className={`${kelasTombol} w-full`} disabled={sibuk} onClick={() => void masuk()}>
+                        Masuk
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+const MENU_ADMIN: { kunci: string; label: string }[] = [
+    { kunci: 'beranda', label: 'Beranda & Monitoring' },
+    { kunci: 'tahun-ajaran', label: 'Tahun Ajaran' },
+    { kunci: 'jurusan', label: 'Jurusan' },
+    { kunci: 'mapel', label: 'Mata Pelajaran' },
+    { kunci: 'guru', label: 'Data Guru' },
+    { kunci: 'siswa', label: 'Data Siswa' },
+    { kunci: 'kelas', label: 'Data Kelas' },
+    { kunci: 'pengampu', label: 'Pengampu' },
+    { kunci: 'pengaturan', label: 'Pengaturan' },
+    { kunci: 'audit-log', label: 'Audit Log' },
+];
+
+export default function App() {
+    const [sesi, setSesi] = useState<Sesi | null>(() => ambilSesi());
+    const [tampilan, setTampilan] = useState<Tampilan>({ area: 'guru' });
+    const [punyaKelasWali, setPunyaKelasWali] = useState(false);
+
+    const isAdmin = sesi?.roles.includes('admin') ?? false;
+    const isGuru = sesi?.roles.includes('guru') ?? false;
+
+    useEffect(() => {
+        if (sesi && isAdmin) setTampilan({ area: 'admin', halaman: 'beranda' });
+        else if (sesi) setTampilan({ area: 'guru' });
+    }, [sesi?.token]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    useEffect(() => {
+        if (!sesi || !isGuru) return;
+        api.get<unknown[]>('/wali-kelas/kelas-saya')
+            .then((k) => setPunyaKelasWali(k.length > 0))
+            .catch(() => setPunyaKelasWali(false));
+    }, [sesi?.token]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    if (!sesi) return <Login onMasuk={setSesi} />;
+
+    async function keluar() {
+        try {
+            await api.post('/auth/logout');
+        } catch {
+            // token mungkin sudah tidak berlaku; tetap keluar
+        }
+        simpanSesi(null);
+        setSesi(null);
+    }
+
+    const menuAktif = (cocok: boolean) =>
+        `block w-full rounded-lg px-3 py-2 text-left text-sm ${cocok ? 'bg-blue-700 text-white' : 'text-slate-600 hover:bg-slate-100'}`;
+
+    return (
+        <div className="flex min-h-screen bg-slate-100">
+            <aside className="sticky top-0 flex h-screen w-60 shrink-0 flex-col bg-white p-4 shadow-sm">
+                <div className="mb-1 text-lg font-bold text-slate-800">E-Rapor</div>
+                <div className="mb-4 text-xs text-slate-400">Laravel Rust · {sesi.konteks.semester}</div>
+                <nav className="flex-1 space-y-1 overflow-y-auto">
+                    {isAdmin && (
+                        <>
+                            <div className="px-3 pt-2 text-xs font-semibold tracking-wide text-slate-400">ADMIN</div>
+                            {MENU_ADMIN.map((m) => (
+                                <button
+                                    key={m.kunci}
+                                    className={menuAktif(tampilan.area === 'admin' && tampilan.halaman === m.kunci)}
+                                    onClick={() => setTampilan({ area: 'admin', halaman: m.kunci })}
+                                >
+                                    {m.label}
+                                </button>
+                            ))}
+                        </>
+                    )}
+                    {isGuru && (
+                        <>
+                            <div className="px-3 pt-2 text-xs font-semibold tracking-wide text-slate-400">GURU</div>
+                            <button
+                                className={menuAktif(tampilan.area === 'guru' || tampilan.area === 'guru-pengampu')}
+                                onClick={() => setTampilan({ area: 'guru' })}
+                            >
+                                Kelas Anda
+                            </button>
+                            {punyaKelasWali && (
+                                <>
+                                    <div className="px-3 pt-2 text-xs font-semibold tracking-wide text-slate-400">
+                                        WALI KELAS
+                                    </div>
+                                    <button
+                                        className={menuAktif(tampilan.area === 'wali' || tampilan.area === 'wali-kelas')}
+                                        onClick={() => setTampilan({ area: 'wali' })}
+                                    >
+                                        Kelas Saya
+                                    </button>
+                                </>
+                            )}
+                        </>
+                    )}
+                </nav>
+                <div className="border-t border-slate-100 pt-3">
+                    <div className="px-3 text-sm font-medium text-slate-700">{sesi.user.name}</div>
+                    <div className="px-3 text-xs text-slate-400">{sesi.roles.join(', ')}</div>
+                    <button className="mt-2 px-3 text-sm text-red-600 hover:underline" onClick={() => void keluar()}>
+                        Keluar
+                    </button>
+                </div>
+            </aside>
+            <main className="min-w-0 flex-1 p-6">
+                {tampilan.area === 'admin' && tampilan.halaman === 'beranda' && <AdminBeranda />}
+                {tampilan.area === 'admin' && tampilan.halaman === 'pengaturan' && <AdminPengaturan />}
+                {tampilan.area === 'admin' && tampilan.halaman === 'audit-log' && <AdminAudit />}
+                {tampilan.area === 'admin' &&
+                    ['tahun-ajaran', 'jurusan', 'mapel', 'guru', 'siswa', 'kelas', 'pengampu'].includes(tampilan.halaman) && (
+                        <HalamanMaster halaman={tampilan.halaman} />
+                    )}
+                {tampilan.area === 'guru' && (
+                    <GuruBeranda onBuka={(gmkId, label) => setTampilan({ area: 'guru-pengampu', gmkId, label })} />
+                )}
+                {tampilan.area === 'guru-pengampu' && (
+                    <GuruPengampu
+                        gmkId={tampilan.gmkId}
+                        label={tampilan.label}
+                        onKembali={() => setTampilan({ area: 'guru' })}
+                    />
+                )}
+                {tampilan.area === 'wali' && (
+                    <WaliBeranda onBuka={(kelasId, label) => setTampilan({ area: 'wali-kelas', kelasId, label })} />
+                )}
+                {tampilan.area === 'wali-kelas' && (
+                    <WaliKelas kelasId={tampilan.kelasId} label={tampilan.label} onKembali={() => setTampilan({ area: 'wali' })} />
+                )}
+            </main>
+        </div>
+    );
+}

@@ -1,1 +1,1 @@
-bGFyYXZlbDo6cXVldWU6OnRhYmxlcyEoKTsK
+laravel::queue::tables!();

@@ -1,1 +1,21 @@
-aW50ZXJmYWNlIFByb3BzIHsKICAgIGVycm9yOiB7CiAgICAgICAgc3RhdHVzOiBudW1iZXI7CiAgICAgICAgbWVzc2FnZTogc3RyaW5nOwogICAgfTsKfQoKZXhwb3J0IGRlZmF1bHQgZnVuY3Rpb24gRXJyb3IoeyBlcnJvciB9OiBQcm9wcykgewogICAgcmV0dXJuICgKICAgICAgICA8PgogICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT0iZmxleCBtaW4taC1zY3JlZW4gaXRlbXMtY2VudGVyIGp1c3RpZnktY2VudGVyIGJnLXdoaXRlIHB4LTYgdGV4dC1bIzFiMWIxOF0iPgogICAgICAgICAgICAgICAgPG1haW4gY2xhc3NOYW1lPSJmbGV4IGl0ZW1zLWNlbnRlciBnYXAtNCB0ZXh0LVsjNzA2ZjZjXSI+CiAgICAgICAgICAgICAgICAgICAgPHNwYW4gY2xhc3NOYW1lPSJib3JkZXItciBib3JkZXItWyMxYjFiMThdLzEwIHByLTQgdGV4dC1sZyBmb250LW1lZGl1bSB0ZXh0LVsjMWIxYjE4XSI+CiAgICAgICAgICAgICAgICAgICAgICAgIHtlcnJvci5zdGF0dXN9CiAgICAgICAgICAgICAgICAgICAgPC9zcGFuPgogICAgICAgICAgICAgICAgICAgIDxwIGNsYXNzTmFtZT0idGV4dC1zbSI+e2Vycm9yLm1lc3NhZ2V9PC9wPgogICAgICAgICAgICAgICAgPC9tYWluPgogICAgICAgICAgICA8L2Rpdj4KICAgICAgICA8Lz4KICAgICk7Cn0K
+interface Props {
+    error: {
+        status: number;
+        message: string;
+    };
+}
+
+export default function Error({ error }: Props) {
+    return (
+        <>
+            <div className="flex min-h-screen items-center justify-center bg-white px-6 text-[#1b1b18]">
+                <main className="flex items-center gap-4 text-[#706f6c]">
+                    <span className="border-r border-[#1b1b18]/10 pr-4 text-lg font-medium text-[#1b1b18]">
+                        {error.status}
+                    </span>
+                    <p className="text-sm">{error.message}</p>
+                </main>
+            </div>
+        </>
+    );
+}

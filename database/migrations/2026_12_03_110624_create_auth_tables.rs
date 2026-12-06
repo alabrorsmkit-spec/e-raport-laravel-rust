@@ -1,1 +1,23 @@
-dXNlIGxhcmF2ZWw6OmRiOjpBbnlUcmFuc2FjdGlvbjsKCnB1YiBhc3luYyBmbiBtaWdyYXRlKHR4OiAmbXV0IEFueVRyYW5zYWN0aW9uPCdfPikgLT4gbGFyYXZlbDo6UmVzdWx0PCgpPiB7CiAgICB0eC5zY2hlbWEoKQogICAgICAgIC5jcmVhdGUoInVzZXJfcm9sZXMiLCB8dGFibGV8IHsKICAgICAgICAgICAgdGFibGUuaWQoKTsKICAgICAgICAgICAgdGFibGUuZm9yZWlnbl9pZCgidXNlcl9pZCIpLmNvbnN0cmFpbmVkKCkuY2FzY2FkZV9vbl9kZWxldGUoKTsKICAgICAgICAgICAgdGFibGUuc3RyaW5nKCJyb2xlIik7CiAgICAgICAgICAgIHRhYmxlLnRpbWVzdGFtcHMoKTsKICAgICAgICAgICAgdGFibGUudW5pcXVlKCZbInVzZXJfaWQiLCAicm9sZSJdKTsKICAgICAgICB9KQogICAgICAgIC5hd2FpdD87CgogICAgdHguc2NoZW1hKCkKICAgICAgICAuY3JlYXRlKCJwZXJzb25hbF9hY2Nlc3NfdG9rZW5zIiwgfHRhYmxlfCB7CiAgICAgICAgICAgIHRhYmxlLmlkKCk7CiAgICAgICAgICAgIHRhYmxlLmZvcmVpZ25faWQoInVzZXJfaWQiKS5jb25zdHJhaW5lZCgpLmNhc2NhZGVfb25fZGVsZXRlKCk7CiAgICAgICAgICAgIHRhYmxlLnN0cmluZygibmFtZSIpOwogICAgICAgICAgICB0YWJsZS5zdHJpbmcoInRva2VuIikubGVuZ3RoKDY0KS51bmlxdWUoKTsKICAgICAgICAgICAgdGFibGUudGltZXN0YW1wcygpOwogICAgICAgIH0pCiAgICAgICAgLmF3YWl0Cn0K
+use laravel::db::AnyTransaction;
+
+pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+    tx.schema()
+        .create("user_roles", |table| {
+            table.id();
+            table.foreign_id("user_id").constrained().cascade_on_delete();
+            table.string("role");
+            table.timestamps();
+            table.unique(&["user_id", "role"]);
+        })
+        .await?;
+
+    tx.schema()
+        .create("personal_access_tokens", |table| {
+            table.id();
+            table.foreign_id("user_id").constrained().cascade_on_delete();
+            table.string("name");
+            table.string("token").length(64).unique();
+            table.timestamps();
+        })
+        .await
+}

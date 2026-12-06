@@ -1,1 +1,5 @@
-dXNlIGxhcmF2ZWw6OmluZXJ0aWE6OntzZWxmLCBQYWdlLCBwcm9wc307CgpwdWIgYXN5bmMgZm4gc2hvdygpIC0+IFBhZ2UgewogICAgaW5lcnRpYTo6cmVuZGVyKCJBcHAiLCBwcm9wcyEge30pCn0K
+use laravel::inertia::{self, Page, props};
+
+pub async fn show() -> Page {
+    inertia::render("App", props! {})
+}

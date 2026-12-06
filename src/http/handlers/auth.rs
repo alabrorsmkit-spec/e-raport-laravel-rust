@@ -1,1 +1,115 @@
-dXNlIGxhcmF2ZWw6OmF1dGg6OkF1dGhlbnRpY2F0ZWQ7CnVzZSBsYXJhdmVsOjpoYXNoOwp1c2UgbGFyYXZlbDo6bW9kZWw6OmNyZWF0ZTsKdXNlIGxhcmF2ZWw6OnByZWx1ZGU6Oio7CnVzZSBzZXJkZV9qc29uOjpqc29uOwp1c2Ugc2hhMjo6e0RpZ2VzdCwgU2hhMjU2fTsKCnVzZSBjcmF0ZTo6aHR0cDo6aGFuZGxlcnM6OntIYXNpbCwgb2ssIHBlc2FuLCByb2xlc19wZW5nZ3VuYSwgdGlkYWtfdmFsaWR9Owp1c2UgY3JhdGU6Om1vZGVsczo6e0d1cnUsIFBlcnNvbmFsQWNjZXNzVG9rZW4sIFRhaHVuQWphcmFuLCBVc2VyfTsKCiNbbGFyYXZlbDo6aW5wdXRdCnB1YiBzdHJ1Y3QgTG9naW5Cb2R5IHsKICAgIHB1YiB1c2VybmFtZTogT3B0aW9uPFN0cmluZz4sCiAgICBwdWIgcGFzc3dvcmQ6IE9wdGlvbjxTdHJpbmc+LAogICAgcHViIHRhaHVuX2FqYXJhbl9pZDogT3B0aW9uPHU2ND4sCiAgICBwdWIgc2VtZXN0ZXI6IE9wdGlvbjxTdHJpbmc+LAp9CgpwdWIgYXN5bmMgZm4gbG9naW4ocmVxdWVzdDogUmVxdWVzdCkgLT4gSGFzaWwgewogICAgbGV0IGJvZHk6IExvZ2luQm9keSA9IHJlcXVlc3QuanNvbigpPzsKICAgIGxldCBtdXQgZXJyb3JzID0gc2VyZGVfanNvbjo6TWFwOjpuZXcoKTsKCiAgICBsZXQgc2VtZXN0ZXIgPSBib2R5LnNlbWVzdGVyLmNsb25lKCkudW53cmFwX29yX2RlZmF1bHQoKTsKICAgIGlmIHNlbWVzdGVyICE9ICJnYW5qaWwiICYmIHNlbWVzdGVyICE9ICJnZW5hcCIgewogICAgICAgIGVycm9ycy5pbnNlcnQoCiAgICAgICAgICAgICJzZW1lc3RlciIuaW50bygpLAogICAgICAgICAgICBqc29uIShbIlNlbWVzdGVyIGhhcnVzIGdhbmppbCBhdGF1IGdlbmFwLiJdKSwKICAgICAgICApOwogICAgfQoKICAgIGxldCB0YWh1bl9hamFyYW4gPSBtYXRjaCBib2R5LnRhaHVuX2FqYXJhbl9pZCB7CiAgICAgICAgU29tZShpZCkgPT4gVGFodW5BamFyYW46OmZpbmQoaWQpLmF3YWl0PywKICAgICAgICBOb25lID0+IE5vbmUsCiAgICB9OwogICAgaWYgdGFodW5fYWphcmFuLmlzX25vbmUoKSB7CiAgICAgICAgZXJyb3JzLmluc2VydCgKICAgICAgICAgICAgInRhaHVuX2FqYXJhbl9pZCIuaW50bygpLAogICAgICAgICAgICBqc29uIShbIlRhaHVuIGFqYXJhbiB0aWRhayBkaXRlbXVrYW4uIl0pLAogICAgICAgICk7CiAgICB9CgogICAgaWYgIWVycm9ycy5pc19lbXB0eSgpIHsKICAgICAgICByZXR1cm4gT2sodGlkYWtfdmFsaWQoc2VyZGVfanNvbjo6VmFsdWU6Ok9iamVjdChlcnJvcnMpKSk7CiAgICB9CgogICAgbGV0IHVzZXJuYW1lID0gYm9keS51c2VybmFtZS5jbG9uZSgpLnVud3JhcF9vcl9kZWZhdWx0KCk7CiAgICBsZXQgdXNlciA9IFVzZXI6OmZpcnN0X3doZXJlKFVzZXI6OnVzZXJuYW1lLmVxKHVzZXJuYW1lKSkuYXdhaXQ/OwogICAgbGV0IFNvbWUodXNlcikgPSB1c2VyIGVsc2UgewogICAgICAgIHJldHVybiBPayhwZXNhbihTdGF0dXNDb2RlOjpVTkFVVEhPUklaRUQsICJVc2VybmFtZSBhdGF1IHBhc3N3b3JkIHNhbGFoLiIpKTsKICAgIH07CgogICAgaWYgIXVzZXIuaXNfYWN0aXZlIHsKICAgICAgICByZXR1cm4gT2socGVzYW4oU3RhdHVzQ29kZTo6Rk9SQklEREVOLCAiQWt1biBkaW5vbmFrdGlma2FuLiIpKTsKICAgIH0KCiAgICBsZXQgY29jb2sgPSBoYXNoOjpjaGVjayhib2R5LnBhc3N3b3JkLmFzX2RlcmVmKCkudW53cmFwX29yX2RlZmF1bHQoKSwgJnVzZXIucGFzc3dvcmQpLmF3YWl0OwogICAgaWYgIWNvY29rIHsKICAgICAgICByZXR1cm4gT2socGVzYW4oU3RhdHVzQ29kZTo6VU5BVVRIT1JJWkVELCAiVXNlcm5hbWUgYXRhdSBwYXNzd29yZCBzYWxhaC4iKSk7CiAgICB9CgogICAgbGV0IG1lbnRhaDogW3U4OyAzMl0gPSByYW5kOjpyYW5kb20oKTsKICAgIGxldCB0b2tlbiA9IGhleDo6ZW5jb2RlKG1lbnRhaCk7CiAgICBsZXQgaGFzaF90b2tlbiA9IGhleDo6ZW5jb2RlKFNoYTI1Njo6ZGlnZXN0KHRva2VuLmFzX2J5dGVzKCkpKTsKCiAgICBjcmVhdGUhKFBlcnNvbmFsQWNjZXNzVG9rZW4gewogICAgICAgIHVzZXJfaWQ6IHVzZXIuaWQsCiAgICAgICAgbmFtZTogImFwaSIsCiAgICAgICAgdG9rZW46IGhhc2hfdG9rZW4sCiAgICB9KQogICAgLmF3YWl0PzsKCiAgICBsZXQgcm9sZXMgPSByb2xlc19wZW5nZ3VuYSh1c2VyLmlkKS5hd2FpdD87CgogICAgT2sob2soanNvbiEoewogICAgICAgICJ0b2tlbiI6IHRva2VuLAogICAgICAgICJ1c2VyIjogewogICAgICAgICAgICAiaWQiOiB1c2VyLmlkLAogICAgICAgICAgICAibmFtZSI6IHVzZXIubmFtZSwKICAgICAgICAgICAgInVzZXJuYW1lIjogdXNlci51c2VybmFtZSwKICAgICAgICB9LAogICAgICAgICJyb2xlcyI6IHJvbGVzLAogICAgICAgICJrb250ZWtzIjogewogICAgICAgICAgICAidGFodW5fYWphcmFuX2lkIjogYm9keS50YWh1bl9hamFyYW5faWQsCiAgICAgICAgICAgICJzZW1lc3RlciI6IHNlbWVzdGVyLAogICAgICAgIH0sCiAgICB9KSkpCn0KCnB1YiBhc3luYyBmbiBtZShBdXRoZW50aWNhdGVkKHVzZXIpOiBBdXRoZW50aWNhdGVkPFVzZXI+KSAtPiBIYXNpbCB7CiAgICBsZXQgcm9sZXMgPSByb2xlc19wZW5nZ3VuYSh1c2VyLmlkKS5hd2FpdD87CiAgICBsZXQgZ3VydSA9IEd1cnU6OmZpcnN0X3doZXJlKEd1cnU6OnVzZXJfaWQuZXEodXNlci5pZCkpLmF3YWl0PzsKCiAgICBPayhvayhqc29uISh7CiAgICAgICAgImlkIjogdXNlci5pZCwKICAgICAgICAibmFtZSI6IHVzZXIubmFtZSwKICAgICAgICAidXNlcm5hbWUiOiB1c2VyLnVzZXJuYW1lLAogICAgICAgICJyb2xlcyI6IHJvbGVzLAogICAgICAgICJndXJ1X2lkIjogZ3VydS5tYXAofGd8IGcuaWQpLAogICAgfSkpKQp9CgpwdWIgYXN5bmMgZm4gbG9nb3V0KEF1dGhlbnRpY2F0ZWQodXNlcik6IEF1dGhlbnRpY2F0ZWQ8VXNlcj4sIHJlcXVlc3Q6IFJlcXVlc3QpIC0+IEhhc2lsIHsKICAgIGlmIGxldCBTb21lKHRva2VuKSA9IHJlcXVlc3QuYmVhcmVyX3Rva2VuKCkgewogICAgICAgIGxldCBoYXNoX3Rva2VuID0gaGV4OjplbmNvZGUoU2hhMjU2OjpkaWdlc3QodG9rZW4pKTsKICAgICAgICBpZiBsZXQgU29tZShhY2Nlc3MpID0KICAgICAgICAgICAgUGVyc29uYWxBY2Nlc3NUb2tlbjo6Zmlyc3Rfd2hlcmUoUGVyc29uYWxBY2Nlc3NUb2tlbjo6dG9rZW4uZXEoaGFzaF90b2tlbikpLmF3YWl0PwogICAgICAgIHsKICAgICAgICAgICAgaWYgYWNjZXNzLnVzZXJfaWQgPT0gdXNlci5pZCB7CiAgICAgICAgICAgICAgICBhY2Nlc3MuZGVsZXRlKCkuYXdhaXQ/OwogICAgICAgICAgICB9CiAgICAgICAgfQogICAgfQoKICAgIE9rKHBlc2FuKFN0YXR1c0NvZGU6Ok9LLCAiQmVyaGFzaWwga2VsdWFyLiIpKQp9Cg==
+use laravel::auth::Authenticated;
+use laravel::hash;
+use laravel::model::create;
+use laravel::prelude::*;
+use serde_json::json;
+use sha2::{Digest, Sha256};
+
+use crate::http::handlers::{Hasil, ok, pesan, roles_pengguna, tidak_valid};
+use crate::models::{Guru, PersonalAccessToken, TahunAjaran, User};
+
+#[laravel::input]
+pub struct LoginBody {
+    pub username: Option<String>,
+    pub password: Option<String>,
+    pub tahun_ajaran_id: Option<u64>,
+    pub semester: Option<String>,
+}
+
+pub async fn login(request: Request) -> Hasil {
+    let body: LoginBody = request.json()?;
+    let mut errors = serde_json::Map::new();
+
+    let semester = body.semester.clone().unwrap_or_default();
+    if semester != "ganjil" && semester != "genap" {
+        errors.insert(
+            "semester".into(),
+            json!(["Semester harus ganjil atau genap."]),
+        );
+    }
+
+    let tahun_ajaran = match body.tahun_ajaran_id {
+        Some(id) => TahunAjaran::find(id).await?,
+        None => None,
+    };
+    if tahun_ajaran.is_none() {
+        errors.insert(
+            "tahun_ajaran_id".into(),
+            json!(["Tahun ajaran tidak ditemukan."]),
+        );
+    }
+
+    if !errors.is_empty() {
+        return Ok(tidak_valid(serde_json::Value::Object(errors)));
+    }
+
+    let username = body.username.clone().unwrap_or_default();
+    let user = User::first_where(User::username.eq(username)).await?;
+    let Some(user) = user else {
+        return Ok(pesan(StatusCode::UNAUTHORIZED, "Username atau password salah."));
+    };
+
+    if !user.is_active {
+        return Ok(pesan(StatusCode::FORBIDDEN, "Akun dinonaktifkan."));
+    }
+
+    let cocok = hash::check(body.password.as_deref().unwrap_or_default(), &user.password).await;
+    if !cocok {
+        return Ok(pesan(StatusCode::UNAUTHORIZED, "Username atau password salah."));
+    }
+
+    let mentah: [u8; 32] = rand::random();
+    let token = hex::encode(mentah);
+    let hash_token = hex::encode(Sha256::digest(token.as_bytes()));
+
+    create!(PersonalAccessToken {
+        user_id: user.id,
+        name: "api",
+        token: hash_token,
+    })
+    .await?;
+
+    let roles = roles_pengguna(user.id).await?;
+
+    Ok(ok(json!({
+        "token": token,
+        "user": {
+            "id": user.id,
+            "name": user.name,
+            "username": user.username,
+        },
+        "roles": roles,
+        "konteks": {
+            "tahun_ajaran_id": body.tahun_ajaran_id,
+            "semester": semester,
+        },
+    })))
+}
+
+pub async fn me(Authenticated(user): Authenticated<User>) -> Hasil {
+    let roles = roles_pengguna(user.id).await?;
+    let guru = Guru::first_where(Guru::user_id.eq(user.id)).await?;
+
+    Ok(ok(json!({
+        "id": user.id,
+        "name": user.name,
+        "username": user.username,
+        "roles": roles,
+        "guru_id": guru.map(|g| g.id),
+    })))
+}
+
+pub async fn logout(Authenticated(user): Authenticated<User>, request: Request) -> Hasil {
+    if let Some(token) = request.bearer_token() {
+        let hash_token = hex::encode(Sha256::digest(token));
+        if let Some(access) =
+            PersonalAccessToken::first_where(PersonalAccessToken::token.eq(hash_token)).await?
+        {
+            if access.user_id == user.id {
+                access.delete().await?;
+            }
+        }
+    }
+
+    Ok(pesan(StatusCode::OK, "Berhasil keluar."))
+}

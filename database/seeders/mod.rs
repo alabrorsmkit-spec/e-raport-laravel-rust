@@ -1,1 +1,43 @@
-dXNlIGxhcmF2ZWw6OmRiOjpzZWVkZXI7CnVzZSBsYXJhdmVsOjptb2RlbDo6Y3JlYXRlOwoKdXNlIGNyYXRlOjptb2RlbHM6OntUYWh1bkFqYXJhbiwgVXNlciwgVXNlclJvbGV9OwoKI1tzZWVkZXIoZGVmYXVsdCwgd2l0aG91dF9ldmVudHMpXQpwdWIgYXN5bmMgZm4gZGF0YWJhc2UoKSAtPiBsYXJhdmVsOjpSZXN1bHQ8KCk+IHsKICAgIGxldCBhZG1pbiA9IG1hdGNoIFVzZXI6OmZpcnN0X3doZXJlKFVzZXI6OnVzZXJuYW1lLmVxKCJhZG1pbiIudG9fc3RyaW5nKCkpKS5hd2FpdD8gewogICAgICAgIFNvbWUodSkgPT4gdSwKICAgICAgICBOb25lID0+IHsKICAgICAgICAgICAgY3JlYXRlIShVc2VyIHsKICAgICAgICAgICAgICAgIG5hbWU6ICJBZG1pbmlzdHJhdG9yIiwKICAgICAgICAgICAgICAgIGVtYWlsOiAiYWRtaW5Ac21raXRhbGFicm9yLmxvY2FsIiwKICAgICAgICAgICAgICAgIHVzZXJuYW1lOiBTb21lKCJhZG1pbiIudG9fc3RyaW5nKCkpLAogICAgICAgICAgICAgICAgcGFzc3dvcmQ6ICJhZG1pbjEyMzQ1IiwKICAgICAgICAgICAgfSkKICAgICAgICAgICAgLmF3YWl0PwogICAgICAgIH0KICAgIH07CgogICAgaWYgVXNlclJvbGU6OnF1ZXJ5KCkKICAgICAgICAuZmlsdGVyKFVzZXJSb2xlOjp1c2VyX2lkLmVxKGFkbWluLmlkKSAmIFVzZXJSb2xlOjpyb2xlLmVxKCJhZG1pbiIudG9fc3RyaW5nKCkpKQogICAgICAgIC5maXJzdCgpCiAgICAgICAgLmF3YWl0PwogICAgICAgIC5pc19ub25lKCkKICAgIHsKICAgICAgICBjcmVhdGUhKFVzZXJSb2xlIHsKICAgICAgICAgICAgdXNlcl9pZDogYWRtaW4uaWQsCiAgICAgICAgICAgIHJvbGU6ICJhZG1pbiIsCiAgICAgICAgfSkKICAgICAgICAuYXdhaXQ/OwogICAgfQoKICAgIGlmIFRhaHVuQWphcmFuOjpxdWVyeSgpLmdldCgpLmF3YWl0Py5pc19lbXB0eSgpIHsKICAgICAgICBjcmVhdGUhKFRhaHVuQWphcmFuIHsKICAgICAgICAgICAgbmFtYTogIjIwMjYvMjAyNyIudG9fc3RyaW5nKCksCiAgICAgICAgICAgIGlzX2FjdGl2ZTogdHJ1ZSwKICAgICAgICB9KQogICAgICAgIC5hd2FpdD87CiAgICB9CgogICAgT2soKCkpCn0K
+use laravel::db::seeder;
+use laravel::model::create;
+
+use crate::models::{TahunAjaran, User, UserRole};
+
+#[seeder(default, without_events)]
+pub async fn database() -> laravel::Result<()> {
+    let admin = match User::first_where(User::username.eq("admin".to_string())).await? {
+        Some(u) => u,
+        None => {
+            create!(User {
+                name: "Administrator",
+                email: "admin@smkitalabror.local",
+                username: Some("admin".to_string()),
+                password: "admin12345",
+            })
+            .await?
+        }
+    };
+
+    if UserRole::query()
+        .filter(UserRole::user_id.eq(admin.id) & UserRole::role.eq("admin".to_string()))
+        .first()
+        .await?
+        .is_none()
+    {
+        create!(UserRole {
+            user_id: admin.id,
+            role: "admin",
+        })
+        .await?;
+    }
+
+    if TahunAjaran::query().get().await?.is_empty() {
+        create!(TahunAjaran {
+            nama: "2026/2027".to_string(),
+            is_active: true,
+        })
+        .await?;
+    }
+
+    Ok(())
+}

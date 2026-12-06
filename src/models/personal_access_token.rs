@@ -1,1 +1,13 @@
-dXNlIGxhcmF2ZWw6Om1vZGVsOjptb2RlbDsKdXNlIGxhcmF2ZWw6OnRpbWU6OlRpbWVzdGFtcDsKCiNbbW9kZWwodGFibGUgPSAicGVyc29uYWxfYWNjZXNzX3Rva2VucyIpXQpwdWIgc3RydWN0IFBlcnNvbmFsQWNjZXNzVG9rZW4gewogICAgcHViIGlkOiB1NjQsCiAgICBwdWIgdXNlcl9pZDogdTY0LAogICAgcHViIG5hbWU6IFN0cmluZywKICAgICNbc2VyZGUoc2tpcCldCiAgICBwdWIgdG9rZW46IFN0cmluZywKICAgIHB1YiBjcmVhdGVkX2F0OiBUaW1lc3RhbXAsCiAgICBwdWIgdXBkYXRlZF9hdDogVGltZXN0YW1wLAp9Cg==
+use laravel::model::model;
+use laravel::time::Timestamp;
+
+#[model(table = "personal_access_tokens")]
+pub struct PersonalAccessToken {
+    pub id: u64,
+    pub user_id: u64,
+    pub name: String,
+    #[serde(skip)]
+    pub token: String,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+}

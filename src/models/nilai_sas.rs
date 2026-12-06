@@ -1,1 +1,12 @@
-dXNlIGxhcmF2ZWw6Om1vZGVsOjptb2RlbDsKdXNlIGxhcmF2ZWw6OnRpbWU6OlRpbWVzdGFtcDsKCiNbbW9kZWwodGFibGUgPSAibmlsYWlfc2FzIildCnB1YiBzdHJ1Y3QgTmlsYWlTYXMgewogICAgcHViIGlkOiB1NjQsCiAgICBwdWIgZ3VydV9tYXBlbF9rZWxhc19pZDogdTY0LAogICAgcHViIHNpc3dhX2lkOiB1NjQsCiAgICBwdWIgbmlsYWk6IGY2NCwKICAgIHB1YiBjcmVhdGVkX2F0OiBUaW1lc3RhbXAsCiAgICBwdWIgdXBkYXRlZF9hdDogVGltZXN0YW1wLAp9Cg==
+use laravel::model::model;
+use laravel::time::Timestamp;
+
+#[model(table = "nilai_sas")]
+pub struct NilaiSas {
+    pub id: u64,
+    pub guru_mapel_kelas_id: u64,
+    pub siswa_id: u64,
+    pub nilai: f64,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+}

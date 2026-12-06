@@ -1,1 +1,9 @@
-dXNlIGxhcmF2ZWw6OmNvbnNvbGU6OntDb25zb2xlLCBjb21tYW5kfTsKdXNlIGxhcmF2ZWw6OmNvbnRhaW5lcjo6SW5qZWN0Owp1c2UgbGFyYXZlbDo6Zm91bmRhdGlvbjo6SW5zcGlyaW5nOwoKLy8vIERpc3BsYXkgYW4gaW5zcGlyaW5nIHF1b3RlLi4uCiNbY29tbWFuZCgiaW5zcGlyZSIpXQphc3luYyBmbiBpbnNwaXJlKGNvbnNvbGU6ICZtdXQgQ29uc29sZSwgaW5zcGlyaW5nOiBJbmplY3Q8SW5zcGlyaW5nPikgewogICAgY29uc29sZS5saW5lKGluc3BpcmluZy5xdW90ZSgpKTsKfQo=
+use laravel::console::{Console, command};
+use laravel::container::Inject;
+use laravel::foundation::Inspiring;
+
+/// Display an inspiring quote...
+#[command("inspire")]
+async fn inspire(console: &mut Console, inspiring: Inject<Inspiring>) {
+    console.line(inspiring.quote());
+}

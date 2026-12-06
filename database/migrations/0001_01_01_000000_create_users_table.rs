@@ -1,1 +1,26 @@
-dXNlIGxhcmF2ZWw6OmRiOjpBbnlUcmFuc2FjdGlvbjsKCnB1YiBhc3luYyBmbiBtaWdyYXRlKHR4OiAmbXV0IEFueVRyYW5zYWN0aW9uPCdfPikgLT4gbGFyYXZlbDo6UmVzdWx0PCgpPiB7CiAgICB0eC5zY2hlbWEoKQogICAgICAgIC5jcmVhdGUoInVzZXJzIiwgfHRhYmxlfCB7CiAgICAgICAgICAgIHRhYmxlLmlkKCk7CiAgICAgICAgICAgIHRhYmxlLnN0cmluZygibmFtZSIpOwogICAgICAgICAgICB0YWJsZS5zdHJpbmcoImVtYWlsIikudW5pcXVlKCk7CiAgICAgICAgICAgIHRhYmxlLnRpbWVzdGFtcCgiZW1haWxfdmVyaWZpZWRfYXQiKS5udWxsYWJsZSgpOwogICAgICAgICAgICB0YWJsZS5zdHJpbmcoInBhc3N3b3JkIik7CiAgICAgICAgICAgIHRhYmxlLnJlbWVtYmVyX3Rva2VuKCk7CiAgICAgICAgICAgIHRhYmxlLnRpbWVzdGFtcHMoKTsKICAgICAgICB9KQogICAgICAgIC5hd2FpdD87CgogICAgdHguc2NoZW1hKCkKICAgICAgICAuY3JlYXRlKCJzZXNzaW9ucyIsIHx0YWJsZXwgewogICAgICAgICAgICB0YWJsZS5zdHJpbmcoImlkIikucHJpbWFyeSgpOwogICAgICAgICAgICB0YWJsZS5iaWdfaW50ZWdlcigidXNlcl9pZCIpLm51bGxhYmxlKCkuaW5kZXgoKTsKICAgICAgICAgICAgdGFibGUuc3RyaW5nKCJpcF9hZGRyZXNzIikubGVuZ3RoKDQ1KS5udWxsYWJsZSgpOwogICAgICAgICAgICB0YWJsZS50ZXh0KCJ1c2VyX2FnZW50IikubnVsbGFibGUoKTsKICAgICAgICAgICAgdGFibGUubG9uZ190ZXh0KCJwYXlsb2FkIik7CiAgICAgICAgICAgIHRhYmxlLnRpbWVzdGFtcCgibGFzdF9hY3Rpdml0eSIpLmluZGV4KCk7CiAgICAgICAgfSkKICAgICAgICAuYXdhaXQKfQo=
+use laravel::db::AnyTransaction;
+
+pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+    tx.schema()
+        .create("users", |table| {
+            table.id();
+            table.string("name");
+            table.string("email").unique();
+            table.timestamp("email_verified_at").nullable();
+            table.string("password");
+            table.remember_token();
+            table.timestamps();
+        })
+        .await?;
+
+    tx.schema()
+        .create("sessions", |table| {
+            table.string("id").primary();
+            table.big_integer("user_id").nullable().index();
+            table.string("ip_address").length(45).nullable();
+            table.text("user_agent").nullable();
+            table.long_text("payload");
+            table.timestamp("last_activity").index();
+        })
+        .await
+}

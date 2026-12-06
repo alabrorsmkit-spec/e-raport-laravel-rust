@@ -1,1 +1,42 @@
-IyEvYmluL2Jhc2gKIyBVamkgZW5kLXRvLWVuZCBBUEkgTGFyYXZlbCBSdXN0IChsb2thbCkKQj1odHRwOi8vMTI3LjAuMC4xOjgwMDAvYXBpCko9J0NvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvbicKClRPS0VOPSQoY3VybCAtcyAtWCBQT1NUICRCL2F1dGgvbG9naW4gLUggIiRKIiAtZCAneyJ1c2VybmFtZSI6ImFkbWluIiwicGFzc3dvcmQiOiJhZG1pbjEyMzQ1IiwidGFodW5fYWphcmFuX2lkIjoyLCJzZW1lc3RlciI6ImdhbmppbCJ9JyB8IHB5dGhvbjMgLWMgJ2ltcG9ydCBzeXMsanNvbjtwcmludChqc29uLmxvYWQoc3lzLnN0ZGluKVsiZGF0YSJdWyJ0b2tlbiJdKScpCkE9IkF1dGhvcml6YXRpb246IEJlYXJlciAkVE9LRU4iCmVjaG8gIj09IHRva2VuIGFkbWluIGRpZGFwYXQgPT0iCgplY2hvICItLSBidWF0IGp1cnVzYW4gLS0iCmN1cmwgLXMgLVggUE9TVCAkQi9hZG1pbi9qdXJ1c2FuIC1IICIkSiIgLUggIiRBIiAtZCAneyJuYW1hIjoiVGVrbmlrIEtvbXB1dGVyIGRhbiBKYXJpbmdhbiJ9JzsgZWNobwplY2hvICItLSBidWF0IG1hcGVsIC0tIgpjdXJsIC1zIC1YIFBPU1QgJEIvYWRtaW4vbWFwZWwgLUggIiRKIiAtSCAiJEEiIC1kICd7Im5hbWEiOiJEYXNhci1EYXNhciBUS0oiLCJrZWxvbXBvayI6IktlanVydWFuIiwidXJ1dGFuX3JhcG9yIjoxfSc7IGVjaG8KZWNobyAiLS0gYnVhdCBndXJ1IChha3VuIGlrdXQgZGlidWF0LCB1c2VybmFtZT1zYW5kaT1OSUspIC0tIgpjdXJsIC1zIC1YIFBPU1QgJEIvYWRtaW4vZ3VydSAtSCAiJEoiIC1IICIkQSIgLWQgJ3sibmFtYSI6Ik11bHlhbmEiLCJuaWsiOiIxMjM0NTY3ODkwMTIzNDU2IiwibmlwIjoiMTk4MDAxMDEyMDA1MDExMDAxIn0nOyBlY2hvCmVjaG8gIi0tIGJ1YXQgc2lzd2EgLS0iCmN1cmwgLXMgLVggUE9TVCAkQi9hZG1pbi9zaXN3YSAtSCAiJEoiIC1IICIkQSIgLWQgJ3sibmFtYSI6IlNpc3dhIFVqaSIsIm5pcyI6IjEwMDEiLCJuaXNuIjoiMDA5ODc2NTQzMiIsImplbmlzX2tlbGFtaW4iOiJMIiwiYWdhbWEiOiJJc2xhbSJ9JzsgZWNobwplY2hvICItLSBidWF0IGtlbGFzIC0tIgpjdXJsIC1zIC1YIFBPU1QgJEIvYWRtaW4va2VsYXMgLUggIiRKIiAtSCAiJEEiIC1kICd7InRhaHVuX2FqYXJhbl9pZCI6MiwianVydXNhbl9pZCI6MSwidGluZ2thdCI6MTAsIm5vbW9yX3JvbWJlbCI6IjEiLCJrdXJpa3VsdW0iOiJNZXJkZWthIiwid2FsaV9rZWxhc19pZCI6MX0nOyBlY2hvCmVjaG8gIi0tIG1hc3Vra2FuIHNpc3dhIGtlIGtlbGFzIC0tIgpjdXJsIC1zIC1YIFBVVCAkQi9hZG1pbi9rZWxhcy8xL3Npc3dhIC1IICIkSiIgLUggIiRBIiAtZCAneyJzaXN3YV9pZHMiOlsxXX0nOyBlY2hvCmVjaG8gIi0tIGJ1YXQgcGVuZ2FtcHUgLS0iCmN1cmwgLXMgLVggUE9TVCAkQi9hZG1pbi9wZW5nYW1wdSAtSCAiJEoiIC1IICIkQSIgLWQgJ3siZ3VydV9pZCI6MSwibWFwZWxfaWQiOjEsImtlbGFzX2lkIjoxLCJzZW1lc3RlciI6ImdhbmppbCJ9JzsgZWNobwplY2hvICItLSBkYWZ0YXIga2VsYXMgKHRlcmtheWEpIC0tIgpjdXJsIC1zICRCL2FkbWluL2tlbGFzIC1IICIkQSI7IGVjaG8KZWNobyAiLS0gZGFmdGFyIHBlbmdhbXB1IC0tIgpjdXJsIC1zICRCL2FkbWluL3BlbmdhbXB1IC1IICIkQSI7IGVjaG8KCmVjaG8gIj09IGxvZ2luIHNlYmFnYWkgZ3VydSA9PSIKR1Q9JChjdXJsIC1zIC1YIFBPU1QgJEIvYXV0aC9sb2dpbiAtSCAiJEoiIC1kICd7InVzZXJuYW1lIjoiMTIzNDU2Nzg5MDEyMzQ1NiIsInBhc3N3b3JkIjoiMTIzNDU2Nzg5MDEyMzQ1NiIsInRhaHVuX2FqYXJhbl9pZCI6Miwic2VtZXN0ZXIiOiJnYW5qaWwifScgfCBweXRob24zIC1jICdpbXBvcnQgc3lzLGpzb247cHJpbnQoanNvbi5sb2FkKHN5cy5zdGRpbilbImRhdGEiXVsidG9rZW4iXSknKQplY2hvICJ0b2tlbiBndXJ1IGRpZGFwYXQiCmVjaG8gIi0tIGd1cnUgbWVuY29iYSBha3NlcyBhZG1pbiAoaGFydXMgNDAzKSAtLSIKY3VybCAtcyAtbyAvZGV2L251bGwgLXcgIiV7aHR0cF9jb2RlfVxuIiAkQi9hZG1pbi9qdXJ1c2FuIC1IICJBdXRob3JpemF0aW9uOiBCZWFyZXIgJEdUIgplY2hvICItLSBtZSAoZ3VydSkgLS0iCmN1cmwgLXMgJEIvYXV0aC9tZSAtSCAiQXV0aG9yaXphdGlvbjogQmVhcmVyICRHVCI7IGVjaG8KZWNobyAiLS0gbG9nb3V0IGd1cnUsIGxhbHUgbWUgbGFnaSAoaGFydXMgNDAxKSAtLSIKY3VybCAtcyAtWCBQT1NUICRCL2F1dGgvbG9nb3V0IC1IICJBdXRob3JpemF0aW9uOiBCZWFyZXIgJEdUIjsgZWNobwpjdXJsIC1zIC1vIC9kZXYvbnVsbCAtdyAiJXtodHRwX2NvZGV9XG4iICRCL2F1dGgvbWUgLUggIkF1dGhvcml6YXRpb246IEJlYXJlciAkR1QiCmVjaG8gIi0tIGxvZ2luIHNhbmRpIHNhbGFoIChoYXJ1cyA0MDEpIC0tIgpjdXJsIC1zIC1vIC9kZXYvbnVsbCAtdyAiJXtodHRwX2NvZGV9XG4iIC1YIFBPU1QgJEIvYXV0aC9sb2dpbiAtSCAiJEoiIC1kICd7InVzZXJuYW1lIjoiYWRtaW4iLCJwYXNzd29yZCI6InNhbGFoIiwidGFodW5fYWphcmFuX2lkIjoyLCJzZW1lc3RlciI6ImdhbmppbCJ9JwplY2hvICItLSBsb2dpbiBzZW1lc3RlciBzYWxhaCAoaGFydXMgNDIyKSAtLSIKY3VybCAtcyAtbyAvZGV2L251bGwgLXcgIiV7aHR0cF9jb2RlfVxuIiAtWCBQT1NUICRCL2F1dGgvbG9naW4gLUggIiRKIiAtZCAneyJ1c2VybmFtZSI6ImFkbWluIiwicGFzc3dvcmQiOiJhZG1pbjEyMzQ1IiwidGFodW5fYWphcmFuX2lkIjoyLCJzZW1lc3RlciI6InRlbmdhaCJ9Jwo=
+#!/bin/bash
+# Uji end-to-end API Laravel Rust (lokal)
+B=http://127.0.0.1:8000/api
+J='Content-Type: application/json'
+
+TOKEN=$(curl -s -X POST $B/auth/login -H "$J" -d '{"username":"admin","password":"admin12345","tahun_ajaran_id":2,"semester":"ganjil"}' | python3 -c 'import sys,json;print(json.load(sys.stdin)["data"]["token"])')
+A="Authorization: Bearer $TOKEN"
+echo "== token admin didapat =="
+
+echo "-- buat jurusan --"
+curl -s -X POST $B/admin/jurusan -H "$J" -H "$A" -d '{"nama":"Teknik Komputer dan Jaringan"}'; echo
+echo "-- buat mapel --"
+curl -s -X POST $B/admin/mapel -H "$J" -H "$A" -d '{"nama":"Dasar-Dasar TKJ","kelompok":"Kejuruan","urutan_rapor":1}'; echo
+echo "-- buat guru (akun ikut dibuat, username=sandi=NIK) --"
+curl -s -X POST $B/admin/guru -H "$J" -H "$A" -d '{"nama":"Mulyana","nik":"1234567890123456","nip":"198001012005011001"}'; echo
+echo "-- buat siswa --"
+curl -s -X POST $B/admin/siswa -H "$J" -H "$A" -d '{"nama":"Siswa Uji","nis":"1001","nisn":"0098765432","jenis_kelamin":"L","agama":"Islam"}'; echo
+echo "-- buat kelas --"
+curl -s -X POST $B/admin/kelas -H "$J" -H "$A" -d '{"tahun_ajaran_id":2,"jurusan_id":1,"tingkat":10,"nomor_rombel":"1","kurikulum":"Merdeka","wali_kelas_id":1}'; echo
+echo "-- masukkan siswa ke kelas --"
+curl -s -X PUT $B/admin/kelas/1/siswa -H "$J" -H "$A" -d '{"siswa_ids":[1]}'; echo
+echo "-- buat pengampu --"
+curl -s -X POST $B/admin/pengampu -H "$J" -H "$A" -d '{"guru_id":1,"mapel_id":1,"kelas_id":1,"semester":"ganjil"}'; echo
+echo "-- daftar kelas (terkaya) --"
+curl -s $B/admin/kelas -H "$A"; echo
+echo "-- daftar pengampu --"
+curl -s $B/admin/pengampu -H "$A"; echo
+
+echo "== login sebagai guru =="
+GT=$(curl -s -X POST $B/auth/login -H "$J" -d '{"username":"1234567890123456","password":"1234567890123456","tahun_ajaran_id":2,"semester":"ganjil"}' | python3 -c 'import sys,json;print(json.load(sys.stdin)["data"]["token"])')
+echo "token guru didapat"
+echo "-- guru mencoba akses admin (harus 403) --"
+curl -s -o /dev/null -w "%{http_code}\n" $B/admin/jurusan -H "Authorization: Bearer $GT"
+echo "-- me (guru) --"
+curl -s $B/auth/me -H "Authorization: Bearer $GT"; echo
+echo "-- logout guru, lalu me lagi (harus 401) --"
+curl -s -X POST $B/auth/logout -H "Authorization: Bearer $GT"; echo
+curl -s -o /dev/null -w "%{http_code}\n" $B/auth/me -H "Authorization: Bearer $GT"
+echo "-- login sandi salah (harus 401) --"
+curl -s -o /dev/null -w "%{http_code}\n" -X POST $B/auth/login -H "$J" -d '{"username":"admin","password":"salah","tahun_ajaran_id":2,"semester":"ganjil"}'
+echo "-- login semester salah (harus 422) --"
+curl -s -o /dev/null -w "%{http_code}\n" -X POST $B/auth/login -H "$J" -d '{"username":"admin","password":"admin12345","tahun_ajaran_id":2,"semester":"tengah"}'

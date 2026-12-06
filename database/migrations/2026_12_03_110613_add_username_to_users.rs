@@ -1,1 +1,10 @@
-dXNlIGxhcmF2ZWw6OmRiOjpBbnlUcmFuc2FjdGlvbjsKCnB1YiBhc3luYyBmbiBtaWdyYXRlKHR4OiAmbXV0IEFueVRyYW5zYWN0aW9uPCdfPikgLT4gbGFyYXZlbDo6UmVzdWx0PCgpPiB7CiAgICB0eC5zY2hlbWEoKQogICAgICAgIC5hbHRlcigidXNlcnMiLCB8dGFibGV8IHsKICAgICAgICAgICAgdGFibGUuc3RyaW5nKCJ1c2VybmFtZSIpLm51bGxhYmxlKCkudW5pcXVlKCk7CiAgICAgICAgICAgIHRhYmxlLmJvb2xlYW4oImlzX2FjdGl2ZSIpLmRlZmF1bHQodHJ1ZSk7CiAgICAgICAgfSkKICAgICAgICAuYXdhaXQKfQo=
+use laravel::db::AnyTransaction;
+
+pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+    tx.schema()
+        .alter("users", |table| {
+            table.string("username").nullable().unique();
+            table.boolean("is_active").default(true);
+        })
+        .await
+}

@@ -1,1 +1,5 @@
-dXNlIGxhcmF2ZWw6OmluZXJ0aWE6OntzZWxmLCBQYWdlLCBwcm9wc307CgpwdWIgYXN5bmMgZm4gc2hvdygpIC0+IFBhZ2UgewogICAgaW5lcnRpYTo6cmVuZGVyKCJXZWxjb21lIiwgcHJvcHMhIHsgbGFyYXZlbFZlcnNpb24gPT4gbGFyYXZlbDo6VkVSU0lPTiB9KQp9Cg==
+use laravel::inertia::{self, Page, props};
+
+pub async fn show() -> Page {
+    inertia::render("Welcome", props! { laravelVersion => laravel::VERSION })
+}

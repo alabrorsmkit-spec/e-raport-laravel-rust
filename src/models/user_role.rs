@@ -1,1 +1,11 @@
-dXNlIGxhcmF2ZWw6Om1vZGVsOjptb2RlbDsKdXNlIGxhcmF2ZWw6OnRpbWU6OlRpbWVzdGFtcDsKCiNbbW9kZWwodGFibGUgPSAidXNlcl9yb2xlcyIpXQpwdWIgc3RydWN0IFVzZXJSb2xlIHsKICAgIHB1YiBpZDogdTY0LAogICAgcHViIHVzZXJfaWQ6IHU2NCwKICAgIHB1YiByb2xlOiBTdHJpbmcsCiAgICBwdWIgY3JlYXRlZF9hdDogVGltZXN0YW1wLAogICAgcHViIHVwZGF0ZWRfYXQ6IFRpbWVzdGFtcCwKfQo=
+use laravel::model::model;
+use laravel::time::Timestamp;
+
+#[model(table = "user_roles")]
+pub struct UserRole {
+    pub id: u64,
+    pub user_id: u64,
+    pub role: String,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+}

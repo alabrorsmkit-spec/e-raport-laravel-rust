@@ -1,1 +1,16 @@
-PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9ImVuIj4KICAgIDxoZWFkPgogICAgICAgIDxtZXRhIGNoYXJzZXQ9InV0Zi04Ij4KICAgICAgICA8bWV0YSBuYW1lPSJ2aWV3cG9ydCIgY29udGVudD0id2lkdGg9ZGV2aWNlLXdpZHRoLCBpbml0aWFsLXNjYWxlPTEiPgogICAgICAgIDxsaW5rIHJlbD0icHJlY29ubmVjdCIgaHJlZj0iaHR0cHM6Ly9mb250cy5idW5ueS5uZXQiPgogICAgICAgIDxsaW5rIHJlbD0ic3R5bGVzaGVldCIgaHJlZj0iaHR0cHM6Ly9mb250cy5idW5ueS5uZXQvY3NzP2ZhbWlseT1pbnN0cnVtZW50LXNhbnM6NDAwLDUwMCw2MDB8aW5zdHJ1bWVudC1zZXJpZjo0MDAsNDAwaSI+CgogICAgICAgIHt7IHZpdGVfcmVhY3RfcmVmcmVzaCgpIH19CiAgICAgICAge3sgdml0ZSgicmVzb3VyY2VzL2pzL2FwcC50c3giLCAicmVzb3VyY2VzL2pzL3BhZ2VzLyIgfiBwYWdlLmNvbXBvbmVudCB+ICIudHN4IikgfX0KICAgICAgICB7eyBpbmVydGlhX2hlYWQgfX0KICAgIDwvaGVhZD4KICAgIDxib2R5IGNsYXNzPSJhbnRpYWxpYXNlZCI+CiAgICAgICAge3sgaW5lcnRpYSB9fQogICAgPC9ib2R5Pgo8L2h0bWw+Cg==
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="preconnect" href="https://fonts.bunny.net">
+        <link rel="stylesheet" href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600|instrument-serif:400,400i">
+
+        {{ vite_react_refresh() }}
+        {{ vite("resources/js/app.tsx", "resources/js/pages/" ~ page.component ~ ".tsx") }}
+        {{ inertia_head }}
+    </head>
+    <body class="antialiased">
+        {{ inertia }}
+    </body>
+</html>

@@ -1,1 +1,16 @@
-IyEvdXNyL2Jpbi9lbnYgc2gKc2V0IC1ldQoKaG9zdD0kKHJ1c3RjIC12ViB8IGF3ayAnL15ob3N0Oi8geyBwcmludCAkMiB9JykKCm1ldGE9JChjYXJnbyBtZXRhZGF0YSAtLWZvcm1hdC12ZXJzaW9uIDEgLS1vZmZsaW5lIC0tZmlsdGVyLXBsYXRmb3JtICIkaG9zdCIgMj4vZGV2L251bGwgfHwgY2FyZ28gbWV0YWRhdGEgLS1mb3JtYXQtdmVyc2lvbiAxIC0tZmlsdGVyLXBsYXRmb3JtICIkaG9zdCIpCgpwcmludGYgJyVzJyAiJG1ldGEiIHwgcHl0aG9uMyAtYyAnCmltcG9ydCBqc29uLCBvcywgc3lzCm1ldGEgPSBqc29uLmxvYWQoc3lzLnN0ZGluKQpmb3IgcGtnIGluIG1ldGFbInBhY2thZ2VzIl06CiAgICBpZiBwa2dbIm5hbWUiXSA9PSAibGFyYXZlbC1ydXN0IiBhbmQgcGtnWyJpZCJdIG5vdCBpbiBtZXRhWyJ3b3Jrc3BhY2VfbWVtYmVycyJdOgogICAgICAgIHByaW50KG9zLnBhdGguam9pbihvcy5wYXRoLmRpcm5hbWUocGtnWyJtYW5pZmVzdF9wYXRoIl0pLCAiZG9jcyIpKQogICAgICAgIHN5cy5leGl0KDApCnN5cy5leGl0KCJsYXJhdmVsLXJ1c3QgcGFja2FnZSBub3QgZm91bmQgaW4gY2FyZ28gbWV0YWRhdGEiKQonCg==
+#!/usr/bin/env sh
+set -eu
+
+host=$(rustc -vV | awk '/^host:/ { print $2 }')
+
+meta=$(cargo metadata --format-version 1 --offline --filter-platform "$host" 2>/dev/null || cargo metadata --format-version 1 --filter-platform "$host")
+
+printf '%s' "$meta" | python3 -c '
+import json, os, sys
+meta = json.load(sys.stdin)
+for pkg in meta["packages"]:
+    if pkg["name"] == "laravel-rust" and pkg["id"] not in meta["workspace_members"]:
+        print(os.path.join(os.path.dirname(pkg["manifest_path"]), "docs"))
+        sys.exit(0)
+sys.exit("laravel-rust package not found in cargo metadata")
+'

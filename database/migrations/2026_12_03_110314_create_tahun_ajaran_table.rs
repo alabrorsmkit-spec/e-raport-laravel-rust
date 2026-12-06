@@ -1,1 +1,12 @@
-dXNlIGxhcmF2ZWw6OmRiOjpBbnlUcmFuc2FjdGlvbjsKCnB1YiBhc3luYyBmbiBtaWdyYXRlKHR4OiAmbXV0IEFueVRyYW5zYWN0aW9uPCdfPikgLT4gbGFyYXZlbDo6UmVzdWx0PCgpPiB7CiAgICB0eC5zY2hlbWEoKQogICAgICAgIC5jcmVhdGUoInRhaHVuX2FqYXJhbiIsIHx0YWJsZXwgewogICAgICAgICAgICB0YWJsZS5pZCgpOwogICAgICAgICAgICB0YWJsZS5zdHJpbmcoIm5hbWEiKS51bmlxdWUoKTsKICAgICAgICAgICAgdGFibGUuYm9vbGVhbigiaXNfYWN0aXZlIikuZGVmYXVsdChmYWxzZSk7CiAgICAgICAgICAgIHRhYmxlLnRpbWVzdGFtcHMoKTsKICAgICAgICB9KQogICAgICAgIC5hd2FpdAp9Cg==
+use laravel::db::AnyTransaction;
+
+pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+    tx.schema()
+        .create("tahun_ajaran", |table| {
+            table.id();
+            table.string("nama").unique();
+            table.boolean("is_active").default(false);
+            table.timestamps();
+        })
+        .await
+}

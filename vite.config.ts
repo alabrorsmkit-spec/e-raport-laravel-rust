@@ -1,1 +1,36 @@
-aW1wb3J0IGluZXJ0aWEgZnJvbSAnQGluZXJ0aWFqcy92aXRlJzsKaW1wb3J0IHRhaWx3aW5kY3NzIGZyb20gJ0B0YWlsd2luZGNzcy92aXRlJzsKaW1wb3J0IHsgd2dzbFZpdGVQbHVnaW4gfSBmcm9tICdAdmdwdS93Z3NsL2xvYWRlci12aXRlJzsKaW1wb3J0IHJlYWN0IGZyb20gJ0B2aXRlanMvcGx1Z2luLXJlYWN0JzsKaW1wb3J0IGxhcmF2ZWwgZnJvbSAnbGFyYXZlbC12aXRlLXBsdWdpbic7CmltcG9ydCB7IGRlZmluZUNvbmZpZywgbGF6eVBsdWdpbnMgfSBmcm9tICd2aXRlLXBsdXMnOwoKZXhwb3J0IGRlZmF1bHQgZGVmaW5lQ29uZmlnKHsKICAgIGxpbnQ6IHsKICAgICAgICBpZ25vcmVQYXR0ZXJuczogWydwdWJsaWMvKionLCAnYm9vdHN0cmFwL3Nzci8qKicsICdzdG9yYWdlLyoqJywgJ3RhcmdldC8qKiddLAogICAgICAgIG9wdGlvbnM6IHsgZGVueVdhcm5pbmdzOiB0cnVlLCB0eXBlQXdhcmU6IHRydWUsIHR5cGVDaGVjazogdHJ1ZSB9LAogICAgfSwKICAgIGZtdDogewogICAgICAgIHByaW50V2lkdGg6IDEyMCwKICAgICAgICB0YWJXaWR0aDogNCwKICAgICAgICBzaW5nbGVRdW90ZTogdHJ1ZSwKICAgICAgICBpZ25vcmVQYXR0ZXJuczogWycqKi8qLm1kJywgJ3Jlc291cmNlcy92aWV3cy8qKiddLAogICAgfSwKICAgIHBsdWdpbnM6IGxhenlQbHVnaW5zKCgpID0+IFsKICAgICAgICBsYXJhdmVsKHsKICAgICAgICAgICAgaW5wdXQ6ICdyZXNvdXJjZXMvanMvYXBwLnRzeCcsCiAgICAgICAgICAgIHJlZnJlc2g6IFsncmVzb3VyY2VzL3ZpZXdzLyoqJ10sCiAgICAgICAgICAgIC8vIFRoZSBSdXN0IHNlcnZlciB1c2VzIEhUVFAgYnkgZGVmYXVsdC4KICAgICAgICAgICAgZGV0ZWN0VGxzOiBmYWxzZSwKICAgICAgICB9KSwKICAgICAgICBpbmVydGlhKCksCiAgICAgICAgcmVhY3QoKSwKICAgICAgICB0YWlsd2luZGNzcygpLAogICAgICAgIHdnc2xWaXRlUGx1Z2luKCksCiAgICBdKSwKICAgIHNlcnZlcjogewogICAgICAgIGhvc3Q6ICdsb2NhbGhvc3QnLAogICAgICAgIC8vIFRoZSBhcHAgd3JpdGVzIHRvIHN0b3JhZ2UvIGFuZCBDYXJnbyB0byB0YXJnZXQvOiBuZWl0aGVyIGlzIGEgY2hhbmdlIHRvIHRoZSBmcm9udGVuZC4KICAgICAgICB3YXRjaDogeyBpZ25vcmVkOiBbJyoqL3N0b3JhZ2UvKionLCAnKiovdGFyZ2V0LyoqJ10gfSwKICAgIH0sCn0pOwo=
+import inertia from '@inertiajs/vite';
+import tailwindcss from '@tailwindcss/vite';
+import { wgslVitePlugin } from '@vgpu/wgsl/loader-vite';
+import react from '@vitejs/plugin-react';
+import laravel from 'laravel-vite-plugin';
+import { defineConfig, lazyPlugins } from 'vite-plus';
+
+export default defineConfig({
+    lint: {
+        ignorePatterns: ['public/**', 'bootstrap/ssr/**', 'storage/**', 'target/**'],
+        options: { denyWarnings: true, typeAware: true, typeCheck: true },
+    },
+    fmt: {
+        printWidth: 120,
+        tabWidth: 4,
+        singleQuote: true,
+        ignorePatterns: ['**/*.md', 'resources/views/**'],
+    },
+    plugins: lazyPlugins(() => [
+        laravel({
+            input: 'resources/js/app.tsx',
+            refresh: ['resources/views/**'],
+            // The Rust server uses HTTP by default.
+            detectTls: false,
+        }),
+        inertia(),
+        react(),
+        tailwindcss(),
+        wgslVitePlugin(),
+    ]),
+    server: {
+        host: 'localhost',
+        // The app writes to storage/ and Cargo to target/: neither is a change to the frontend.
+        watch: { ignored: ['**/storage/**', '**/target/**'] },
+    },
+});

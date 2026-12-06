@@ -1,1 +1,72 @@
-IyBFLVJhcG9yIOKAlCBMYXJhdmVsIFJ1c3QKCkFwbGlrYXNpIHJhcG9yIGRpZ2l0YWwgdW50dWsgU01LIChLZWxhcyBYL1hJL1hJSSkgeWFuZyBkaWJhbmd1biBkZW5nYW4KKipMYXJhdmVsIFJ1c3QqKiAoZnJhbWV3b3JrIGZ1bGwtc3RhY2sgcmVzbWkgZGFyaSBla29zaXN0ZW0gTGFyYXZlbCwgZGl0dWxpcwpkYWxhbSBSdXN0IGRpIGF0YXMgQXh1bSArIFRva2lvKSwgZGVuZ2FuIGZyb250ZW5kICoqSW5lcnRpYSArIFJlYWN0ICsKVHlwZVNjcmlwdCArIFRhaWx3aW5kKiogZGFuIGRhdGFiYXNlICoqUG9zdGdyZVNRTCoqLgoKSW5pIGFkYWxhaCBoYXNpbCBwb3J0aW5nIHBlbnVoIGRhcmkgYXBsaWthc2kgUmFwb3IgRGlnaXRhbCBTTUsgdmVyc2kKTGFyYXZlbCBQSFA6IGJhY2tlbmQgQVBJLCBmcm9udGVuZCwgZGFuIGVrc3BvciBiZXJrYXMg4oCUIGRpa2VyamFrYW4gc2ViYWdhaQpwZW1idWt0aWFuIGJhaHdhIGZyYW1ld29yayBMYXJhdmVsIFJ1c3QgKGJldGEpIHNhbmdndXAgbWVuamFsYW5rYW4gYXBsaWthc2kKQ1JVRCBzZWtvbGFoIHlhbmcgdXR1aC4KCiMjIEZpdHVyCgotICoqTG9naW4qKiBkZW5nYW4ga29udGVrcyBUYWh1biBBamFyYW4gKyBTZW1lc3RlcjsgdG9rZW4gQVBJIChTSEEtMjU2KSBkYW4KICBwZXJhbiBhZG1pbi9ndXJ1OyBha3NlcyB3YWxpIGtlbGFzIGRpdHVydW5rYW4gZGFyaSBwZW51Z2FzYW4ga2VsYXMuCi0gKipBZG1pbioqOiBkYXNoYm9hcmQgbW9uaXRvcmluZyBwZW5naXJpbWFuIG5pbGFpLCBDUlVEIGRhdGEgbWFzdGVyCiAgKHRhaHVuIGFqYXJhbiwganVydXNhbiwgbWFwZWwsIGd1cnUg4oCUIGFrdW4gb3RvbWF0aXMgZGFyaSBOSUsg4oCULCBzaXN3YSwKICBrZWxhcyArIGFuZ2dvdGEsIHBlbmdhbXB1KSwgYnVrYSBrZW1iYWxpIG5pbGFpIGJlcmFsYXNhbiAoYXVkaXQgbG9nKSwKICBwZW5nYXR1cmFuIGlkZW50aXRhcyBzZWtvbGFoLCBhdWRpdCBsb2cuCi0gKipHdXJ1Kio6IGtlbGFzIHRlcmdydXAgcGVyIG1hcGVsOyBib2JvdCAmIGFtYmFuZyBwcmVkaWthdCBwZXIgcGVuZ2FtcHU7CiAgVFAvTGluZ2t1cCBNYXRlcmkgKGVkaXRvciBrYXlhKTsgbmlsYWkgc3VtYXRpZiAmIFNBUyAoaW5wdXQgbWFzc2FsKTsKICBoaXR1bmcgbmlsYWkgcmFwb3Igb3RvbWF0aXM7IGNhcGFpYW4ga29tcGV0ZW5zaSBvdG9tYXRpcy9tYW51YWw7IGtpcmltICYKICBrdW5jaSBuaWxhaS4KLSAqKldhbGkgS2VsYXMqKjogbW9uaXRvcmluZyBrZWxhcywgcmVrYXAgbmlsYWkgKyBwZXJpbmdrYXQgb3RvbWF0aXMsCiAgY2F0YXRhbiAmIGtlaGFkaXJhbiwgcmFwb3IgcGVyIHNpc3dhIGRlbmdhbiBrdW5jaSBjZXRhayAodGVya3VuY2kgc2FtcGFpCiAgc2VtdWEgbWFwZWwgdGVya2lyaW0pLgotICoqRWtzcG9yKio6IHRlbXBsYXRlL2ltcG9yL2Vrc3BvciBuaWxhaSBFeGNlbCwgaW1wb3IvZWtzcG9yIHNpc3dhIEV4Y2VsLAogIGRhZnRhciBuaWxhaSAmIGxlZ2VyIFBERiwgcmFwb3IgUERGIGRhbiAqKldvcmQgKC5kb2N4KSoqLgoKIyMgTWVuamFsYW5rYW4gc2VjYXJhIGxva2FsCgpQcmFzeWFyYXQ6IExhcmF2ZWwgQ0xJIChgbGFyYXZlbGApLCBSdXN0IHRvb2xjaGFpbiwgTm9kZS5qcywgZGFuIFBvc3RncmVTUUwuCgpgYGBiYXNoCiMgMS4gU2lhcGthbiBkYXRhYmFzZSBQb3N0Z3JlU1FMLCBsYWx1IGF0dXIgREFUQUJBU0VfVVJMCiMgICAgKHBlcmludGFoIGtvbnNvbCBtZW1iYWNhIHZhcmlhYmVsIGxpbmdrdW5nYW4gcHJvc2VzIHNlY2FyYSBsYW5nc3VuZykKZXhwb3J0IERBVEFCQVNFX1VSTD1wb3N0Z3JlczovL3Bvc3RncmVzQDEyNy4wLjAuMTo1NDMyL2xhcmF2ZWwKCiMgMi4gTWlncmFzaSArIHNlZWRlciAoYWRtaW4gKyB0YWh1biBhamFyYW4gYWt0aWYpCmxhcmF2ZWwgbWlncmF0ZQpsYXJhdmVsIGRiOnNlZWQKCiMgMy4gQmFuZ3VuIGFzZXQgZnJvbnRlbmQKbnBtIGluc3RhbGwKbnBtIHJ1biBidWlsZAoKIyA0LiBKYWxhbmthbiBzZXJ2ZXIKY2FyZ28gcnVuCmBgYAoKQnVrYSBgaHR0cDovLzEyNy4wLjAuMTo4MDAwYCDigJQgbG9naW4gYXdhbDogYGFkbWluYCAvIGBhZG1pbjEyMzQ1YC4KQWt1biBndXJ1IGRpYnVhdCBhZG1pbiBkYXJpIG1lbnUgRGF0YSBHdXJ1ICh1c2VybmFtZSAmIHNhbmRpIGF3YWwgPSBOSUspLgoKIyMgVmVyaWZpa2FzaQoKRW1wYXQgc2tyaXAgdWppIGVuZC10by1lbmQgdGVyaGFkYXAgQVBJIChzZXJ2ZXIgaGFydXMgYmVyamFsYW4pOgoKYGBgYmFzaApiYXNoIHVqaS1hcGkuc2ggICAgICAjIGF1dGggKyBkYXRhIG1hc3RlcgpiYXNoIHVqaS1ndXJ1LnNoICAgICAjIHBlbmlsYWlhbiBndXJ1CmJhc2ggdWppLXdhbGkuc2ggICAgICMgd2FsaSBrZWxhcyArIHJlb3BlbiArIHBlbmdhdHVyYW4KYmFzaCB1amktZWtzcG9yLnNoICAgIyBla3Nwb3IvaW1wb3IgRXhjZWwsIFBERiwgRE9DWApgYGAKCiMjIENhdGF0YW4KCi0gRnJhbWV3b3JrIG1hc2loIGJldGEgKGxhcmF2ZWwtcnVzdCAwLjEuNSk6IG1pZ3Jhc2kgYmVyc2lmYXQgZm9yd2FyZC1vbmx5CiAgKHRhbnBhIHJvbGxiYWNrKS4KLSBOaWxhaSBkaXNpbXBhbiBzZWJhZ2FpIGBkb3VibGVgIChmNjQpIHBhZGEgdmVyc2kgaW5pLgotIEFwbGlrYXNpIHByb2R1a3NpIHNla29sYWggdGV0YXAgbWVtYWthaSB2ZXJzaSBMYXJhdmVsIFBIUDsgcmVwbyBpbmkKICBhZGFsYWggdmVyc2kgcGVtYnVrdGlhbiBkaSBmcmFtZXdvcmsgUnVzdC4K
+# E-Rapor — Laravel Rust
+
+Aplikasi rapor digital untuk SMK (Kelas X/XI/XII) yang dibangun dengan
+**Laravel Rust** (framework full-stack resmi dari ekosistem Laravel, ditulis
+dalam Rust di atas Axum + Tokio), dengan frontend **Inertia + React +
+TypeScript + Tailwind** dan database **PostgreSQL**.
+
+Ini adalah hasil porting penuh dari aplikasi Rapor Digital SMK versi
+Laravel PHP: backend API, frontend, dan ekspor berkas — dikerjakan sebagai
+pembuktian bahwa framework Laravel Rust (beta) sanggup menjalankan aplikasi
+CRUD sekolah yang utuh.
+
+## Fitur
+
+- **Login** dengan konteks Tahun Ajaran + Semester; token API (SHA-256) dan
+  peran admin/guru; akses wali kelas diturunkan dari penugasan kelas.
+- **Admin**: dashboard monitoring pengiriman nilai, CRUD data master
+  (tahun ajaran, jurusan, mapel, guru — akun otomatis dari NIK —, siswa,
+  kelas + anggota, pengampu), buka kembali nilai beralasan (audit log),
+  pengaturan identitas sekolah, audit log.
+- **Guru**: kelas tergrup per mapel; bobot & ambang predikat per pengampu;
+  TP/Lingkup Materi (editor kaya); nilai sumatif & SAS (input massal);
+  hitung nilai rapor otomatis; capaian kompetensi otomatis/manual; kirim &
+  kunci nilai.
+- **Wali Kelas**: monitoring kelas, rekap nilai + peringkat otomatis,
+  catatan & kehadiran, rapor per siswa dengan kunci cetak (terkunci sampai
+  semua mapel terkirim).
+- **Ekspor**: template/impor/ekspor nilai Excel, impor/ekspor siswa Excel,
+  daftar nilai & leger PDF, rapor PDF dan **Word (.docx)**.
+
+## Menjalankan secara lokal
+
+Prasyarat: Laravel CLI (`laravel`), Rust toolchain, Node.js, dan PostgreSQL.
+
+```bash
+# 1. Siapkan database PostgreSQL, lalu atur DATABASE_URL
+#    (perintah konsol membaca variabel lingkungan proses secara langsung)
+export DATABASE_URL=postgres://postgres@127.0.0.1:5432/laravel
+
+# 2. Migrasi + seeder (admin + tahun ajaran aktif)
+laravel migrate
+laravel db:seed
+
+# 3. Bangun aset frontend
+npm install
+npm run build
+
+# 4. Jalankan server
+cargo run
+```
+
+Buka `http://127.0.0.1:8000` — login awal: `admin` / `admin12345`.
+Akun guru dibuat admin dari menu Data Guru (username & sandi awal = NIK).
+
+## Verifikasi
+
+Empat skrip uji end-to-end terhadap API (server harus berjalan):
+
+```bash
+bash uji-api.sh      # auth + data master
+bash uji-guru.sh     # penilaian guru
+bash uji-wali.sh     # wali kelas + reopen + pengaturan
+bash uji-ekspor.sh   # ekspor/impor Excel, PDF, DOCX
+```
+
+## Catatan
+
+- Framework masih beta (laravel-rust 0.1.5): migrasi bersifat forward-only
+  (tanpa rollback).
+- Nilai disimpan sebagai `double` (f64) pada versi ini.
+- Aplikasi produksi sekolah tetap memakai versi Laravel PHP; repo ini
+  adalah versi pembuktian di framework Rust.

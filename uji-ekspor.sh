@@ -1,1 +1,91 @@
-IyEvYmluL2Jhc2gKIyBVamkgZW5kLXRvLWVuZCBla3Nwb3IvaW1wb3IgKExhcmF2ZWwgUnVzdCwgbG9rYWwpCkI9aHR0cDovLzEyNy4wLjAuMTo4MDAwL2FwaQpKPSdDb250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb24nCkhTPSdYLVNlbWVzdGVyOiBnYW5qaWwnCmNkIC90bXAgfHwgZXhpdCAxCgpHVD0kKGN1cmwgLXMgLVggUE9TVCAkQi9hdXRoL2xvZ2luIC1IICIkSiIgLWQgJ3sidXNlcm5hbWUiOiIxMjM0NTY3ODkwMTIzNDU2IiwicGFzc3dvcmQiOiIxMjM0NTY3ODkwMTIzNDU2IiwidGFodW5fYWphcmFuX2lkIjoyLCJzZW1lc3RlciI6ImdhbmppbCJ9JyB8IHB5dGhvbjMgLWMgJ2ltcG9ydCBzeXMsanNvbjtwcmludChqc29uLmxvYWQoc3lzLnN0ZGluKVsiZGF0YSJdWyJ0b2tlbiJdKScpCkc9IkF1dGhvcml6YXRpb246IEJlYXJlciAkR1QiCkFUPSQoY3VybCAtcyAtWCBQT1NUICRCL2F1dGgvbG9naW4gLUggIiRKIiAtZCAneyJ1c2VybmFtZSI6ImFkbWluIiwicGFzc3dvcmQiOiJhZG1pbjEyMzQ1IiwidGFodW5fYWphcmFuX2lkIjoyLCJzZW1lc3RlciI6ImdhbmppbCJ9JyB8IHB5dGhvbjMgLWMgJ2ltcG9ydCBzeXMsanNvbjtwcmludChqc29uLmxvYWQoc3lzLnN0ZGluKVsiZGF0YSJdWyJ0b2tlbiJdKScpCkE9IkF1dGhvcml6YXRpb246IEJlYXJlciAkQVQiCmVjaG8gIj09IGxvZ2luIG9rID09IgoKZWNobyAiLS0gdW5kdWggdGVtcGxhdGUgbmlsYWkgZ3VydSAtLSIKY3VybCAtcyAkQi9ndXJ1L2d1cnUtbWFwZWwta2VsYXMvMS90ZW1wbGF0ZS1uaWxhaSAtSCAiJEciIC1vIHRlbXBsYXRlLnhsc3gKcHl0aG9uMyAtYyAiCmltcG9ydCB6aXBmaWxlCnogPSB6aXBmaWxlLlppcEZpbGUoJ3RlbXBsYXRlLnhsc3gnKQp3YiA9IHoucmVhZCgneGwvd29ya2Jvb2sueG1sJykuZGVjb2RlKCkKcHJpbnQoJ3NoZWV0IFN1bWF0aWY6JywgJ1N1bWF0aWYnIGluIHdiLCAnfCBzaGVldCBTQVM6JywgJ1NBUycgaW4gd2IpCiIKCmVjaG8gIi0tIGlzaSB0ZW1wbGF0ZTogVFAxPTg4LCBTQVM9OTIgdW50dWsgTklTIDEwMDEgLS0iCnB5dGhvbjMgLWMgIgppbXBvcnQgb3BlbnB5eGwKd2IgPSBvcGVucHl4bC5sb2FkX3dvcmtib29rKCd0ZW1wbGF0ZS54bHN4JykKd3MgPSB3YlsnU3VtYXRpZiddCmZvciByb3cgaW4gd3MuaXRlcl9yb3dzKG1pbl9yb3c9Mik6CiAgICBpZiBzdHIocm93WzBdLnZhbHVlKSA9PSAnMTAwMSc6CiAgICAgICAgcm93WzJdLnZhbHVlID0gODgKd3MyID0gd2JbJ1NBUyddCmZvciByb3cgaW4gd3MyLml0ZXJfcm93cyhtaW5fcm93PTIpOgogICAgaWYgc3RyKHJvd1swXS52YWx1ZSkgPT0gJzEwMDEnOgogICAgICAgIHJvd1syXS52YWx1ZSA9IDkyCndiLnNhdmUoJ2ltcG9yLW5pbGFpLnhsc3gnKQpwcmludCgnYmVya2FzIGltcG9yIGRpYnVhdCcpCiIKZWNobyAiLS0gaW1wb3IgbmlsYWkgLS0iCmN1cmwgLXMgLVggUE9TVCAkQi9ndXJ1L2d1cnUtbWFwZWwta2VsYXMvMS9pbXBvci1uaWxhaSAtSCAiJEciIC1GIGZpbGU9QGltcG9yLW5pbGFpLnhsc3g7IGVjaG8KZWNobyAiLS0gcGVuaWxhaWFuIHNla2FyYW5nIChyZXJhdGEgODQsIFNBUyA5MiwgcmFwb3IgODgpIC0tIgpjdXJsIC1zICRCL2d1cnUvZ3VydS1tYXBlbC1rZWxhcy8xL3BlbmlsYWlhbiAtSCAiJEciIC1IICIkSFMiIHwgcHl0aG9uMyAtYyAnaW1wb3J0IHN5cyxqc29uOyBzPWpzb24ubG9hZChzeXMuc3RkaW4pWyJkYXRhIl1bInNpc3dhIl1bMF07IHByaW50KHNbInJlcmF0YV9zdW1hdGlmIl0sIHNbIm5pbGFpX3NhcyJdLCBzWyJuaWxhaV9yYXBvciJdLCBzWyJwcmVkaWthdCJdKScKCmVjaG8gIi0tIGVrc3BvciBuaWxhaSBndXJ1IC0tIgpjdXJsIC1zICRCL2d1cnUvZ3VydS1tYXBlbC1rZWxhcy8xL2Vrc3Bvci1uaWxhaSAtSCAiJEciIC1vIGVrc3Bvci54bHN4CnB5dGhvbjMgLWMgIgppbXBvcnQgb3BlbnB5eGwKd2IgPSBvcGVucHl4bC5sb2FkX3dvcmtib29rKCdla3Nwb3IueGxzeCcpCndzID0gd2JbJ05pbGFpJ10KYmFyaXMgPSBsaXN0KHdzLml0ZXJfcm93cyhtaW5fcm93PTIsIHZhbHVlc19vbmx5PVRydWUpKVswXQpwcmludCgnYmFyaXMgZWtzcG9yOicsIGJhcmlzKQoiCmVjaG8gIi0tIGRhZnRhciBuaWxhaSBQREYgLS0iCmN1cmwgLXMgJEIvZ3VydS9ndXJ1LW1hcGVsLWtlbGFzLzEvZGFmdGFyLW5pbGFpLnBkZiAtSCAiJEciIC1vIGRhZnRhci5wZGYKaGVhZCAtYyA0IGRhZnRhci5wZGY7IGVjaG8gIiAoJChzdGF0IC1jJXMgZGFmdGFyLnBkZikgYnl0ZSkiCgplY2hvICItLSB0ZW1wbGF0ZSArIGltcG9yIHNpc3dhIGFkbWluIC0tIgpjdXJsIC1zICRCL2FkbWluL3Npc3dhL3RlbXBsYXRlIC1IICIkQSIgLW8gdGVtcGxhdGUtc2lzd2EueGxzeApweXRob24zIC1jICIKaW1wb3J0IG9wZW5weXhsCndiID0gb3BlbnB5eGwubG9hZF93b3JrYm9vaygndGVtcGxhdGUtc2lzd2EueGxzeCcpCndzID0gd2JbJ1Npc3dhJ10Kd3MuYXBwZW5kKFsnMjAwMicsICcwMDk5ODg3NzY2JywgJ1Npc3dhIEltcG9yJywgJ0wnLCAnR2FydXQnLCAnMjAxMC0wNS0xNycsICdJc2xhbScsICdKbC4gVWppIE5vLiAxJ10pCndiLnNhdmUoJ2ltcG9yLXNpc3dhLnhsc3gnKQpwcmludCgnYmVya2FzIGltcG9yIHNpc3dhIGRpYnVhdCcpCiIKY3VybCAtcyAtWCBQT1NUICRCL2FkbWluL3Npc3dhL2ltcG9yIC1IICIkQSIgLUYgZmlsZT1AaW1wb3Itc2lzd2EueGxzeDsgZWNobwplY2hvICItLSBla3Nwb3Igc2lzd2EgKGhhcnVzIGFkYSBTaXN3YSBJbXBvcikgLS0iCmN1cmwgLXMgJEIvYWRtaW4vc2lzd2EvZWtzcG9yIC1IICIkQSIgLW8gc2lzd2EueGxzeApweXRob24zIC1jICIKaW1wb3J0IG9wZW5weXhsCndiID0gb3BlbnB5eGwubG9hZF93b3JrYm9vaygnc2lzd2EueGxzeCcpCm5hbWEgPSBbclsyXSBmb3IgciBpbiB3YlsnU2lzd2EnXS5pdGVyX3Jvd3MobWluX3Jvdz0yLCB2YWx1ZXNfb25seT1UcnVlKV0KcHJpbnQoJ25hbWEgc2lzd2E6JywgbmFtYSkKIgoKZWNobyAiLS0gbGVnZXIgUERGIHdhbGkgKHRldGFwIGJpc2Egd2FsYXUgcmFwb3IgdGVya3VuY2kpIC0tIgpjdXJsIC1zICRCL3dhbGkta2VsYXMva2VsYXMvMS9sZWdlci5wZGYgLUggIiRHIiAtSCAiJEhTIiAtbyBsZWdlci5wZGYKaGVhZCAtYyA0IGxlZ2VyLnBkZjsgZWNobyAiICgkKHN0YXQgLWMlcyBsZWdlci5wZGYpIGJ5dGUpIgplY2hvICItLSByYXBvciBQREYgc2FhdCB0ZXJrdW5jaSAoaGFydXMgNDIzKSAtLSIKY3VybCAtcyAtbyAvZGV2L251bGwgLXcgIiV7aHR0cF9jb2RlfVxuIiAkQi93YWxpLWtlbGFzL2tlbGFzLzEvcmFwb3IvMS9wZGYgLUggIiRHIiAtSCAiJEhTIgplY2hvICItLSBndXJ1IGtpcmltIHVsYW5nLCBsYWx1IHJhcG9yIFBERiArIERPQ1ggLS0iCmN1cmwgLXMgLVggUE9TVCAkQi9ndXJ1L2d1cnUtbWFwZWwta2VsYXMvMS9raXJpbSAtSCAiJEoiIC1IICIkRyIgLWQgJ3t9JzsgZWNobwpjdXJsIC1zICRCL3dhbGkta2VsYXMva2VsYXMvMS9yYXBvci8xL3BkZiAtSCAiJEciIC1IICIkSFMiIC1vIHJhcG9yLnBkZgpoZWFkIC1jIDQgcmFwb3IucGRmOyBlY2hvICIgKCQoc3RhdCAtYyVzIHJhcG9yLnBkZikgYnl0ZSkiCmN1cmwgLXMgJEIvd2FsaS1rZWxhcy9rZWxhcy8xL3JhcG9yLzEvZG9jeCAtSCAiJEciIC1IICIkSFMiIC1vIHJhcG9yLmRvY3gKcHl0aG9uMyAtYyAiCmltcG9ydCB6aXBmaWxlCnogPSB6aXBmaWxlLlppcEZpbGUoJ3JhcG9yLmRvY3gnKQpkb2sgPSB6LnJlYWQoJ3dvcmQvZG9jdW1lbnQueG1sJykuZGVjb2RlKCkKcHJpbnQoJ2RvY3ggYmVyaXNpIHNla29sYWg6JywgJ1NNSyBJVCBBTC1BQlJPUicgaW4gZG9rLCAnfCBzaXN3YTonLCAnU2lzd2EgVWppJyBpbiBkb2ssICd8IG5pbGFpIDg4OicsICc+ODg8JyBpbiBkb2spCiIK
+#!/bin/bash
+# Uji end-to-end ekspor/impor (Laravel Rust, lokal)
+B=http://127.0.0.1:8000/api
+J='Content-Type: application/json'
+HS='X-Semester: ganjil'
+cd /tmp || exit 1
+
+GT=$(curl -s -X POST $B/auth/login -H "$J" -d '{"username":"1234567890123456","password":"1234567890123456","tahun_ajaran_id":2,"semester":"ganjil"}' | python3 -c 'import sys,json;print(json.load(sys.stdin)["data"]["token"])')
+G="Authorization: Bearer $GT"
+AT=$(curl -s -X POST $B/auth/login -H "$J" -d '{"username":"admin","password":"admin12345","tahun_ajaran_id":2,"semester":"ganjil"}' | python3 -c 'import sys,json;print(json.load(sys.stdin)["data"]["token"])')
+A="Authorization: Bearer $AT"
+echo "== login ok =="
+
+echo "-- unduh template nilai guru --"
+curl -s $B/guru/guru-mapel-kelas/1/template-nilai -H "$G" -o template.xlsx
+python3 -c "
+import zipfile
+z = zipfile.ZipFile('template.xlsx')
+wb = z.read('xl/workbook.xml').decode()
+print('sheet Sumatif:', 'Sumatif' in wb, '| sheet SAS:', 'SAS' in wb)
+"
+
+echo "-- isi template: TP1=88, SAS=92 untuk NIS 1001 --"
+python3 -c "
+import openpyxl
+wb = openpyxl.load_workbook('template.xlsx')
+ws = wb['Sumatif']
+for row in ws.iter_rows(min_row=2):
+    if str(row[0].value) == '1001':
+        row[2].value = 88
+ws2 = wb['SAS']
+for row in ws2.iter_rows(min_row=2):
+    if str(row[0].value) == '1001':
+        row[2].value = 92
+wb.save('impor-nilai.xlsx')
+print('berkas impor dibuat')
+"
+echo "-- impor nilai --"
+curl -s -X POST $B/guru/guru-mapel-kelas/1/impor-nilai -H "$G" -F file=@impor-nilai.xlsx; echo
+echo "-- penilaian sekarang (rerata 84, SAS 92, rapor 88) --"
+curl -s $B/guru/guru-mapel-kelas/1/penilaian -H "$G" -H "$HS" | python3 -c 'import sys,json; s=json.load(sys.stdin)["data"]["siswa"][0]; print(s["rerata_sumatif"], s["nilai_sas"], s["nilai_rapor"], s["predikat"])'
+
+echo "-- ekspor nilai guru --"
+curl -s $B/guru/guru-mapel-kelas/1/ekspor-nilai -H "$G" -o ekspor.xlsx
+python3 -c "
+import openpyxl
+wb = openpyxl.load_workbook('ekspor.xlsx')
+ws = wb['Nilai']
+baris = list(ws.iter_rows(min_row=2, values_only=True))[0]
+print('baris ekspor:', baris)
+"
+echo "-- daftar nilai PDF --"
+curl -s $B/guru/guru-mapel-kelas/1/daftar-nilai.pdf -H "$G" -o daftar.pdf
+head -c 4 daftar.pdf; echo " ($(stat -c%s daftar.pdf) byte)"
+
+echo "-- template + impor siswa admin --"
+curl -s $B/admin/siswa/template -H "$A" -o template-siswa.xlsx
+python3 -c "
+import openpyxl
+wb = openpyxl.load_workbook('template-siswa.xlsx')
+ws = wb['Siswa']
+ws.append(['2002', '0099887766', 'Siswa Impor', 'L', 'Garut', '2010-05-17', 'Islam', 'Jl. Uji No. 1'])
+wb.save('impor-siswa.xlsx')
+print('berkas impor siswa dibuat')
+"
+curl -s -X POST $B/admin/siswa/impor -H "$A" -F file=@impor-siswa.xlsx; echo
+echo "-- ekspor siswa (harus ada Siswa Impor) --"
+curl -s $B/admin/siswa/ekspor -H "$A" -o siswa.xlsx
+python3 -c "
+import openpyxl
+wb = openpyxl.load_workbook('siswa.xlsx')
+nama = [r[2] for r in wb['Siswa'].iter_rows(min_row=2, values_only=True)]
+print('nama siswa:', nama)
+"
+
+echo "-- leger PDF wali (tetap bisa walau rapor terkunci) --"
+curl -s $B/wali-kelas/kelas/1/leger.pdf -H "$G" -H "$HS" -o leger.pdf
+head -c 4 leger.pdf; echo " ($(stat -c%s leger.pdf) byte)"
+echo "-- rapor PDF saat terkunci (harus 423) --"
+curl -s -o /dev/null -w "%{http_code}\n" $B/wali-kelas/kelas/1/rapor/1/pdf -H "$G" -H "$HS"
+echo "-- guru kirim ulang, lalu rapor PDF + DOCX --"
+curl -s -X POST $B/guru/guru-mapel-kelas/1/kirim -H "$J" -H "$G" -d '{}'; echo
+curl -s $B/wali-kelas/kelas/1/rapor/1/pdf -H "$G" -H "$HS" -o rapor.pdf
+head -c 4 rapor.pdf; echo " ($(stat -c%s rapor.pdf) byte)"
+curl -s $B/wali-kelas/kelas/1/rapor/1/docx -H "$G" -H "$HS" -o rapor.docx
+python3 -c "
+import zipfile
+z = zipfile.ZipFile('rapor.docx')
+dok = z.read('word/document.xml').decode()
+print('docx berisi sekolah:', 'SMK IT AL-ABROR' in dok, '| siswa:', 'Siswa Uji' in dok, '| nilai 88:', '>88<' in dok)
+"

@@ -1,1 +1,1 @@
-bGFyYXZlbDo6Y2FjaGU6OnRhYmxlcyEoKTsK
+laravel::cache::tables!();

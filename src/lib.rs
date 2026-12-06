@@ -1,1 +1,15 @@
-bW9kIGFwcDsKcHViIG1vZCBjb25maWc7Cm1vZCBjb25zb2xlOwpwdWIgbW9kIGRvY3g7CnB1YiBtb2QgZXZlbnRzOwpwdWIgbW9kIGh0dHA7CnB1YiBtb2QgbGlzdGVuZXJzOwpwdWIgbW9kIG1vZGVsczsKcHViIG1vZCBwZGY7CnB1YiBtb2Qgcm91dGVzOwojW3BhdGggPSAiLi4vZGF0YWJhc2Uvc2VlZGVycy9tb2QucnMiXQpwdWIgbW9kIHNlZWRlcnM7CnB1YiBtb2QgdGVzdGluZzsKCnB1YiB1c2UgYXBwOjp7Y29uZmlndXJlLCBjcmVhdGV9Owo=
+mod app;
+pub mod config;
+mod console;
+pub mod docx;
+pub mod events;
+pub mod http;
+pub mod listeners;
+pub mod models;
+pub mod pdf;
+pub mod routes;
+#[path = "../database/seeders/mod.rs"]
+pub mod seeders;
+pub mod testing;
+
+pub use app::{configure, create};

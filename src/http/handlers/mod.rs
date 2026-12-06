@@ -1,1 +1,47 @@
-cHViIG1vZCBhZG1pbjsKcHViIG1vZCBhcHBfcGFnZTsKcHViIG1vZCBhdXRoOwpwdWIgbW9kIGVrc3BvcjsKcHViIG1vZCBndXJ1OwpwdWIgbW9kIHRhaHVuX2FqYXJhbjsKcHViIG1vZCB3YWxpOwpwdWIgbW9kIHdlbGNvbWU7Cgp1c2UgbGFyYXZlbDo6cHJlbHVkZTo6KjsKdXNlIHNlcmRlX2pzb246OntWYWx1ZSwganNvbn07Cgp1c2UgY3JhdGU6Om1vZGVsczo6e1VzZXIsIFVzZXJSb2xlfTsKCnB1YiB0eXBlIEhhc2lsID0gbGFyYXZlbDo6UmVzdWx0PChTdGF0dXNDb2RlLCBKc29uPFZhbHVlPik+OwoKcHViIGZuIG9rKGRhdGE6IFZhbHVlKSAtPiAoU3RhdHVzQ29kZSwgSnNvbjxWYWx1ZT4pIHsKICAgIChTdGF0dXNDb2RlOjpPSywgSnNvbihqc29uISh7ICJkYXRhIjogZGF0YSB9KSkpCn0KCnB1YiBmbiBkaWJ1YXQoZGF0YTogVmFsdWUpIC0+IChTdGF0dXNDb2RlLCBKc29uPFZhbHVlPikgewogICAgKFN0YXR1c0NvZGU6OkNSRUFURUQsIEpzb24oanNvbiEoeyAiZGF0YSI6IGRhdGEgfSkpKQp9CgpwdWIgZm4gcGVzYW4oc3RhdHVzOiBTdGF0dXNDb2RlLCB0ZWtzOiAmc3RyKSAtPiAoU3RhdHVzQ29kZSwgSnNvbjxWYWx1ZT4pIHsKICAgIChzdGF0dXMsIEpzb24oanNvbiEoeyAibWVzc2FnZSI6IHRla3MgfSkpKQp9CgpwdWIgZm4gdGlkYWtfdmFsaWQoZXJyb3JzOiBWYWx1ZSkgLT4gKFN0YXR1c0NvZGUsIEpzb248VmFsdWU+KSB7CiAgICAoCiAgICAgICAgU3RhdHVzQ29kZTo6VU5QUk9DRVNTQUJMRV9FTlRJVFksCiAgICAgICAgSnNvbihqc29uISh7ICJtZXNzYWdlIjogIkRhdGEgeWFuZyBkaWJlcmlrYW4gdGlkYWsgdmFsaWQuIiwgImVycm9ycyI6IGVycm9ycyB9KSksCiAgICApCn0KCnB1YiBhc3luYyBmbiByb2xlc19wZW5nZ3VuYSh1c2VyX2lkOiB1NjQpIC0+IGxhcmF2ZWw6OlJlc3VsdDxWZWM8U3RyaW5nPj4gewogICAgbGV0IHJvd3MgPSBVc2VyUm9sZTo6cXVlcnkoKQogICAgICAgIC5maWx0ZXIoVXNlclJvbGU6OnVzZXJfaWQuZXEodXNlcl9pZCkpCiAgICAgICAgLmdldCgpCiAgICAgICAgLmF3YWl0PzsKCiAgICBPayhyb3dzLmludG9faXRlcigpLm1hcCh8cnwgci5yb2xlKS5jb2xsZWN0KCkpCn0KCnB1YiBhc3luYyBmbiBjZWtfYWRtaW4odXNlcjogJlVzZXIpIC0+IGxhcmF2ZWw6OlJlc3VsdDxib29sPiB7CiAgICBPayhyb2xlc19wZW5nZ3VuYSh1c2VyLmlkKS5hd2FpdD8uaXRlcigpLmFueSh8cnwgciA9PSAiYWRtaW4iKSkKfQo=
+pub mod admin;
+pub mod app_page;
+pub mod auth;
+pub mod ekspor;
+pub mod guru;
+pub mod tahun_ajaran;
+pub mod wali;
+pub mod welcome;
+
+use laravel::prelude::*;
+use serde_json::{Value, json};
+
+use crate::models::{User, UserRole};
+
+pub type Hasil = laravel::Result<(StatusCode, Json<Value>)>;
+
+pub fn ok(data: Value) -> (StatusCode, Json<Value>) {
+    (StatusCode::OK, Json(json!({ "data": data })))
+}
+
+pub fn dibuat(data: Value) -> (StatusCode, Json<Value>) {
+    (StatusCode::CREATED, Json(json!({ "data": data })))
+}
+
+pub fn pesan(status: StatusCode, teks: &str) -> (StatusCode, Json<Value>) {
+    (status, Json(json!({ "message": teks })))
+}
+
+pub fn tidak_valid(errors: Value) -> (StatusCode, Json<Value>) {
+    (
+        StatusCode::UNPROCESSABLE_ENTITY,
+        Json(json!({ "message": "Data yang diberikan tidak valid.", "errors": errors })),
+    )
+}
+
+pub async fn roles_pengguna(user_id: u64) -> laravel::Result<Vec<String>> {
+    let rows = UserRole::query()
+        .filter(UserRole::user_id.eq(user_id))
+        .get()
+        .await?;
+
+    Ok(rows.into_iter().map(|r| r.role).collect())
+}
+
+pub async fn cek_admin(user: &User) -> laravel::Result<bool> {
+    Ok(roles_pengguna(user.id).await?.iter().any(|r| r == "admin"))
+}

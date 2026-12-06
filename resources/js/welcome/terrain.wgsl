@@ -1,1 +1,108 @@
-c3RydWN0IFBhcmFtcyB7CiAgcmVzb2x1dGlvbjogdmVjMmYsCiAgdGltZTogZjMyLAogIGludHJvOiBmMzIsCiAgcGl4ZWxSYXRpbzogZjMyLAogIGFzcGVjdDogZjMyLAogIGNvbHVtbnM6IGYzMiwKICByb3dzOiBmMzIsCn0KCkBncm91cCgwKSBAYmluZGluZygwKSB2YXI8dW5pZm9ybT4gcGFyYW1zOiBQYXJhbXM7Cgpjb25zdCBXSURUSCA9IDM0LjA7CmNvbnN0IERFUFRIID0gMzQuMDsKY29uc3QgTkVBUiA9IDAuNjsKY29uc3QgU1BFRUQgPSAwLjU1Owpjb25zdCBDQU1FUkFfWSA9IDIuNjsKY29uc3QgUElUQ0ggPSAwLjI7CmNvbnN0IEZPQ0FMID0gMS42Owpjb25zdCBSRUQgPSB2ZWMzZigwLjk2MSwgMC4xODgsIDAuMDEyKTsKY29uc3QgRU1CRVIgPSB2ZWMzZigwLjU1LCAwLjA5LCAwLjAzKTsKCmZuIGhhc2gocDogdmVjMmYpIC0+IGYzMiB7CiAgcmV0dXJuIGZyYWN0KHNpbihkb3QocCwgdmVjMmYoMTI3LjEsIDMxMS43KSkpICogNDM3NTguNTQ1Myk7Cn0KCmZuIG5vaXNlKHA6IHZlYzJmKSAtPiBmMzIgewogIGxldCBpID0gZmxvb3IocCk7CiAgbGV0IGYgPSBmcmFjdChwKTsKICBsZXQgdSA9IGYgKiBmICogKDMuMCAtIDIuMCAqIGYpOwogIHJldHVybiBtaXgoCiAgICBtaXgoaGFzaChpKSwgaGFzaChpICsgdmVjMmYoMS4wLCAwLjApKSwgdS54KSwKICAgIG1peChoYXNoKGkgKyB2ZWMyZigwLjAsIDEuMCkpLCBoYXNoKGkgKyB2ZWMyZigxLjAsIDEuMCkpLCB1LngpLAogICAgdS55LAogICk7Cn0KCi8vIFJpZGdlZCBmcmFjdGFsIG5vaXNlOiBzaGFycCBjcmVzdHMsIHNvZnQgdmFsbGV5cy4KZm4gcmlkZ2VzKHA6IHZlYzJmKSAtPiBmMzIgewogIHZhciBzdW0gPSAwLjA7CiAgdmFyIGFtcGxpdHVkZSA9IDAuNTsKICB2YXIgcSA9IHA7CiAgZm9yICh2YXIgaSA9IDA7IGkgPCA0OyBpKyspIHsKICAgIGxldCBuID0gMS4wIC0gYWJzKG5vaXNlKHEpICogMi4wIC0gMS4wKTsKICAgIHN1bSArPSBuICogbiAqIGFtcGxpdHVkZTsKICAgIHEgPSBxICogMi4wMyArIHZlYzJmKDE3LjAsIDkuMCk7CiAgICBhbXBsaXR1ZGUgKj0gMC41OwogIH0KICByZXR1cm4gc3VtOwp9CgpzdHJ1Y3QgVmVydGV4T3V0IHsKICBAYnVpbHRpbihwb3NpdGlvbikgcG9zaXRpb246IHZlYzRmLAogIEBsb2NhdGlvbigwKSBsb2NhbDogdmVjMmYsCiAgQGxvY2F0aW9uKDEpIGNvbG9yOiB2ZWMzZiwKICBAbG9jYXRpb24oMikgYWxwaGE6IGYzMiwKfQoKQHZlcnRleCBmbiB2c19tYWluKEBidWlsdGluKHZlcnRleF9pbmRleCkgdmVydGV4OiB1MzIsIEBidWlsdGluKGluc3RhbmNlX2luZGV4KSBpbnN0YW5jZTogdTMyKSAtPiBWZXJ0ZXhPdXQgewogIHZhciBxdWFkID0gYXJyYXk8dmVjMmYsIDY+KAogICAgdmVjMmYoLTEuMCwgLTEuMCksIHZlYzJmKDEuMCwgLTEuMCksIHZlYzJmKC0xLjAsIDEuMCksCiAgICB2ZWMyZigtMS4wLCAxLjApLCB2ZWMyZigxLjAsIC0xLjApLCB2ZWMyZigxLjAsIDEuMCksCiAgKTsKICBsZXQgY29ybmVyID0gcXVhZFt2ZXJ0ZXhdOwoKICBsZXQgY29sdW1uID0gZjMyKGluc3RhbmNlICUgdTMyKHBhcmFtcy5jb2x1bW5zKSk7CiAgbGV0IHJvdyA9IGYzMihpbnN0YW5jZSAvIHUzMihwYXJhbXMuY29sdW1ucykpOwogIGxldCBqaXR0ZXIgPSB2ZWMyZihoYXNoKHZlYzJmKGNvbHVtbiwgcm93KSksIGhhc2godmVjMmYocm93LCBjb2x1bW4pKSkgLSAwLjU7CiAgbGV0IHRyYXZlbCA9IHBhcmFtcy50aW1lICogU1BFRUQ7CgogIGxldCB4ID0gKChjb2x1bW4gKyBqaXR0ZXIueCkgLyBwYXJhbXMuY29sdW1ucyAtIDAuNSkgKiBXSURUSDsKICBsZXQgeiA9IGZyYWN0KCgocm93ICsgaml0dGVyLnkpIC8gcGFyYW1zLnJvd3MgKiBERVBUSCAtIHRyYXZlbCkgLyBERVBUSCkgKiBERVBUSCArIE5FQVI7CiAgbGV0IGdyb3VuZCA9IHZlYzJmKHgsIHogKyB0cmF2ZWwpOwoKICAvLyBMb3cgaW4gdGhlIG1pZGRsZSBzbyB0aGUgY2FyZCBzaXRzIGluIGEgdmFsbGV5LCBtb3VudGFpbnMgdG93YXJkIHRoZSBzaWRlcy4KICBsZXQgc2lkZXMgPSBzbW9vdGhzdGVwKDEuNSwgMTMuMCwgYWJzKHgpKTsKICBsZXQgY3Jlc3QgPSByaWRnZXMoZ3JvdW5kICogMC4xNik7CiAgbGV0IHkgPSAoY3Jlc3QgKiAoMC43ICsgc2lkZXMgKiA0LjYpICsgc2lkZXMgKiAxLjYpICogcGFyYW1zLmludHJvOwoKICAvLyBDYW1lcmEgYXQgKDAsIENBTUVSQV9ZLCAwKSwgbG9va2luZyBkb3duICt6IGFuZCBwaXRjaGVkIHRvd2FyZCB0aGUgZ3JvdW5kLgogIGxldCByZWxhdGl2ZSA9IHZlYzNmKHgsIHkgLSBDQU1FUkFfWSwgeik7CiAgbGV0IGRlcHRoID0gcmVsYXRpdmUueiAqIGNvcyhQSVRDSCkgLSByZWxhdGl2ZS55ICogc2luKFBJVENIKTsKICBsZXQgdXAgPSByZWxhdGl2ZS55ICogY29zKFBJVENIKSArIHJlbGF0aXZlLnogKiBzaW4oUElUQ0gpOwogIGxldCBuZGMgPSB2ZWMyZihyZWxhdGl2ZS54ICogRk9DQUwgLyBwYXJhbXMuYXNwZWN0LCB1cCAqIEZPQ0FMKSAvIGRlcHRoOwoKICBsZXQgZmFyID0gMS4wIC0gc21vb3Roc3RlcChERVBUSCAqIDAuNDUsIERFUFRILCB6KTsKICBsZXQgbmVhciA9IHNtb290aHN0ZXAoTkVBUiArIDEuMCwgTkVBUiArIDkuMCwgeik7CiAgbGV0IGhlaWdodCA9IGNsYW1wKGNyZXN0ICogMS4yNSwgMC4wLCAxLjApOwoKICB2YXIgb3V0OiBWZXJ0ZXhPdXQ7CiAgb3V0LmxvY2FsID0gY29ybmVyOwogIG91dC5jb2xvciA9IG1peChFTUJFUiwgUkVELCBzbW9vdGhzdGVwKDAuMiwgMC43LCBoZWlnaHQpKTsKICBvdXQuYWxwaGEgPSBmYXIgKiBuZWFyICogKDAuNDUgKyBoZWlnaHQgKiAwLjU1KSAqIHBhcmFtcy5pbnRybzsKCiAgbGV0IHNpemUgPSBjbGFtcCgxMS4wIC8gZGVwdGgsIDAuOSwgMy42KSAqIHBhcmFtcy5waXhlbFJhdGlvOwoKICBvdXQucG9zaXRpb24gPSB2ZWM0ZihuZGMgKyBjb3JuZXIgKiBzaXplIC8gcGFyYW1zLnJlc29sdXRpb24sIDAuMCwgMS4wKTsKCiAgaWYgKGRlcHRoIDw9IDAuMSkgewogICAgb3V0LnBvc2l0aW9uID0gdmVjNGYoMi4wLCAyLjAsIDAuMCwgMS4wKTsKICB9CiAgcmV0dXJuIG91dDsKfQoKQGZyYWdtZW50IGZuIGZzX21haW4oaW46IFZlcnRleE91dCkgLT4gQGxvY2F0aW9uKDApIHZlYzRmIHsKICBsZXQgYWxwaGEgPSAoMS4wIC0gc21vb3Roc3RlcCgwLjU1LCAxLjAsIGxlbmd0aChpbi5sb2NhbCkpKSAqIGluLmFscGhhOwogIHJldHVybiB2ZWM0Zihpbi5jb2xvciAqIGFscGhhLCBhbHBoYSk7Cn0K
+struct Params {
+  resolution: vec2f,
+  time: f32,
+  intro: f32,
+  pixelRatio: f32,
+  aspect: f32,
+  columns: f32,
+  rows: f32,
+}
+
+@group(0) @binding(0) var<uniform> params: Params;
+
+const WIDTH = 34.0;
+const DEPTH = 34.0;
+const NEAR = 0.6;
+const SPEED = 0.55;
+const CAMERA_Y = 2.6;
+const PITCH = 0.2;
+const FOCAL = 1.6;
+const RED = vec3f(0.961, 0.188, 0.012);
+const EMBER = vec3f(0.55, 0.09, 0.03);
+
+fn hash(p: vec2f) -> f32 {
+  return fract(sin(dot(p, vec2f(127.1, 311.7))) * 43758.5453);
+}
+
+fn noise(p: vec2f) -> f32 {
+  let i = floor(p);
+  let f = fract(p);
+  let u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(hash(i), hash(i + vec2f(1.0, 0.0)), u.x),
+    mix(hash(i + vec2f(0.0, 1.0)), hash(i + vec2f(1.0, 1.0)), u.x),
+    u.y,
+  );
+}
+
+// Ridged fractal noise: sharp crests, soft valleys.
+fn ridges(p: vec2f) -> f32 {
+  var sum = 0.0;
+  var amplitude = 0.5;
+  var q = p;
+  for (var i = 0; i < 4; i++) {
+    let n = 1.0 - abs(noise(q) * 2.0 - 1.0);
+    sum += n * n * amplitude;
+    q = q * 2.03 + vec2f(17.0, 9.0);
+    amplitude *= 0.5;
+  }
+  return sum;
+}
+
+struct VertexOut {
+  @builtin(position) position: vec4f,
+  @location(0) local: vec2f,
+  @location(1) color: vec3f,
+  @location(2) alpha: f32,
+}
+
+@vertex fn vs_main(@builtin(vertex_index) vertex: u32, @builtin(instance_index) instance: u32) -> VertexOut {
+  var quad = array<vec2f, 6>(
+    vec2f(-1.0, -1.0), vec2f(1.0, -1.0), vec2f(-1.0, 1.0),
+    vec2f(-1.0, 1.0), vec2f(1.0, -1.0), vec2f(1.0, 1.0),
+  );
+  let corner = quad[vertex];
+
+  let column = f32(instance % u32(params.columns));
+  let row = f32(instance / u32(params.columns));
+  let jitter = vec2f(hash(vec2f(column, row)), hash(vec2f(row, column))) - 0.5;
+  let travel = params.time * SPEED;
+
+  let x = ((column + jitter.x) / params.columns - 0.5) * WIDTH;
+  let z = fract(((row + jitter.y) / params.rows * DEPTH - travel) / DEPTH) * DEPTH + NEAR;
+  let ground = vec2f(x, z + travel);
+
+  // Low in the middle so the card sits in a valley, mountains toward the sides.
+  let sides = smoothstep(1.5, 13.0, abs(x));
+  let crest = ridges(ground * 0.16);
+  let y = (crest * (0.7 + sides * 4.6) + sides * 1.6) * params.intro;
+
+  // Camera at (0, CAMERA_Y, 0), looking down +z and pitched toward the ground.
+  let relative = vec3f(x, y - CAMERA_Y, z);
+  let depth = relative.z * cos(PITCH) - relative.y * sin(PITCH);
+  let up = relative.y * cos(PITCH) + relative.z * sin(PITCH);
+  let ndc = vec2f(relative.x * FOCAL / params.aspect, up * FOCAL) / depth;
+
+  let far = 1.0 - smoothstep(DEPTH * 0.45, DEPTH, z);
+  let near = smoothstep(NEAR + 1.0, NEAR + 9.0, z);
+  let height = clamp(crest * 1.25, 0.0, 1.0);
+
+  var out: VertexOut;
+  out.local = corner;
+  out.color = mix(EMBER, RED, smoothstep(0.2, 0.7, height));
+  out.alpha = far * near * (0.45 + height * 0.55) * params.intro;
+
+  let size = clamp(11.0 / depth, 0.9, 3.6) * params.pixelRatio;
+
+  out.position = vec4f(ndc + corner * size / params.resolution, 0.0, 1.0);
+
+  if (depth <= 0.1) {
+    out.position = vec4f(2.0, 2.0, 0.0, 1.0);
+  }
+  return out;
+}
+
+@fragment fn fs_main(in: VertexOut) -> @location(0) vec4f {
+  let alpha = (1.0 - smoothstep(0.55, 1.0, length(in.local))) * in.alpha;
+  return vec4f(in.color * alpha, alpha);
+}

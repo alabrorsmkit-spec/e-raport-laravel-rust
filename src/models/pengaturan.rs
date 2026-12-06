@@ -1,1 +1,11 @@
-dXNlIGxhcmF2ZWw6Om1vZGVsOjptb2RlbDsKdXNlIGxhcmF2ZWw6OnRpbWU6OlRpbWVzdGFtcDsKCiNbbW9kZWwodGFibGUgPSAicGVuZ2F0dXJhbnMiKV0KcHViIHN0cnVjdCBQZW5nYXR1cmFuIHsKICAgIHB1YiBpZDogdTY0LAogICAgcHViIGtleTogU3RyaW5nLAogICAgcHViIHZhbHVlOiBPcHRpb248U3RyaW5nPiwKICAgIHB1YiBjcmVhdGVkX2F0OiBUaW1lc3RhbXAsCiAgICBwdWIgdXBkYXRlZF9hdDogVGltZXN0YW1wLAp9Cg==
+use laravel::model::model;
+use laravel::time::Timestamp;
+
+#[model(table = "pengaturans")]
+pub struct Pengaturan {
+    pub id: u64,
+    pub key: String,
+    pub value: Option<String>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+}

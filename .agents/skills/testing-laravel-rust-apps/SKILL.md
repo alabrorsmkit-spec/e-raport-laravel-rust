@@ -1,1 +1,147 @@
-LS0tCm5hbWU6IHRlc3RpbmctbGFyYXZlbC1ydXN0LWFwcHMKZGVzY3JpcHRpb246IFdyaXRlcyBzdHJhaWdodGZvcndhcmQsIGhpZ2gtc2lnbmFsIHRlc3RzIGZvciBMYXJhdmVsIGZvciBSdXN0IGFwcGxpY2F0aW9ucyB1c2luZyBIVFRQIGZlYXR1cmUgdGVzdHMsIHN1YnN5c3RlbSBmYWtlcywgYW5kIGRpcmVjdCB0ZXN0cyBmb3Igam9icywgbGlzdGVuZXJzLCBhbmQgc2NoZWR1bGVkIGxvZ2ljLiBVc2Ugd2hlbiBhZGRpbmcgb3IgdXBkYXRpbmcgdGVzdHMgdW5kZXIgdGVzdHMvLgotLS0KCiMgVGVzdGluZyBMYXJhdmVsIGZvciBSdXN0IEFwcGxpY2F0aW9ucwoKQ29uc3VsdCBgPGRvY3M+L3Rlc3RpbmcubWRgIChmb3VuZCB2aWEgYC5hZ2VudHMvc2tpbGxzL3dyaXRpbmctbGFyYXZlbC1ydXN0LWFwcHMvc2NyaXB0cy9kb2NzLXBhdGguc2hgKSBhbmQgdGhlIGAjIFRlc3RpbmdgIHNlY3Rpb24gb2YgYW55IHN1YnN5c3RlbSBndWlkZSAoYHF1ZXVlcy5tZGAsIGBtYWlsLm1kYCwgYGV2ZW50cy5tZGAsIGBub3RpZmljYXRpb25zLm1kYCwgYGh0dHAtY2xpZW50Lm1kYCwgYGZpbGVzeXN0ZW0ubWRgKSBmb3IgZXhhY3QgYXNzZXJ0aW9uIG1ldGhvZHMuCgojIyBDb3JlIFRlc3RpbmcgUGhpbG9zb3BoeQoKLSBUZXN0IHlvdXIgYXBwbGljYXRpb24sIG5ldmVyIHRoZSBmcmFtZXdvcmsuIEFzc3VtZSByb3V0aW5nLCBidWlsdC1pbiB2YWxpZGF0aW9uIHJ1bGVzLCBtaWRkbGV3YXJlIHBsdW1iaW5nLCBxdWV1ZSB3b3JrZXJzLCBhbmQgYHNjaGVkdWxlOnJ1bmAgd29ya+KAlGRvIG5vdCB3cml0ZSB0ZXN0cyB0aGF0IG1hbnVhbGx5IGludm9rZSBgc2NoZWR1bGU6cnVuYCBvciB2ZXJpZnkgZnJhbWV3b3JrIGludGVybmFscy4KLSBMZWFkIHdpdGggc3RyYWlnaHRmb3J3YXJkIEhUVFAgZmVhdHVyZSB0ZXN0cy4gU2VuZCByZWFsIHJlcXVlc3RzIHRocm91Z2ggYGFwcC5nZXRgLCBgYXBwLnBvc3RgLCBgYXBwLnB1dGAsIGBhcHAucGF0Y2hgLCBhbmQgYGFwcC5kZWxldGVgLCBmYWtlIHNpZGUtZWZmZWN0IHN1YnN5c3RlbXMsIGFuZCBhc3NlcnQgdGhlIHJlc3BvbnNlLCBkYXRhYmFzZSBzdGF0ZSwgYW5kIGRpc3BhdGNoZWQgd29yay4KLSBUZXN0IGpvYnMsIGxpc3RlbmVycywgYW5kIHNjaGVkdWxlZCBsb2dpYyBkaXJlY3RseSBpbiB0aGVpciBvd24gdGVzdCBmaWxlcy4gT3JnYW5pemUgc2NoZWR1bGVkIHRhc2tzIHNvIHRoZSB1bmRlcmx5aW5nIGpvYiBvciBmdW5jdGlvbiBjYW4gYmUgY2FsbGVkIGRpcmVjdGx5IGluIGEgZGVkaWNhdGVkIHRlc3QgZmlsZSByYXRoZXIgdGhhbiB0aHJvdWdoIHRoZSBzY2hlZHVsZXIuCi0gVGVzdCBvYnNlcnZhYmxlIGJlaGF2aW9yIHdpdGggdGhlIHJlYWwgdGVzdCBkYXRhYmFzZSAobmV2ZXIgbW9jayB0aGUgcXVlcnkgYnVpbGRlcikgYW5kIGZyYW1ld29yayBmYWtlcy4gQ3JlYXRlIHRlc3QgcmVjb3JkcyBpbmxpbmUgd2l0aCBuYW1lZCBmYWN0b3J5IHN0YXRlcyAoZS5nLiwgYFVzZXI6OmZhY3RvcnkoKS51bnZlcmlmaWVkKCkuY3JlYXRlKClgKSwgYW5kIHByZWZlciByZWFsIHRlc3RzIG92ZXIgdGhyb3dhd2F5IHZlcmlmaWNhdGlvbiBzY3JpcHRzLgoKIyMjIEVuZHBvaW50IENvdmVyYWdlIENoZWNrbGlzdAoKRm9yIGVhY2ggZW5kcG9pbnQgeW91IGFkZCBvciBjaGFuZ2UsIGNvdmVyIHRoZSBhcHBsaWNhYmxlIGJvdW5kYXJpZXM6CgotIFVuYXV0aGVudGljYXRlZCByZXF1ZXN0IChyZWRpcmVjdHMgdG8gbG9naW4gZm9yIHdlYiByb3V0ZXM7IGA0MDFgIGZvciBBUEkgcm91dGVzKS4KLSBVbmF1dGhvcml6ZWQgb3IgY3Jvc3MtdGVuYW50IHJlcXVlc3QgKGA0MDNgLCBvciBgNDA0YCB3aGVuIGFub3RoZXIgdGVuYW50IG11c3Qgbm90IGxlYXJuIGEgcmVjb3JkIGV4aXN0cykuCi0gSW52YWxpZCBpbnB1dCAoYXNzZXJ0IHRoZSB2YWxpZGF0aW9uIGVycm9yIG9uIHRoZSBleHBlY3RlZCBmaWVsZCkuCi0gVmFsaWQgaGFwcHkgcGF0aCAoYXNzZXJ0IGJvdGggdGhlIHJlc3BvbnNlL3JlZGlyZWN0IGFuZCBwZXJzaXN0ZWQgREIgc3RhdGUgLyBkaXNwYXRjaGVkIHNpZGUgZWZmZWN0cykuCgojIyAxLiBGZWF0dXJlIFRlc3RzIChIVFRQKQoKUHV0IGZlYXR1cmUgdGVzdHMgaW4gYHRlc3RzL2Agb3JnYW5pemVkIGJ5IHJlc291cmNlIChlLmcuLCBgdGVzdHMvcG9zdHMucnNgLCBgdGVzdHMvcHVibGlzaGVkX3Bvc3RzLnJzYCkuIFVzZSBgbGFyYXZlbDo6dGVzdGluZzo6cHJlbHVkZTo6KmAgYW5kIGAjW2xhcmF2ZWw6OnRlc3RdYC4KCkVhY2ggdGVzdCBnZXRzIGFuIGlzb2xhdGVkIGBBcHBsaWNhdGlvbmAgYW5kICh3aXRoIGByZWZyZXNoX2RhdGFiYXNlKClgIGluIGBzcmMvdGVzdGluZy5yc2ApIGFuIGlzb2xhdGVkIGRhdGFiYXNlIHRoYXQgcm9sbHMgYmFjayBhdXRvbWF0aWNhbGx5LgoKYGBgcnVzdAp1c2UgYXBwOjpqb2JzOjpQcm9jZXNzUG9zdDsKdXNlIGFwcDo6bWFpbDo6UG9zdFB1Ymxpc2hlZDsKdXNlIGFwcDo6bW9kZWxzOjp7UG9zdCwgVXNlcn07CnVzZSBsYXJhdmVsOjp7bWFpbCwgcXVldWV9Owp1c2UgbGFyYXZlbDo6dGVzdGluZzo6cHJlbHVkZTo6KjsKCiNbbGFyYXZlbDo6dGVzdF0KYXN5bmMgZm4gdXNlcnNfY2FuX2NyZWF0ZV9hX3Bvc3QoYXBwOiBBcHBsaWNhdGlvbikgLT4gbGFyYXZlbDo6UmVzdWx0PCgpPiB7CiAgICBsZXQgdXNlciA9IFVzZXI6OmZhY3RvcnkoKS5jcmVhdGUoKS5hd2FpdD87CiAgICBsZXQgcXVldWUgPSBxdWV1ZTo6ZmFrZSgpOwogICAgbGV0IG1haWwgPSBtYWlsOjpmYWtlKCk7CgogICAgYXBwLnBvc3QoIi9wb3N0cyIpCiAgICAgICAgLmFjdGluZ19hcygmdXNlcikKICAgICAgICAuZm9ybShbCiAgICAgICAgICAgICgidGl0bGUiLCAiSGVsbG8gV29ybGQiKSwKICAgICAgICAgICAgKCJib2R5IiwgIkZpcnN0IHBvc3QgYm9keS4iKSwKICAgICAgICBdKQogICAgICAgIC5hd2FpdAogICAgICAgIC5hc3NlcnRfcmVkaXJlY3QoKTsKCiAgICBhcHAuYXNzZXJ0X2RhdGFiYXNlX2hhcygicG9zdHMiLCBqc29uISh7CiAgICAgICAgInVzZXJfaWQiOiB1c2VyLmlkLAogICAgICAgICJ0aXRsZSI6ICJIZWxsbyBXb3JsZCIsCiAgICB9KSkKICAgIC5hd2FpdDsKCiAgICBxdWV1ZS5hc3NlcnRfcHVzaGVkX3doZXJlOjo8UHJvY2Vzc1Bvc3Q+KHxqb2J8IGpvYi5wb3N0LnRpdGxlID09ICJIZWxsbyBXb3JsZCIpOwogICAgbWFpbC5hc3NlcnRfcXVldWVkX3doZXJlOjo8UG9zdFB1Ymxpc2hlZD4ofG18IG0uaGFzX3RvKCZ1c2VyLmVtYWlsKSk7CgogICAgT2soKCkpCn0KYGBgCgojIyMgUmVxdWVzdCBIZWxwZXJzCgotIFJvdXRlIFVSTHM6IGByb3V0ZSEocG9zdHM6OnNob3csICZwb3N0KT9gIGFuZCBgLmFzc2VydF9yZWRpcmVjdF90byhyb3V0ZSEocG9zdHM6OmluZGV4KT8pYCAoYXZhaWxhYmxlIHZpYSBgbGFyYXZlbDo6dGVzdGluZzo6cHJlbHVkZTo6KmAsIGF2b2lkaW5nIGhhcmRjb2RlZCBwYXRoIHN0cmluZ3MpLgotIFdlYiAvIEluZXJ0aWEgZm9ybXM6IGAuZm9ybShbKCJrZXkiLCAidmFsdWUiKV0pYCAodmFsaWRhdGlvbiBmYWlsdXJlcyByZWRpcmVjdCBiYWNrIHdpdGggc2Vzc2lvbiBlcnJvcnMpLgotIEpTT04gQVBJczogYC5qc29uKGpzb24hKHsgLi4uIH0pKWAgKHNldHMgYEFjY2VwdDogYXBwbGljYXRpb24vanNvbmApLgotIEF1dGg6IGAuYWN0aW5nX2FzKCZ1c2VyKWAgZm9yIHNlc3Npb24gYXV0aDsgYC50b2tlbigiLi4uIilgIGZvciBiZWFyZXIgdG9rZW5zLgotIEluZXJ0aWEgYXNzZXJ0aW9uczogYC5hc3NlcnRfaW5lcnRpYSgpLmNvbXBvbmVudCgiUG9zdHMvSW5kZXgiKS5oYXMoInBvc3RzIilgIChzZWUgYGRvY3MvaW5lcnRpYS5tZCN0ZXN0aW5nLXBhZ2VzYCkuCi0gRGF0YWJhc2UgYXNzZXJ0aW9uczogYGFwcC5hc3NlcnRfZGF0YWJhc2VfaGFzYCwgYGFzc2VydF9kYXRhYmFzZV9taXNzaW5nYCwgYGFzc2VydF9kYXRhYmFzZV9jb3VudGAsIGBhc3NlcnRfbW9kZWxfZXhpc3RzYCwgYGFzc2VydF9tb2RlbF9taXNzaW5nYCwgb3IgcXVlcnkgdGhlIG1vZGVsIGRpcmVjdGx5IGFuZCB1c2UgYGFzc2VydF9lcSFgLgoKIyMgMi4gRGF0YWJhc2UsIEZhY3RvcmllcyAmIFNlZWRlcnMKCi0gQWx3YXlzIGtlZXAgYHJlZnJlc2hfZGF0YWJhc2UoKWAgZW5hYmxlZCBpbiBgc3JjL3Rlc3RpbmcucnNgLiBFdmVyeSB0ZXN0IHJ1bnMgaW4gYSByb2xsZWQtYmFjayB0cmFuc2FjdGlvbiBvbiBhbiBpc29sYXRlZCBkYXRhYmFzZSBjb3B5LCBzbyBuZXZlciB3cml0ZSBtYW51YWwgdGFibGUtY2xlYW51cCBjb2RlIG9yIGNyZWF0ZSB0YWJsZXMgaW5zaWRlIHRlc3RzIChkZWZpbmUgc2NoZW1hIGNoYW5nZXMgaW4gbWlncmF0aW9ucykuCi0gTmV2ZXIgaGFyZGNvZGUgYXV0by1pbmNyZW1lbnQgSURzIGxpa2UgYDFgIGluIGFzc2VydGlvbnPigJR0cmFuc2FjdGlvbiByb2xsYmFja3MgZG8gbm90IHJlc2V0IGRhdGFiYXNlIHNlcXVlbmNlcywgc28gYWx3YXlzIHJlZmVyZW5jZSB0aGUgY3JlYXRlZCBtb2RlbCdzIGFjdHVhbCBgaWRgLgotIENyZWF0ZSBwZXItdGVzdCByZWNvcmRzIGlubGluZSB1c2luZyBtb2RlbCBmYWN0b3JpZXMgYW5kIG5hbWVkIHN0YXRlcyAoZS5nLiwgYFVzZXI6OmZhY3RvcnkoKS51bnZlcmlmaWVkKCkuY3JlYXRlKCkuYXdhaXQ/YCwgYFBvc3Q6OmZhY3RvcnkoKS5mb3JfKFBvc3Q6OnVzZXIsICZ1c2VyKS5jb3VudCgzKS5jcmVhdGUoKS5hd2FpdD9gKSBzbyBlYWNoIHRlc3QgY2xlYXJseSBzaG93cyB0aGUgZGF0YSBpdCBkZXBlbmRzIG9uLiBLZWVwIGVhY2ggbW9kZWwncyBmYWN0b3J5IGluIHRoZSBzYW1lIGZpbGUgYXMgdGhlIG1vZGVsLgotIFVzZSBgYXBwLnNlZWQoc2VlZGVyczo6cG9zdHMpLmF3YWl0YCBvbmx5IHdoZW4gYSB0ZXN0IG5lZWRzIGEgbGFyZ2VyIGZpeHR1cmUgZ3JhcGgsIGFuZCB1c2UgYHNlZWRfb25jZShjcmF0ZTo6c2VlZGVyczo6cm9sZXMpYCBpbiBgc3JjL3Rlc3RpbmcucnNgIHdoZW4gYWxtb3N0IGV2ZXJ5IHRlc3QgbmVlZHMgc2hhcmVkIGJhc2VsaW5lIHJlZmVyZW5jZSBkYXRhLgoKIyMgMy4gRmFraW5nIFN1YnN5c3RlbXMKCkFsd2F5cyBiaW5kIHRoZSBmYWtlIGhhbmRsZSB0byBhIG5hbWVkIHZhcmlhYmxl4oCUbmV2ZXIgYGxldCBfID0gbWFpbDo6ZmFrZSgpO2AsIHdoaWNoIGRyb3BzIHRoZSBndWFyZCBpbW1lZGlhdGVseSBhbmQgZGlzYWJsZXMgdGhlIGZha2UuCgp8IFN1YnN5c3RlbSB8IEZha2UgfAp8IC0tLSB8IC0tLSB8CnwgUXVldWVzIHwgYGxldCBxdWV1ZSA9IHF1ZXVlOjpmYWtlKCk7YCB8CnwgTWFpbCB8IGBsZXQgbWFpbCA9IG1haWw6OmZha2UoKTtgIHwKfCBOb3RpZmljYXRpb25zIHwgYGxldCBub3RpZmljYXRpb25zID0gbm90aWZpY2F0aW9uOjpmYWtlKCk7YCB8CnwgRXZlbnRzIHwgYGxldCBldmVudHMgPSBldmVudDo6ZmFrZSgpO2AgfAp8IEhUVFAgY2xpZW50IHwgYGxldCBodHRwID0gY2xpZW50OjpmYWtlKCk7YCB8CnwgRmlsZSBzdG9yYWdlIHwgYGxldCBkaXNrID0gc3RvcmFnZTo6ZmFrZSgicHVibGljIik/O2AgfAp8IEJyb2FkY2FzdGluZyB8IGBsZXQgYnJvYWRjYXN0ID0gYnJvYWRjYXN0OjpmYWtlKCk7YCB8CnwgRmVhdHVyZSBmbGFncyB8IGBmZWF0dXJlOjpmYWtlKGZlYXR1cmVzOjpuZXdfYXBpLCB0cnVlKTtgIChwaW5zIHRoZSBmbGFnLCBubyBoYW5kbGUpIHwKfCBQcm9jZXNzZXMgfCBgbGV0IHByb2Nlc3MgPSBwcm9jZXNzOjpmYWtlKCk7YCB8CgpQcmVmZXIgZmFraW5nIG5vdGlmaWNhdGlvbnMgYXMgYSB3aG9sZSAoYG5vdGlmaWNhdGlvbjo6ZmFrZSgpYCkgcmF0aGVyIHRoYW4gZmFraW5nIGluZGl2aWR1YWwgZGVsaXZlcnkgY2hhbm5lbHMgbGlrZSBTTVMgb3IgU2xhY2sgc2VwYXJhdGVseS4gRm9yIGN1c3RvbSBhcHBsaWNhdGlvbiBzZXJ2aWNlcyBib3VuZCBpbiB0aGUgY29udGFpbmVyLCB1c2UgYGFwcC5zd2FwKE15U2VydmljZTo6ZmFrZSgpKWAgb3IgYGFwcC5zd2FwX2FzKC4uLilgIGJlZm9yZSBzZW5kaW5nIHJlcXVlc3RzLgoKIyMgNC4gVGVzdGluZyBKb2JzLCBMaXN0ZW5lcnMsIGFuZCBTY2hlZHVsZWQgQ29kZSBEaXJlY3RseQoKS2VlcCBqb2IsIGxpc3RlbmVyLCBhbmQgc2NoZWR1bGVkLXRhc2sgdGVzdHMgaW4gdGhlaXIgb3duIGZvY3VzZWQgdGVzdCBmaWxlcyAoZS5nLiwgYHRlc3RzL2pvYnMvcHJvY2Vzc19wb3N0LnJzYCBvciBgdGVzdHMvcHJvY2Vzc19wb3N0X2pvYi5yc2ApLgoKIyMjIEpvYnMKCkludm9rZSBhIHNpbmdsZSBqb2IgYXR0ZW1wdCBkaXJlY3RseSB3aXRoIGBhcHAuam9iKC4uLilgIGFuZCBhc3NlcnQgaXRzIG91dGNvbWUgYW5kIHNpZGUgZWZmZWN0czoKCmBgYHJ1c3QKdXNlIGFwcDo6am9iczo6UHJvY2Vzc1Bvc3Q7CnVzZSBhcHA6Om1vZGVsczo6UG9zdDsKdXNlIGxhcmF2ZWw6Om1haWw7CnVzZSBsYXJhdmVsOjp0ZXN0aW5nOjpwcmVsdWRlOjoqOwoKI1tsYXJhdmVsOjp0ZXN0XQphc3luYyBmbiBwcm9jZXNzaW5nX2FfcG9zdF9tYXJrc19pdF9yZWFkeShhcHA6IEFwcGxpY2F0aW9uKSAtPiBsYXJhdmVsOjpSZXN1bHQ8KCk+IHsKICAgIGxldCBwb3N0ID0gUG9zdDo6ZmFjdG9yeSgpLmNyZWF0ZSgpLmF3YWl0PzsKICAgIGxldCBtYWlsID0gbWFpbDo6ZmFrZSgpOwoKICAgIGFwcC5qb2IoUHJvY2Vzc1Bvc3QgeyBwb3N0OiBwb3N0LmNsb25lKCkgfSkKICAgICAgICAuYXdhaXQKICAgICAgICAuYXNzZXJ0X3N1Y2NlZWRlZCgpOwoKICAgIGxldCBwb3N0ID0gUG9zdDo6ZmluZF9vcl9mYWlsKHBvc3QuaWQpLmF3YWl0PzsKICAgIGFzc2VydCEocG9zdC5wcm9jZXNzZWRfYXQuaXNfc29tZSgpKTsKICAgIG1haWwuYXNzZXJ0X25vdGhpbmdfc2VudCgpOwoKICAgIE9rKCgpKQp9CmBgYAoKQXZhaWxhYmxlIGpvYiBvdXRjb21lIGFzc2VydGlvbnM6IGBhc3NlcnRfc3VjY2VlZGVkYCwgYGFzc2VydF9yZWxlYXNlZGAsIGBhc3NlcnRfcmVsZWFzZWRfYWZ0ZXJgLCBgYXNzZXJ0X2RlbGV0ZWRgLCBgYXNzZXJ0X2ZhaWxlZGAsIGBhc3NlcnRfZmFpbGVkX3dpdGg6OjxFPigpYC4gVXNlIGAuYXR0ZW1wdChuKWAgd2hlbiB0ZXN0aW5nIHJldHJ5LWRlcGVuZGVudCBiZWhhdmlvci4KCiMjIyBTY2hlZHVsZWQgVGFza3MgJiBEb21haW4gQWN0aW9ucwoKTmV2ZXIgaW52b2tlIGBzY2hlZHVsZTpydW5gIGluIHRlc3RzLiBJbnN0ZWFkLCBoYXZlIHlvdXIgc2NoZWR1bGUgZGlzcGF0Y2ggYSBqb2Igb3IgY2FsbCBhIHBsYWluIGFzeW5jIGZ1bmN0aW9uL3NlcnZpY2UsIGFuZCBpbnZva2UgdGhhdCBqb2IgKGBhcHAuam9iKC4uLilgKSBvciBmdW5jdGlvbiBkaXJlY3RseSBpbnNpZGUgYSBgI1tsYXJhdmVsOjp0ZXN0XWAgd2l0aCBgX2FwcDogQXBwbGljYXRpb25gIChvciBgYXBwOiBBcHBsaWNhdGlvbmAgaWYgeW91IGFsc28gdXNlIGBhcHAudHJhdmVsKC4uLilgIG9yIGBhcHAucmVzb2x2ZTo6PFQ+KClgKS4KCiMjIyBUaW1lLURlcGVuZGVudCBCZWhhdmlvcgoKVXNlIGBhcHAudHJhdmVsKDI1LmhvdXJzKCkpYCwgYGFwcC50cmF2ZWxfdG8oLi4uKWAsIGBhcHAuZnJlZXplX3RpbWUoKWAsIG9yIGBhcHAuZnJlZXplX3NlY29uZCgpYCBpbnN0ZWFkIG9mIHNsZWVwaW5nLgoKIyMgUnVubmluZyBUZXN0cwoKYGBgc2gKY2FyZ28gdGVzdApjYXJnbyB0ZXN0IHVzZXJzX2Nhbl9jcmVhdGVfYV9wb3N0CmBgYAo=
+---
+name: testing-laravel-rust-apps
+description: Writes straightforward, high-signal tests for Laravel for Rust applications using HTTP feature tests, subsystem fakes, and direct tests for jobs, listeners, and scheduled logic. Use when adding or updating tests under tests/.
+---
+
+# Testing Laravel for Rust Applications
+
+Consult `<docs>/testing.md` (found via `.agents/skills/writing-laravel-rust-apps/scripts/docs-path.sh`) and the `# Testing` section of any subsystem guide (`queues.md`, `mail.md`, `events.md`, `notifications.md`, `http-client.md`, `filesystem.md`) for exact assertion methods.
+
+## Core Testing Philosophy
+
+- Test your application, never the framework. Assume routing, built-in validation rules, middleware plumbing, queue workers, and `schedule:run` work—do not write tests that manually invoke `schedule:run` or verify framework internals.
+- Lead with straightforward HTTP feature tests. Send real requests through `app.get`, `app.post`, `app.put`, `app.patch`, and `app.delete`, fake side-effect subsystems, and assert the response, database state, and dispatched work.
+- Test jobs, listeners, and scheduled logic directly in their own test files. Organize scheduled tasks so the underlying job or function can be called directly in a dedicated test file rather than through the scheduler.
+- Test observable behavior with the real test database (never mock the query builder) and framework fakes. Create test records inline with named factory states (e.g., `User::factory().unverified().create()`), and prefer real tests over throwaway verification scripts.
+
+### Endpoint Coverage Checklist
+
+For each endpoint you add or change, cover the applicable boundaries:
+
+- Unauthenticated request (redirects to login for web routes; `401` for API routes).
+- Unauthorized or cross-tenant request (`403`, or `404` when another tenant must not learn a record exists).
+- Invalid input (assert the validation error on the expected field).
+- Valid happy path (assert both the response/redirect and persisted DB state / dispatched side effects).
+
+## 1. Feature Tests (HTTP)
+
+Put feature tests in `tests/` organized by resource (e.g., `tests/posts.rs`, `tests/published_posts.rs`). Use `laravel::testing::prelude::*` and `#[laravel::test]`.
+
+Each test gets an isolated `Application` and (with `refresh_database()` in `src/testing.rs`) an isolated database that rolls back automatically.
+
+```rust
+use app::jobs::ProcessPost;
+use app::mail::PostPublished;
+use app::models::{Post, User};
+use laravel::{mail, queue};
+use laravel::testing::prelude::*;
+
+#[laravel::test]
+async fn users_can_create_a_post(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let queue = queue::fake();
+    let mail = mail::fake();
+
+    app.post("/posts")
+        .acting_as(&user)
+        .form([
+            ("title", "Hello World"),
+            ("body", "First post body."),
+        ])
+        .await
+        .assert_redirect();
+
+    app.assert_database_has("posts", json!({
+        "user_id": user.id,
+        "title": "Hello World",
+    }))
+    .await;
+
+    queue.assert_pushed_where::<ProcessPost>(|job| job.post.title == "Hello World");
+    mail.assert_queued_where::<PostPublished>(|m| m.has_to(&user.email));
+
+    Ok(())
+}
+```
+
+### Request Helpers
+
+- Route URLs: `route!(posts::show, &post)?` and `.assert_redirect_to(route!(posts::index)?)` (available via `laravel::testing::prelude::*`, avoiding hardcoded path strings).
+- Web / Inertia forms: `.form([("key", "value")])` (validation failures redirect back with session errors).
+- JSON APIs: `.json(json!({ ... }))` (sets `Accept: application/json`).
+- Auth: `.acting_as(&user)` for session auth; `.token("...")` for bearer tokens.
+- Inertia assertions: `.assert_inertia().component("Posts/Index").has("posts")` (see `docs/inertia.md#testing-pages`).
+- Database assertions: `app.assert_database_has`, `assert_database_missing`, `assert_database_count`, `assert_model_exists`, `assert_model_missing`, or query the model directly and use `assert_eq!`.
+
+## 2. Database, Factories & Seeders
+
+- Always keep `refresh_database()` enabled in `src/testing.rs`. Every test runs in a rolled-back transaction on an isolated database copy, so never write manual table-cleanup code or create tables inside tests (define schema changes in migrations).
+- Never hardcode auto-increment IDs like `1` in assertions—transaction rollbacks do not reset database sequences, so always reference the created model's actual `id`.
+- Create per-test records inline using model factories and named states (e.g., `User::factory().unverified().create().await?`, `Post::factory().for_(Post::user, &user).count(3).create().await?`) so each test clearly shows the data it depends on. Keep each model's factory in the same file as the model.
+- Use `app.seed(seeders::posts).await` only when a test needs a larger fixture graph, and use `seed_once(crate::seeders::roles)` in `src/testing.rs` when almost every test needs shared baseline reference data.
+
+## 3. Faking Subsystems
+
+Always bind the fake handle to a named variable—never `let _ = mail::fake();`, which drops the guard immediately and disables the fake.
+
+| Subsystem | Fake |
+| --- | --- |
+| Queues | `let queue = queue::fake();` |
+| Mail | `let mail = mail::fake();` |
+| Notifications | `let notifications = notification::fake();` |
+| Events | `let events = event::fake();` |
+| HTTP client | `let http = client::fake();` |
+| File storage | `let disk = storage::fake("public")?;` |
+| Broadcasting | `let broadcast = broadcast::fake();` |
+| Feature flags | `feature::fake(features::new_api, true);` (pins the flag, no handle) |
+| Processes | `let process = process::fake();` |
+
+Prefer faking notifications as a whole (`notification::fake()`) rather than faking individual delivery channels like SMS or Slack separately. For custom application services bound in the container, use `app.swap(MyService::fake())` or `app.swap_as(...)` before sending requests.
+
+## 4. Testing Jobs, Listeners, and Scheduled Code Directly
+
+Keep job, listener, and scheduled-task tests in their own focused test files (e.g., `tests/jobs/process_post.rs` or `tests/process_post_job.rs`).
+
+### Jobs
+
+Invoke a single job attempt directly with `app.job(...)` and assert its outcome and side effects:
+
+```rust
+use app::jobs::ProcessPost;
+use app::models::Post;
+use laravel::mail;
+use laravel::testing::prelude::*;
+
+#[laravel::test]
+async fn processing_a_post_marks_it_ready(app: Application) -> laravel::Result<()> {
+    let post = Post::factory().create().await?;
+    let mail = mail::fake();
+
+    app.job(ProcessPost { post: post.clone() })
+        .await
+        .assert_succeeded();
+
+    let post = Post::find_or_fail(post.id).await?;
+    assert!(post.processed_at.is_some());
+    mail.assert_nothing_sent();
+
+    Ok(())
+}
+```
+
+Available job outcome assertions: `assert_succeeded`, `assert_released`, `assert_released_after`, `assert_deleted`, `assert_failed`, `assert_failed_with::<E>()`. Use `.attempt(n)` when testing retry-dependent behavior.
+
+### Scheduled Tasks & Domain Actions
+
+Never invoke `schedule:run` in tests. Instead, have your schedule dispatch a job or call a plain async function/service, and invoke that job (`app.job(...)`) or function directly inside a `#[laravel::test]` with `_app: Application` (or `app: Application` if you also use `app.travel(...)` or `app.resolve::<T>()`).
+
+### Time-Dependent Behavior
+
+Use `app.travel(25.hours())`, `app.travel_to(...)`, `app.freeze_time()`, or `app.freeze_second()` instead of sleeping.
+
+## Running Tests
+
+```sh
+cargo test
+cargo test users_can_create_a_post
+```

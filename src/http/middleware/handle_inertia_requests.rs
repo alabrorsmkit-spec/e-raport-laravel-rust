@@ -1,1 +1,17 @@
-dXNlIGxhcmF2ZWw6OmluZXJ0aWE6OntzZWxmLCBQcm9wcywgcHJvcHN9Owp1c2UgbGFyYXZlbDo6cHJlbHVkZTo6KjsKCnB1YiBzdHJ1Y3QgSGFuZGxlSW5lcnRpYVJlcXVlc3RzOwoKaW1wbCBpbmVydGlhOjpNaWRkbGV3YXJlIGZvciBIYW5kbGVJbmVydGlhUmVxdWVzdHMgewogICAgYXN5bmMgZm4gc2hhcmUoJnNlbGYsIHJlcXVlc3Q6ICZSZXF1ZXN0KSAtPiBsYXJhdmVsOjpSZXN1bHQ8UHJvcHM+IHsKICAgICAgICBPayhwcm9wcyEgewogICAgICAgICAgICBuYW1lID0+IGxhcmF2ZWw6OmNvbmZpZygpLmFwcC5uYW1lLmNsb25lKCksCiAgICAgICAgICAgIHN0YXR1cyA9PiByZXF1ZXN0LnNlc3Npb24oKS5vaygpLmFuZF90aGVuKHxzZXNzaW9ufCBzZXNzaW9uLmdldDo6PFN0cmluZz4oInN0YXR1cyIpKSwKICAgICAgICB9KQogICAgfQoKICAgIGZuIGVycm9yX3BhZ2UoJnNlbGYpIC0+IE9wdGlvbjwmc3RyPiB7CiAgICAgICAgU29tZSgiRXJyb3IiKQogICAgfQp9Cg==
+use laravel::inertia::{self, Props, props};
+use laravel::prelude::*;
+
+pub struct HandleInertiaRequests;
+
+impl inertia::Middleware for HandleInertiaRequests {
+    async fn share(&self, request: &Request) -> laravel::Result<Props> {
+        Ok(props! {
+            name => laravel::config().app.name.clone(),
+            status => request.session().ok().and_then(|session| session.get::<String>("status")),
+        })
+    }
+
+    fn error_page(&self) -> Option<&str> {
+        Some("Error")
+    }
+}

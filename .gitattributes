@@ -1,1 +1,6 @@
-KiB0ZXh0PWF1dG8gZW9sPWxmCgoqLmNzcyBkaWZmPWNzcwoqLmh0bWwgZGlmZj1odG1sCioubWQgZGlmZj1tYXJrZG93bgoqLnJzIGRpZmY9cnVzdAo=
+* text=auto eol=lf
+
+*.css diff=css
+*.html diff=html
+*.md diff=markdown
+*.rs diff=rust

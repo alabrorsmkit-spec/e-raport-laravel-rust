@@ -1,1 +1,45 @@
-ewogICAgInByaXZhdGUiOiB0cnVlLAogICAgInR5cGUiOiAibW9kdWxlIiwKICAgICJzY3JpcHRzIjogewogICAgICAgICJkZXYiOiAiY29uY3VycmVudGx5IC0ta2lsbC1vdGhlcnMgLS1uYW1lcyBzZXJ2ZXIscXVldWUsdml0ZSAtLXByZWZpeC1jb2xvcnMgYmx1ZSxncmVlbixtYWdlbnRhIFwibnBtIHJ1biBkZXY6c2VydmVyXCIgXCJucG0gcnVuIGRldjpxdWV1ZVwiIFwibnBtIHJ1biBkZXY6dml0ZVwiIiwKICAgICAgICAiZGV2OnNlcnZlciI6ICJub2RlbW9uIC0td2F0Y2ggc3JjIC0td2F0Y2ggZGF0YWJhc2UvbWlncmF0aW9ucyAtLXdhdGNoIGRhdGFiYXNlL3NjaGVtYSAtLXdhdGNoIENhcmdvLnRvbWwgLS13YXRjaCBDYXJnby5sb2NrIC0td2F0Y2ggLmVudiAtLWV4dCBycyxzcWwsdG9tbCxsb2NrLGVudiAtLWRlbGF5IDMwMG1zIC0tc2lnbmFsIFNJR1RFUk0gLS1leGVjIFwiY2FyZ28gcnVuXCIiLAogICAgICAgICJkZXY6cXVldWUiOiAibm9kZW1vbiAtLXdhdGNoIHNyYyAtLXdhdGNoIGRhdGFiYXNlL21pZ3JhdGlvbnMgLS13YXRjaCBkYXRhYmFzZS9zY2hlbWEgLS13YXRjaCBDYXJnby50b21sIC0td2F0Y2ggQ2FyZ28ubG9jayAtLXdhdGNoIC5lbnYgLS1leHQgcnMsc3FsLHRvbWwsbG9jayxlbnYgLS1kZWxheSAzMDBtcyAtLXNpZ25hbCBTSUdURVJNIC0tZXhlYyBcImNhcmdvIHJ1biAtLXF1aWV0IC0tIHF1ZXVlOndvcmtcIiIsCiAgICAgICAgImRldjp2aXRlIjogInZwIGRldiIsCiAgICAgICAgImJ1aWxkIjogInZwIGJ1aWxkIiwKICAgICAgICAiYnVpbGQ6c3NyIjogInZwIGJ1aWxkICYmIHZwIGJ1aWxkIC0tc3NyIiwKICAgICAgICAic3NyIjogIm5vZGUgYm9vdHN0cmFwL3Nzci9hcHAuanMiLAogICAgICAgICJ0eXBlczpjaGVjayI6ICJ0c2MgLS1ub0VtaXQiLAogICAgICAgICJjaGVjayI6ICJ2cCBjaGVjayIsCiAgICAgICAgImNoZWNrOmZpeCI6ICJ2cCBjaGVjayAtLWZpeCIKICAgIH0sCiAgICAiZGVwZW5kZW5jaWVzIjogewogICAgICAgICJAaW5lcnRpYWpzL3JlYWN0IjogIl4zLjguMCIsCiAgICAgICAgIkBpbmVydGlhanMvdml0ZSI6ICJeMy44LjAiLAogICAgICAgICJAdGFpbHdpbmRjc3Mvdml0ZSI6ICJeNC4zLjMiLAogICAgICAgICJAdHlwZXMvcmVhY3QiOiAiXjE5LjMuMCIsCiAgICAgICAgIkB0eXBlcy9yZWFjdC1kb20iOiAiXjE5LjMuMCIsCiAgICAgICAgIkB2aXRlanMvcGx1Z2luLXJlYWN0IjogIl42LjEuMSIsCiAgICAgICAgInF1aWxsIjogIl4yLjAuMyIsCiAgICAgICAgInJlYWN0IjogIl4xOS4zLjAiLAogICAgICAgICJyZWFjdC1kb20iOiAiXjE5LjMuMCIsCiAgICAgICAgInRhaWx3aW5kY3NzIjogIl40LjMuMyIsCiAgICAgICAgInR5cGVzY3JpcHQiOiAiXjUuOS4zIiwKICAgICAgICAidmdwdSI6ICJeMC42LjAiLAogICAgICAgICJ2aXRlIjogIm5wbTpAdm9pZHplcm8tZGV2L3ZpdGUtcGx1cy1jb3JlQDguMy44MDAxIgogICAgfSwKICAgICJkZXZEZXBlbmRlbmNpZXMiOiB7CiAgICAgICAgIkB0eXBlcy9ub2RlIjogIl4yMi4xMy41IiwKICAgICAgICAiQHZncHUvd2dzbCI6ICJeMC42LjAiLAogICAgICAgICJjb25jdXJyZW50bHkiOiAiXjEwLjAuNiIsCiAgICAgICAgImxhcmF2ZWwtdml0ZS1wbHVnaW4iOiAiXjMuMi4wIiwKICAgICAgICAibm9kZW1vbiI6ICIzLjEuMTEiLAogICAgICAgICJ2aXRlLXBsdXMiOiAiMS44LjAiCiAgICB9LAogICAgIm92ZXJyaWRlcyI6IHsKICAgICAgICAidml0ZSI6ICJucG06QHZvaWR6ZXJvLWRldi92aXRlLXBsdXMtY29yZUA4LjMuODAwMSIKICAgIH0sCiAgICAiZW5naW5lcyI6IHsKICAgICAgICAibm9kZSI6ICJeMjIuMTguMCB8fCBeMjQuMTEuMCB8fCA+PTI2LjAuMCIKICAgIH0KfQo=
+{
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "concurrently --kill-others --names server,queue,vite --prefix-colors blue,green,magenta \"npm run dev:server\" \"npm run dev:queue\" \"npm run dev:vite\"",
+        "dev:server": "nodemon --watch src --watch database/migrations --watch database/schema --watch Cargo.toml --watch Cargo.lock --watch .env --ext rs,sql,toml,lock,env --delay 300ms --signal SIGTERM --exec \"cargo run\"",
+        "dev:queue": "nodemon --watch src --watch database/migrations --watch database/schema --watch Cargo.toml --watch Cargo.lock --watch .env --ext rs,sql,toml,lock,env --delay 300ms --signal SIGTERM --exec \"cargo run --quiet -- queue:work\"",
+        "dev:vite": "vp dev",
+        "build": "vp build",
+        "build:ssr": "vp build && vp build --ssr",
+        "ssr": "node bootstrap/ssr/app.js",
+        "types:check": "tsc --noEmit",
+        "check": "vp check",
+        "check:fix": "vp check --fix"
+    },
+    "dependencies": {
+        "@inertiajs/react": "^3.8.0",
+        "@inertiajs/vite": "^3.8.0",
+        "@tailwindcss/vite": "^4.3.3",
+        "@types/react": "^19.3.0",
+        "@types/react-dom": "^19.3.0",
+        "@vitejs/plugin-react": "^6.1.1",
+        "quill": "^2.0.3",
+        "react": "^19.3.0",
+        "react-dom": "^19.3.0",
+        "tailwindcss": "^4.3.3",
+        "typescript": "^5.9.3",
+        "vgpu": "^0.6.0",
+        "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
+    },
+    "devDependencies": {
+        "@types/node": "^22.13.5",
+        "@vgpu/wgsl": "^0.6.0",
+        "concurrently": "^10.0.6",
+        "laravel-vite-plugin": "^3.2.0",
+        "nodemon": "3.1.11",
+        "vite-plus": "1.8.0"
+    },
+    "overrides": {
+        "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
+    },
+    "engines": {
+        "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
+    }
+}

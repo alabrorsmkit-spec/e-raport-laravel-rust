@@ -1,1 +1,149 @@
-Ly8hIFBlbnVsaXMgUERGIG1pbmltYWwgdGFucGEgZGVwZW5kZW5zaTogaGFsYW1hbiBBNCwgZm9uIEhlbHZldGljYSBiYXdhYW4KLy8hIFBERiAocmVndWxlciAmIHRlYmFsKSwgdGVrcyBkYW4gZ2FyaXMg4oCUIGN1a3VwIHVudHVrIHJhcG9yLCBsZWdlciwgZGFuCi8vISBkYWZ0YXIgbmlsYWkuIEtvb3JkaW5hdCBtZW1ha2FpIHRpdGlrIChwdCkgZGFyaSBLSVJJIEFUQVMgaGFsYW1hbi4KCmNvbnN0IExFQkFSOiBmNjQgPSA1OTUuMjg7IC8vIEE0CmNvbnN0IFRJTkdHSTogZjY0ID0gODQxLjg5OwoKcHViIHN0cnVjdCBEb2t1bWVuUGRmIHsKICAgIGhhbGFtYW46IFZlYzxTdHJpbmc+LAogICAga2luaTogU3RyaW5nLAp9CgpmbiBsb2xvcyh0ZWtzOiAmc3RyKSAtPiBTdHJpbmcgewogICAgbGV0IG11dCBoYXNpbCA9IFN0cmluZzo6bmV3KCk7CiAgICBmb3IgYyBpbiB0ZWtzLmNoYXJzKCkgewogICAgICAgIG1hdGNoIGMgewogICAgICAgICAgICAnKCcgPT4gaGFzaWwucHVzaF9zdHIoIlxcKCIpLAogICAgICAgICAgICAnKScgPT4gaGFzaWwucHVzaF9zdHIoIlxcKSIpLAogICAgICAgICAgICAnXFwnID0+IGhhc2lsLnB1c2hfc3RyKCJcXFxcIiksCiAgICAgICAgICAgIGMgaWYgKGMgYXMgdTMyKSA8IDEyOCA9PiBoYXNpbC5wdXNoKGMpLAogICAgICAgICAgICAvLyBXaW5BbnNpOiBiZWJlcmFwYSBha3NlbiB1bXVtOyBzaXNhbnlhIGRpZ2FudGkgJz8nLgogICAgICAgICAgICAnw6knID0+IGhhc2lsLnB1c2hfc3RyKCJcXDM1MSIpLAogICAgICAgICAgICAnw6gnID0+IGhhc2lsLnB1c2hfc3RyKCJcXDM1MCIpLAogICAgICAgICAgICAn4oCUJyA9PiBoYXNpbC5wdXNoX3N0cigiXFwyMjciKSwKICAgICAgICAgICAgJ+KAkycgPT4gaGFzaWwucHVzaF9zdHIoIlxcMjI2IiksCiAgICAgICAgICAgIF8gPT4gaGFzaWwucHVzaCgnPycpLAogICAgICAgIH0KICAgIH0KICAgIGhhc2lsCn0KCmltcGwgRG9rdW1lblBkZiB7CiAgICBwdWIgZm4gYmFydSgpIC0+IFNlbGYgewogICAgICAgIFNlbGYgeyBoYWxhbWFuOiBWZWM6Om5ldygpLCBraW5pOiBTdHJpbmc6Om5ldygpIH0KICAgIH0KCiAgICAvLy8gVGVrcyBwYWRhICh4LCB5KSBkYXJpIGtpcmkgYXRhcy4gYHRlYmFsYCBtZW1ha2FpIEhlbHZldGljYS1Cb2xkLgogICAgcHViIGZuIHRla3MoJm11dCBzZWxmLCB4OiBmNjQsIHk6IGY2NCwgdWt1cmFuOiBmNjQsIHRlYmFsOiBib29sLCBpc2k6ICZzdHIpIHsKICAgICAgICBsZXQgZm9uID0gaWYgdGViYWwgeyAiRjIiIH0gZWxzZSB7ICJGMSIgfTsKICAgICAgICBsZXQgeXkgPSBUSU5HR0kgLSB5OwogICAgICAgIHNlbGYua2luaS5wdXNoX3N0cigmZm9ybWF0ISgKICAgICAgICAgICAgIkJUIC97Zm9ufSB7dWt1cmFuOi4xfSBUZiAxIDAgMCAxIHt4Oi4xfSB7eXk6LjF9IFRtICh7fSkgVGogRVRcbiIsCiAgICAgICAgICAgIGxvbG9zKGlzaSkKICAgICAgICApKTsKICAgIH0KCiAgICAvLy8gVGVrcyByYXRhIHRlbmdhaCBwYWRhIGxlYmFyIGhhbGFtYW4uCiAgICBwdWIgZm4gdGVrc190ZW5nYWgoJm11dCBzZWxmLCB5OiBmNjQsIHVrdXJhbjogZjY0LCB0ZWJhbDogYm9vbCwgaXNpOiAmc3RyKSB7CiAgICAgICAgLy8gUGVya2lyYWFuIGxlYmFyIEhlbHZldGljYTogfjAuNTIgKiB1a3VyYW4gcGVyIGthcmFrdGVyLgogICAgICAgIGxldCBsZWJhciA9IGlzaS5jaGFycygpLmNvdW50KCkgYXMgZjY0ICogdWt1cmFuICogMC41MjsKICAgICAgICBsZXQgeCA9ICgoTEVCQVIgLSBsZWJhcikgLyAyLjApLm1heCgyMC4wKTsKICAgICAgICBzZWxmLnRla3MoeCwgeSwgdWt1cmFuLCB0ZWJhbCwgaXNpKTsKICAgIH0KCiAgICBwdWIgZm4gZ2FyaXMoJm11dCBzZWxmLCB4MTogZjY0LCB5MTogZjY0LCB4MjogZjY0LCB5MjogZjY0LCB0ZWJhbF9nYXJpczogZjY0KSB7CiAgICAgICAgc2VsZi5raW5pLnB1c2hfc3RyKCZmb3JtYXQhKAogICAgICAgICAgICAie3RlYmFsX2dhcmlzOi4xfSB3IHs6LjF9IHs6LjF9IG0gezouMX0gezouMX0gbCBTXG4iLAogICAgICAgICAgICB4MSwKICAgICAgICAgICAgVElOR0dJIC0geTEsCiAgICAgICAgICAgIHgyLAogICAgICAgICAgICBUSU5HR0kgLSB5MgogICAgICAgICkpOwogICAgfQoKICAgIHB1YiBmbiBoYWxhbWFuX2JhcnUoJm11dCBzZWxmKSB7CiAgICAgICAgbGV0IHNlbGVzYWkgPSBzdGQ6Om1lbTo6dGFrZSgmbXV0IHNlbGYua2luaSk7CiAgICAgICAgc2VsZi5oYWxhbWFuLnB1c2goc2VsZXNhaSk7CiAgICB9CgogICAgcHViIGZuIHNlbGVzYWkobXV0IHNlbGYpIC0+IFZlYzx1OD4gewogICAgICAgIHNlbGYuaGFsYW1hbl9iYXJ1KCk7CiAgICAgICAgbGV0IG11dCBvYmplazogVmVjPFZlYzx1OD4+ID0gVmVjOjpuZXcoKTsKICAgICAgICAvLyAxOiBrYXRhbG9nLCAyOiBwYWdlcywgMzogSGVsdmV0aWNhLCA0OiBIZWx2ZXRpY2EtQm9sZAogICAgICAgIG9iamVrLnB1c2goYiI8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4iLnRvX3ZlYygpKTsKICAgICAgICBsZXQgYW5hazogVmVjPFN0cmluZz4gPSBzZWxmLmhhbGFtYW4uaXRlcigpLmVudW1lcmF0ZSgpLm1hcCh8KGksIF8pfCBmb3JtYXQhKCJ7fSAwIFIiLCA1ICsgaSAqIDIpKS5jb2xsZWN0KCk7CiAgICAgICAgb2JqZWsucHVzaChmb3JtYXQhKCI8PCAvVHlwZSAvUGFnZXMgL0tpZHMgW3t9XSAvQ291bnQge30gPj4iLCBhbmFrLmpvaW4oIiAiKSwgc2VsZi5oYWxhbWFuLmxlbigpKS5pbnRvX2J5dGVzKCkpOwogICAgICAgIG9iamVrLnB1c2goYiI8PCAvVHlwZSAvRm9udCAvU3VidHlwZSAvVHlwZTEgL0Jhc2VGb250IC9IZWx2ZXRpY2EgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgPj4iLnRvX3ZlYygpKTsKICAgICAgICBvYmplay5wdXNoKGIiPDwgL1R5cGUgL0ZvbnQgL1N1YnR5cGUgL1R5cGUxIC9CYXNlRm9udCAvSGVsdmV0aWNhLUJvbGQgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgPj4iLnRvX3ZlYygpKTsKICAgICAgICBmb3IgKGksIGlzaSkgaW4gc2VsZi5oYWxhbWFuLml0ZXIoKS5lbnVtZXJhdGUoKSB7CiAgICAgICAgICAgIGxldCBfID0gaTsKICAgICAgICAgICAgb2JqZWsucHVzaCgKICAgICAgICAgICAgICAgIGZvcm1hdCEoCiAgICAgICAgICAgICAgICAgICAgIjw8IC9UeXBlIC9QYWdlIC9QYXJlbnQgMiAwIFIgL01lZGlhQm94IFswIDAge0xFQkFSfSB7VElOR0dJfV0gL1Jlc291cmNlcyA8PCAvRm9udCA8PCAvRjEgMyAwIFIgL0YyIDQgMCBSID4+ID4+IC9Db250ZW50cyB7fSAwIFIgPj4iLAogICAgICAgICAgICAgICAgICAgIDYgKyBpICogMgogICAgICAgICAgICAgICAgKQogICAgICAgICAgICAgICAgLmludG9fYnl0ZXMoKSwKICAgICAgICAgICAgKTsKICAgICAgICAgICAgbGV0IG11dCBhbGlyYW4gPSBmb3JtYXQhKCI8PCAvTGVuZ3RoIHt9ID4+XG5zdHJlYW1cbiIsIGlzaS5sZW4oKSkuaW50b19ieXRlcygpOwogICAgICAgICAgICBhbGlyYW4uZXh0ZW5kX2Zyb21fc2xpY2UoaXNpLmFzX2J5dGVzKCkpOwogICAgICAgICAgICBhbGlyYW4uZXh0ZW5kX2Zyb21fc2xpY2UoYiJcbmVuZHN0cmVhbSIpOwogICAgICAgICAgICBvYmplay5wdXNoKGFsaXJhbik7CiAgICAgICAgfQoKICAgICAgICBsZXQgbXV0IGtlbHVhcjogVmVjPHU4PiA9IFZlYzo6bmV3KCk7CiAgICAgICAga2VsdWFyLmV4dGVuZF9mcm9tX3NsaWNlKGIiJVBERi0xLjRcbiIpOwogICAgICAgIGxldCBtdXQgb2Zmc2V0OiBWZWM8dXNpemU+ID0gVmVjOjpuZXcoKTsKICAgICAgICBmb3IgKGksIG9iaikgaW4gb2JqZWsuaXRlcigpLmVudW1lcmF0ZSgpIHsKICAgICAgICAgICAgb2Zmc2V0LnB1c2goa2VsdWFyLmxlbigpKTsKICAgICAgICAgICAga2VsdWFyLmV4dGVuZF9mcm9tX3NsaWNlKGZvcm1hdCEoInt9IDAgb2JqXG4iLCBpICsgMSkuYXNfYnl0ZXMoKSk7CiAgICAgICAgICAgIGtlbHVhci5leHRlbmRfZnJvbV9zbGljZShvYmopOwogICAgICAgICAgICBrZWx1YXIuZXh0ZW5kX2Zyb21fc2xpY2UoYiJcbmVuZG9ialxuIik7CiAgICAgICAgfQogICAgICAgIGxldCB4cmVmID0ga2VsdWFyLmxlbigpOwogICAgICAgIGtlbHVhci5leHRlbmRfZnJvbV9zbGljZShmb3JtYXQhKCJ4cmVmXG4wIHt9XG4iLCBvYmplay5sZW4oKSArIDEpLmFzX2J5dGVzKCkpOwogICAgICAgIGtlbHVhci5leHRlbmRfZnJvbV9zbGljZShiIjAwMDAwMDAwMDAgNjU1MzUgZiBcbiIpOwogICAgICAgIGZvciBvZmYgaW4gJm9mZnNldCB7CiAgICAgICAgICAgIGtlbHVhci5leHRlbmRfZnJvbV9zbGljZShmb3JtYXQhKCJ7b2ZmOjAxMH0gMDAwMDAgbiBcbiIpLmFzX2J5dGVzKCkpOwogICAgICAgIH0KICAgICAgICBrZWx1YXIuZXh0ZW5kX2Zyb21fc2xpY2UoCiAgICAgICAgICAgIGZvcm1hdCEoInRyYWlsZXJcbjw8IC9TaXplIHt9IC9Sb290IDEgMCBSID4+XG5zdGFydHhyZWZcbnt4cmVmfVxuJSVFT0YiLCBvYmplay5sZW4oKSArIDEpLmFzX2J5dGVzKCksCiAgICAgICAgKTsKICAgICAgICBrZWx1YXIKICAgIH0KfQoKLy8vIEdhbWJhciB0YWJlbCBzZWRlcmhhbmE6IGhlYWRlciB0ZWJhbCArIGJhcmlzOyBtZW5nZW1iYWxpa2FuIHkgYmVyaWt1dG55YS4KLy8vIEtvbG9tOiAoanVkdWwsIGxlYmFyIHB0KS4gU2VsIHRla3MgZGlwb3Rvbmcgc2VzdWFpIGxlYmFyLgpwdWIgZm4gdGFiZWwoZG9jOiAmbXV0IERva3VtZW5QZGYsIG11dCB5OiBmNjQsIHhfYXdhbDogZjY0LCBrb2xvbTogJlsoJnN0ciwgZjY0KV0sIGJhcmlzOiAmW1ZlYzxTdHJpbmc+XSkgLT4gZjY0IHsKICAgIGxldCB0aW5nZ2lfYmFyaXMgPSAxNS4wOwogICAgLy8gSGVhZGVyCiAgICBsZXQgbXV0IHggPSB4X2F3YWw7CiAgICBmb3IgKGp1ZHVsLCBsZWJhcikgaW4ga29sb20gewogICAgICAgIGRvYy50ZWtzKHggKyAyLjAsIHkgKyAxMS4wLCA5LjAsIHRydWUsIGp1ZHVsKTsKICAgICAgICB4ICs9IGxlYmFyOwogICAgfQogICAgZG9jLmdhcmlzKHhfYXdhbCwgeSArIDE0LjAsIHgsIHkgKyAxNC4wLCAxLjApOwogICAgeSArPSB0aW5nZ2lfYmFyaXM7CiAgICBmb3IgYiBpbiBiYXJpcyB7CiAgICAgICAgaWYgeSA+IFRJTkdHSSAtIDUwLjAgewogICAgICAgICAgICBkb2MuaGFsYW1hbl9iYXJ1KCk7CiAgICAgICAgICAgIHkgPSA0MC4wOwogICAgICAgIH0KICAgICAgICBsZXQgbXV0IHggPSB4X2F3YWw7CiAgICAgICAgZm9yIChpLCBzZWwpIGluIGIuaXRlcigpLmVudW1lcmF0ZSgpIHsKICAgICAgICAgICAgbGV0IGxlYmFyID0ga29sb20uZ2V0KGkpLm1hcCh8a3wgay4xKS51bndyYXBfb3IoNjAuMCk7CiAgICAgICAgICAgIGxldCBtYWtzX2thcmFrdGVyID0gKGxlYmFyIC8gNS4yKSBhcyB1c2l6ZTsKICAgICAgICAgICAgbGV0IHRhbXBpbDogU3RyaW5nID0gaWYgc2VsLmNoYXJzKCkuY291bnQoKSA+IG1ha3Nfa2FyYWt0ZXIgJiYgbWFrc19rYXJha3RlciA+IDMgewogICAgICAgICAgICAgICAgc2VsLmNoYXJzKCkudGFrZShtYWtzX2thcmFrdGVyIC0gMykuY29sbGVjdDo6PFN0cmluZz4oKSArICIuLi4iCiAgICAgICAgICAgIH0gZWxzZSB7CiAgICAgICAgICAgICAgICBzZWwuY2xvbmUoKQogICAgICAgICAgICB9OwogICAgICAgICAgICBkb2MudGVrcyh4ICsgMi4wLCB5ICsgMTEuMCwgOS4wLCBmYWxzZSwgJnRhbXBpbCk7CiAgICAgICAgICAgIHggKz0gbGViYXI7CiAgICAgICAgfQogICAgICAgIGRvYy5nYXJpcyh4X2F3YWwsIHkgKyAxNC4wLCB4LCB5ICsgMTQuMCwgMC40KTsKICAgICAgICB5ICs9IHRpbmdnaV9iYXJpczsKICAgIH0KICAgIHkKfQo=
+//! Penulis PDF minimal tanpa dependensi: halaman A4, fon Helvetica bawaan
+//! PDF (reguler & tebal), teks dan garis — cukup untuk rapor, leger, dan
+//! daftar nilai. Koordinat memakai titik (pt) dari KIRI ATAS halaman.
+
+const LEBAR: f64 = 595.28; // A4
+const TINGGI: f64 = 841.89;
+
+pub struct DokumenPdf {
+    halaman: Vec<String>,
+    kini: String,
+}
+
+fn lolos(teks: &str) -> String {
+    let mut hasil = String::new();
+    for c in teks.chars() {
+        match c {
+            '(' => hasil.push_str("\\("),
+            ')' => hasil.push_str("\\)"),
+            '\\' => hasil.push_str("\\\\"),
+            c if (c as u32) < 128 => hasil.push(c),
+            // WinAnsi: beberapa aksen umum; sisanya diganti '?'.
+            'é' => hasil.push_str("\\351"),
+            'è' => hasil.push_str("\\350"),
+            '—' => hasil.push_str("\\227"),
+            '–' => hasil.push_str("\\226"),
+            _ => hasil.push('?'),
+        }
+    }
+    hasil
+}
+
+impl DokumenPdf {
+    pub fn baru() -> Self {
+        Self { halaman: Vec::new(), kini: String::new() }
+    }
+
+    /// Teks pada (x, y) dari kiri atas. `tebal` memakai Helvetica-Bold.
+    pub fn teks(&mut self, x: f64, y: f64, ukuran: f64, tebal: bool, isi: &str) {
+        let fon = if tebal { "F2" } else { "F1" };
+        let yy = TINGGI - y;
+        self.kini.push_str(&format!(
+            "BT /{fon} {ukuran:.1} Tf 1 0 0 1 {x:.1} {yy:.1} Tm ({}) Tj ET\n",
+            lolos(isi)
+        ));
+    }
+
+    /// Teks rata tengah pada lebar halaman.
+    pub fn teks_tengah(&mut self, y: f64, ukuran: f64, tebal: bool, isi: &str) {
+        // Perkiraan lebar Helvetica: ~0.52 * ukuran per karakter.
+        let lebar = isi.chars().count() as f64 * ukuran * 0.52;
+        let x = ((LEBAR - lebar) / 2.0).max(20.0);
+        self.teks(x, y, ukuran, tebal, isi);
+    }
+
+    pub fn garis(&mut self, x1: f64, y1: f64, x2: f64, y2: f64, tebal_garis: f64) {
+        self.kini.push_str(&format!(
+            "{tebal_garis:.1} w {:.1} {:.1} m {:.1} {:.1} l S\n",
+            x1,
+            TINGGI - y1,
+            x2,
+            TINGGI - y2
+        ));
+    }
+
+    pub fn halaman_baru(&mut self) {
+        let selesai = std::mem::take(&mut self.kini);
+        self.halaman.push(selesai);
+    }
+
+    pub fn selesai(mut self) -> Vec<u8> {
+        self.halaman_baru();
+        let mut objek: Vec<Vec<u8>> = Vec::new();
+        // 1: katalog, 2: pages, 3: Helvetica, 4: Helvetica-Bold
+        objek.push(b"<< /Type /Catalog /Pages 2 0 R >>".to_vec());
+        let anak: Vec<String> = self.halaman.iter().enumerate().map(|(i, _)| format!("{} 0 R", 5 + i * 2)).collect();
+        objek.push(format!("<< /Type /Pages /Kids [{}] /Count {} >>", anak.join(" "), self.halaman.len()).into_bytes());
+        objek.push(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>".to_vec());
+        objek.push(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>".to_vec());
+        for (i, isi) in self.halaman.iter().enumerate() {
+            let _ = i;
+            objek.push(
+                format!(
+                    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {LEBAR} {TINGGI}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents {} 0 R >>",
+                    6 + i * 2
+                )
+                .into_bytes(),
+            );
+            let mut aliran = format!("<< /Length {} >>\nstream\n", isi.len()).into_bytes();
+            aliran.extend_from_slice(isi.as_bytes());
+            aliran.extend_from_slice(b"\nendstream");
+            objek.push(aliran);
+        }
+
+        let mut keluar: Vec<u8> = Vec::new();
+        keluar.extend_from_slice(b"%PDF-1.4\n");
+        let mut offset: Vec<usize> = Vec::new();
+        for (i, obj) in objek.iter().enumerate() {
+            offset.push(keluar.len());
+            keluar.extend_from_slice(format!("{} 0 obj\n", i + 1).as_bytes());
+            keluar.extend_from_slice(obj);
+            keluar.extend_from_slice(b"\nendobj\n");
+        }
+        let xref = keluar.len();
+        keluar.extend_from_slice(format!("xref\n0 {}\n", objek.len() + 1).as_bytes());
+        keluar.extend_from_slice(b"0000000000 65535 f \n");
+        for off in &offset {
+            keluar.extend_from_slice(format!("{off:010} 00000 n \n").as_bytes());
+        }
+        keluar.extend_from_slice(
+            format!("trailer\n<< /Size {} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF", objek.len() + 1).as_bytes(),
+        );
+        keluar
+    }
+}
+
+/// Gambar tabel sederhana: header tebal + baris; mengembalikan y berikutnya.
+/// Kolom: (judul, lebar pt). Sel teks dipotong sesuai lebar.
+pub fn tabel(doc: &mut DokumenPdf, mut y: f64, x_awal: f64, kolom: &[(&str, f64)], baris: &[Vec<String>]) -> f64 {
+    let tinggi_baris = 15.0;
+    // Header
+    let mut x = x_awal;
+    for (judul, lebar) in kolom {
+        doc.teks(x + 2.0, y + 11.0, 9.0, true, judul);
+        x += lebar;
+    }
+    doc.garis(x_awal, y + 14.0, x, y + 14.0, 1.0);
+    y += tinggi_baris;
+    for b in baris {
+        if y > TINGGI - 50.0 {
+            doc.halaman_baru();
+            y = 40.0;
+        }
+        let mut x = x_awal;
+        for (i, sel) in b.iter().enumerate() {
+            let lebar = kolom.get(i).map(|k| k.1).unwrap_or(60.0);
+            let maks_karakter = (lebar / 5.2) as usize;
+            let tampil: String = if sel.chars().count() > maks_karakter && maks_karakter > 3 {
+                sel.chars().take(maks_karakter - 3).collect::<String>() + "..."
+            } else {
+                sel.clone()
+            };
+            doc.teks(x + 2.0, y + 11.0, 9.0, false, &tampil);
+            x += lebar;
+        }
+        doc.garis(x_awal, y + 14.0, x, y + 14.0, 0.4);
+        y += tinggi_baris;
+    }
+    y
+}

@@ -1,1 +1,10 @@
-dXNlIGxhcmF2ZWw6Om1vZGVsOjptb2RlbDsKdXNlIGxhcmF2ZWw6OnRpbWU6OlRpbWVzdGFtcDsKCiNbbW9kZWwodGFibGUgPSAianVydXNhbiIpXQpwdWIgc3RydWN0IEp1cnVzYW4gewogICAgcHViIGlkOiB1NjQsCiAgICBwdWIgbmFtYTogU3RyaW5nLAogICAgcHViIGNyZWF0ZWRfYXQ6IFRpbWVzdGFtcCwKICAgIHB1YiB1cGRhdGVkX2F0OiBUaW1lc3RhbXAsCn0K
+use laravel::model::model;
+use laravel::time::Timestamp;
+
+#[model(table = "jurusan")]
+pub struct Jurusan {
+    pub id: u64,
+    pub nama: String,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+}

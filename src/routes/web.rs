@@ -1,1 +1,13 @@
-dXNlIGxhcmF2ZWw6Omh0dHA6Om1pZGRsZXdhcmU6OlByZXZlbnRSZXF1ZXN0Rm9yZ2VyeTsKdXNlIGxhcmF2ZWw6OnByZWx1ZGU6Oio7Cgp1c2UgY3JhdGU6Omh0dHA6OmhhbmRsZXJzOjp7YXBwX3BhZ2UsIHdlbGNvbWV9OwoKcHViIGZuIHJvdXRlcyhyb3V0ZTogJm11dCBSb3V0ZXIpIHsKICAgIHJvdXRlLmdldCgiLyIsIGFwcF9wYWdlOjpzaG93KTsKICAgIHJvdXRlLmdldCgiL3dlbGNvbWUiLCB3ZWxjb21lOjpzaG93KTsKCiAgICByb3V0ZQogICAgICAgIC5mYWxsYmFjayhhc3luYyB8fCBsYXJhdmVsOjphYm9ydCg0MDQpKQogICAgICAgIC53aXRob3V0X21pZGRsZXdhcmU6OjxQcmV2ZW50UmVxdWVzdEZvcmdlcnk+KCk7Cn0K
+use laravel::http::middleware::PreventRequestForgery;
+use laravel::prelude::*;
+
+use crate::http::handlers::{app_page, welcome};
+
+pub fn routes(route: &mut Router) {
+    route.get("/", app_page::show);
+    route.get("/welcome", welcome::show);
+
+    route
+        .fallback(async || laravel::abort(404))
+        .without_middleware::<PreventRequestForgery>();
+}

@@ -1,1 +1,240 @@
-aW1wb3J0IHsgdXNlQ2FsbGJhY2ssIHVzZUVmZmVjdCwgdXNlU3RhdGUsIHR5cGUgUmVhY3ROb2RlIH0gZnJvbSAncmVhY3QnOwoKZXhwb3J0IGZ1bmN0aW9uIE1vZGFsKHsKICAgIGp1ZHVsLAogICAgb25UdXR1cCwKICAgIGNoaWxkcmVuLAogICAgbGViYXIgPSAnbWF4LXctbGcnLAp9OiB7CiAgICBqdWR1bDogc3RyaW5nOwogICAgb25UdXR1cDogKCkgPT4gdm9pZDsKICAgIGNoaWxkcmVuOiBSZWFjdE5vZGU7CiAgICBsZWJhcj86IHN0cmluZzsKfSkgewogICAgcmV0dXJuICgKICAgICAgICA8ZGl2IGNsYXNzTmFtZT0iZml4ZWQgaW5zZXQtMCB6LTUwIGZsZXggaXRlbXMtc3RhcnQganVzdGlmeS1jZW50ZXIgb3ZlcmZsb3cteS1hdXRvIGJnLXNsYXRlLTkwMC81MCBwLTQiPgogICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT17YHctZnVsbCAke2xlYmFyfSBteS04IHJvdW5kZWQteGwgYmctd2hpdGUgc2hhZG93LXhsYH0+CiAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT0iZmxleCBpdGVtcy1jZW50ZXIganVzdGlmeS1iZXR3ZWVuIGJvcmRlci1iIGJvcmRlci1zbGF0ZS0yMDAgcHgtNSBweS0zIj4KICAgICAgICAgICAgICAgICAgICA8aDMgY2xhc3NOYW1lPSJmb250LXNlbWlib2xkIHRleHQtc2xhdGUtODAwIj57anVkdWx9PC9oMz4KICAgICAgICAgICAgICAgICAgICA8YnV0dG9uIG9uQ2xpY2s9e29uVHV0dXB9IGNsYXNzTmFtZT0idGV4dC1zbGF0ZS00MDAgaG92ZXI6dGV4dC1zbGF0ZS02MDAiIGFyaWEtbGFiZWw9IlR1dHVwIj4KICAgICAgICAgICAgICAgICAgICAgICAg4pyVCiAgICAgICAgICAgICAgICAgICAgPC9idXR0b24+CiAgICAgICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPSJweC01IHB5LTQiPntjaGlsZHJlbn08L2Rpdj4KICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgPC9kaXY+CiAgICApOwp9CgpleHBvcnQgZnVuY3Rpb24gUGVzYW5HYWxhdCh7IHRla3MgfTogeyB0ZWtzOiBzdHJpbmcgfCBudWxsIH0pIHsKICAgIGlmICghdGVrcykgcmV0dXJuIG51bGw7CiAgICByZXR1cm4gPGRpdiBjbGFzc05hbWU9Im1iLTMgcm91bmRlZC1sZyBiZy1yZWQtNTAgcHgtNCBweS0yIHRleHQtc20gdGV4dC1yZWQtNzAwIj57dGVrc308L2Rpdj47Cn0KCmV4cG9ydCBjb25zdCBrZWxhc0lucHV0ID0KICAgICd3LWZ1bGwgcm91bmRlZC1sZyBib3JkZXIgYm9yZGVyLXNsYXRlLTMwMCBweC0zIHB5LTIgdGV4dC1zbSBmb2N1czpib3JkZXItYmx1ZS01MDAgZm9jdXM6b3V0bGluZS1ub25lJzsKZXhwb3J0IGNvbnN0IGtlbGFzVG9tYm9sID0KICAgICdyb3VuZGVkLWxnIGJnLWJsdWUtNzAwIHB4LTQgcHktMiB0ZXh0LXNtIGZvbnQtbWVkaXVtIHRleHQtd2hpdGUgaG92ZXI6YmctYmx1ZS04MDAgZGlzYWJsZWQ6b3BhY2l0eS01MCc7CmV4cG9ydCBjb25zdCBrZWxhc1RvbWJvbEtlZHVhID0KICAgICdyb3VuZGVkLWxnIGJvcmRlciBib3JkZXItc2xhdGUtMzAwIHB4LTMgcHktMS41IHRleHQtc20gdGV4dC1zbGF0ZS03MDAgaG92ZXI6Ymctc2xhdGUtNTAnOwoKZXhwb3J0IGludGVyZmFjZSBLb2xvbUZvcm0gewogICAga3VuY2k6IHN0cmluZzsKICAgIGxhYmVsOiBzdHJpbmc7CiAgICB0aXBlPzogJ3RleHQnIHwgJ251bWJlcicgfCAnc2VsZWN0JyB8ICd0ZXh0YXJlYSc7CiAgICBvcHNpPzogeyBuaWxhaTogc3RyaW5nIHwgbnVtYmVyOyBsYWJlbDogc3RyaW5nIH1bXTsKICAgIHdhamliPzogYm9vbGVhbjsKfQoKZXhwb3J0IGludGVyZmFjZSBLb2xvbVRhYmVsPFQ+IHsKICAgIGxhYmVsOiBzdHJpbmc7CiAgICBpc2k6IChiYXJpczogVCkgPT4gUmVhY3ROb2RlOwp9CgpleHBvcnQgZnVuY3Rpb24gQ3J1ZFBhZ2U8VCBleHRlbmRzIHsgaWQ6IG51bWJlciB9Pih7CiAgICBqdWR1bCwKICAgIG11YXQsCiAgICBrb2xvbSwKICAgIGtvbG9tRm9ybSwKICAgIHNpbXBhbiwKICAgIGhhcHVzLAogICAgYWtzaUJhcmlzLAogICAgbXVhdFVsYW5nU2lueWFsLAp9OiB7CiAgICBqdWR1bDogc3RyaW5nOwogICAgbXVhdDogKCkgPT4gUHJvbWlzZTxUW10+OwogICAga29sb206IEtvbG9tVGFiZWw8VD5bXTsKICAgIGtvbG9tRm9ybTogS29sb21Gb3JtW107CiAgICBzaW1wYW46IChpZDogbnVtYmVyIHwgbnVsbCwgZGF0YTogUmVjb3JkPHN0cmluZywgdW5rbm93bj4pID0+IFByb21pc2U8dW5rbm93bj47CiAgICBoYXB1cz86IChpZDogbnVtYmVyKSA9PiBQcm9taXNlPHVua25vd24+OwogICAgYWtzaUJhcmlzPzogKGJhcmlzOiBULCBtdWF0VWxhbmc6ICgpID0+IHZvaWQpID0+IFJlYWN0Tm9kZTsKICAgIG11YXRVbGFuZ1NpbnlhbD86IG51bWJlcjsKfSkgewogICAgY29uc3QgW2JhcmlzLCBzZXRCYXJpc10gPSB1c2VTdGF0ZTxUW10+KFtdKTsKICAgIGNvbnN0IFtnYWxhdCwgc2V0R2FsYXRdID0gdXNlU3RhdGU8c3RyaW5nIHwgbnVsbD4obnVsbCk7CiAgICBjb25zdCBbZm9ybSwgc2V0Rm9ybV0gPSB1c2VTdGF0ZTx7IGlkOiBudW1iZXIgfCBudWxsOyBkYXRhOiBSZWNvcmQ8c3RyaW5nLCBzdHJpbmc+IH0gfCBudWxsPihudWxsKTsKICAgIGNvbnN0IFtzaWJ1aywgc2V0U2lidWtdID0gdXNlU3RhdGUoZmFsc2UpOwoKICAgIGNvbnN0IG11YXRVbGFuZyA9IHVzZUNhbGxiYWNrKGFzeW5jICgpID0+IHsKICAgICAgICB0cnkgewogICAgICAgICAgICBzZXRCYXJpcyhhd2FpdCBtdWF0KCkpOwogICAgICAgIH0gY2F0Y2ggKGUpIHsKICAgICAgICAgICAgc2V0R2FsYXQoZSBpbnN0YW5jZW9mIEVycm9yID8gZS5tZXNzYWdlIDogJ0dhZ2FsIG1lbXVhdCBkYXRhLicpOwogICAgICAgIH0KICAgIH0sIFttdWF0XSk7CgogICAgdXNlRWZmZWN0KCgpID0+IHsKICAgICAgICB2b2lkIG11YXRVbGFuZygpOwogICAgfSwgW211YXRVbGFuZywgbXVhdFVsYW5nU2lueWFsXSk7CgogICAgZnVuY3Rpb24gYnVrYUZvcm0oYXdhbDogVCB8IG51bGwpIHsKICAgICAgICBjb25zdCBkYXRhOiBSZWNvcmQ8c3RyaW5nLCBzdHJpbmc+ID0ge307CiAgICAgICAgZm9yIChjb25zdCBrIG9mIGtvbG9tRm9ybSkgewogICAgICAgICAgICBjb25zdCBuaWxhaSA9IGF3YWwgPyAoYXdhbCBhcyB1bmtub3duIGFzIFJlY29yZDxzdHJpbmcsIHVua25vd24+KVtrLmt1bmNpXSA6IHVuZGVmaW5lZDsKICAgICAgICAgICAgZGF0YVtrLmt1bmNpXSA9IG5pbGFpID09PSBudWxsIHx8IG5pbGFpID09PSB1bmRlZmluZWQgPyAnJyA6IFN0cmluZyhuaWxhaSk7CiAgICAgICAgfQogICAgICAgIHNldEZvcm0oeyBpZDogYXdhbCA/IGF3YWwuaWQgOiBudWxsLCBkYXRhIH0pOwogICAgfQoKICAgIGFzeW5jIGZ1bmN0aW9uIGtpcmltRm9ybSgpIHsKICAgICAgICBpZiAoIWZvcm0pIHJldHVybjsKICAgICAgICBzZXRTaWJ1ayh0cnVlKTsKICAgICAgICBzZXRHYWxhdChudWxsKTsKICAgICAgICB0cnkgewogICAgICAgICAgICBjb25zdCBkYXRhOiBSZWNvcmQ8c3RyaW5nLCB1bmtub3duPiA9IHt9OwogICAgICAgICAgICBmb3IgKGNvbnN0IGsgb2Yga29sb21Gb3JtKSB7CiAgICAgICAgICAgICAgICBjb25zdCBtZW50YWggPSBmb3JtLmRhdGFbay5rdW5jaV0gPz8gJyc7CiAgICAgICAgICAgICAgICBpZiAobWVudGFoID09PSAnJykgewogICAgICAgICAgICAgICAgICAgIGRhdGFbay5rdW5jaV0gPSBrLndhamliID8gJycgOiBudWxsOwogICAgICAgICAgICAgICAgfSBlbHNlIGlmIChrLnRpcGUgPT09ICdudW1iZXInKSB7CiAgICAgICAgICAgICAgICAgICAgZGF0YVtrLmt1bmNpXSA9IE51bWJlcihtZW50YWgpOwogICAgICAgICAgICAgICAgfSBlbHNlIHsKICAgICAgICAgICAgICAgICAgICBkYXRhW2sua3VuY2ldID0gbWVudGFoOwogICAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CiAgICAgICAgICAgIGF3YWl0IHNpbXBhbihmb3JtLmlkLCBkYXRhKTsKICAgICAgICAgICAgc2V0Rm9ybShudWxsKTsKICAgICAgICAgICAgYXdhaXQgbXVhdFVsYW5nKCk7CiAgICAgICAgfSBjYXRjaCAoZSkgewogICAgICAgICAgICBzZXRHYWxhdChlIGluc3RhbmNlb2YgRXJyb3IgPyBlLm1lc3NhZ2UgOiAnR2FnYWwgbWVueWltcGFuLicpOwogICAgICAgIH0gZmluYWxseSB7CiAgICAgICAgICAgIHNldFNpYnVrKGZhbHNlKTsKICAgICAgICB9CiAgICB9CgogICAgYXN5bmMgZnVuY3Rpb24gaGFwdXNCYXJpcyhiOiBUKSB7CiAgICAgICAgaWYgKCFoYXB1cyB8fCAhd2luZG93LmNvbmZpcm0oJ0hhcHVzIGRhdGEgaW5pPycpKSByZXR1cm47CiAgICAgICAgdHJ5IHsKICAgICAgICAgICAgYXdhaXQgaGFwdXMoYi5pZCk7CiAgICAgICAgICAgIGF3YWl0IG11YXRVbGFuZygpOwogICAgICAgIH0gY2F0Y2ggKGUpIHsKICAgICAgICAgICAgc2V0R2FsYXQoZSBpbnN0YW5jZW9mIEVycm9yID8gZS5tZXNzYWdlIDogJ0dhZ2FsIG1lbmdoYXB1cy4nKTsKICAgICAgICB9CiAgICB9CgogICAgcmV0dXJuICgKICAgICAgICA8ZGl2PgogICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT0ibWItNCBmbGV4IGl0ZW1zLWNlbnRlciBqdXN0aWZ5LWJldHdlZW4iPgogICAgICAgICAgICAgICAgPGgyIGNsYXNzTmFtZT0idGV4dC1sZyBmb250LXNlbWlib2xkIHRleHQtc2xhdGUtODAwIj57anVkdWx9PC9oMj4KICAgICAgICAgICAgICAgIDxidXR0b24gY2xhc3NOYW1lPXtrZWxhc1RvbWJvbH0gb25DbGljaz17KCkgPT4gYnVrYUZvcm0obnVsbCl9PgogICAgICAgICAgICAgICAgICAgICsgVGFtYmFoCiAgICAgICAgICAgICAgICA8L2J1dHRvbj4KICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgICAgIDxQZXNhbkdhbGF0IHRla3M9e2dhbGF0fSAvPgogICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT0ib3ZlcmZsb3cteC1hdXRvIHJvdW5kZWQteGwgYm9yZGVyIGJvcmRlci1zbGF0ZS0yMDAgYmctd2hpdGUiPgogICAgICAgICAgICAgICAgPHRhYmxlIGNsYXNzTmFtZT0idy1mdWxsIHRleHQtc20iPgogICAgICAgICAgICAgICAgICAgIDx0aGVhZD4KICAgICAgICAgICAgICAgICAgICAgICAgPHRyIGNsYXNzTmFtZT0iYm9yZGVyLWIgYm9yZGVyLXNsYXRlLTIwMCBiZy1zbGF0ZS01MCB0ZXh0LWxlZnQgdGV4dC1zbGF0ZS02MDAiPgogICAgICAgICAgICAgICAgICAgICAgICAgICAge2tvbG9tLm1hcCgoaykgPT4gKAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDx0aCBrZXk9e2subGFiZWx9IGNsYXNzTmFtZT0icHgtNCBweS0yIGZvbnQtbWVkaXVtIj4KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAge2subGFiZWx9CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPC90aD4KICAgICAgICAgICAgICAgICAgICAgICAgICAgICkpfQogICAgICAgICAgICAgICAgICAgICAgICAgICAgPHRoIGNsYXNzTmFtZT0icHgtNCBweS0yIGZvbnQtbWVkaXVtIj5Ba3NpPC90aD4KICAgICAgICAgICAgICAgICAgICAgICAgPC90cj4KICAgICAgICAgICAgICAgICAgICA8L3RoZWFkPgogICAgICAgICAgICAgICAgICAgIDx0Ym9keT4KICAgICAgICAgICAgICAgICAgICAgICAge2JhcmlzLm1hcCgoYikgPT4gKAogICAgICAgICAgICAgICAgICAgICAgICAgICAgPHRyIGtleT17Yi5pZH0gY2xhc3NOYW1lPSJib3JkZXItYiBib3JkZXItc2xhdGUtMTAwIGxhc3Q6Ym9yZGVyLTAiPgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHtrb2xvbS5tYXAoKGspID0+ICgKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPHRkIGtleT17ay5sYWJlbH0gY2xhc3NOYW1lPSJweC00IHB5LTIgdGV4dC1zbGF0ZS03MDAiPgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAge2suaXNpKGIpfQogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8L3RkPgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICkpfQogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDx0ZCBjbGFzc05hbWU9InB4LTQgcHktMiB3aGl0ZXNwYWNlLW5vd3JhcCI+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxidXR0b24gY2xhc3NOYW1lPSJtci0yIHRleHQtYmx1ZS03MDAgaG92ZXI6dW5kZXJsaW5lIiBvbkNsaWNrPXsoKSA9PiBidWthRm9ybShiKX0+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBVYmFoCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDwvYnV0dG9uPgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICB7aGFwdXMgJiYgKAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPGJ1dHRvbiBjbGFzc05hbWU9Im1yLTIgdGV4dC1yZWQtNjAwIGhvdmVyOnVuZGVybGluZSIgb25DbGljaz17KCkgPT4gdm9pZCBoYXB1c0JhcmlzKGIpfT4KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBIYXB1cwogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPC9idXR0b24+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICl9CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHtha3NpQmFyaXM/LihiLCAoKSA9PiB2b2lkIG11YXRVbGFuZygpKX0KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8L3RkPgogICAgICAgICAgICAgICAgICAgICAgICAgICAgPC90cj4KICAgICAgICAgICAgICAgICAgICAgICAgKSl9CiAgICAgICAgICAgICAgICAgICAgICAgIHtiYXJpcy5sZW5ndGggPT09IDAgJiYgKAogICAgICAgICAgICAgICAgICAgICAgICAgICAgPHRyPgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDx0ZCBjb2xTcGFuPXtrb2xvbS5sZW5ndGggKyAxfSBjbGFzc05hbWU9InB4LTQgcHktNiB0ZXh0LWNlbnRlciB0ZXh0LXNsYXRlLTQwMCI+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIEJlbHVtIGFkYSBkYXRhLgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDwvdGQ+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICA8L3RyPgogICAgICAgICAgICAgICAgICAgICAgICApfQogICAgICAgICAgICAgICAgICAgIDwvdGJvZHk+CiAgICAgICAgICAgICAgICA8L3RhYmxlPgogICAgICAgICAgICA8L2Rpdj4KCiAgICAgICAgICAgIHtmb3JtICYmICgKICAgICAgICAgICAgICAgIDxNb2RhbCBqdWR1bD17Zm9ybS5pZCA/IGBVYmFoICR7anVkdWx9YCA6IGBUYW1iYWggJHtqdWR1bH1gfSBvblR1dHVwPXsoKSA9PiBzZXRGb3JtKG51bGwpfT4KICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT0ic3BhY2UteS0zIj4KICAgICAgICAgICAgICAgICAgICAgICAge2tvbG9tRm9ybS5tYXAoKGspID0+ICgKICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxsYWJlbCBrZXk9e2sua3VuY2l9IGNsYXNzTmFtZT0iYmxvY2siPgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxzcGFuIGNsYXNzTmFtZT0ibWItMSBibG9jayB0ZXh0LXNtIGZvbnQtbWVkaXVtIHRleHQtc2xhdGUtNjAwIj4KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAge2subGFiZWx9CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHtrLndhamliID8gJyAqJyA6ICcnfQogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDwvc3Bhbj4KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICB7ay50aXBlID09PSAnc2VsZWN0JyA/ICgKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPHNlbGVjdAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgY2xhc3NOYW1lPXtrZWxhc0lucHV0fQogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgdmFsdWU9e2Zvcm0uZGF0YVtrLmt1bmNpXX0KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIG9uQ2hhbmdlPXsoZSkgPT4gc2V0Rm9ybSh7IC4uLmZvcm0sIGRhdGE6IHsgLi4uZm9ybS5kYXRhLCBbay5rdW5jaV06IGUudGFyZ2V0LnZhbHVlIH0gfSl9CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID4KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxvcHRpb24gdmFsdWU9IiI+4oCUIHBpbGloIOKAlDwvb3B0aW9uPgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgeyhrLm9wc2kgPz8gW10pLm1hcCgobykgPT4gKAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxvcHRpb24ga2V5PXtTdHJpbmcoby5uaWxhaSl9IHZhbHVlPXtTdHJpbmcoby5uaWxhaSl9PgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICB7by5sYWJlbH0KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8L29wdGlvbj4KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICkpfQogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8L3NlbGVjdD4KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICApIDogay50aXBlID09PSAndGV4dGFyZWEnID8gKAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8dGV4dGFyZWEKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGNsYXNzTmFtZT17a2VsYXNJbnB1dH0KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHJvd3M9ezN9CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICB2YWx1ZT17Zm9ybS5kYXRhW2sua3VuY2ldfQogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgb25DaGFuZ2U9eyhlKSA9PiBzZXRGb3JtKHsgLi4uZm9ybSwgZGF0YTogeyAuLi5mb3JtLmRhdGEsIFtrLmt1bmNpXTogZS50YXJnZXQudmFsdWUgfSB9KX0KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgLz4KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICApIDogKAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8aW5wdXQKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGNsYXNzTmFtZT17a2VsYXNJbnB1dH0KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHR5cGU9e2sudGlwZSA9PT0gJ251bWJlcicgPyAnbnVtYmVyJyA6ICd0ZXh0J30KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHZhbHVlPXtmb3JtLmRhdGFbay5rdW5jaV19CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBvbkNoYW5nZT17KGUpID0+IHNldEZvcm0oeyAuLi5mb3JtLCBkYXRhOiB7IC4uLmZvcm0uZGF0YSwgW2sua3VuY2ldOiBlLnRhcmdldC52YWx1ZSB9IH0pfQogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAvPgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICl9CiAgICAgICAgICAgICAgICAgICAgICAgICAgICA8L2xhYmVsPgogICAgICAgICAgICAgICAgICAgICAgICApKX0KICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9ImZsZXgganVzdGlmeS1lbmQgZ2FwLTIgcHQtMiI+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICA8YnV0dG9uIGNsYXNzTmFtZT17a2VsYXNUb21ib2xLZWR1YX0gb25DbGljaz17KCkgPT4gc2V0Rm9ybShudWxsKX0+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgQmF0YWwKICAgICAgICAgICAgICAgICAgICAgICAgICAgIDwvYnV0dG9uPgogICAgICAgICAgICAgICAgICAgICAgICAgICAgPGJ1dHRvbiBjbGFzc05hbWU9e2tlbGFzVG9tYm9sfSBkaXNhYmxlZD17c2lidWt9IG9uQ2xpY2s9eygpID0+IHZvaWQga2lyaW1Gb3JtKCl9PgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIFNpbXBhbgogICAgICAgICAgICAgICAgICAgICAgICAgICAgPC9idXR0b24+CiAgICAgICAgICAgICAgICAgICAgICAgIDwvZGl2PgogICAgICAgICAgICAgICAgICAgIDwvZGl2PgogICAgICAgICAgICAgICAgPC9Nb2RhbD4KICAgICAgICAgICAgKX0KICAgICAgICA8L2Rpdj4KICAgICk7Cn0K
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+
+export function Modal({
+    judul,
+    onTutup,
+    children,
+    lebar = 'max-w-lg',
+}: {
+    judul: string;
+    onTutup: () => void;
+    children: ReactNode;
+    lebar?: string;
+}) {
+    return (
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4">
+            <div className={`w-full ${lebar} my-8 rounded-xl bg-white shadow-xl`}>
+                <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
+                    <h3 className="font-semibold text-slate-800">{judul}</h3>
+                    <button onClick={onTutup} className="text-slate-400 hover:text-slate-600" aria-label="Tutup">
+                        ✕
+                    </button>
+                </div>
+                <div className="px-5 py-4">{children}</div>
+            </div>
+        </div>
+    );
+}
+
+export function PesanGalat({ teks }: { teks: string | null }) {
+    if (!teks) return null;
+    return <div className="mb-3 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">{teks}</div>;
+}
+
+export const kelasInput =
+    'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none';
+export const kelasTombol =
+    'rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-50';
+export const kelasTombolKedua =
+    'rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50';
+
+export interface KolomForm {
+    kunci: string;
+    label: string;
+    tipe?: 'text' | 'number' | 'select' | 'textarea';
+    opsi?: { nilai: string | number; label: string }[];
+    wajib?: boolean;
+}
+
+export interface KolomTabel<T> {
+    label: string;
+    isi: (baris: T) => ReactNode;
+}
+
+export function CrudPage<T extends { id: number }>({
+    judul,
+    muat,
+    kolom,
+    kolomForm,
+    simpan,
+    hapus,
+    aksiBaris,
+    muatUlangSinyal,
+}: {
+    judul: string;
+    muat: () => Promise<T[]>;
+    kolom: KolomTabel<T>[];
+    kolomForm: KolomForm[];
+    simpan: (id: number | null, data: Record<string, unknown>) => Promise<unknown>;
+    hapus?: (id: number) => Promise<unknown>;
+    aksiBaris?: (baris: T, muatUlang: () => void) => ReactNode;
+    muatUlangSinyal?: number;
+}) {
+    const [baris, setBaris] = useState<T[]>([]);
+    const [galat, setGalat] = useState<string | null>(null);
+    const [form, setForm] = useState<{ id: number | null; data: Record<string, string> } | null>(null);
+    const [sibuk, setSibuk] = useState(false);
+
+    const muatUlang = useCallback(async () => {
+        try {
+            setBaris(await muat());
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Gagal memuat data.');
+        }
+    }, [muat]);
+
+    useEffect(() => {
+        void muatUlang();
+    }, [muatUlang, muatUlangSinyal]);
+
+    function bukaForm(awal: T | null) {
+        const data: Record<string, string> = {};
+        for (const k of kolomForm) {
+            const nilai = awal ? (awal as unknown as Record<string, unknown>)[k.kunci] : undefined;
+            data[k.kunci] = nilai === null || nilai === undefined ? '' : String(nilai);
+        }
+        setForm({ id: awal ? awal.id : null, data });
+    }
+
+    async function kirimForm() {
+        if (!form) return;
+        setSibuk(true);
+        setGalat(null);
+        try {
+            const data: Record<string, unknown> = {};
+            for (const k of kolomForm) {
+                const mentah = form.data[k.kunci] ?? '';
+                if (mentah === '') {
+                    data[k.kunci] = k.wajib ? '' : null;
+                } else if (k.tipe === 'number') {
+                    data[k.kunci] = Number(mentah);
+                } else {
+                    data[k.kunci] = mentah;
+                }
+            }
+            await simpan(form.id, data);
+            setForm(null);
+            await muatUlang();
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Gagal menyimpan.');
+        } finally {
+            setSibuk(false);
+        }
+    }
+
+    async function hapusBaris(b: T) {
+        if (!hapus || !window.confirm('Hapus data ini?')) return;
+        try {
+            await hapus(b.id);
+            await muatUlang();
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Gagal menghapus.');
+        }
+    }
+
+    return (
+        <div>
+            <div className="mb-4 flex items-center justify-between">
+                <h2 className="text-lg font-semibold text-slate-800">{judul}</h2>
+                <button className={kelasTombol} onClick={() => bukaForm(null)}>
+                    + Tambah
+                </button>
+            </div>
+            <PesanGalat teks={galat} />
+            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                <table className="w-full text-sm">
+                    <thead>
+                        <tr className="border-b border-slate-200 bg-slate-50 text-left text-slate-600">
+                            {kolom.map((k) => (
+                                <th key={k.label} className="px-4 py-2 font-medium">
+                                    {k.label}
+                                </th>
+                            ))}
+                            <th className="px-4 py-2 font-medium">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {baris.map((b) => (
+                            <tr key={b.id} className="border-b border-slate-100 last:border-0">
+                                {kolom.map((k) => (
+                                    <td key={k.label} className="px-4 py-2 text-slate-700">
+                                        {k.isi(b)}
+                                    </td>
+                                ))}
+                                <td className="px-4 py-2 whitespace-nowrap">
+                                    <button className="mr-2 text-blue-700 hover:underline" onClick={() => bukaForm(b)}>
+                                        Ubah
+                                    </button>
+                                    {hapus && (
+                                        <button className="mr-2 text-red-600 hover:underline" onClick={() => void hapusBaris(b)}>
+                                            Hapus
+                                        </button>
+                                    )}
+                                    {aksiBaris?.(b, () => void muatUlang())}
+                                </td>
+                            </tr>
+                        ))}
+                        {baris.length === 0 && (
+                            <tr>
+                                <td colSpan={kolom.length + 1} className="px-4 py-6 text-center text-slate-400">
+                                    Belum ada data.
+                                </td>
+                            </tr>
+                        )}
+                    </tbody>
+                </table>
+            </div>
+
+            {form && (
+                <Modal judul={form.id ? `Ubah ${judul}` : `Tambah ${judul}`} onTutup={() => setForm(null)}>
+                    <div className="space-y-3">
+                        {kolomForm.map((k) => (
+                            <label key={k.kunci} className="block">
+                                <span className="mb-1 block text-sm font-medium text-slate-600">
+                                    {k.label}
+                                    {k.wajib ? ' *' : ''}
+                                </span>
+                                {k.tipe === 'select' ? (
+                                    <select
+                                        className={kelasInput}
+                                        value={form.data[k.kunci]}
+                                        onChange={(e) => setForm({ ...form, data: { ...form.data, [k.kunci]: e.target.value } })}
+                                    >
+                                        <option value="">— pilih —</option>
+                                        {(k.opsi ?? []).map((o) => (
+                                            <option key={String(o.nilai)} value={String(o.nilai)}>
+                                                {o.label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                ) : k.tipe === 'textarea' ? (
+                                    <textarea
+                                        className={kelasInput}
+                                        rows={3}
+                                        value={form.data[k.kunci]}
+                                        onChange={(e) => setForm({ ...form, data: { ...form.data, [k.kunci]: e.target.value } })}
+                                    />
+                                ) : (
+                                    <input
+                                        className={kelasInput}
+                                        type={k.tipe === 'number' ? 'number' : 'text'}
+                                        value={form.data[k.kunci]}
+                                        onChange={(e) => setForm({ ...form, data: { ...form.data, [k.kunci]: e.target.value } })}
+                                    />
+                                )}
+                            </label>
+                        ))}
+                        <div className="flex justify-end gap-2 pt-2">
+                            <button className={kelasTombolKedua} onClick={() => setForm(null)}>
+                                Batal
+                            </button>
+                            <button className={kelasTombol} disabled={sibuk} onClick={() => void kirimForm()}>
+                                Simpan
+                            </button>
+                        </div>
+                    </div>
+                </Modal>
+            )}
+        </div>
+    );
+}

@@ -1,1 +1,7 @@
-dXNlIGxhcmF2ZWw6OmNvbmZpZzo6U2VjdGlvbjsKCiNbZGVyaXZlKERlYnVnLCBDbG9uZSwgU2VjdGlvbildCnB1YiBzdHJ1Y3QgU2VudHJ5IHsKICAgICNbZW52KCJTRU5UUllfRFNOIildCiAgICBwdWIgZHNuOiBPcHRpb248U3RyaW5nPiwKfQo=
+use laravel::config::Section;
+
+#[derive(Debug, Clone, Section)]
+pub struct Sentry {
+    #[env("SENTRY_DSN")]
+    pub dsn: Option<String>,
+}

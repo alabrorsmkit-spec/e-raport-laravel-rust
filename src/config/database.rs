@@ -1,1 +1,16 @@
-dXNlIGxhcmF2ZWw6OmNvbmZpZzo6ZGF0YWJhc2U6OntDb25uZWN0aW9uQ29uZmlnLCBEYXRhYmFzZX07CnVzZSBsYXJhdmVsOjpjb25maWc6OntzZWxmLCBFbnZ9OwoKI1tjb25maWc6OnNlY3Rpb25dCmZuIGRhdGFiYXNlKGVudjogJkVudikgLT4gRGF0YWJhc2UgewogICAgbGV0IG11dCBkYXRhYmFzZSA9IERhdGFiYXNlOjpmcm9tX2VudihlbnYpOwoKICAgIGRhdGFiYXNlCiAgICAgICAgLmFkZF9jb25uZWN0aW9uKAogICAgICAgICAgICAicG9zdGdyZXMiLAogICAgICAgICAgICBDb25uZWN0aW9uQ29uZmlnOjpuZXcoInBvc3RncmVzOi8vcG9zdGdyZXNAMTI3LjAuMC4xOjU0MzMvbGFyYXZlbCIpLAogICAgICAgICkKICAgICAgICAuYXBwbHlfZW52KGVudik7CgogICAgZGF0YWJhc2UKfQo=
+use laravel::config::database::{ConnectionConfig, Database};
+use laravel::config::{self, Env};
+
+#[config::section]
+fn database(env: &Env) -> Database {
+    let mut database = Database::from_env(env);
+
+    database
+        .add_connection(
+            "postgres",
+            ConnectionConfig::new("postgres://postgres@127.0.0.1:5433/laravel"),
+        )
+        .apply_env(env);
+
+    database
+}

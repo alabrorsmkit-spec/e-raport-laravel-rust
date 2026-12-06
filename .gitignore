@@ -1,1 +1,17 @@
-IyBSdXN0Ci90YXJnZXQKCiMgTm9kZSBhbmQgVml0ZQovbm9kZV9tb2R1bGVzCi8udml0ZQoKIyBWaXRlIGJ1aWxkIG91dHB1dCBhbmQgZGV2IHNlcnZlciBob3QgZmlsZQovcHVibGljL2J1aWxkCi9wdWJsaWMvaG90CgojIFZpdGUgU1NSIGJ1bmRsZQovYm9vdHN0cmFwL3NzcgoKIyBMb2NhbCBlbnZpcm9ubWVudAouZW52Ci8uY2FyZ28vY29uZmlnLmxvY2FsLnRvbWwK
+# Rust
+/target
+
+# Node and Vite
+/node_modules
+/.vite
+
+# Vite build output and dev server hot file
+/public/build
+/public/hot
+
+# Vite SSR bundle
+/bootstrap/ssr
+
+# Local environment
+.env
+/.cargo/config.local.toml

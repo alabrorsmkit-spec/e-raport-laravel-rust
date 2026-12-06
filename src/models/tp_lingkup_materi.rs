@@ -1,1 +1,16 @@
-dXNlIGxhcmF2ZWw6Om1vZGVsOjptb2RlbDsKdXNlIGxhcmF2ZWw6OnRpbWU6OlRpbWVzdGFtcDsKCiNbbW9kZWwodGFibGUgPSAidHBfbGluZ2t1cF9tYXRlcmkiKV0KcHViIHN0cnVjdCBUcExpbmdrdXBNYXRlcmkgewogICAgcHViIGlkOiB1NjQsCiAgICBwdWIgZ3VydV9tYXBlbF9rZWxhc19pZDogdTY0LAogICAgcHViIHVydXRhbjogaTY0LAogICAgcHViIGp1ZHVsOiBTdHJpbmcsCiAgICBwdWIgcmluZ2thc2FuX2h0bWw6IE9wdGlvbjxTdHJpbmc+LAogICAgcHViIHJpbmdrYXNhbl9wbGFpbjogT3B0aW9uPFN0cmluZz4sCiAgICAjW2RlZmF1bHRdCiAgICBwdWIgYmF0YXNfa2V0ZXJjYXBhaWFuOiBmNjQsCiAgICBwdWIgY3JlYXRlZF9hdDogVGltZXN0YW1wLAogICAgcHViIHVwZGF0ZWRfYXQ6IFRpbWVzdGFtcCwKfQo=
+use laravel::model::model;
+use laravel::time::Timestamp;
+
+#[model(table = "tp_lingkup_materi")]
+pub struct TpLingkupMateri {
+    pub id: u64,
+    pub guru_mapel_kelas_id: u64,
+    pub urutan: i64,
+    pub judul: String,
+    pub ringkasan_html: Option<String>,
+    pub ringkasan_plain: Option<String>,
+    #[default]
+    pub batas_ketercapaian: f64,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+}

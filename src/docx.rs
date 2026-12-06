@@ -1,1 +1,169 @@
-Ly8hIFBlbWJ1YXQgRE9DWCBtaW5pbWFsIHRhbnBhIGRlcGVuZGVuc2k6IFpJUCB0ZXJzaW1wYW4gKHN0b3JlZCwgQ1JDLTMyCi8vISBzZW5kaXJpKSBiZXJpc2kgZG9jdW1lbnQueG1sIOKAlCBwYXJhZ3JhZiArIHRhYmVsIGJlcmJpbmdrYWkuCi8vISBGaXR1ciBwZW1iZWRhIEUtcmFwb3J0OiBla3Nwb3IgcmFwb3Iga2UgV29yZCBzZWxhaW4gUERGLgoKZm4gY3JjMzIoZGF0YTogJlt1OF0pIC0+IHUzMiB7CiAgICBsZXQgbXV0IHRhYmVsID0gWzB1MzI7IDI1Nl07CiAgICBmb3IgKGksIHNsb3QpIGluIHRhYmVsLml0ZXJfbXV0KCkuZW51bWVyYXRlKCkgewogICAgICAgIGxldCBtdXQgYyA9IGkgYXMgdTMyOwogICAgICAgIGZvciBfIGluIDAuLjggewogICAgICAgICAgICBjID0gaWYgYyAmIDEgIT0gMCB7IDB4RURCODgzMjAgXiAoYyA+PiAxKSB9IGVsc2UgeyBjID4+IDEgfTsKICAgICAgICB9CiAgICAgICAgKnNsb3QgPSBjOwogICAgfQogICAgbGV0IG11dCBjcmMgPSAweEZGRkZfRkZGRnUzMjsKICAgIGZvciAmYiBpbiBkYXRhIHsKICAgICAgICBjcmMgPSB0YWJlbFsoKGNyYyBeIGIgYXMgdTMyKSAmIDB4RkYpIGFzIHVzaXplXSBeIChjcmMgPj4gOCk7CiAgICB9CiAgICBjcmMgXiAweEZGRkZfRkZGRgp9CgpmbiB6aXBfc2ltcGFuKGJlcmthczogJlsoJnN0ciwgJlt1OF0pXSkgLT4gVmVjPHU4PiB7CiAgICBsZXQgbXV0IGtlbHVhcjogVmVjPHU4PiA9IFZlYzo6bmV3KCk7CiAgICBsZXQgbXV0IGRpcmVrdG9yaTogVmVjPHU4PiA9IFZlYzo6bmV3KCk7CiAgICBmb3IgKG5hbWEsIGlzaSkgaW4gYmVya2FzIHsKICAgICAgICBsZXQgb2Zmc2V0ID0ga2VsdWFyLmxlbigpIGFzIHUzMjsKICAgICAgICBsZXQgY3JjID0gY3JjMzIoaXNpKTsKICAgICAgICBsZXQgdWt1cmFuID0gaXNpLmxlbigpIGFzIHUzMjsKICAgICAgICAvLyBMb2NhbCBmaWxlIGhlYWRlciAoc3RvcmVkKQogICAgICAgIGtlbHVhci5leHRlbmRfZnJvbV9zbGljZSgmMHgwNDAzNGI1MHUzMi50b19sZV9ieXRlcygpKTsKICAgICAgICBrZWx1YXIuZXh0ZW5kX2Zyb21fc2xpY2UoJjIwdTE2LnRvX2xlX2J5dGVzKCkpOyAvLyB2ZXJzaQogICAgICAgIGtlbHVhci5leHRlbmRfZnJvbV9zbGljZSgmMHgwODAwdTE2LnRvX2xlX2J5dGVzKCkpOyAvLyBmbGFnIFVURi04CiAgICAgICAga2VsdWFyLmV4dGVuZF9mcm9tX3NsaWNlKCYwdTE2LnRvX2xlX2J5dGVzKCkpOyAvLyBtZXRvZGUgc3RvcmVkCiAgICAgICAga2VsdWFyLmV4dGVuZF9mcm9tX3NsaWNlKCYwdTE2LnRvX2xlX2J5dGVzKCkpOyAvLyB3YWt0dQogICAgICAgIGtlbHVhci5leHRlbmRfZnJvbV9zbGljZSgmMHgyMXUxNi50b19sZV9ieXRlcygpKTsgLy8gdGFuZ2dhbCAoMTk4MC0wMS0wMS1pc2gpCiAgICAgICAga2VsdWFyLmV4dGVuZF9mcm9tX3NsaWNlKCZjcmMudG9fbGVfYnl0ZXMoKSk7CiAgICAgICAga2VsdWFyLmV4dGVuZF9mcm9tX3NsaWNlKCZ1a3VyYW4udG9fbGVfYnl0ZXMoKSk7CiAgICAgICAga2VsdWFyLmV4dGVuZF9mcm9tX3NsaWNlKCZ1a3VyYW4udG9fbGVfYnl0ZXMoKSk7CiAgICAgICAga2VsdWFyLmV4dGVuZF9mcm9tX3NsaWNlKCYobmFtYS5sZW4oKSBhcyB1MTYpLnRvX2xlX2J5dGVzKCkpOwogICAgICAgIGtlbHVhci5leHRlbmRfZnJvbV9zbGljZSgmMHUxNi50b19sZV9ieXRlcygpKTsgLy8gZXh0cmEKICAgICAgICBrZWx1YXIuZXh0ZW5kX2Zyb21fc2xpY2UobmFtYS5hc19ieXRlcygpKTsKICAgICAgICBrZWx1YXIuZXh0ZW5kX2Zyb21fc2xpY2UoaXNpKTsKICAgICAgICAvLyBDZW50cmFsIGRpcmVjdG9yeSBlbnRyeQogICAgICAgIGRpcmVrdG9yaS5leHRlbmRfZnJvbV9zbGljZSgmMHgwMjAxNGI1MHUzMi50b19sZV9ieXRlcygpKTsKICAgICAgICBkaXJla3RvcmkuZXh0ZW5kX2Zyb21fc2xpY2UoJjIwdTE2LnRvX2xlX2J5dGVzKCkpOwogICAgICAgIGRpcmVrdG9yaS5leHRlbmRfZnJvbV9zbGljZSgmMjB1MTYudG9fbGVfYnl0ZXMoKSk7CiAgICAgICAgZGlyZWt0b3JpLmV4dGVuZF9mcm9tX3NsaWNlKCYweDA4MDB1MTYudG9fbGVfYnl0ZXMoKSk7CiAgICAgICAgZGlyZWt0b3JpLmV4dGVuZF9mcm9tX3NsaWNlKCYwdTE2LnRvX2xlX2J5dGVzKCkpOwogICAgICAgIGRpcmVrdG9yaS5leHRlbmRfZnJvbV9zbGljZSgmMHUxNi50b19sZV9ieXRlcygpKTsKICAgICAgICBkaXJla3RvcmkuZXh0ZW5kX2Zyb21fc2xpY2UoJjB4MjF1MTYudG9fbGVfYnl0ZXMoKSk7CiAgICAgICAgZGlyZWt0b3JpLmV4dGVuZF9mcm9tX3NsaWNlKCZjcmMudG9fbGVfYnl0ZXMoKSk7CiAgICAgICAgZGlyZWt0b3JpLmV4dGVuZF9mcm9tX3NsaWNlKCZ1a3VyYW4udG9fbGVfYnl0ZXMoKSk7CiAgICAgICAgZGlyZWt0b3JpLmV4dGVuZF9mcm9tX3NsaWNlKCZ1a3VyYW4udG9fbGVfYnl0ZXMoKSk7CiAgICAgICAgZGlyZWt0b3JpLmV4dGVuZF9mcm9tX3NsaWNlKCYobmFtYS5sZW4oKSBhcyB1MTYpLnRvX2xlX2J5dGVzKCkpOwogICAgICAgIGRpcmVrdG9yaS5leHRlbmRfZnJvbV9zbGljZSgmMHUxNi50b19sZV9ieXRlcygpKTsKICAgICAgICBkaXJla3RvcmkuZXh0ZW5kX2Zyb21fc2xpY2UoJjB1MTYudG9fbGVfYnl0ZXMoKSk7CiAgICAgICAgZGlyZWt0b3JpLmV4dGVuZF9mcm9tX3NsaWNlKCYwdTE2LnRvX2xlX2J5dGVzKCkpOwogICAgICAgIGRpcmVrdG9yaS5leHRlbmRfZnJvbV9zbGljZSgmMHUxNi50b19sZV9ieXRlcygpKTsKICAgICAgICBkaXJla3RvcmkuZXh0ZW5kX2Zyb21fc2xpY2UoJjB1MzIudG9fbGVfYnl0ZXMoKSk7CiAgICAgICAgZGlyZWt0b3JpLmV4dGVuZF9mcm9tX3NsaWNlKCZvZmZzZXQudG9fbGVfYnl0ZXMoKSk7CiAgICAgICAgZGlyZWt0b3JpLmV4dGVuZF9mcm9tX3NsaWNlKG5hbWEuYXNfYnl0ZXMoKSk7CiAgICB9CiAgICBsZXQgYXdhbF9kaXJla3RvcmkgPSBrZWx1YXIubGVuKCkgYXMgdTMyOwogICAgbGV0IHVrdXJhbl9kaXJla3RvcmkgPSBkaXJla3RvcmkubGVuKCkgYXMgdTMyOwogICAga2VsdWFyLmV4dGVuZF9mcm9tX3NsaWNlKCZkaXJla3RvcmkpOwogICAga2VsdWFyLmV4dGVuZF9mcm9tX3NsaWNlKCYweDA2MDU0YjUwdTMyLnRvX2xlX2J5dGVzKCkpOwogICAga2VsdWFyLmV4dGVuZF9mcm9tX3NsaWNlKCYwdTE2LnRvX2xlX2J5dGVzKCkpOwogICAga2VsdWFyLmV4dGVuZF9mcm9tX3NsaWNlKCYwdTE2LnRvX2xlX2J5dGVzKCkpOwogICAga2VsdWFyLmV4dGVuZF9mcm9tX3NsaWNlKCYoYmVya2FzLmxlbigpIGFzIHUxNikudG9fbGVfYnl0ZXMoKSk7CiAgICBrZWx1YXIuZXh0ZW5kX2Zyb21fc2xpY2UoJihiZXJrYXMubGVuKCkgYXMgdTE2KS50b19sZV9ieXRlcygpKTsKICAgIGtlbHVhci5leHRlbmRfZnJvbV9zbGljZSgmdWt1cmFuX2RpcmVrdG9yaS50b19sZV9ieXRlcygpKTsKICAgIGtlbHVhci5leHRlbmRfZnJvbV9zbGljZSgmYXdhbF9kaXJla3RvcmkudG9fbGVfYnl0ZXMoKSk7CiAgICBrZWx1YXIuZXh0ZW5kX2Zyb21fc2xpY2UoJjB1MTYudG9fbGVfYnl0ZXMoKSk7CiAgICBrZWx1YXIKfQoKZm4gbG9sb3NfeG1sKHRla3M6ICZzdHIpIC0+IFN0cmluZyB7CiAgICB0ZWtzLnJlcGxhY2UoJyYnLCAiJmFtcDsiKQogICAgICAgIC5yZXBsYWNlKCc8JywgIiZsdDsiKQogICAgICAgIC5yZXBsYWNlKCc+JywgIiZndDsiKQogICAgICAgIC5yZXBsYWNlKCciJywgIiZxdW90OyIpCn0KCnB1YiBzdHJ1Y3QgRG9rdW1lbldvcmQgewogICAgaXNpOiBTdHJpbmcsCn0KCmltcGwgRG9rdW1lbldvcmQgewogICAgcHViIGZuIGJhcnUoKSAtPiBTZWxmIHsKICAgICAgICBTZWxmIHsgaXNpOiBTdHJpbmc6Om5ldygpIH0KICAgIH0KCiAgICBwdWIgZm4ganVkdWwoJm11dCBzZWxmLCB0ZWtzOiAmc3RyKSB7CiAgICAgICAgc2VsZi5pc2kucHVzaF9zdHIoJmZvcm1hdCEoCiAgICAgICAgICAgICI8dzpwPjx3OnBQcj48dzpqYyB3OnZhbD1cImNlbnRlclwiLz48dzpzcGFjaW5nIHc6YWZ0ZXI9XCIxMjBcIi8+PC93OnBQcj48dzpyPjx3OnJQcj48dzpiLz48dzpzeiB3OnZhbD1cIjMyXCIvPjwvdzpyUHI+PHc6dD57fTwvdzp0PjwvdzpyPjwvdzpwPiIsCiAgICAgICAgICAgIGxvbG9zX3htbCh0ZWtzKQogICAgICAgICkpOwogICAgfQoKICAgIHB1YiBmbiBzdWJqdWR1bCgmbXV0IHNlbGYsIHRla3M6ICZzdHIpIHsKICAgICAgICBzZWxmLmlzaS5wdXNoX3N0cigmZm9ybWF0ISgKICAgICAgICAgICAgIjx3OnA+PHc6cFByPjx3OmpjIHc6dmFsPVwiY2VudGVyXCIvPjx3OnNwYWNpbmcgdzphZnRlcj1cIjIwMFwiLz48L3c6cFByPjx3OnI+PHc6clByPjx3OmIvPjx3OnN6IHc6dmFsPVwiMjRcIi8+PC93OnJQcj48dzp0Pnt9PC93OnQ+PC93OnI+PC93OnA+IiwKICAgICAgICAgICAgbG9sb3NfeG1sKHRla3MpCiAgICAgICAgKSk7CiAgICB9CgogICAgcHViIGZuIHBhcmFncmFmKCZtdXQgc2VsZiwgdGVrczogJnN0cikgewogICAgICAgIHNlbGYuaXNpLnB1c2hfc3RyKCZmb3JtYXQhKAogICAgICAgICAgICAiPHc6cD48dzpwUHI+PHc6c3BhY2luZyB3OmFmdGVyPVwiODBcIi8+PC93OnBQcj48dzpyPjx3OnJQcj48dzpzeiB3OnZhbD1cIjIyXCIvPjwvdzpyUHI+PHc6dCB4bWw6c3BhY2U9XCJwcmVzZXJ2ZVwiPnt9PC93OnQ+PC93OnI+PC93OnA+IiwKICAgICAgICAgICAgbG9sb3NfeG1sKHRla3MpCiAgICAgICAgKSk7CiAgICB9CgogICAgcHViIGZuIHBhcmFncmFmX3RlYmFsKCZtdXQgc2VsZiwgdGVrczogJnN0cikgewogICAgICAgIHNlbGYuaXNpLnB1c2hfc3RyKCZmb3JtYXQhKAogICAgICAgICAgICAiPHc6cD48dzpwUHI+PHc6c3BhY2luZyB3OmJlZm9yZT1cIjE2MFwiIHc6YWZ0ZXI9XCI4MFwiLz48L3c6cFByPjx3OnI+PHc6clByPjx3OmIvPjx3OnN6IHc6dmFsPVwiMjJcIi8+PC93OnJQcj48dzp0IHhtbDpzcGFjZT1cInByZXNlcnZlXCI+e308L3c6dD48L3c6cj48L3c6cD4iLAogICAgICAgICAgICBsb2xvc194bWwodGVrcykKICAgICAgICApKTsKICAgIH0KCiAgICBwdWIgZm4gdGFiZWwoJm11dCBzZWxmLCBoZWFkZXI6ICZbJnN0cl0sIGJhcmlzOiAmW1ZlYzxTdHJpbmc+XSkgewogICAgICAgIGxldCBzZWwgPSB8dGVrczogJnN0ciwgdGViYWw6IGJvb2x8IHsKICAgICAgICAgICAgZm9ybWF0ISgKICAgICAgICAgICAgICAgICI8dzp0Yz48dzp0Y1ByPjx3OnRjVyB3Onc9XCIwXCIgdzp0eXBlPVwiYXV0b1wiLz48L3c6dGNQcj48dzpwPjx3OnI+PHc6clByPnt9PHc6c3ogdzp2YWw9XCIyMFwiLz48L3c6clByPjx3OnQgeG1sOnNwYWNlPVwicHJlc2VydmVcIj57fTwvdzp0PjwvdzpyPjwvdzpwPjwvdzp0Yz4iLAogICAgICAgICAgICAgICAgaWYgdGViYWwgeyAiPHc6Yi8+IiB9IGVsc2UgeyAiIiB9LAogICAgICAgICAgICAgICAgbG9sb3NfeG1sKHRla3MpCiAgICAgICAgICAgICkKICAgICAgICB9OwogICAgICAgIGxldCBtdXQgeG1sID0gU3RyaW5nOjpmcm9tKAogICAgICAgICAgICAiPHc6dGJsPjx3OnRibFByPjx3OnRibEJvcmRlcnM+PHc6dG9wIHc6dmFsPVwic2luZ2xlXCIgdzpzej1cIjZcIi8+PHc6bGVmdCB3OnZhbD1cInNpbmdsZVwiIHc6c3o9XCI2XCIvPjx3OmJvdHRvbSB3OnZhbD1cInNpbmdsZVwiIHc6c3o9XCI2XCIvPjx3OnJpZ2h0IHc6dmFsPVwic2luZ2xlXCIgdzpzej1cIjZcIi8+PHc6aW5zaWRlSCB3OnZhbD1cInNpbmdsZVwiIHc6c3o9XCI0XCIvPjx3Omluc2lkZVYgdzp2YWw9XCJzaW5nbGVcIiB3OnN6PVwiNFwiLz48L3c6dGJsQm9yZGVycz48L3c6dGJsUHI+IiwKICAgICAgICApOwogICAgICAgIHhtbC5wdXNoX3N0cigiPHc6dHI+Iik7CiAgICAgICAgZm9yIGggaW4gaGVhZGVyIHsKICAgICAgICAgICAgeG1sLnB1c2hfc3RyKCZzZWwoaCwgdHJ1ZSkpOwogICAgICAgIH0KICAgICAgICB4bWwucHVzaF9zdHIoIjwvdzp0cj4iKTsKICAgICAgICBmb3IgYiBpbiBiYXJpcyB7CiAgICAgICAgICAgIHhtbC5wdXNoX3N0cigiPHc6dHI+Iik7CiAgICAgICAgICAgIGZvciBzIGluIGIgewogICAgICAgICAgICAgICAgeG1sLnB1c2hfc3RyKCZzZWwocywgZmFsc2UpKTsKICAgICAgICAgICAgfQogICAgICAgICAgICB4bWwucHVzaF9zdHIoIjwvdzp0cj4iKTsKICAgICAgICB9CiAgICAgICAgeG1sLnB1c2hfc3RyKCI8L3c6dGJsPiIpOwogICAgICAgIHNlbGYuaXNpLnB1c2hfc3RyKCZ4bWwpOwogICAgICAgIHNlbGYucGFyYWdyYWYoIiIpOwogICAgfQoKICAgIHB1YiBmbiBzZWxlc2FpKHNlbGYpIC0+IFZlYzx1OD4gewogICAgICAgIGxldCBkb2N1bWVudCA9IGZvcm1hdCEoCiAgICAgICAgICAgICI8P3htbCB2ZXJzaW9uPVwiMS4wXCIgZW5jb2Rpbmc9XCJVVEYtOFwiIHN0YW5kYWxvbmU9XCJ5ZXNcIj8+XAogICAgICAgICAgICAgPHc6ZG9jdW1lbnQgeG1sbnM6dz1cImh0dHA6Ly9zY2hlbWFzLm9wZW54bWxmb3JtYXRzLm9yZy93b3JkcHJvY2Vzc2luZ21sLzIwMDYvbWFpblwiPlwKICAgICAgICAgICAgIDx3OmJvZHk+e308dzpzZWN0UHI+PHc6cGdTeiB3Onc9XCIxMTkwNlwiIHc6aD1cIjE2ODM4XCIvPjx3OnBnTWFyIHc6dG9wPVwiMTEzNFwiIHc6Ym90dG9tPVwiMTEzNFwiIHc6bGVmdD1cIjExMzRcIiB3OnJpZ2h0PVwiMTEzNFwiLz48L3c6c2VjdFByPjwvdzpib2R5Pjwvdzpkb2N1bWVudD4iLAogICAgICAgICAgICBzZWxmLmlzaQogICAgICAgICk7CiAgICAgICAgbGV0IGNvbnRlbnRfdHlwZXMgPSAiPD94bWwgdmVyc2lvbj1cIjEuMFwiIGVuY29kaW5nPVwiVVRGLThcIiBzdGFuZGFsb25lPVwieWVzXCI/PlwKICAgICAgICAgICAgPFR5cGVzIHhtbG5zPVwiaHR0cDovL3NjaGVtYXMub3BlbnhtbGZvcm1hdHMub3JnL3BhY2thZ2UvMjAwNi9jb250ZW50LXR5cGVzXCI+XAogICAgICAgICAgICA8RGVmYXVsdCBFeHRlbnNpb249XCJyZWxzXCIgQ29udGVudFR5cGU9XCJhcHBsaWNhdGlvbi92bmQub3BlbnhtbGZvcm1hdHMtcGFja2FnZS5yZWxhdGlvbnNoaXBzK3htbFwiLz5cCiAgICAgICAgICAgIDxEZWZhdWx0IEV4dGVuc2lvbj1cInhtbFwiIENvbnRlbnRUeXBlPVwiYXBwbGljYXRpb24veG1sXCIvPlwKICAgICAgICAgICAgPE92ZXJyaWRlIFBhcnROYW1lPVwiL3dvcmQvZG9jdW1lbnQueG1sXCIgQ29udGVudFR5cGU9XCJhcHBsaWNhdGlvbi92bmQub3BlbnhtbGZvcm1hdHMtb2ZmaWNlZG9jdW1lbnQud29yZHByb2Nlc3NpbmdtbC5kb2N1bWVudC5tYWluK3htbFwiLz48L1R5cGVzPiI7CiAgICAgICAgbGV0IHJlbHMgPSAiPD94bWwgdmVyc2lvbj1cIjEuMFwiIGVuY29kaW5nPVwiVVRGLThcIiBzdGFuZGFsb25lPVwieWVzXCI/PlwKICAgICAgICAgICAgPFJlbGF0aW9uc2hpcHMgeG1sbnM9XCJodHRwOi8vc2NoZW1hcy5vcGVueG1sZm9ybWF0cy5vcmcvcGFja2FnZS8yMDA2L3JlbGF0aW9uc2hpcHNcIj5cCiAgICAgICAgICAgIDxSZWxhdGlvbnNoaXAgSWQ9XCJySWQxXCIgVHlwZT1cImh0dHA6Ly9zY2hlbWFzLm9wZW54bWxmb3JtYXRzLm9yZy9vZmZpY2VEb2N1bWVudC8yMDA2L3JlbGF0aW9uc2hpcHMvb2ZmaWNlRG9jdW1lbnRcIiBUYXJnZXQ9XCJ3b3JkL2RvY3VtZW50LnhtbFwiLz48L1JlbGF0aW9uc2hpcHM+IjsKICAgICAgICB6aXBfc2ltcGFuKCZbCiAgICAgICAgICAgICgiW0NvbnRlbnRfVHlwZXNdLnhtbCIsIGNvbnRlbnRfdHlwZXMuYXNfYnl0ZXMoKSksCiAgICAgICAgICAgICgiX3JlbHMvLnJlbHMiLCByZWxzLmFzX2J5dGVzKCkpLAogICAgICAgICAgICAoIndvcmQvZG9jdW1lbnQueG1sIiwgZG9jdW1lbnQuYXNfYnl0ZXMoKSksCiAgICAgICAgXSkKICAgIH0KfQo=
+//! Pembuat DOCX minimal tanpa dependensi: ZIP tersimpan (stored, CRC-32
+//! sendiri) berisi document.xml — paragraf + tabel berbingkai.
+//! Fitur pembeda E-raport: ekspor rapor ke Word selain PDF.
+
+fn crc32(data: &[u8]) -> u32 {
+    let mut tabel = [0u32; 256];
+    for (i, slot) in tabel.iter_mut().enumerate() {
+        let mut c = i as u32;
+        for _ in 0..8 {
+            c = if c & 1 != 0 { 0xEDB88320 ^ (c >> 1) } else { c >> 1 };
+        }
+        *slot = c;
+    }
+    let mut crc = 0xFFFF_FFFFu32;
+    for &b in data {
+        crc = tabel[((crc ^ b as u32) & 0xFF) as usize] ^ (crc >> 8);
+    }
+    crc ^ 0xFFFF_FFFF
+}
+
+fn zip_simpan(berkas: &[(&str, &[u8])]) -> Vec<u8> {
+    let mut keluar: Vec<u8> = Vec::new();
+    let mut direktori: Vec<u8> = Vec::new();
+    for (nama, isi) in berkas {
+        let offset = keluar.len() as u32;
+        let crc = crc32(isi);
+        let ukuran = isi.len() as u32;
+        // Local file header (stored)
+        keluar.extend_from_slice(&0x04034b50u32.to_le_bytes());
+        keluar.extend_from_slice(&20u16.to_le_bytes()); // versi
+        keluar.extend_from_slice(&0x0800u16.to_le_bytes()); // flag UTF-8
+        keluar.extend_from_slice(&0u16.to_le_bytes()); // metode stored
+        keluar.extend_from_slice(&0u16.to_le_bytes()); // waktu
+        keluar.extend_from_slice(&0x21u16.to_le_bytes()); // tanggal (1980-01-01-ish)
+        keluar.extend_from_slice(&crc.to_le_bytes());
+        keluar.extend_from_slice(&ukuran.to_le_bytes());
+        keluar.extend_from_slice(&ukuran.to_le_bytes());
+        keluar.extend_from_slice(&(nama.len() as u16).to_le_bytes());
+        keluar.extend_from_slice(&0u16.to_le_bytes()); // extra
+        keluar.extend_from_slice(nama.as_bytes());
+        keluar.extend_from_slice(isi);
+        // Central directory entry
+        direktori.extend_from_slice(&0x02014b50u32.to_le_bytes());
+        direktori.extend_from_slice(&20u16.to_le_bytes());
+        direktori.extend_from_slice(&20u16.to_le_bytes());
+        direktori.extend_from_slice(&0x0800u16.to_le_bytes());
+        direktori.extend_from_slice(&0u16.to_le_bytes());
+        direktori.extend_from_slice(&0u16.to_le_bytes());
+        direktori.extend_from_slice(&0x21u16.to_le_bytes());
+        direktori.extend_from_slice(&crc.to_le_bytes());
+        direktori.extend_from_slice(&ukuran.to_le_bytes());
+        direktori.extend_from_slice(&ukuran.to_le_bytes());
+        direktori.extend_from_slice(&(nama.len() as u16).to_le_bytes());
+        direktori.extend_from_slice(&0u16.to_le_bytes());
+        direktori.extend_from_slice(&0u16.to_le_bytes());
+        direktori.extend_from_slice(&0u16.to_le_bytes());
+        direktori.extend_from_slice(&0u16.to_le_bytes());
+        direktori.extend_from_slice(&0u32.to_le_bytes());
+        direktori.extend_from_slice(&offset.to_le_bytes());
+        direktori.extend_from_slice(nama.as_bytes());
+    }
+    let awal_direktori = keluar.len() as u32;
+    let ukuran_direktori = direktori.len() as u32;
+    keluar.extend_from_slice(&direktori);
+    keluar.extend_from_slice(&0x06054b50u32.to_le_bytes());
+    keluar.extend_from_slice(&0u16.to_le_bytes());
+    keluar.extend_from_slice(&0u16.to_le_bytes());
+    keluar.extend_from_slice(&(berkas.len() as u16).to_le_bytes());
+    keluar.extend_from_slice(&(berkas.len() as u16).to_le_bytes());
+    keluar.extend_from_slice(&ukuran_direktori.to_le_bytes());
+    keluar.extend_from_slice(&awal_direktori.to_le_bytes());
+    keluar.extend_from_slice(&0u16.to_le_bytes());
+    keluar
+}
+
+fn lolos_xml(teks: &str) -> String {
+    teks.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+}
+
+pub struct DokumenWord {
+    isi: String,
+}
+
+impl DokumenWord {
+    pub fn baru() -> Self {
+        Self { isi: String::new() }
+    }
+
+    pub fn judul(&mut self, teks: &str) {
+        self.isi.push_str(&format!(
+            "<w:p><w:pPr><w:jc w:val=\"center\"/><w:spacing w:after=\"120\"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val=\"32\"/></w:rPr><w:t>{}</w:t></w:r></w:p>",
+            lolos_xml(teks)
+        ));
+    }
+
+    pub fn subjudul(&mut self, teks: &str) {
+        self.isi.push_str(&format!(
+            "<w:p><w:pPr><w:jc w:val=\"center\"/><w:spacing w:after=\"200\"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val=\"24\"/></w:rPr><w:t>{}</w:t></w:r></w:p>",
+            lolos_xml(teks)
+        ));
+    }
+
+    pub fn paragraf(&mut self, teks: &str) {
+        self.isi.push_str(&format!(
+            "<w:p><w:pPr><w:spacing w:after=\"80\"/></w:pPr><w:r><w:rPr><w:sz w:val=\"22\"/></w:rPr><w:t xml:space=\"preserve\">{}</w:t></w:r></w:p>",
+            lolos_xml(teks)
+        ));
+    }
+
+    pub fn paragraf_tebal(&mut self, teks: &str) {
+        self.isi.push_str(&format!(
+            "<w:p><w:pPr><w:spacing w:before=\"160\" w:after=\"80\"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val=\"22\"/></w:rPr><w:t xml:space=\"preserve\">{}</w:t></w:r></w:p>",
+            lolos_xml(teks)
+        ));
+    }
+
+    pub fn tabel(&mut self, header: &[&str], baris: &[Vec<String>]) {
+        let sel = |teks: &str, tebal: bool| {
+            format!(
+                "<w:tc><w:tcPr><w:tcW w:w=\"0\" w:type=\"auto\"/></w:tcPr><w:p><w:r><w:rPr>{}<w:sz w:val=\"20\"/></w:rPr><w:t xml:space=\"preserve\">{}</w:t></w:r></w:p></w:tc>",
+                if tebal { "<w:b/>" } else { "" },
+                lolos_xml(teks)
+            )
+        };
+        let mut xml = String::from(
+            "<w:tbl><w:tblPr><w:tblBorders><w:top w:val=\"single\" w:sz=\"6\"/><w:left w:val=\"single\" w:sz=\"6\"/><w:bottom w:val=\"single\" w:sz=\"6\"/><w:right w:val=\"single\" w:sz=\"6\"/><w:insideH w:val=\"single\" w:sz=\"4\"/><w:insideV w:val=\"single\" w:sz=\"4\"/></w:tblBorders></w:tblPr>",
+        );
+        xml.push_str("<w:tr>");
+        for h in header {
+            xml.push_str(&sel(h, true));
+        }
+        xml.push_str("</w:tr>");
+        for b in baris {
+            xml.push_str("<w:tr>");
+            for s in b {
+                xml.push_str(&sel(s, false));
+            }
+            xml.push_str("</w:tr>");
+        }
+        xml.push_str("</w:tbl>");
+        self.isi.push_str(&xml);
+        self.paragraf("");
+    }
+
+    pub fn selesai(self) -> Vec<u8> {
+        let document = format!(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\
+             <w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\">\
+             <w:body>{}<w:sectPr><w:pgSz w:w=\"11906\" w:h=\"16838\"/><w:pgMar w:top=\"1134\" w:bottom=\"1134\" w:left=\"1134\" w:right=\"1134\"/></w:sectPr></w:body></w:document>",
+            self.isi
+        );
+        let content_types = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\
+            <Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">\
+            <Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>\
+            <Default Extension=\"xml\" ContentType=\"application/xml\"/>\
+            <Override PartName=\"/word/document.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml\"/></Types>";
+        let rels = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\
+            <Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\
+            <Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"word/document.xml\"/></Relationships>";
+        zip_simpan(&[
+            ("[Content_Types].xml", content_types.as_bytes()),
+            ("_rels/.rels", rels.as_bytes()),
+            ("word/document.xml", document.as_bytes()),
+        ])
+    }
+}

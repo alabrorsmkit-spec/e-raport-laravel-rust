@@ -1,1 +1,13 @@
-dXNlIGxhcmF2ZWw6Om1vZGVsOjptb2RlbDsKdXNlIGxhcmF2ZWw6OnRpbWU6OlRpbWVzdGFtcDsKCiNbbW9kZWwodGFibGUgPSAiZ3VydSIpXQpwdWIgc3RydWN0IEd1cnUgewogICAgcHViIGlkOiB1NjQsCiAgICBwdWIgdXNlcl9pZDogT3B0aW9uPHU2ND4sCiAgICBwdWIgbmFtYTogU3RyaW5nLAogICAgcHViIG5pazogU3RyaW5nLAogICAgcHViIG5pcDogT3B0aW9uPFN0cmluZz4sCiAgICBwdWIgY3JlYXRlZF9hdDogVGltZXN0YW1wLAogICAgcHViIHVwZGF0ZWRfYXQ6IFRpbWVzdGFtcCwKfQo=
+use laravel::model::model;
+use laravel::time::Timestamp;
+
+#[model(table = "guru")]
+pub struct Guru {
+    pub id: u64,
+    pub user_id: Option<u64>,
+    pub nama: String,
+    pub nik: String,
+    pub nip: Option<String>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+}

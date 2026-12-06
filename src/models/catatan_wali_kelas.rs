@@ -1,1 +1,14 @@
-dXNlIGxhcmF2ZWw6Om1vZGVsOjptb2RlbDsKdXNlIGxhcmF2ZWw6OnRpbWU6OlRpbWVzdGFtcDsKCiNbbW9kZWwodGFibGUgPSAiY2F0YXRhbl93YWxpX2tlbGFzIildCnB1YiBzdHJ1Y3QgQ2F0YXRhbldhbGlLZWxhcyB7CiAgICBwdWIgaWQ6IHU2NCwKICAgIHB1YiBrZWxhc19pZDogdTY0LAogICAgcHViIHNpc3dhX2lkOiB1NjQsCiAgICBwdWIgc2VtZXN0ZXI6IFN0cmluZywKICAgIHB1YiBjYXRhdGFuX2h0bWw6IE9wdGlvbjxTdHJpbmc+LAogICAgcHViIGNhdGF0YW5fcGxhaW46IE9wdGlvbjxTdHJpbmc+LAogICAgcHViIGNyZWF0ZWRfYXQ6IFRpbWVzdGFtcCwKICAgIHB1YiB1cGRhdGVkX2F0OiBUaW1lc3RhbXAsCn0K
+use laravel::model::model;
+use laravel::time::Timestamp;
+
+#[model(table = "catatan_wali_kelas")]
+pub struct CatatanWaliKelas {
+    pub id: u64,
+    pub kelas_id: u64,
+    pub siswa_id: u64,
+    pub semester: String,
+    pub catatan_html: Option<String>,
+    pub catatan_plain: Option<String>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+}

@@ -1,1 +1,50 @@
-aW1wb3J0IHsgY2xvY2ssIGRyYXcsIGZyYW1lTG9vcCwgaW5pdCwgc3VyZmFjZSB9IGZyb20gJ3ZncHUnOwoKaW1wb3J0IHNoYWRlciBmcm9tICcuL3RlcnJhaW4ud2dzbCc7Cgpjb25zdCBDT0xVTU5TID0gNTYwOwpjb25zdCBST1dTID0gMzIwOwpjb25zdCBJTlRST19TRUNPTkRTID0gMi40OwoKZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIHJlbmRlclRlcnJhaW4oY2FudmFzOiBIVE1MQ2FudmFzRWxlbWVudCk6IFByb21pc2U8KCkgPT4gdm9pZD4gewogICAgY29uc3QgZ3B1ID0gYXdhaXQgaW5pdCgpOwoKICAgIHRyeSB7CiAgICAgICAgY29uc3Qgb3V0cHV0ID0gc3VyZmFjZShncHUsIGNhbnZhcywgeyBkcHI6IFsxLCAyXSwgY2xlYXJDb2xvcjogWzAsIDAsIDAsIDBdIH0pOwoKICAgICAgICBjb25zdCB0ZXJyYWluID0gZHJhdyhncHUsIHsKICAgICAgICAgICAgc2hhZGVyLAogICAgICAgICAgICB2ZXJ0aWNlczogNiwKICAgICAgICAgICAgaW5zdGFuY2VzOiBDT0xVTU5TICogUk9XUywKICAgICAgICAgICAgYmxlbmQ6IHsKICAgICAgICAgICAgICAgIGNvbG9yOiB7IHNyYzogJ29uZScsIGRzdDogJ29uZS1taW51cy1zcmMtYWxwaGEnIH0sCiAgICAgICAgICAgICAgICBhbHBoYTogeyBzcmM6ICdvbmUnLCBkc3Q6ICdvbmUtbWludXMtc3JjLWFscGhhJyB9LAogICAgICAgICAgICB9LAogICAgICAgIH0pOwoKICAgICAgICBhd2FpdCB0ZXJyYWluLmNvbXBpbGUob3V0cHV0KTsKCiAgICAgICAgY29uc3QgcmVkdWNlZE1vdGlvbiA9IHdpbmRvdy5tYXRjaE1lZGlhKCcocHJlZmVycy1yZWR1Y2VkLW1vdGlvbjogcmVkdWNlKScpLm1hdGNoZXM7CiAgICAgICAgY29uc3QgdGltZSA9IGNsb2NrKGdwdSk7CgogICAgICAgIGZyYW1lTG9vcChncHUsIChmcmFtZSkgPT4gewogICAgICAgICAgICB0ZXJyYWluLnNldCh7CiAgICAgICAgICAgICAgICBwYXJhbXM6IHsKICAgICAgICAgICAgICAgICAgICByZXNvbHV0aW9uOiBvdXRwdXQuc2l6ZSwKICAgICAgICAgICAgICAgICAgICB0aW1lOiByZWR1Y2VkTW90aW9uID8gMCA6IHRpbWUudGltZSwKICAgICAgICAgICAgICAgICAgICBpbnRybzogcmVkdWNlZE1vdGlvbiA/IDEgOiAxIC0gKDEgLSBNYXRoLm1pbigxLCB0aW1lLnRpbWUgLyBJTlRST19TRUNPTkRTKSkgKiogMywKICAgICAgICAgICAgICAgICAgICBwaXhlbFJhdGlvOiBvdXRwdXQuZHByLAogICAgICAgICAgICAgICAgICAgIGFzcGVjdDogb3V0cHV0LnNpemVbMF0gLyBvdXRwdXQuc2l6ZVsxXSwKICAgICAgICAgICAgICAgICAgICBjb2x1bW5zOiBDT0xVTU5TLAogICAgICAgICAgICAgICAgICAgIHJvd3M6IFJPV1MsCiAgICAgICAgICAgICAgICB9LAogICAgICAgICAgICB9KTsKICAgICAgICAgICAgZnJhbWUucGFzcyhvdXRwdXQsIHRlcnJhaW4pOwogICAgICAgIH0pOwoKICAgICAgICByZXR1cm4gKCkgPT4gZ3B1LmRpc3Bvc2UoKTsKICAgIH0gY2F0Y2ggKGVycm9yKSB7CiAgICAgICAgZ3B1LmRpc3Bvc2UoKTsKICAgICAgICB0aHJvdyBlcnJvcjsKICAgIH0KfQo=
+import { clock, draw, frameLoop, init, surface } from 'vgpu';
+
+import shader from './terrain.wgsl';
+
+const COLUMNS = 560;
+const ROWS = 320;
+const INTRO_SECONDS = 2.4;
+
+export async function renderTerrain(canvas: HTMLCanvasElement): Promise<() => void> {
+    const gpu = await init();
+
+    try {
+        const output = surface(gpu, canvas, { dpr: [1, 2], clearColor: [0, 0, 0, 0] });
+
+        const terrain = draw(gpu, {
+            shader,
+            vertices: 6,
+            instances: COLUMNS * ROWS,
+            blend: {
+                color: { src: 'one', dst: 'one-minus-src-alpha' },
+                alpha: { src: 'one', dst: 'one-minus-src-alpha' },
+            },
+        });
+
+        await terrain.compile(output);
+
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const time = clock(gpu);
+
+        frameLoop(gpu, (frame) => {
+            terrain.set({
+                params: {
+                    resolution: output.size,
+                    time: reducedMotion ? 0 : time.time,
+                    intro: reducedMotion ? 1 : 1 - (1 - Math.min(1, time.time / INTRO_SECONDS)) ** 3,
+                    pixelRatio: output.dpr,
+                    aspect: output.size[0] / output.size[1],
+                    columns: COLUMNS,
+                    rows: ROWS,
+                },
+            });
+            frame.pass(output, terrain);
+        });
+
+        return () => gpu.dispose();
+    } catch (error) {
+        gpu.dispose();
+        throw error;
+    }
+}

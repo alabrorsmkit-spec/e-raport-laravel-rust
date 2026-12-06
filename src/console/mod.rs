@@ -1,1 +1,8 @@
-bW9kIGluc3BpcmU7Cgp1c2UgbGFyYXZlbDo6c2NoZWR1bGU6OntzZWxmLCBTY2hlZHVsZX07CgojW3NjaGVkdWxlOjp0YXNrc10KZm4gc2NoZWR1bGUoc2NoZWR1bGU6ICZtdXQgU2NoZWR1bGUpIHsKICAgIHNjaGVkdWxlLmNvbW1hbmQoImluc3BpcmUiKS5ob3VybHkoKTsKfQo=
+mod inspire;
+
+use laravel::schedule::{self, Schedule};
+
+#[schedule::tasks]
+fn schedule(schedule: &mut Schedule) {
+    schedule.command("inspire").hourly();
+}

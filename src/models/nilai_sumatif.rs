@@ -1,1 +1,13 @@
-dXNlIGxhcmF2ZWw6Om1vZGVsOjptb2RlbDsKdXNlIGxhcmF2ZWw6OnRpbWU6OlRpbWVzdGFtcDsKCiNbbW9kZWwodGFibGUgPSAibmlsYWlfc3VtYXRpZiIpXQpwdWIgc3RydWN0IE5pbGFpU3VtYXRpZiB7CiAgICBwdWIgaWQ6IHU2NCwKICAgIHB1YiBndXJ1X21hcGVsX2tlbGFzX2lkOiB1NjQsCiAgICBwdWIgc2lzd2FfaWQ6IHU2NCwKICAgIHB1YiB0cF9pZDogdTY0LAogICAgcHViIG5pbGFpOiBmNjQsCiAgICBwdWIgY3JlYXRlZF9hdDogVGltZXN0YW1wLAogICAgcHViIHVwZGF0ZWRfYXQ6IFRpbWVzdGFtcCwKfQo=
+use laravel::model::model;
+use laravel::time::Timestamp;
+
+#[model(table = "nilai_sumatif")]
+pub struct NilaiSumatif {
+    pub id: u64,
+    pub guru_mapel_kelas_id: u64,
+    pub siswa_id: u64,
+    pub tp_id: u64,
+    pub nilai: f64,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+}

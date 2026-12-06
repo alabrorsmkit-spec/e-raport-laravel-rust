@@ -1,1 +1,26 @@
-dXNlIGxhcmF2ZWw6OmF1dGg6OlJlcXVlc3RHdWFyZDsKdXNlIGxhcmF2ZWw6OmNvbnRhaW5lcjo6c2luZ2xldG9uOwp1c2UgbGFyYXZlbDo6cHJlbHVkZTo6KjsKdXNlIHNoYTI6OntEaWdlc3QsIFNoYTI1Nn07Cgp1c2UgY3JhdGU6Om1vZGVsczo6e1BlcnNvbmFsQWNjZXNzVG9rZW4sIFVzZXJ9OwoKI1tzaW5nbGV0b25dCnB1YiBzdHJ1Y3QgQXBpVG9rZW5zOwoKaW1wbCBSZXF1ZXN0R3VhcmQgZm9yIEFwaVRva2VucyB7CiAgICB0eXBlIFVzZXIgPSBVc2VyOwoKICAgIGFzeW5jIGZuIHVzZXIoJnNlbGYsIHJlcXVlc3Q6ICZSZXF1ZXN0KSAtPiBsYXJhdmVsOjpSZXN1bHQ8T3B0aW9uPFVzZXI+PiB7CiAgICAgICAgbGV0IFNvbWUodG9rZW4pID0gcmVxdWVzdC5iZWFyZXJfdG9rZW4oKSBlbHNlIHsKICAgICAgICAgICAgcmV0dXJuIE9rKE5vbmUpOwogICAgICAgIH07CgogICAgICAgIGxldCBoYXNoID0gaGV4OjplbmNvZGUoU2hhMjU2OjpkaWdlc3QodG9rZW4pKTsKICAgICAgICBsZXQgU29tZShhY2Nlc3MpID0gUGVyc29uYWxBY2Nlc3NUb2tlbjo6Zmlyc3Rfd2hlcmUoUGVyc29uYWxBY2Nlc3NUb2tlbjo6dG9rZW4uZXEoaGFzaCkpLmF3YWl0PyBlbHNlIHsKICAgICAgICAgICAgcmV0dXJuIE9rKE5vbmUpOwogICAgICAgIH07CgogICAgICAgIFVzZXI6OmZpbmQoYWNjZXNzLnVzZXJfaWQpLmF3YWl0CiAgICB9Cn0K
+use laravel::auth::RequestGuard;
+use laravel::container::singleton;
+use laravel::prelude::*;
+use sha2::{Digest, Sha256};
+
+use crate::models::{PersonalAccessToken, User};
+
+#[singleton]
+pub struct ApiTokens;
+
+impl RequestGuard for ApiTokens {
+    type User = User;
+
+    async fn user(&self, request: &Request) -> laravel::Result<Option<User>> {
+        let Some(token) = request.bearer_token() else {
+            return Ok(None);
+        };
+
+        let hash = hex::encode(Sha256::digest(token));
+        let Some(access) = PersonalAccessToken::first_where(PersonalAccessToken::token.eq(hash)).await? else {
+            return Ok(None);
+        };
+
+        User::find(access.user_id).await
+    }
+}

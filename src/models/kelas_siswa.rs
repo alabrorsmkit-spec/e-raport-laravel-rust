@@ -1,1 +1,12 @@
-dXNlIGxhcmF2ZWw6Om1vZGVsOjptb2RlbDsKdXNlIGxhcmF2ZWw6OnRpbWU6OlRpbWVzdGFtcDsKCiNbbW9kZWwodGFibGUgPSAia2VsYXNfc2lzd2EiKV0KcHViIHN0cnVjdCBLZWxhc1Npc3dhIHsKICAgIHB1YiBpZDogdTY0LAogICAgcHViIGtlbGFzX2lkOiB1NjQsCiAgICBwdWIgc2lzd2FfaWQ6IHU2NCwKICAgIHB1YiBzdGF0dXM6IFN0cmluZywKICAgIHB1YiBjcmVhdGVkX2F0OiBUaW1lc3RhbXAsCiAgICBwdWIgdXBkYXRlZF9hdDogVGltZXN0YW1wLAp9Cg==
+use laravel::model::model;
+use laravel::time::Timestamp;
+
+#[model(table = "kelas_siswa")]
+pub struct KelasSiswa {
+    pub id: u64,
+    pub kelas_id: u64,
+    pub siswa_id: u64,
+    pub status: String,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+}

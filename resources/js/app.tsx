@@ -1,1 +1,16 @@
-aW1wb3J0ICcuLi9jc3MvYXBwLmNzcyc7CmltcG9ydCB7IGNyZWF0ZUluZXJ0aWFBcHAsIHJvdXRlciB9IGZyb20gJ0BpbmVydGlhanMvcmVhY3QnOwoKdm9pZCBjcmVhdGVJbmVydGlhQXBwKHsKICAgIHNlcnZlckhlYWQ6IHRydWUsCiAgICBwcm9ncmVzczogewogICAgICAgIGNvbG9yOiAnI0Y1MzAwMycsCiAgICB9LAp9KTsKCmlmIChpbXBvcnQubWV0YS5lbnYuREVWICYmIHR5cGVvZiBkb2N1bWVudCAhPT0gJ3VuZGVmaW5lZCcpIHsKICAgIGRvY3VtZW50LmFkZEV2ZW50TGlzdGVuZXIoJ2xhcmF2ZWw6cmVzdGFydGVkJywgKGV2ZW50KSA9PiB7CiAgICAgICAgZXZlbnQucHJldmVudERlZmF1bHQoKTsKICAgICAgICByb3V0ZXIucmVsb2FkKCk7CiAgICB9KTsKfQo=
+import '../css/app.css';
+import { createInertiaApp, router } from '@inertiajs/react';
+
+void createInertiaApp({
+    serverHead: true,
+    progress: {
+        color: '#F53003',
+    },
+});
+
+if (import.meta.env.DEV && typeof document !== 'undefined') {
+    document.addEventListener('laravel:restarted', (event) => {
+        event.preventDefault();
+        router.reload();
+    });
+}

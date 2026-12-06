@@ -1,1 +1,11 @@
-dXNlIGxhcmF2ZWw6Om1vZGVsOjptb2RlbDsKdXNlIGxhcmF2ZWw6OnRpbWU6OlRpbWVzdGFtcDsKCiNbbW9kZWwodGFibGUgPSAidGFodW5fYWphcmFuIildCnB1YiBzdHJ1Y3QgVGFodW5BamFyYW4gewogICAgcHViIGlkOiB1NjQsCiAgICBwdWIgbmFtYTogU3RyaW5nLAogICAgcHViIGlzX2FjdGl2ZTogYm9vbCwKICAgIHB1YiBjcmVhdGVkX2F0OiBUaW1lc3RhbXAsCiAgICBwdWIgdXBkYXRlZF9hdDogVGltZXN0YW1wLAp9Cg==
+use laravel::model::model;
+use laravel::time::Timestamp;
+
+#[model(table = "tahun_ajaran")]
+pub struct TahunAjaran {
+    pub id: u64,
+    pub nama: String,
+    pub is_active: bool,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+}

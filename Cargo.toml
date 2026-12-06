@@ -1,1 +1,31 @@
-W3BhY2thZ2VdCm5hbWUgPSAiZS1yYXBvcnQtbGFyYXZlbC1ydXN0Igp2ZXJzaW9uID0gIjAuMS4wIgplZGl0aW9uID0gIjIwMjQiCnJ1c3QtdmVyc2lvbiA9ICIxLjk5IgpwdWJsaXNoID0gZmFsc2UKCiMgS2VlcCBgYXBwYCBhcyB0aGUgbGlicmFyeSBuYW1lIHdoZW4gcmVuYW1pbmcgdGhlIHBhY2thZ2UuCltsaWJdCm5hbWUgPSAiYXBwIgoKW2RlcGVuZGVuY2llc10KY2FsYW1pbmUgPSAiMC4zMCIKaGV4ID0gIjAuNC4zIgpsYXJhdmVsLXJ1c3QgPSB7IHZlcnNpb24gPSAiMC4xIiwgZmVhdHVyZXMgPSBbImRhdGFiYXNlLXBvc3RncmVzIiwgInJlZGlzIiwgInNxcyJdIH0KbWltYWxsb2MgPSAiMC4xIgpyYW5kID0gIjAuMTAuNCIKcnVzdF94bHN4d3JpdGVyID0gIjAuOSIKc2VyZGUgPSB7IHZlcnNpb24gPSAiMSIsIGZlYXR1cmVzID0gWyJkZXJpdmUiXSB9CnNlcmRlX2pzb24gPSAiMSIKc2hhMiA9ICIwLjExLjMiCnRoaXNlcnJvciA9ICIyIgp0b2tpbyA9IHsgdmVyc2lvbiA9ICIxIiwgZmVhdHVyZXMgPSBbImZzIiwgImlvLXV0aWwiLCAibWFjcm9zIl0gfQp0cmFjaW5nID0gIjAuMSIKCiMgTGluZSB0YWJsZXMga2VlcCBwYW5pYyBhbmQgYmFja3RyYWNlIGxvY2F0aW9ucyB3aGlsZSBtYWtpbmcgYnVpbGRzIGZhc3RlciBhbmQgYmluYXJpZXMgc21hbGxlci4KW3Byb2ZpbGUuZGV2XQpkZWJ1ZyA9ICJsaW5lLXRhYmxlcy1vbmx5IgoKW3Byb2ZpbGUuZGV2LnBhY2thZ2UuIioiXQpkZWJ1ZyA9IGZhbHNlCg==
+[package]
+name = "e-raport-laravel-rust"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+publish = false
+
+# Keep `app` as the library name when renaming the package.
+[lib]
+name = "app"
+
+[dependencies]
+calamine = "0.30"
+hex = "0.4.3"
+laravel-rust = { version = "0.1", features = ["database-postgres", "redis", "sqs"] }
+mimalloc = "0.1"
+rand = "0.10.4"
+rust_xlsxwriter = "0.9"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11.3"
+thiserror = "2"
+tokio = { version = "1", features = ["fs", "io-util", "macros"] }
+tracing = "0.1"
+
+# Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

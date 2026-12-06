@@ -1,1 +1,9 @@
-dXNlIHN0ZDo6cHJvY2Vzczo6RXhpdENvZGU7CgovLyBtaW1hbGxvYyBoYW5kbGVzIGEgc2VydmVyJ3MgbWFueSBzbWFsbCwgc2hvcnQtbGl2ZWQgYWxsb2NhdGlvbnMgYWNyb3NzIHRocmVhZHMgZmFzdGVyIHRoYW4gdGhlIHN5c3RlbSBhbGxvY2F0b3IuLi4KI1tnbG9iYWxfYWxsb2NhdG9yXQpzdGF0aWMgR0xPQkFMOiBtaW1hbGxvYzo6TWlNYWxsb2MgPSBtaW1hbGxvYzo6TWlNYWxsb2M7CgpmbiBtYWluKCkgLT4gRXhpdENvZGUgewogICAgYXBwOjpjb25maWd1cmUoKS5ydW4oKQp9Cg==
+use std::process::ExitCode;
+
+// mimalloc handles a server's many small, short-lived allocations across threads faster than the system allocator...
+#[global_allocator]
+static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
+fn main() -> ExitCode {
+    app::configure().run()
+}

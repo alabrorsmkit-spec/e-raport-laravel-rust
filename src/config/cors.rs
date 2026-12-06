@@ -1,1 +1,17 @@
-dXNlIGxhcmF2ZWw6OmNvbmZpZzsKdXNlIGxhcmF2ZWw6OmNvbmZpZzo6Y29yczo6e0FsbG93ZWQsIENvcnN9Owp1c2UgbGFyYXZlbDo6dGltZTo6VG9TcGFuOwoKI1tjb25maWc6OnNlY3Rpb25dCmZuIGNvcnMoKSAtPiBDb3JzIHsKICAgIENvcnMgewogICAgICAgIHBhdGhzOiB2ZWMhWyJhcGkvKiIudG9fb3duZWQoKV0sCiAgICAgICAgbWV0aG9kczogQWxsb3dlZDo6QW55LAogICAgICAgIG9yaWdpbnM6IEFsbG93ZWQ6OkFueSwKICAgICAgICBvcmlnaW5fcGF0dGVybnM6IFZlYzo6bmV3KCksCiAgICAgICAgaGVhZGVyczogQWxsb3dlZDo6QW55LAogICAgICAgIGV4cG9zZWRfaGVhZGVyczogVmVjOjpuZXcoKSwKICAgICAgICBtYXhfYWdlOiBTb21lKDAuc2Vjb25kcygpLmludG8oKSksCiAgICAgICAgY3JlZGVudGlhbHM6IGZhbHNlLAogICAgfQp9Cg==
+use laravel::config;
+use laravel::config::cors::{Allowed, Cors};
+use laravel::time::ToSpan;
+
+#[config::section]
+fn cors() -> Cors {
+    Cors {
+        paths: vec!["api/*".to_owned()],
+        methods: Allowed::Any,
+        origins: Allowed::Any,
+        origin_patterns: Vec::new(),
+        headers: Allowed::Any,
+        exposed_headers: Vec::new(),
+        max_age: Some(0.seconds().into()),
+        credentials: false,
+    }
+}

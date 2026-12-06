@@ -1,1 +1,611 @@
-dXNlIGxhcmF2ZWw6OmF1dGg6OkF1dGhlbnRpY2F0ZWQ7CnVzZSBsYXJhdmVsOjptb2RlbDo6e2NyZWF0ZSwgdXBkYXRlfTsKdXNlIGxhcmF2ZWw6OnByZWx1ZGU6Oio7CnVzZSBzZXJkZV9qc29uOjp7VmFsdWUsIGpzb259OwoKdXNlIGNyYXRlOjpodHRwOjpoYW5kbGVyczo6e0hhc2lsLCBvaywgcGVzYW4sIHRpZGFrX3ZhbGlkfTsKdXNlIGNyYXRlOjptb2RlbHM6OnsKICAgIENhdGF0YW5XYWxpS2VsYXMsIEd1cnUsIEd1cnVNYXBlbEtlbGFzLCBKdXJ1c2FuLCBLZWhhZGlyYW4sIEtlbGFzLCBLZWxhc1Npc3dhLCBNYXBlbCwKICAgIE5pbGFpUmFwb3IsIFBlbmdhdHVyYW4sIFNpc3dhLCBUYWh1bkFqYXJhbiwgVXNlciwKfTsKCi8vIC0tLS0tLS0tLS0gUGVtYmFudHUgLS0tLS0tLS0tLQoKZm4gYnVsYXQyKHg6IGY2NCkgLT4gZjY0IHsKICAgICh4ICogMTAwLjApLnJvdW5kKCkgLyAxMDAuMAp9CgpmbiBsYWJlbF9wcmVkaWthdChnbWs6ICZHdXJ1TWFwZWxLZWxhcywgbmlsYWk6IE9wdGlvbjxmNjQ+KSAtPiBPcHRpb248U3RyaW5nPiB7CiAgICBsZXQgbmlsYWkgPSBuaWxhaT87CiAgICBsZXQgc2IgPSBnbWsucHJlZGlrYXRfc2FuZ2F0X2JhaWsudW53cmFwX29yKDkwLjApOwogICAgbGV0IGIgPSBnbWsucHJlZGlrYXRfYmFpay51bndyYXBfb3IoODAuMCk7CiAgICBsZXQgYyA9IGdtay5wcmVkaWthdF9jdWt1cC51bndyYXBfb3IoNzAuMCk7CiAgICBTb21lKAogICAgICAgIGlmIG5pbGFpID49IHNiIHsKICAgICAgICAgICAgIlNhbmdhdCBCYWlrIgogICAgICAgIH0gZWxzZSBpZiBuaWxhaSA+PSBiIHsKICAgICAgICAgICAgIkJhaWsiCiAgICAgICAgfSBlbHNlIGlmIG5pbGFpID49IGMgewogICAgICAgICAgICAiQ3VrdXAiCiAgICAgICAgfSBlbHNlIHsKICAgICAgICAgICAgIlBlcmx1IEJpbWJpbmdhbiIKICAgICAgICB9CiAgICAgICAgLnRvX3N0cmluZygpLAogICAgKQp9CgpmbiB0ZWtzX3BvbG9zYW4oaHRtbDogJnN0cikgLT4gU3RyaW5nIHsKICAgIGxldCBtdXQgdGVrcyA9IFN0cmluZzo6bmV3KCk7CiAgICBsZXQgbXV0IGRpX3RhZyA9IGZhbHNlOwogICAgZm9yIGMgaW4gaHRtbC5jaGFycygpIHsKICAgICAgICBtYXRjaCBjIHsKICAgICAgICAgICAgJzwnID0+IGRpX3RhZyA9IHRydWUsCiAgICAgICAgICAgICc+JyA9PiBkaV90YWcgPSBmYWxzZSwKICAgICAgICAgICAgXyBpZiAhZGlfdGFnID0+IHRla3MucHVzaChjKSwKICAgICAgICAgICAgXyA9PiB7fQogICAgICAgIH0KICAgIH0KICAgIHRla3Muc3BsaXRfd2hpdGVzcGFjZSgpLmNvbGxlY3Q6OjxWZWM8Xz4+KCkuam9pbigiICIpCn0KCmZuIHNhbml0YXNpX2h0bWwoaHRtbDogJnN0cikgLT4gU3RyaW5nIHsKICAgIGxldCBtdXQgYmVyc2loID0gaHRtbC50b19zdHJpbmcoKTsKICAgIGZvciB0YWcgaW4gWyJzY3JpcHQiLCAic3R5bGUiLCAiaWZyYW1lIiwgIm9iamVjdCIsICJlbWJlZCJdIHsKICAgICAgICBsb29wIHsKICAgICAgICAgICAgbGV0IGJhd2FoID0gYmVyc2loLnRvX2xvd2VyY2FzZSgpOwogICAgICAgICAgICBsZXQgU29tZShtdWxhaSkgPSBiYXdhaC5maW5kKCZmb3JtYXQhKCI8e3RhZ30iKSkgZWxzZSB7CiAgICAgICAgICAgICAgICBicmVhazsKICAgICAgICAgICAgfTsKICAgICAgICAgICAgbGV0IGFraGlyID0gYmF3YWhbbXVsYWkuLl0KICAgICAgICAgICAgICAgIC5maW5kKCZmb3JtYXQhKCI8L3t0YWd9PiIpKQogICAgICAgICAgICAgICAgLm1hcCh8aXwgbXVsYWkgKyBpICsgdGFnLmxlbigpICsgMykKICAgICAgICAgICAgICAgIC51bndyYXBfb3IoYmF3YWgubGVuKCkpOwogICAgICAgICAgICBiZXJzaWgucmVwbGFjZV9yYW5nZShtdWxhaS4uYWtoaXIubWluKGJlcnNpaC5sZW4oKSksICIiKTsKICAgICAgICB9CiAgICB9CiAgICBiZXJzaWgucmVwbGFjZSgiamF2YXNjcmlwdDoiLCAiIikKfQoKYXN5bmMgZm4gZ3VydV9kYXJpKHVzZXI6ICZVc2VyKSAtPiBsYXJhdmVsOjpSZXN1bHQ8T3B0aW9uPEd1cnU+PiB7CiAgICBHdXJ1OjpmaXJzdF93aGVyZShHdXJ1Ojp1c2VyX2lkLmVxKHVzZXIuaWQpKS5hd2FpdAp9Cgphc3luYyBmbiBrZWxhc193YWxpYW4odXNlcjogJlVzZXIsIGtlbGFzX2lkOiB1NjQpIC0+IGxhcmF2ZWw6OlJlc3VsdDxPcHRpb248S2VsYXM+PiB7CiAgICBsZXQgU29tZShndXJ1KSA9IGd1cnVfZGFyaSh1c2VyKS5hd2FpdD8gZWxzZSB7CiAgICAgICAgcmV0dXJuIE9rKE5vbmUpOwogICAgfTsKICAgIGxldCBTb21lKGtlbGFzKSA9IEtlbGFzOjpmaW5kKGtlbGFzX2lkKS5hd2FpdD8gZWxzZSB7CiAgICAgICAgcmV0dXJuIE9rKE5vbmUpOwogICAgfTsKICAgIGlmIGtlbGFzLndhbGlfa2VsYXNfaWQgIT0gU29tZShndXJ1LmlkKSB7CiAgICAgICAgcmV0dXJuIE9rKE5vbmUpOwogICAgfQogICAgT2soU29tZShrZWxhcykpCn0KCmZuIHNlbWVzdGVyX2RhcmkocmVxdWVzdDogJlJlcXVlc3QpIC0+IFJlc3VsdDxTdHJpbmcsIChTdGF0dXNDb2RlLCBKc29uPFZhbHVlPik+IHsKICAgIGxldCBzZW1lc3RlciA9IHJlcXVlc3QuaGVhZGVyKCJ4LXNlbWVzdGVyIikudW53cmFwX29yX2RlZmF1bHQoKS50b19zdHJpbmcoKTsKICAgIGlmIHNlbWVzdGVyID09ICJnYW5qaWwiIHx8IHNlbWVzdGVyID09ICJnZW5hcCIgewogICAgICAgIE9rKHNlbWVzdGVyKQogICAgfSBlbHNlIHsKICAgICAgICBFcnIodGlkYWtfdmFsaWQoanNvbiEoewogICAgICAgICAgICAia29udGVrcyI6IFsiSGVhZGVyIFgtU2VtZXN0ZXIgKGdhbmppbC9nZW5hcCkgd2FqaWIgZGlraXJpbS4iXQogICAgICAgIH0pKSkKICAgIH0KfQoKYXN5bmMgZm4gcGVuZ2FtcHVfa2VsYXMoa2VsYXNfaWQ6IHU2NCwgc2VtZXN0ZXI6ICZzdHIpIC0+IGxhcmF2ZWw6OlJlc3VsdDxWZWM8R3VydU1hcGVsS2VsYXM+PiB7CiAgICBPayhHdXJ1TWFwZWxLZWxhczo6cXVlcnkoKQogICAgICAgIC5maWx0ZXIoCiAgICAgICAgICAgIEd1cnVNYXBlbEtlbGFzOjprZWxhc19pZC5lcShrZWxhc19pZCkKICAgICAgICAgICAgICAgICYgR3VydU1hcGVsS2VsYXM6OnNlbWVzdGVyLmVxKHNlbWVzdGVyLnRvX3N0cmluZygpKSwKICAgICAgICApCiAgICAgICAgLmdldCgpCiAgICAgICAgLmF3YWl0PykKfQoKYXN5bmMgZm4gcmluZ2thc2FuKGtlbGFzX2lkOiB1NjQsIHNlbWVzdGVyOiAmc3RyKSAtPiBsYXJhdmVsOjpSZXN1bHQ8KHVzaXplLCB1c2l6ZSwgYm9vbCk+IHsKICAgIGxldCBnbWtzID0gcGVuZ2FtcHVfa2VsYXMoa2VsYXNfaWQsIHNlbWVzdGVyKS5hd2FpdD87CiAgICBsZXQgdG90YWwgPSBnbWtzLmxlbigpOwogICAgbGV0IHRlcmtpcmltID0gZ21rcy5pdGVyKCkuZmlsdGVyKHxnfCBnLmRpa2lyaW1fcGFkYS5pc19zb21lKCkpLmNvdW50KCk7CiAgICBPaygodG90YWwsIHRlcmtpcmltLCB0b3RhbCA9PSAwIHx8IHRlcmtpcmltIDwgdG90YWwpKQp9Cgphc3luYyBmbiBzaXN3YV9ha3RpZihrZWxhc19pZDogdTY0KSAtPiBsYXJhdmVsOjpSZXN1bHQ8VmVjPFNpc3dhPj4gewogICAgbGV0IG11dCBoYXNpbCA9IFZlYzo6bmV3KCk7CiAgICBmb3Iga3MgaW4gS2VsYXNTaXN3YTo6cXVlcnkoKQogICAgICAgIC5maWx0ZXIoS2VsYXNTaXN3YTo6a2VsYXNfaWQuZXEoa2VsYXNfaWQpICYgS2VsYXNTaXN3YTo6c3RhdHVzLmVxKCJha3RpZiIudG9fc3RyaW5nKCkpKQogICAgICAgIC5nZXQoKQogICAgICAgIC5hd2FpdD8KICAgIHsKICAgICAgICBpZiBsZXQgU29tZShzaXN3YSkgPSBTaXN3YTo6ZmluZChrcy5zaXN3YV9pZCkuYXdhaXQ/IHsKICAgICAgICAgICAgaGFzaWwucHVzaChzaXN3YSk7CiAgICAgICAgfQogICAgfQogICAgaGFzaWwuc29ydF9ieSh8YSwgYnwgYS5uYW1hLmNtcCgmYi5uYW1hKSk7CiAgICBPayhoYXNpbCkKfQoKYXN5bmMgZm4gbGFiZWxfa2VsYXMoa2VsYXM6ICZLZWxhcykgLT4gbGFyYXZlbDo6UmVzdWx0PFN0cmluZz4gewogICAgbGV0IGp1cnVzYW4gPSBKdXJ1c2FuOjpmaW5kKGtlbGFzLmp1cnVzYW5faWQpLmF3YWl0PzsKICAgIE9rKG1hdGNoIGp1cnVzYW4gewogICAgICAgIFNvbWUoaikgPT4gZm9ybWF0ISgie30ge30ge30iLCBrZWxhcy50aW5na2F0LCBqLm5hbWEsIGtlbGFzLm5vbW9yX3JvbWJlbCksCiAgICAgICAgTm9uZSA9PiBmb3JtYXQhKCJ7fSB7fSIsIGtlbGFzLnRpbmdrYXQsIGtlbGFzLm5vbW9yX3JvbWJlbCksCiAgICB9KQp9Cgphc3luYyBmbiBwZW5nYXR1cmFuKGtleTogJnN0cikgLT4gbGFyYXZlbDo6UmVzdWx0PE9wdGlvbjxTdHJpbmc+PiB7CiAgICBsZXQgcm93ID0gUGVuZ2F0dXJhbjo6Zmlyc3Rfd2hlcmUoUGVuZ2F0dXJhbjo6a2V5LmVxKGtleS50b19zdHJpbmcoKSkpLmF3YWl0PzsKICAgIE9rKHJvdy5hbmRfdGhlbih8cnwgci52YWx1ZSkpCn0KCi8vIC0tLS0tLS0tLS0gS2VsYXMgc2F5YSAmIG1vbml0b3JpbmcgLS0tLS0tLS0tLQoKcHViIGFzeW5jIGZuIGtlbGFzX3NheWEoQXV0aGVudGljYXRlZCh1c2VyKTogQXV0aGVudGljYXRlZDxVc2VyPiwgcmVxdWVzdDogUmVxdWVzdCkgLT4gSGFzaWwgewogICAgbGV0IFNvbWUoZ3VydSkgPSBndXJ1X2RhcmkoJnVzZXIpLmF3YWl0PyBlbHNlIHsKICAgICAgICByZXR1cm4gT2sob2soanNvbiEoW10pKSk7CiAgICB9OwogICAgbGV0IHRhX2lkOiBPcHRpb248dTY0PiA9IHJlcXVlc3QKICAgICAgICAuaGVhZGVyKCJ4LXRhaHVuLWFqYXJhbi1pZCIpCiAgICAgICAgLmFuZF90aGVuKHx2fCB2LnBhcnNlKCkub2soKSk7CiAgICBsZXQgc2VtZXN0ZXIgPSBtYXRjaCBzZW1lc3Rlcl9kYXJpKCZyZXF1ZXN0KSB7CiAgICAgICAgT2socykgPT4gcywKICAgICAgICBFcnIoZSkgPT4gcmV0dXJuIE9rKGUpLAogICAgfTsKICAgIGxldCBTb21lKHRhX2lkKSA9IHRhX2lkIGVsc2UgewogICAgICAgIHJldHVybiBPayh0aWRha192YWxpZChqc29uISh7CiAgICAgICAgICAgICJrb250ZWtzIjogWyJIZWFkZXIgWC1UYWh1bi1BamFyYW4tSWQgd2FqaWIgZGlraXJpbS4iXQogICAgICAgIH0pKSk7CiAgICB9OwoKICAgIGxldCBtdXQgaGFzaWwgPSBWZWM6Om5ldygpOwogICAgZm9yIGtlbGFzIGluIEtlbGFzOjpxdWVyeSgpCiAgICAgICAgLmZpbHRlcihLZWxhczo6d2FsaV9rZWxhc19pZC5lcShndXJ1LmlkKSAmIEtlbGFzOjp0YWh1bl9hamFyYW5faWQuZXEodGFfaWQpKQogICAgICAgIC5nZXQoKQogICAgICAgIC5hd2FpdD8KICAgIHsKICAgICAgICBsZXQgKHRvdGFsLCB0ZXJraXJpbSwga3VuY2kpID0gcmluZ2thc2FuKGtlbGFzLmlkLCAmc2VtZXN0ZXIpLmF3YWl0PzsKICAgICAgICBoYXNpbC5wdXNoKGpzb24hKHsKICAgICAgICAgICAgImlkIjoga2VsYXMuaWQsCiAgICAgICAgICAgICJsYWJlbCI6IGxhYmVsX2tlbGFzKCZrZWxhcykuYXdhaXQ/LAogICAgICAgICAgICAidGluZ2thdCI6IGtlbGFzLnRpbmdrYXQsCiAgICAgICAgICAgICJub21vcl9yb21iZWwiOiBrZWxhcy5ub21vcl9yb21iZWwsCiAgICAgICAgICAgICJqdW1sYWhfc2lzd2EiOiBzaXN3YV9ha3RpZihrZWxhcy5pZCkuYXdhaXQ/LmxlbigpLAogICAgICAgICAgICAidG90YWxfbWFwZWwiOiB0b3RhbCwKICAgICAgICAgICAgIm1hcGVsX3RlcmtpcmltIjogdGVya2lyaW0sCiAgICAgICAgICAgICJyYXBvcl9jZXRha190ZXJrdW5jaSI6IGt1bmNpLAogICAgICAgIH0pKTsKICAgIH0KICAgIE9rKG9rKGpzb24hKGhhc2lsKSkpCn0KCnB1YiBhc3luYyBmbiBtb25pdG9yaW5nKAogICAgQXV0aGVudGljYXRlZCh1c2VyKTogQXV0aGVudGljYXRlZDxVc2VyPiwKICAgIFBhcmFtcyhpZCk6IFBhcmFtczx1NjQ+LAogICAgcmVxdWVzdDogUmVxdWVzdCwKKSAtPiBIYXNpbCB7CiAgICBsZXQgU29tZShrZWxhcykgPSBrZWxhc193YWxpYW4oJnVzZXIsIGlkKS5hd2FpdD8gZWxzZSB7CiAgICAgICAgcmV0dXJuIE9rKHBlc2FuKFN0YXR1c0NvZGU6Ok5PVF9GT1VORCwgIktlbGFzIHRpZGFrIGRpdGVtdWthbiBhdGF1IEFuZGEgYnVrYW4gd2FsaSBrZWxhc255YS4iKSk7CiAgICB9OwogICAgbGV0IHNlbWVzdGVyID0gbWF0Y2ggc2VtZXN0ZXJfZGFyaSgmcmVxdWVzdCkgewogICAgICAgIE9rKHMpID0+IHMsCiAgICAgICAgRXJyKGUpID0+IHJldHVybiBPayhlKSwKICAgIH07CiAgICBsZXQgbXV0IGRhZnRhciA9IFZlYzo6bmV3KCk7CiAgICBmb3IgZ21rIGluIHBlbmdhbXB1X2tlbGFzKGtlbGFzLmlkLCAmc2VtZXN0ZXIpLmF3YWl0PyB7CiAgICAgICAgbGV0IG1hcGVsID0gTWFwZWw6OmZpbmQoZ21rLm1hcGVsX2lkKS5hd2FpdD87CiAgICAgICAgbGV0IGd1cnUgPSBHdXJ1OjpmaW5kKGdtay5ndXJ1X2lkKS5hd2FpdD87CiAgICAgICAgZGFmdGFyLnB1c2goanNvbiEoewogICAgICAgICAgICAiaWQiOiBnbWsuaWQsCiAgICAgICAgICAgICJtYXBlbF9pZCI6IGdtay5tYXBlbF9pZCwKICAgICAgICAgICAgIm1hcGVsX25hbWEiOiBtYXBlbC5tYXAofG18IG0ubmFtYSksCiAgICAgICAgICAgICJndXJ1X2lkIjogZ21rLmd1cnVfaWQsCiAgICAgICAgICAgICJndXJ1X25hbWEiOiBndXJ1Lm1hcCh8Z3wgZy5uYW1hKSwKICAgICAgICAgICAgInN0YXR1cyI6IGlmIGdtay5kaWtpcmltX3BhZGEuaXNfc29tZSgpIHsgInRlcmtpcmltIiB9IGVsc2UgeyAiYmVsdW1fdXBsb2FkIiB9LAogICAgICAgICAgICAic3RhdHVzX2xhYmVsIjogaWYgZ21rLmRpa2lyaW1fcGFkYS5pc19zb21lKCkgeyAiVGVya2lyaW0iIH0gZWxzZSB7ICJCZWx1bSBVcGxvYWQiIH0sCiAgICAgICAgICAgICJkaWtpcmltX3BhZGEiOiBnbWsuZGlraXJpbV9wYWRhLAogICAgICAgIH0pKTsKICAgIH0KICAgIGxldCAodG90YWwsIHRlcmtpcmltLCBrdW5jaSkgPSByaW5na2FzYW4oa2VsYXMuaWQsICZzZW1lc3RlcikuYXdhaXQ/OwogICAgT2sob2soanNvbiEoewogICAgICAgICJrZWxhc19pZCI6IGtlbGFzLmlkLAogICAgICAgICJrZWxhc19sYWJlbCI6IGxhYmVsX2tlbGFzKCZrZWxhcykuYXdhaXQ/LAogICAgICAgICJ0b3RhbF9tYXBlbCI6IHRvdGFsLAogICAgICAgICJtYXBlbF90ZXJraXJpbSI6IHRlcmtpcmltLAogICAgICAgICJyYXBvcl9jZXRha190ZXJrdW5jaSI6IGt1bmNpLAogICAgICAgICJwZW5nYW1wdSI6IGRhZnRhciwKICAgIH0pKSkKfQoKLy8gLS0tLS0tLS0tLSBSZWthcCAmIHBlcmluZ2thdCAtLS0tLS0tLS0tCgpzdHJ1Y3QgQmFyaXNSZWthcCB7CiAgICBzaXN3YTogU2lzd2EsCiAgICBwZXJfbWFwZWw6IHNlcmRlX2pzb246Ok1hcDxTdHJpbmcsIFZhbHVlPiwKICAgIHJhdGE6IE9wdGlvbjxmNjQ+LAogICAgcGVyaW5na2F0OiBPcHRpb248aTY0PiwKfQoKYXN5bmMgZm4gaGl0dW5nX3Jla2FwKGtlbGFzX2lkOiB1NjQsIHNlbWVzdGVyOiAmc3RyKSAtPiBsYXJhdmVsOjpSZXN1bHQ8VmVjPEJhcmlzUmVrYXA+PiB7CiAgICBsZXQgZ21rcyA9IHBlbmdhbXB1X2tlbGFzKGtlbGFzX2lkLCBzZW1lc3RlcikuYXdhaXQ/OwogICAgbGV0IG11dCBiYXJpczogVmVjPEJhcmlzUmVrYXA+ID0gVmVjOjpuZXcoKTsKICAgIGZvciBzaXN3YSBpbiBzaXN3YV9ha3RpZihrZWxhc19pZCkuYXdhaXQ/IHsKICAgICAgICBsZXQgbXV0IHBlcl9tYXBlbCA9IHNlcmRlX2pzb246Ok1hcDo6bmV3KCk7CiAgICAgICAgbGV0IG11dCBqdW1sYWggPSAwLjA7CiAgICAgICAgbGV0IG11dCBiYW55YWsgPSAwdTMyOwogICAgICAgIGZvciBnbWsgaW4gJmdta3MgewogICAgICAgICAgICBsZXQgcm93ID0gTmlsYWlSYXBvcjo6cXVlcnkoKQogICAgICAgICAgICAgICAgLmZpbHRlcigKICAgICAgICAgICAgICAgICAgICBOaWxhaVJhcG9yOjpndXJ1X21hcGVsX2tlbGFzX2lkLmVxKGdtay5pZCkKICAgICAgICAgICAgICAgICAgICAgICAgJiBOaWxhaVJhcG9yOjpzaXN3YV9pZC5lcShzaXN3YS5pZCksCiAgICAgICAgICAgICAgICApCiAgICAgICAgICAgICAgICAuZmlyc3QoKQogICAgICAgICAgICAgICAgLmF3YWl0PzsKICAgICAgICAgICAgbGV0IG5pbGFpID0gcm93LmFuZF90aGVuKHxyfCByLm5pbGFpX3JhcG9yKTsKICAgICAgICAgICAgcGVyX21hcGVsLmluc2VydChnbWsubWFwZWxfaWQudG9fc3RyaW5nKCksIGpzb24hKG5pbGFpKSk7CiAgICAgICAgICAgIGlmIGxldCBTb21lKG4pID0gbmlsYWkgewogICAgICAgICAgICAgICAganVtbGFoICs9IG47CiAgICAgICAgICAgICAgICBiYW55YWsgKz0gMTsKICAgICAgICAgICAgfQogICAgICAgIH0KICAgICAgICBiYXJpcy5wdXNoKEJhcmlzUmVrYXAgewogICAgICAgICAgICBzaXN3YSwKICAgICAgICAgICAgcGVyX21hcGVsLAogICAgICAgICAgICByYXRhOiBpZiBiYW55YWsgPiAwIHsKICAgICAgICAgICAgICAgIFNvbWUoYnVsYXQyKGp1bWxhaCAvIGJhbnlhayBhcyBmNjQpKQogICAgICAgICAgICB9IGVsc2UgewogICAgICAgICAgICAgICAgTm9uZQogICAgICAgICAgICB9LAogICAgICAgICAgICBwZXJpbmdrYXQ6IE5vbmUsCiAgICAgICAgfSk7CiAgICB9CiAgICBsZXQgbXV0IHVydXQ6IFZlYzxPcHRpb248ZjY0Pj4gPSBiYXJpcy5pdGVyKCkubWFwKHxifCBiLnJhdGEpLmNvbGxlY3QoKTsKICAgIHVydXQuc29ydF9ieSh8YSwgYnwgYi5wYXJ0aWFsX2NtcChhKS51bndyYXBfb3Ioc3RkOjpjbXA6Ok9yZGVyaW5nOjpFcXVhbCkpOwogICAgZm9yIGIgaW4gYmFyaXMuaXRlcl9tdXQoKSB7CiAgICAgICAgaWYgbGV0IFNvbWUocmF0YSkgPSBiLnJhdGEgewogICAgICAgICAgICBsZXQgcG9zaXNpID0gdXJ1dAogICAgICAgICAgICAgICAgLml0ZXIoKQogICAgICAgICAgICAgICAgLnBvc2l0aW9uKHxyfCAqciA9PSBTb21lKHJhdGEpKQogICAgICAgICAgICAgICAgLm1hcCh8aXwgaSBhcyBpNjQgKyAxKTsKICAgICAgICAgICAgYi5wZXJpbmdrYXQgPSBwb3Npc2k7CiAgICAgICAgfQogICAgfQogICAgT2soYmFyaXMpCn0KCnB1YiBhc3luYyBmbiByZWthcF9qc29uKHVzZXI6ICZVc2VyLCBrZWxhc19pZDogdTY0LCBzZW1lc3RlcjogJnN0cikgLT4gbGFyYXZlbDo6UmVzdWx0PE9wdGlvbjxWYWx1ZT4+IHsKICAgIGxldCBTb21lKGtlbGFzKSA9IGtlbGFzX3dhbGlhbih1c2VyLCBrZWxhc19pZCkuYXdhaXQ/IGVsc2UgewogICAgICAgIHJldHVybiBPayhOb25lKTsKICAgIH07CiAgICBsZXQgZ21rcyA9IHBlbmdhbXB1X2tlbGFzKGtlbGFzLmlkLCBzZW1lc3RlcikuYXdhaXQ/OwogICAgbGV0IG11dCBkYWZ0YXJfbWFwZWwgPSBWZWM6Om5ldygpOwogICAgZm9yIGdtayBpbiAmZ21rcyB7CiAgICAgICAgaWYgbGV0IFNvbWUobWFwZWwpID0gTWFwZWw6OmZpbmQoZ21rLm1hcGVsX2lkKS5hd2FpdD8gewogICAgICAgICAgICBkYWZ0YXJfbWFwZWwucHVzaChqc29uISh7ICJtYXBlbF9pZCI6IG1hcGVsLmlkLCAibWFwZWxfbmFtYSI6IG1hcGVsLm5hbWEgfSkpOwogICAgICAgIH0KICAgIH0KICAgIGxldCBiYXJpcyA9IGhpdHVuZ19yZWthcChrZWxhcy5pZCwgc2VtZXN0ZXIpLmF3YWl0PzsKICAgIE9rKFNvbWUoanNvbiEoewogICAgICAgICJrZWxhc19pZCI6IGtlbGFzLmlkLAogICAgICAgICJrZWxhc19sYWJlbCI6IGxhYmVsX2tlbGFzKCZrZWxhcykuYXdhaXQ/LAogICAgICAgICJtYXBlbCI6IGRhZnRhcl9tYXBlbCwKICAgICAgICAic2lzd2EiOiBiYXJpcy5pdGVyKCkubWFwKHxifCBqc29uISh7CiAgICAgICAgICAgICJzaXN3YV9pZCI6IGIuc2lzd2EuaWQsCiAgICAgICAgICAgICJuYW1hIjogYi5zaXN3YS5uYW1hLAogICAgICAgICAgICAibmlzIjogYi5zaXN3YS5uaXMsCiAgICAgICAgICAgICJuaWxhaSI6IGIucGVyX21hcGVsLAogICAgICAgICAgICAicmF0YV9yYXRhIjogYi5yYXRhLAogICAgICAgICAgICAicGVyaW5na2F0IjogYi5wZXJpbmdrYXQsCiAgICAgICAgfSkpLmNvbGxlY3Q6OjxWZWM8Xz4+KCksCiAgICB9KSkpCn0KCnB1YiBhc3luYyBmbiByZWthcCgKICAgIEF1dGhlbnRpY2F0ZWQodXNlcik6IEF1dGhlbnRpY2F0ZWQ8VXNlcj4sCiAgICBQYXJhbXMoaWQpOiBQYXJhbXM8dTY0PiwKICAgIHJlcXVlc3Q6IFJlcXVlc3QsCikgLT4gSGFzaWwgewogICAgbGV0IHNlbWVzdGVyID0gbWF0Y2ggc2VtZXN0ZXJfZGFyaSgmcmVxdWVzdCkgewogICAgICAgIE9rKHMpID0+IHMsCiAgICAgICAgRXJyKGUpID0+IHJldHVybiBPayhlKSwKICAgIH07CiAgICBtYXRjaCByZWthcF9qc29uKCZ1c2VyLCBpZCwgJnNlbWVzdGVyKS5hd2FpdD8gewogICAgICAgIFNvbWUoZGF0YSkgPT4gT2sob2soZGF0YSkpLAogICAgICAgIE5vbmUgPT4gT2socGVzYW4oU3RhdHVzQ29kZTo6Tk9UX0ZPVU5ELCAiS2VsYXMgdGlkYWsgZGl0ZW11a2FuIGF0YXUgQW5kYSBidWthbiB3YWxpIGtlbGFzbnlhLiIpKSwKICAgIH0KfQoKLy8gLS0tLS0tLS0tLSBDYXRhdGFuICYga2VoYWRpcmFuIC0tLS0tLS0tLS0KCnB1YiBhc3luYyBmbiBjYXRhdGFuX2dldCgKICAgIEF1dGhlbnRpY2F0ZWQodXNlcik6IEF1dGhlbnRpY2F0ZWQ8VXNlcj4sCiAgICBQYXJhbXMoKGlkLCBzaXN3YV9pZCkpOiBQYXJhbXM8KHU2NCwgdTY0KT4sCiAgICByZXF1ZXN0OiBSZXF1ZXN0LAopIC0+IEhhc2lsIHsKICAgIGxldCBTb21lKGtlbGFzKSA9IGtlbGFzX3dhbGlhbigmdXNlciwgaWQpLmF3YWl0PyBlbHNlIHsKICAgICAgICByZXR1cm4gT2socGVzYW4oU3RhdHVzQ29kZTo6Tk9UX0ZPVU5ELCAiS2VsYXMgdGlkYWsgZGl0ZW11a2FuIGF0YXUgQW5kYSBidWthbiB3YWxpIGtlbGFzbnlhLiIpKTsKICAgIH07CiAgICBsZXQgc2VtZXN0ZXIgPSBtYXRjaCBzZW1lc3Rlcl9kYXJpKCZyZXF1ZXN0KSB7CiAgICAgICAgT2socykgPT4gcywKICAgICAgICBFcnIoZSkgPT4gcmV0dXJuIE9rKGUpLAogICAgfTsKICAgIGxldCByb3cgPSBDYXRhdGFuV2FsaUtlbGFzOjpxdWVyeSgpCiAgICAgICAgLmZpbHRlcigKICAgICAgICAgICAgQ2F0YXRhbldhbGlLZWxhczo6a2VsYXNfaWQuZXEoa2VsYXMuaWQpCiAgICAgICAgICAgICAgICAmIENhdGF0YW5XYWxpS2VsYXM6OnNpc3dhX2lkLmVxKHNpc3dhX2lkKQogICAgICAgICAgICAgICAgJiBDYXRhdGFuV2FsaUtlbGFzOjpzZW1lc3Rlci5lcShzZW1lc3RlciksCiAgICAgICAgKQogICAgICAgIC5maXJzdCgpCiAgICAgICAgLmF3YWl0PzsKICAgIE9rKG9rKGpzb24hKHsKICAgICAgICAic2lzd2FfaWQiOiBzaXN3YV9pZCwKICAgICAgICAiY2F0YXRhbl9odG1sIjogcm93LmFzX3JlZigpLmFuZF90aGVuKHxyfCByLmNhdGF0YW5faHRtbC5jbG9uZSgpKSwKICAgICAgICAiY2F0YXRhbl9wbGFpbiI6IHJvdy5hbmRfdGhlbih8cnwgci5jYXRhdGFuX3BsYWluKSwKICAgIH0pKSkKfQoKI1tsYXJhdmVsOjppbnB1dF0KcHViIHN0cnVjdCBDYXRhdGFuQm9keSB7CiAgICBwdWIgY2F0YXRhbl9odG1sOiBPcHRpb248U3RyaW5nPiwKfQoKcHViIGFzeW5jIGZuIGNhdGF0YW5fcHV0KAogICAgQXV0aGVudGljYXRlZCh1c2VyKTogQXV0aGVudGljYXRlZDxVc2VyPiwKICAgIFBhcmFtcygoaWQsIHNpc3dhX2lkKSk6IFBhcmFtczwodTY0LCB1NjQpPiwKICAgIHJlcXVlc3Q6IFJlcXVlc3QsCikgLT4gSGFzaWwgewogICAgbGV0IFNvbWUoa2VsYXMpID0ga2VsYXNfd2FsaWFuKCZ1c2VyLCBpZCkuYXdhaXQ/IGVsc2UgewogICAgICAgIHJldHVybiBPayhwZXNhbihTdGF0dXNDb2RlOjpOT1RfRk9VTkQsICJLZWxhcyB0aWRhayBkaXRlbXVrYW4gYXRhdSBBbmRhIGJ1a2FuIHdhbGkga2VsYXNueWEuIikpOwogICAgfTsKICAgIGxldCBzZW1lc3RlciA9IG1hdGNoIHNlbWVzdGVyX2RhcmkoJnJlcXVlc3QpIHsKICAgICAgICBPayhzKSA9PiBzLAogICAgICAgIEVycihlKSA9PiByZXR1cm4gT2soZSksCiAgICB9OwogICAgaWYgIXNpc3dhX2FrdGlmKGtlbGFzLmlkKS5hd2FpdD8uaXRlcigpLmFueSh8c3wgcy5pZCA9PSBzaXN3YV9pZCkgewogICAgICAgIHJldHVybiBPayhwZXNhbihTdGF0dXNDb2RlOjpOT1RfRk9VTkQsICJTaXN3YSB0aWRhayBkaXRlbXVrYW4gZGkga2VsYXMgaW5pLiIpKTsKICAgIH0KICAgIGxldCBib2R5OiBDYXRhdGFuQm9keSA9IHJlcXVlc3QuanNvbigpPzsKICAgIGxldCBodG1sID0gc2FuaXRhc2lfaHRtbChib2R5LmNhdGF0YW5faHRtbC5hc19kZXJlZigpLnVud3JhcF9vcl9kZWZhdWx0KCkpOwogICAgbGV0IHBsYWluID0gdGVrc19wb2xvc2FuKCZodG1sKTsKICAgIGxldCBhZGEgPSBDYXRhdGFuV2FsaUtlbGFzOjpxdWVyeSgpCiAgICAgICAgLmZpbHRlcigKICAgICAgICAgICAgQ2F0YXRhbldhbGlLZWxhczo6a2VsYXNfaWQuZXEoa2VsYXMuaWQpCiAgICAgICAgICAgICAgICAmIENhdGF0YW5XYWxpS2VsYXM6OnNpc3dhX2lkLmVxKHNpc3dhX2lkKQogICAgICAgICAgICAgICAgJiBDYXRhdGFuV2FsaUtlbGFzOjpzZW1lc3Rlci5lcShzZW1lc3Rlci5jbG9uZSgpKSwKICAgICAgICApCiAgICAgICAgLmZpcnN0KCkKICAgICAgICAuYXdhaXQ/OwogICAgbWF0Y2ggYWRhIHsKICAgICAgICBTb21lKG11dCByb3cpID0+IHsKICAgICAgICAgICAgdXBkYXRlIShyb3cgewogICAgICAgICAgICAgICAgY2F0YXRhbl9odG1sOiBTb21lKGh0bWwpLAogICAgICAgICAgICAgICAgY2F0YXRhbl9wbGFpbjogU29tZShwbGFpbiksCiAgICAgICAgICAgIH0pCiAgICAgICAgICAgIC5hd2FpdD87CiAgICAgICAgfQogICAgICAgIE5vbmUgPT4gewogICAgICAgICAgICBjcmVhdGUhKENhdGF0YW5XYWxpS2VsYXMgewogICAgICAgICAgICAgICAga2VsYXNfaWQ6IGtlbGFzLmlkLAogICAgICAgICAgICAgICAgc2lzd2FfaWQsCiAgICAgICAgICAgICAgICBzZW1lc3RlciwKICAgICAgICAgICAgICAgIGNhdGF0YW5faHRtbDogU29tZShodG1sKSwKICAgICAgICAgICAgICAgIGNhdGF0YW5fcGxhaW46IFNvbWUocGxhaW4pLAogICAgICAgICAgICB9KQogICAgICAgICAgICAuYXdhaXQ/OwogICAgICAgIH0KICAgIH0KICAgIE9rKHBlc2FuKFN0YXR1c0NvZGU6Ok9LLCAiQ2F0YXRhbiB3YWxpIGtlbGFzIGRpc2ltcGFuLiIpKQp9CgpwdWIgYXN5bmMgZm4ga2VoYWRpcmFuX2dldCgKICAgIEF1dGhlbnRpY2F0ZWQodXNlcik6IEF1dGhlbnRpY2F0ZWQ8VXNlcj4sCiAgICBQYXJhbXMoaWQpOiBQYXJhbXM8dTY0PiwKICAgIHJlcXVlc3Q6IFJlcXVlc3QsCikgLT4gSGFzaWwgewogICAgbGV0IFNvbWUoa2VsYXMpID0ga2VsYXNfd2FsaWFuKCZ1c2VyLCBpZCkuYXdhaXQ/IGVsc2UgewogICAgICAgIHJldHVybiBPayhwZXNhbihTdGF0dXNDb2RlOjpOT1RfRk9VTkQsICJLZWxhcyB0aWRhayBkaXRlbXVrYW4gYXRhdSBBbmRhIGJ1a2FuIHdhbGkga2VsYXNueWEuIikpOwogICAgfTsKICAgIGxldCBzZW1lc3RlciA9IG1hdGNoIHNlbWVzdGVyX2RhcmkoJnJlcXVlc3QpIHsKICAgICAgICBPayhzKSA9PiBzLAogICAgICAgIEVycihlKSA9PiByZXR1cm4gT2soZSksCiAgICB9OwogICAgbGV0IG11dCBkYWZ0YXIgPSBWZWM6Om5ldygpOwogICAgZm9yIHNpc3dhIGluIHNpc3dhX2FrdGlmKGtlbGFzLmlkKS5hd2FpdD8gewogICAgICAgIGxldCByb3cgPSBLZWhhZGlyYW46OnF1ZXJ5KCkKICAgICAgICAgICAgLmZpbHRlcigKICAgICAgICAgICAgICAgIEtlaGFkaXJhbjo6a2VsYXNfaWQuZXEoa2VsYXMuaWQpCiAgICAgICAgICAgICAgICAgICAgJiBLZWhhZGlyYW46OnNpc3dhX2lkLmVxKHNpc3dhLmlkKQogICAgICAgICAgICAgICAgICAgICYgS2VoYWRpcmFuOjpzZW1lc3Rlci5lcShzZW1lc3Rlci5jbG9uZSgpKSwKICAgICAgICAgICAgKQogICAgICAgICAgICAuZmlyc3QoKQogICAgICAgICAgICAuYXdhaXQ/OwogICAgICAgIGRhZnRhci5wdXNoKGpzb24hKHsKICAgICAgICAgICAgInNpc3dhX2lkIjogc2lzd2EuaWQsCiAgICAgICAgICAgICJuYW1hIjogc2lzd2EubmFtYSwKICAgICAgICAgICAgInNha2l0Ijogcm93LmFzX3JlZigpLm1hcCh8cnwgci5zYWtpdCkudW53cmFwX29yKDApLAogICAgICAgICAgICAiaXppbiI6IHJvdy5hc19yZWYoKS5tYXAofHJ8IHIuaXppbikudW53cmFwX29yKDApLAogICAgICAgICAgICAiYWxwYSI6IHJvdy5hc19yZWYoKS5tYXAofHJ8IHIuYWxwYSkudW53cmFwX29yKDApLAogICAgICAgIH0pKTsKICAgIH0KICAgIE9rKG9rKGpzb24hKHsgInNpc3dhIjogZGFmdGFyIH0pKSkKfQoKI1tsYXJhdmVsOjppbnB1dF0KcHViIHN0cnVjdCBLZWhhZGlyYW5Cb2R5IHsKICAgIHB1YiBzYWtpdDogT3B0aW9uPGk2ND4sCiAgICBwdWIgaXppbjogT3B0aW9uPGk2ND4sCiAgICBwdWIgYWxwYTogT3B0aW9uPGk2ND4sCn0KCnB1YiBhc3luYyBmbiBrZWhhZGlyYW5fcHV0KAogICAgQXV0aGVudGljYXRlZCh1c2VyKTogQXV0aGVudGljYXRlZDxVc2VyPiwKICAgIFBhcmFtcygoaWQsIHNpc3dhX2lkKSk6IFBhcmFtczwodTY0LCB1NjQpPiwKICAgIHJlcXVlc3Q6IFJlcXVlc3QsCikgLT4gSGFzaWwgewogICAgbGV0IFNvbWUoa2VsYXMpID0ga2VsYXNfd2FsaWFuKCZ1c2VyLCBpZCkuYXdhaXQ/IGVsc2UgewogICAgICAgIHJldHVybiBPayhwZXNhbihTdGF0dXNDb2RlOjpOT1RfRk9VTkQsICJLZWxhcyB0aWRhayBkaXRlbXVrYW4gYXRhdSBBbmRhIGJ1a2FuIHdhbGkga2VsYXNueWEuIikpOwogICAgfTsKICAgIGxldCBzZW1lc3RlciA9IG1hdGNoIHNlbWVzdGVyX2RhcmkoJnJlcXVlc3QpIHsKICAgICAgICBPayhzKSA9PiBzLAogICAgICAgIEVycihlKSA9PiByZXR1cm4gT2soZSksCiAgICB9OwogICAgaWYgIXNpc3dhX2FrdGlmKGtlbGFzLmlkKS5hd2FpdD8uaXRlcigpLmFueSh8c3wgcy5pZCA9PSBzaXN3YV9pZCkgewogICAgICAgIHJldHVybiBPayhwZXNhbihTdGF0dXNDb2RlOjpOT1RfRk9VTkQsICJTaXN3YSB0aWRhayBkaXRlbXVrYW4gZGkga2VsYXMgaW5pLiIpKTsKICAgIH0KICAgIGxldCBib2R5OiBLZWhhZGlyYW5Cb2R5ID0gcmVxdWVzdC5qc29uKCk/OwogICAgbGV0IChzYWtpdCwgaXppbiwgYWxwYSkgPSAoCiAgICAgICAgYm9keS5zYWtpdC51bndyYXBfb3IoMCksCiAgICAgICAgYm9keS5pemluLnVud3JhcF9vcigwKSwKICAgICAgICBib2R5LmFscGEudW53cmFwX29yKDApLAogICAgKTsKICAgIGlmIHNha2l0IDwgMCB8fCBpemluIDwgMCB8fCBhbHBhIDwgMCB7CiAgICAgICAgcmV0dXJuIE9rKHRpZGFrX3ZhbGlkKGpzb24hKHsgImtlaGFkaXJhbiI6IFsiSnVtbGFoIGhhcmkgdGlkYWsgYm9sZWggbmVnYXRpZi4iXSB9KSkpOwogICAgfQogICAgbGV0IGFkYSA9IEtlaGFkaXJhbjo6cXVlcnkoKQogICAgICAgIC5maWx0ZXIoCiAgICAgICAgICAgIEtlaGFkaXJhbjo6a2VsYXNfaWQuZXEoa2VsYXMuaWQpCiAgICAgICAgICAgICAgICAmIEtlaGFkaXJhbjo6c2lzd2FfaWQuZXEoc2lzd2FfaWQpCiAgICAgICAgICAgICAgICAmIEtlaGFkaXJhbjo6c2VtZXN0ZXIuZXEoc2VtZXN0ZXIuY2xvbmUoKSksCiAgICAgICAgKQogICAgICAgIC5maXJzdCgpCiAgICAgICAgLmF3YWl0PzsKICAgIG1hdGNoIGFkYSB7CiAgICAgICAgU29tZShtdXQgcm93KSA9PiB7CiAgICAgICAgICAgIHVwZGF0ZSEocm93IHsgc2FraXQsIGl6aW4sIGFscGEgfSkuYXdhaXQ/OwogICAgICAgIH0KICAgICAgICBOb25lID0+IHsKICAgICAgICAgICAgY3JlYXRlIShLZWhhZGlyYW4gewogICAgICAgICAgICAgICAga2VsYXNfaWQ6IGtlbGFzLmlkLAogICAgICAgICAgICAgICAgc2lzd2FfaWQsCiAgICAgICAgICAgICAgICBzZW1lc3RlciwKICAgICAgICAgICAgICAgIHNha2l0LAogICAgICAgICAgICAgICAgaXppbiwKICAgICAgICAgICAgICAgIGFscGEsCiAgICAgICAgICAgIH0pCiAgICAgICAgICAgIC5hd2FpdD87CiAgICAgICAgfQogICAgfQogICAgT2socGVzYW4oU3RhdHVzQ29kZTo6T0ssICJLZWhhZGlyYW4gZGlzaW1wYW4uIikpCn0KCi8vIC0tLS0tLS0tLS0gUmFwb3IgLS0tLS0tLS0tLQoKcHViIGVudW0gUmFwb3JIYXNpbCB7CiAgICBCdWthbldhbGksCiAgICBUZXJrdW5jaSwKICAgIFNpc3dhVGlkYWtBZGEsCiAgICBTaWFwKFZhbHVlKSwKfQoKcHViIGFzeW5jIGZuIHN1c3VuX3JhcG9yKAogICAgdXNlcjogJlVzZXIsCiAgICBrZWxhc19pZDogdTY0LAogICAgc2lzd2FfaWQ6IHU2NCwKICAgIHNlbWVzdGVyOiAmc3RyLAopIC0+IGxhcmF2ZWw6OlJlc3VsdDxSYXBvckhhc2lsPiB7CiAgICBsZXQgU29tZShrZWxhcykgPSBrZWxhc193YWxpYW4odXNlciwga2VsYXNfaWQpLmF3YWl0PyBlbHNlIHsKICAgICAgICByZXR1cm4gT2soUmFwb3JIYXNpbDo6QnVrYW5XYWxpKTsKICAgIH07CiAgICBsZXQgKF8sIF8sIGt1bmNpKSA9IHJpbmdrYXNhbihrZWxhcy5pZCwgc2VtZXN0ZXIpLmF3YWl0PzsKICAgIGlmIGt1bmNpIHsKICAgICAgICByZXR1cm4gT2soUmFwb3JIYXNpbDo6VGVya3VuY2kpOwogICAgfQogICAgbGV0IFNvbWUoc2lzd2EpID0gU2lzd2E6OmZpbmQoc2lzd2FfaWQpLmF3YWl0PyBlbHNlIHsKICAgICAgICByZXR1cm4gT2soUmFwb3JIYXNpbDo6U2lzd2FUaWRha0FkYSk7CiAgICB9OwogICAgbGV0IHRhID0gVGFodW5BamFyYW46OmZpbmQoa2VsYXMudGFodW5fYWphcmFuX2lkKS5hd2FpdD87CiAgICBsZXQgZ21rcyA9IHBlbmdhbXB1X2tlbGFzKGtlbGFzLmlkLCAmc2VtZXN0ZXIpLmF3YWl0PzsKICAgIGxldCBtdXQgZGFmdGFyX25pbGFpID0gVmVjOjpuZXcoKTsKICAgIGZvciBnbWsgaW4gJmdta3MgewogICAgICAgIGxldCBTb21lKG1hcGVsKSA9IE1hcGVsOjpmaW5kKGdtay5tYXBlbF9pZCkuYXdhaXQ/IGVsc2UgewogICAgICAgICAgICBjb250aW51ZTsKICAgICAgICB9OwogICAgICAgIGxldCByb3cgPSBOaWxhaVJhcG9yOjpxdWVyeSgpCiAgICAgICAgICAgIC5maWx0ZXIoCiAgICAgICAgICAgICAgICBOaWxhaVJhcG9yOjpndXJ1X21hcGVsX2tlbGFzX2lkLmVxKGdtay5pZCkgJiBOaWxhaVJhcG9yOjpzaXN3YV9pZC5lcShzaXN3YV9pZCksCiAgICAgICAgICAgICkKICAgICAgICAgICAgLmZpcnN0KCkKICAgICAgICAgICAgLmF3YWl0PzsKICAgICAgICBsZXQgbmlsYWkgPSByb3cuYXNfcmVmKCkuYW5kX3RoZW4ofHJ8IHIubmlsYWlfcmFwb3IpOwogICAgICAgIGRhZnRhcl9uaWxhaS5wdXNoKGpzb24hKHsKICAgICAgICAgICAgIm1hcGVsX2lkIjogbWFwZWwuaWQsCiAgICAgICAgICAgICJtYXBlbF9uYW1hIjogbWFwZWwubmFtYSwKICAgICAgICAgICAgImtlbG9tcG9rIjogbWFwZWwua2Vsb21wb2ssCiAgICAgICAgICAgICJ1cnV0YW5fcmFwb3IiOiBtYXBlbC51cnV0YW5fcmFwb3IsCiAgICAgICAgICAgICJuaWxhaV9yYXBvciI6IG5pbGFpLAogICAgICAgICAgICAicHJlZGlrYXQiOiBsYWJlbF9wcmVkaWthdChnbWssIG5pbGFpKSwKICAgICAgICAgICAgImNhcGFpYW5fcGxhaW4iOiByb3cuYW5kX3RoZW4ofHJ8IHIuY2FwYWlhbl9wbGFpbiksCiAgICAgICAgfSkpOwogICAgfQogICAgZGFmdGFyX25pbGFpLnNvcnRfYnlfa2V5KHxufCBuWyJ1cnV0YW5fcmFwb3IiXS5hc19pNjQoKS51bndyYXBfb3IoOTk5KSk7CgogICAgbGV0IGJhcmlzID0gaGl0dW5nX3Jla2FwKGtlbGFzLmlkLCAmc2VtZXN0ZXIpLmF3YWl0PzsKICAgIGxldCBtaWxpayA9IGJhcmlzLml0ZXIoKS5maW5kKHxifCBiLnNpc3dhLmlkID09IHNpc3dhX2lkKTsKICAgIGxldCBjYXRhdGFuID0gQ2F0YXRhbldhbGlLZWxhczo6cXVlcnkoKQogICAgICAgIC5maWx0ZXIoCiAgICAgICAgICAgIENhdGF0YW5XYWxpS2VsYXM6OmtlbGFzX2lkLmVxKGtlbGFzLmlkKQogICAgICAgICAgICAgICAgJiBDYXRhdGFuV2FsaUtlbGFzOjpzaXN3YV9pZC5lcShzaXN3YV9pZCkKICAgICAgICAgICAgICAgICYgQ2F0YXRhbldhbGlLZWxhczo6c2VtZXN0ZXIuZXEoc2VtZXN0ZXIuY2xvbmUoKSksCiAgICAgICAgKQogICAgICAgIC5maXJzdCgpCiAgICAgICAgLmF3YWl0PzsKICAgIGxldCBoYWRpciA9IEtlaGFkaXJhbjo6cXVlcnkoKQogICAgICAgIC5maWx0ZXIoCiAgICAgICAgICAgIEtlaGFkaXJhbjo6a2VsYXNfaWQuZXEoa2VsYXMuaWQpCiAgICAgICAgICAgICAgICAmIEtlaGFkaXJhbjo6c2lzd2FfaWQuZXEoc2lzd2FfaWQpCiAgICAgICAgICAgICAgICAmIEtlaGFkaXJhbjo6c2VtZXN0ZXIuZXEoc2VtZXN0ZXIuY2xvbmUoKSksCiAgICAgICAgKQogICAgICAgIC5maXJzdCgpCiAgICAgICAgLmF3YWl0PzsKCiAgICBPayhSYXBvckhhc2lsOjpTaWFwKGpzb24hKHsKICAgICAgICAic2Vrb2xhaCI6IHsKICAgICAgICAgICAgIm5hbWEiOiBwZW5nYXR1cmFuKCJuYW1hX3Nla29sYWgiKS5hd2FpdD8udW53cmFwX29yX2Vsc2UofHwgIlNNSyBJVCBBTC1BQlJPUiIudG9fc3RyaW5nKCkpLAogICAgICAgICAgICAiYWxhbWF0IjogcGVuZ2F0dXJhbigiYWxhbWF0X3Nla29sYWgiKS5hd2FpdD8sCiAgICAgICAgICAgICJrZXBhbGFfc2Vrb2xhaCI6IHBlbmdhdHVyYW4oIm5hbWFfa2VwYWxhX3Nla29sYWgiKS5hd2FpdD8sCiAgICAgICAgICAgICJuaXBfa2VwYWxhX3Nla29sYWgiOiBwZW5nYXR1cmFuKCJuaXBfa2VwYWxhX3Nla29sYWgiKS5hd2FpdD8sCiAgICAgICAgfSwKICAgICAgICAic2lzd2EiOiB7CiAgICAgICAgICAgICJpZCI6IHNpc3dhLmlkLAogICAgICAgICAgICAibmFtYSI6IHNpc3dhLm5hbWEsCiAgICAgICAgICAgICJuaXMiOiBzaXN3YS5uaXMsCiAgICAgICAgICAgICJuaXNuIjogc2lzd2EubmlzbiwKICAgICAgICB9LAogICAgICAgICJrZWxhc19sYWJlbCI6IGxhYmVsX2tlbGFzKCZrZWxhcykuYXdhaXQ/LAogICAgICAgICJmYXNlIjogaWYga2VsYXMudGluZ2thdCA9PSAxMCB7ICJFIiB9IGVsc2UgeyAiRiIgfSwKICAgICAgICAidGFodW5fYWphcmFuIjogdGEubWFwKHx0fCB0Lm5hbWEpLAogICAgICAgICJzZW1lc3RlciI6IHNlbWVzdGVyLAogICAgICAgICJuaWxhaSI6IGRhZnRhcl9uaWxhaSwKICAgICAgICAicmF0YV9yYXRhIjogbWlsaWsuYW5kX3RoZW4ofGJ8IGIucmF0YSksCiAgICAgICAgInBlcmluZ2thdCI6IG1pbGlrLmFuZF90aGVuKHxifCBiLnBlcmluZ2thdCksCiAgICAgICAgImNhdGF0YW5fd2FsaV9rZWxhcyI6IGNhdGF0YW4uYW5kX3RoZW4ofGN8IGMuY2F0YXRhbl9wbGFpbiksCiAgICAgICAgImtlaGFkaXJhbiI6IHsKICAgICAgICAgICAgInNha2l0IjogaGFkaXIuYXNfcmVmKCkubWFwKHxofCBoLnNha2l0KS51bndyYXBfb3IoMCksCiAgICAgICAgICAgICJpemluIjogaGFkaXIuYXNfcmVmKCkubWFwKHxofCBoLml6aW4pLnVud3JhcF9vcigwKSwKICAgICAgICAgICAgImFscGEiOiBoYWRpci5hc19yZWYoKS5tYXAofGh8IGguYWxwYSkudW53cmFwX29yKDApLAogICAgICAgIH0sCiAgICB9KSkpCn0KCnB1YiBhc3luYyBmbiByYXBvcigKICAgIEF1dGhlbnRpY2F0ZWQodXNlcik6IEF1dGhlbnRpY2F0ZWQ8VXNlcj4sCiAgICBQYXJhbXMoKGlkLCBzaXN3YV9pZCkpOiBQYXJhbXM8KHU2NCwgdTY0KT4sCiAgICByZXF1ZXN0OiBSZXF1ZXN0LAopIC0+IEhhc2lsIHsKICAgIGxldCBzZW1lc3RlciA9IG1hdGNoIHNlbWVzdGVyX2RhcmkoJnJlcXVlc3QpIHsKICAgICAgICBPayhzKSA9PiBzLAogICAgICAgIEVycihlKSA9PiByZXR1cm4gT2soZSksCiAgICB9OwogICAgbWF0Y2ggc3VzdW5fcmFwb3IoJnVzZXIsIGlkLCBzaXN3YV9pZCwgJnNlbWVzdGVyKS5hd2FpdD8gewogICAgICAgIFJhcG9ySGFzaWw6OlNpYXAoZGF0YSkgPT4gT2sob2soZGF0YSkpLAogICAgICAgIFJhcG9ySGFzaWw6OlRlcmt1bmNpID0+IE9rKHBlc2FuKAogICAgICAgICAgICBTdGF0dXNDb2RlOjpMT0NLRUQsCiAgICAgICAgICAgICJSYXBvciBiZWx1bSBkYXBhdCBkaWNldGFrOiBtYXNpaCBhZGEgbWF0YSBwZWxhamFyYW4geWFuZyBiZWx1bSBkaWtpcmltLiIsCiAgICAgICAgKSksCiAgICAgICAgUmFwb3JIYXNpbDo6U2lzd2FUaWRha0FkYSA9PiBPayhwZXNhbihTdGF0dXNDb2RlOjpOT1RfRk9VTkQsICJTaXN3YSB0aWRhayBkaXRlbXVrYW4uIikpLAogICAgICAgIFJhcG9ySGFzaWw6OkJ1a2FuV2FsaSA9PiBPayhwZXNhbigKICAgICAgICAgICAgU3RhdHVzQ29kZTo6Tk9UX0ZPVU5ELAogICAgICAgICAgICAiS2VsYXMgdGlkYWsgZGl0ZW11a2FuIGF0YXUgQW5kYSBidWthbiB3YWxpIGtlbGFzbnlhLiIsCiAgICAgICAgKSksCiAgICB9Cn0K
+use laravel::auth::Authenticated;
+use laravel::model::{create, update};
+use laravel::prelude::*;
+use serde_json::{Value, json};
+
+use crate::http::handlers::{Hasil, ok, pesan, tidak_valid};
+use crate::models::{
+    CatatanWaliKelas, Guru, GuruMapelKelas, Jurusan, Kehadiran, Kelas, KelasSiswa, Mapel,
+    NilaiRapor, Pengaturan, Siswa, TahunAjaran, User,
+};
+
+// ---------- Pembantu ----------
+
+fn bulat2(x: f64) -> f64 {
+    (x * 100.0).round() / 100.0
+}
+
+fn label_predikat(gmk: &GuruMapelKelas, nilai: Option<f64>) -> Option<String> {
+    let nilai = nilai?;
+    let sb = gmk.predikat_sangat_baik.unwrap_or(90.0);
+    let b = gmk.predikat_baik.unwrap_or(80.0);
+    let c = gmk.predikat_cukup.unwrap_or(70.0);
+    Some(
+        if nilai >= sb {
+            "Sangat Baik"
+        } else if nilai >= b {
+            "Baik"
+        } else if nilai >= c {
+            "Cukup"
+        } else {
+            "Perlu Bimbingan"
+        }
+        .to_string(),
+    )
+}
+
+fn teks_polosan(html: &str) -> String {
+    let mut teks = String::new();
+    let mut di_tag = false;
+    for c in html.chars() {
+        match c {
+            '<' => di_tag = true,
+            '>' => di_tag = false,
+            _ if !di_tag => teks.push(c),
+            _ => {}
+        }
+    }
+    teks.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+fn sanitasi_html(html: &str) -> String {
+    let mut bersih = html.to_string();
+    for tag in ["script", "style", "iframe", "object", "embed"] {
+        loop {
+            let bawah = bersih.to_lowercase();
+            let Some(mulai) = bawah.find(&format!("<{tag}")) else {
+                break;
+            };
+            let akhir = bawah[mulai..]
+                .find(&format!("</{tag}>"))
+                .map(|i| mulai + i + tag.len() + 3)
+                .unwrap_or(bawah.len());
+            bersih.replace_range(mulai..akhir.min(bersih.len()), "");
+        }
+    }
+    bersih.replace("javascript:", "")
+}
+
+async fn guru_dari(user: &User) -> laravel::Result<Option<Guru>> {
+    Guru::first_where(Guru::user_id.eq(user.id)).await
+}
+
+async fn kelas_walian(user: &User, kelas_id: u64) -> laravel::Result<Option<Kelas>> {
+    let Some(guru) = guru_dari(user).await? else {
+        return Ok(None);
+    };
+    let Some(kelas) = Kelas::find(kelas_id).await? else {
+        return Ok(None);
+    };
+    if kelas.wali_kelas_id != Some(guru.id) {
+        return Ok(None);
+    }
+    Ok(Some(kelas))
+}
+
+fn semester_dari(request: &Request) -> Result<String, (StatusCode, Json<Value>)> {
+    let semester = request.header("x-semester").unwrap_or_default().to_string();
+    if semester == "ganjil" || semester == "genap" {
+        Ok(semester)
+    } else {
+        Err(tidak_valid(json!({
+            "konteks": ["Header X-Semester (ganjil/genap) wajib dikirim."]
+        })))
+    }
+}
+
+async fn pengampu_kelas(kelas_id: u64, semester: &str) -> laravel::Result<Vec<GuruMapelKelas>> {
+    Ok(GuruMapelKelas::query()
+        .filter(
+            GuruMapelKelas::kelas_id.eq(kelas_id)
+                & GuruMapelKelas::semester.eq(semester.to_string()),
+        )
+        .get()
+        .await?)
+}
+
+async fn ringkasan(kelas_id: u64, semester: &str) -> laravel::Result<(usize, usize, bool)> {
+    let gmks = pengampu_kelas(kelas_id, semester).await?;
+    let total = gmks.len();
+    let terkirim = gmks.iter().filter(|g| g.dikirim_pada.is_some()).count();
+    Ok((total, terkirim, total == 0 || terkirim < total))
+}
+
+async fn siswa_aktif(kelas_id: u64) -> laravel::Result<Vec<Siswa>> {
+    let mut hasil = Vec::new();
+    for ks in KelasSiswa::query()
+        .filter(KelasSiswa::kelas_id.eq(kelas_id) & KelasSiswa::status.eq("aktif".to_string()))
+        .get()
+        .await?
+    {
+        if let Some(siswa) = Siswa::find(ks.siswa_id).await? {
+            hasil.push(siswa);
+        }
+    }
+    hasil.sort_by(|a, b| a.nama.cmp(&b.nama));
+    Ok(hasil)
+}
+
+async fn label_kelas(kelas: &Kelas) -> laravel::Result<String> {
+    let jurusan = Jurusan::find(kelas.jurusan_id).await?;
+    Ok(match jurusan {
+        Some(j) => format!("{} {} {}", kelas.tingkat, j.nama, kelas.nomor_rombel),
+        None => format!("{} {}", kelas.tingkat, kelas.nomor_rombel),
+    })
+}
+
+async fn pengaturan(key: &str) -> laravel::Result<Option<String>> {
+    let row = Pengaturan::first_where(Pengaturan::key.eq(key.to_string())).await?;
+    Ok(row.and_then(|r| r.value))
+}
+
+// ---------- Kelas saya & monitoring ----------
+
+pub async fn kelas_saya(Authenticated(user): Authenticated<User>, request: Request) -> Hasil {
+    let Some(guru) = guru_dari(&user).await? else {
+        return Ok(ok(json!([])));
+    };
+    let ta_id: Option<u64> = request
+        .header("x-tahun-ajaran-id")
+        .and_then(|v| v.parse().ok());
+    let semester = match semester_dari(&request) {
+        Ok(s) => s,
+        Err(e) => return Ok(e),
+    };
+    let Some(ta_id) = ta_id else {
+        return Ok(tidak_valid(json!({
+            "konteks": ["Header X-Tahun-Ajaran-Id wajib dikirim."]
+        })));
+    };
+
+    let mut hasil = Vec::new();
+    for kelas in Kelas::query()
+        .filter(Kelas::wali_kelas_id.eq(guru.id) & Kelas::tahun_ajaran_id.eq(ta_id))
+        .get()
+        .await?
+    {
+        let (total, terkirim, kunci) = ringkasan(kelas.id, &semester).await?;
+        hasil.push(json!({
+            "id": kelas.id,
+            "label": label_kelas(&kelas).await?,
+            "tingkat": kelas.tingkat,
+            "nomor_rombel": kelas.nomor_rombel,
+            "jumlah_siswa": siswa_aktif(kelas.id).await?.len(),
+            "total_mapel": total,
+            "mapel_terkirim": terkirim,
+            "rapor_cetak_terkunci": kunci,
+        }));
+    }
+    Ok(ok(json!(hasil)))
+}
+
+pub async fn monitoring(
+    Authenticated(user): Authenticated<User>,
+    Params(id): Params<u64>,
+    request: Request,
+) -> Hasil {
+    let Some(kelas) = kelas_walian(&user, id).await? else {
+        return Ok(pesan(StatusCode::NOT_FOUND, "Kelas tidak ditemukan atau Anda bukan wali kelasnya."));
+    };
+    let semester = match semester_dari(&request) {
+        Ok(s) => s,
+        Err(e) => return Ok(e),
+    };
+    let mut daftar = Vec::new();
+    for gmk in pengampu_kelas(kelas.id, &semester).await? {
+        let mapel = Mapel::find(gmk.mapel_id).await?;
+        let guru = Guru::find(gmk.guru_id).await?;
+        daftar.push(json!({
+            "id": gmk.id,
+            "mapel_id": gmk.mapel_id,
+            "mapel_nama": mapel.map(|m| m.nama),
+            "guru_id": gmk.guru_id,
+            "guru_nama": guru.map(|g| g.nama),
+            "status": if gmk.dikirim_pada.is_some() { "terkirim" } else { "belum_upload" },
+            "status_label": if gmk.dikirim_pada.is_some() { "Terkirim" } else { "Belum Upload" },
+            "dikirim_pada": gmk.dikirim_pada,
+        }));
+    }
+    let (total, terkirim, kunci) = ringkasan(kelas.id, &semester).await?;
+    Ok(ok(json!({
+        "kelas_id": kelas.id,
+        "kelas_label": label_kelas(&kelas).await?,
+        "total_mapel": total,
+        "mapel_terkirim": terkirim,
+        "rapor_cetak_terkunci": kunci,
+        "pengampu": daftar,
+    })))
+}
+
+// ---------- Rekap & peringkat ----------
+
+struct BarisRekap {
+    siswa: Siswa,
+    per_mapel: serde_json::Map<String, Value>,
+    rata: Option<f64>,
+    peringkat: Option<i64>,
+}
+
+async fn hitung_rekap(kelas_id: u64, semester: &str) -> laravel::Result<Vec<BarisRekap>> {
+    let gmks = pengampu_kelas(kelas_id, semester).await?;
+    let mut baris: Vec<BarisRekap> = Vec::new();
+    for siswa in siswa_aktif(kelas_id).await? {
+        let mut per_mapel = serde_json::Map::new();
+        let mut jumlah = 0.0;
+        let mut banyak = 0u32;
+        for gmk in &gmks {
+            let row = NilaiRapor::query()
+                .filter(
+                    NilaiRapor::guru_mapel_kelas_id.eq(gmk.id)
+                        & NilaiRapor::siswa_id.eq(siswa.id),
+                )
+                .first()
+                .await?;
+            let nilai = row.and_then(|r| r.nilai_rapor);
+            per_mapel.insert(gmk.mapel_id.to_string(), json!(nilai));
+            if let Some(n) = nilai {
+                jumlah += n;
+                banyak += 1;
+            }
+        }
+        baris.push(BarisRekap {
+            siswa,
+            per_mapel,
+            rata: if banyak > 0 {
+                Some(bulat2(jumlah / banyak as f64))
+            } else {
+                None
+            },
+            peringkat: None,
+        });
+    }
+    let mut urut: Vec<Option<f64>> = baris.iter().map(|b| b.rata).collect();
+    urut.sort_by(|a, b| b.partial_cmp(a).unwrap_or(std::cmp::Ordering::Equal));
+    for b in baris.iter_mut() {
+        if let Some(rata) = b.rata {
+            let posisi = urut
+                .iter()
+                .position(|r| *r == Some(rata))
+                .map(|i| i as i64 + 1);
+            b.peringkat = posisi;
+        }
+    }
+    Ok(baris)
+}
+
+pub async fn rekap_json(user: &User, kelas_id: u64, semester: &str) -> laravel::Result<Option<Value>> {
+    let Some(kelas) = kelas_walian(user, kelas_id).await? else {
+        return Ok(None);
+    };
+    let gmks = pengampu_kelas(kelas.id, semester).await?;
+    let mut daftar_mapel = Vec::new();
+    for gmk in &gmks {
+        if let Some(mapel) = Mapel::find(gmk.mapel_id).await? {
+            daftar_mapel.push(json!({ "mapel_id": mapel.id, "mapel_nama": mapel.nama }));
+        }
+    }
+    let baris = hitung_rekap(kelas.id, semester).await?;
+    Ok(Some(json!({
+        "kelas_id": kelas.id,
+        "kelas_label": label_kelas(&kelas).await?,
+        "mapel": daftar_mapel,
+        "siswa": baris.iter().map(|b| json!({
+            "siswa_id": b.siswa.id,
+            "nama": b.siswa.nama,
+            "nis": b.siswa.nis,
+            "nilai": b.per_mapel,
+            "rata_rata": b.rata,
+            "peringkat": b.peringkat,
+        })).collect::<Vec<_>>(),
+    })))
+}
+
+pub async fn rekap(
+    Authenticated(user): Authenticated<User>,
+    Params(id): Params<u64>,
+    request: Request,
+) -> Hasil {
+    let semester = match semester_dari(&request) {
+        Ok(s) => s,
+        Err(e) => return Ok(e),
+    };
+    match rekap_json(&user, id, &semester).await? {
+        Some(data) => Ok(ok(data)),
+        None => Ok(pesan(StatusCode::NOT_FOUND, "Kelas tidak ditemukan atau Anda bukan wali kelasnya.")),
+    }
+}
+
+// ---------- Catatan & kehadiran ----------
+
+pub async fn catatan_get(
+    Authenticated(user): Authenticated<User>,
+    Params((id, siswa_id)): Params<(u64, u64)>,
+    request: Request,
+) -> Hasil {
+    let Some(kelas) = kelas_walian(&user, id).await? else {
+        return Ok(pesan(StatusCode::NOT_FOUND, "Kelas tidak ditemukan atau Anda bukan wali kelasnya."));
+    };
+    let semester = match semester_dari(&request) {
+        Ok(s) => s,
+        Err(e) => return Ok(e),
+    };
+    let row = CatatanWaliKelas::query()
+        .filter(
+            CatatanWaliKelas::kelas_id.eq(kelas.id)
+                & CatatanWaliKelas::siswa_id.eq(siswa_id)
+                & CatatanWaliKelas::semester.eq(semester),
+        )
+        .first()
+        .await?;
+    Ok(ok(json!({
+        "siswa_id": siswa_id,
+        "catatan_html": row.as_ref().and_then(|r| r.catatan_html.clone()),
+        "catatan_plain": row.and_then(|r| r.catatan_plain),
+    })))
+}
+
+#[laravel::input]
+pub struct CatatanBody {
+    pub catatan_html: Option<String>,
+}
+
+pub async fn catatan_put(
+    Authenticated(user): Authenticated<User>,
+    Params((id, siswa_id)): Params<(u64, u64)>,
+    request: Request,
+) -> Hasil {
+    let Some(kelas) = kelas_walian(&user, id).await? else {
+        return Ok(pesan(StatusCode::NOT_FOUND, "Kelas tidak ditemukan atau Anda bukan wali kelasnya."));
+    };
+    let semester = match semester_dari(&request) {
+        Ok(s) => s,
+        Err(e) => return Ok(e),
+    };
+    if !siswa_aktif(kelas.id).await?.iter().any(|s| s.id == siswa_id) {
+        return Ok(pesan(StatusCode::NOT_FOUND, "Siswa tidak ditemukan di kelas ini."));
+    }
+    let body: CatatanBody = request.json()?;
+    let html = sanitasi_html(body.catatan_html.as_deref().unwrap_or_default());
+    let plain = teks_polosan(&html);
+    let ada = CatatanWaliKelas::query()
+        .filter(
+            CatatanWaliKelas::kelas_id.eq(kelas.id)
+                & CatatanWaliKelas::siswa_id.eq(siswa_id)
+                & CatatanWaliKelas::semester.eq(semester.clone()),
+        )
+        .first()
+        .await?;
+    match ada {
+        Some(mut row) => {
+            update!(row {
+                catatan_html: Some(html),
+                catatan_plain: Some(plain),
+            })
+            .await?;
+        }
+        None => {
+            create!(CatatanWaliKelas {
+                kelas_id: kelas.id,
+                siswa_id,
+                semester,
+                catatan_html: Some(html),
+                catatan_plain: Some(plain),
+            })
+            .await?;
+        }
+    }
+    Ok(pesan(StatusCode::OK, "Catatan wali kelas disimpan."))
+}
+
+pub async fn kehadiran_get(
+    Authenticated(user): Authenticated<User>,
+    Params(id): Params<u64>,
+    request: Request,
+) -> Hasil {
+    let Some(kelas) = kelas_walian(&user, id).await? else {
+        return Ok(pesan(StatusCode::NOT_FOUND, "Kelas tidak ditemukan atau Anda bukan wali kelasnya."));
+    };
+    let semester = match semester_dari(&request) {
+        Ok(s) => s,
+        Err(e) => return Ok(e),
+    };
+    let mut daftar = Vec::new();
+    for siswa in siswa_aktif(kelas.id).await? {
+        let row = Kehadiran::query()
+            .filter(
+                Kehadiran::kelas_id.eq(kelas.id)
+                    & Kehadiran::siswa_id.eq(siswa.id)
+                    & Kehadiran::semester.eq(semester.clone()),
+            )
+            .first()
+            .await?;
+        daftar.push(json!({
+            "siswa_id": siswa.id,
+            "nama": siswa.nama,
+            "sakit": row.as_ref().map(|r| r.sakit).unwrap_or(0),
+            "izin": row.as_ref().map(|r| r.izin).unwrap_or(0),
+            "alpa": row.as_ref().map(|r| r.alpa).unwrap_or(0),
+        }));
+    }
+    Ok(ok(json!({ "siswa": daftar })))
+}
+
+#[laravel::input]
+pub struct KehadiranBody {
+    pub sakit: Option<i64>,
+    pub izin: Option<i64>,
+    pub alpa: Option<i64>,
+}
+
+pub async fn kehadiran_put(
+    Authenticated(user): Authenticated<User>,
+    Params((id, siswa_id)): Params<(u64, u64)>,
+    request: Request,
+) -> Hasil {
+    let Some(kelas) = kelas_walian(&user, id).await? else {
+        return Ok(pesan(StatusCode::NOT_FOUND, "Kelas tidak ditemukan atau Anda bukan wali kelasnya."));
+    };
+    let semester = match semester_dari(&request) {
+        Ok(s) => s,
+        Err(e) => return Ok(e),
+    };
+    if !siswa_aktif(kelas.id).await?.iter().any(|s| s.id == siswa_id) {
+        return Ok(pesan(StatusCode::NOT_FOUND, "Siswa tidak ditemukan di kelas ini."));
+    }
+    let body: KehadiranBody = request.json()?;
+    let (sakit, izin, alpa) = (
+        body.sakit.unwrap_or(0),
+        body.izin.unwrap_or(0),
+        body.alpa.unwrap_or(0),
+    );
+    if sakit < 0 || izin < 0 || alpa < 0 {
+        return Ok(tidak_valid(json!({ "kehadiran": ["Jumlah hari tidak boleh negatif."] })));
+    }
+    let ada = Kehadiran::query()
+        .filter(
+            Kehadiran::kelas_id.eq(kelas.id)
+                & Kehadiran::siswa_id.eq(siswa_id)
+                & Kehadiran::semester.eq(semester.clone()),
+        )
+        .first()
+        .await?;
+    match ada {
+        Some(mut row) => {
+            update!(row { sakit, izin, alpa }).await?;
+        }
+        None => {
+            create!(Kehadiran {
+                kelas_id: kelas.id,
+                siswa_id,
+                semester,
+                sakit,
+                izin,
+                alpa,
+            })
+            .await?;
+        }
+    }
+    Ok(pesan(StatusCode::OK, "Kehadiran disimpan."))
+}
+
+// ---------- Rapor ----------
+
+pub enum RaporHasil {
+    BukanWali,
+    Terkunci,
+    SiswaTidakAda,
+    Siap(Value),
+}
+
+pub async fn susun_rapor(
+    user: &User,
+    kelas_id: u64,
+    siswa_id: u64,
+    semester: &str,
+) -> laravel::Result<RaporHasil> {
+    let Some(kelas) = kelas_walian(user, kelas_id).await? else {
+        return Ok(RaporHasil::BukanWali);
+    };
+    let (_, _, kunci) = ringkasan(kelas.id, semester).await?;
+    if kunci {
+        return Ok(RaporHasil::Terkunci);
+    }
+    let Some(siswa) = Siswa::find(siswa_id).await? else {
+        return Ok(RaporHasil::SiswaTidakAda);
+    };
+    let ta = TahunAjaran::find(kelas.tahun_ajaran_id).await?;
+    let gmks = pengampu_kelas(kelas.id, &semester).await?;
+    let mut daftar_nilai = Vec::new();
+    for gmk in &gmks {
+        let Some(mapel) = Mapel::find(gmk.mapel_id).await? else {
+            continue;
+        };
+        let row = NilaiRapor::query()
+            .filter(
+                NilaiRapor::guru_mapel_kelas_id.eq(gmk.id) & NilaiRapor::siswa_id.eq(siswa_id),
+            )
+            .first()
+            .await?;
+        let nilai = row.as_ref().and_then(|r| r.nilai_rapor);
+        daftar_nilai.push(json!({
+            "mapel_id": mapel.id,
+            "mapel_nama": mapel.nama,
+            "kelompok": mapel.kelompok,
+            "urutan_rapor": mapel.urutan_rapor,
+            "nilai_rapor": nilai,
+            "predikat": label_predikat(gmk, nilai),
+            "capaian_plain": row.and_then(|r| r.capaian_plain),
+        }));
+    }
+    daftar_nilai.sort_by_key(|n| n["urutan_rapor"].as_i64().unwrap_or(999));
+
+    let baris = hitung_rekap(kelas.id, &semester).await?;
+    let milik = baris.iter().find(|b| b.siswa.id == siswa_id);
+    let catatan = CatatanWaliKelas::query()
+        .filter(
+            CatatanWaliKelas::kelas_id.eq(kelas.id)
+                & CatatanWaliKelas::siswa_id.eq(siswa_id)
+                & CatatanWaliKelas::semester.eq(semester.clone()),
+        )
+        .first()
+        .await?;
+    let hadir = Kehadiran::query()
+        .filter(
+            Kehadiran::kelas_id.eq(kelas.id)
+                & Kehadiran::siswa_id.eq(siswa_id)
+                & Kehadiran::semester.eq(semester.clone()),
+        )
+        .first()
+        .await?;
+
+    Ok(RaporHasil::Siap(json!({
+        "sekolah": {
+            "nama": pengaturan("nama_sekolah").await?.unwrap_or_else(|| "SMK IT AL-ABROR".to_string()),
+            "alamat": pengaturan("alamat_sekolah").await?,
+            "kepala_sekolah": pengaturan("nama_kepala_sekolah").await?,
+            "nip_kepala_sekolah": pengaturan("nip_kepala_sekolah").await?,
+        },
+        "siswa": {
+            "id": siswa.id,
+            "nama": siswa.nama,
+            "nis": siswa.nis,
+            "nisn": siswa.nisn,
+        },
+        "kelas_label": label_kelas(&kelas).await?,
+        "fase": if kelas.tingkat == 10 { "E" } else { "F" },
+        "tahun_ajaran": ta.map(|t| t.nama),
+        "semester": semester,
+        "nilai": daftar_nilai,
+        "rata_rata": milik.and_then(|b| b.rata),
+        "peringkat": milik.and_then(|b| b.peringkat),
+        "catatan_wali_kelas": catatan.and_then(|c| c.catatan_plain),
+        "kehadiran": {
+            "sakit": hadir.as_ref().map(|h| h.sakit).unwrap_or(0),
+            "izin": hadir.as_ref().map(|h| h.izin).unwrap_or(0),
+            "alpa": hadir.as_ref().map(|h| h.alpa).unwrap_or(0),
+        },
+    })))
+}
+
+pub async fn rapor(
+    Authenticated(user): Authenticated<User>,
+    Params((id, siswa_id)): Params<(u64, u64)>,
+    request: Request,
+) -> Hasil {
+    let semester = match semester_dari(&request) {
+        Ok(s) => s,
+        Err(e) => return Ok(e),
+    };
+    match susun_rapor(&user, id, siswa_id, &semester).await? {
+        RaporHasil::Siap(data) => Ok(ok(data)),
+        RaporHasil::Terkunci => Ok(pesan(
+            StatusCode::LOCKED,
+            "Rapor belum dapat dicetak: masih ada mata pelajaran yang belum dikirim.",
+        )),
+        RaporHasil::SiswaTidakAda => Ok(pesan(StatusCode::NOT_FOUND, "Siswa tidak ditemukan.")),
+        RaporHasil::BukanWali => Ok(pesan(
+            StatusCode::NOT_FOUND,
+            "Kelas tidak ditemukan atau Anda bukan wali kelasnya.",
+        )),
+    }
+}

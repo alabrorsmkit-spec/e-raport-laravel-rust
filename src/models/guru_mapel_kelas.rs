@@ -1,1 +1,21 @@
-dXNlIGxhcmF2ZWw6Om1vZGVsOjptb2RlbDsKdXNlIGxhcmF2ZWw6OnRpbWU6OlRpbWVzdGFtcDsKCiNbbW9kZWwodGFibGUgPSAiZ3VydV9tYXBlbF9rZWxhcyIpXQpwdWIgc3RydWN0IEd1cnVNYXBlbEtlbGFzIHsKICAgIHB1YiBpZDogdTY0LAogICAgcHViIGd1cnVfaWQ6IHU2NCwKICAgIHB1YiBtYXBlbF9pZDogdTY0LAogICAgcHViIGtlbGFzX2lkOiB1NjQsCiAgICBwdWIgc2VtZXN0ZXI6IFN0cmluZywKICAgICNbZGVmYXVsdF0KICAgIHB1YiBib2JvdF9zdW1hdGlmOiBpNjQsCiAgICAjW2RlZmF1bHRdCiAgICBwdWIgYm9ib3Rfc2FzOiBpNjQsCiAgICBwdWIgcHJlZGlrYXRfc2FuZ2F0X2JhaWs6IE9wdGlvbjxmNjQ+LAogICAgcHViIHByZWRpa2F0X2JhaWs6IE9wdGlvbjxmNjQ+LAogICAgcHViIHByZWRpa2F0X2N1a3VwOiBPcHRpb248ZjY0PiwKICAgIHB1YiBkaWtpcmltX3BhZGE6IE9wdGlvbjxUaW1lc3RhbXA+LAogICAgcHViIGNyZWF0ZWRfYXQ6IFRpbWVzdGFtcCwKICAgIHB1YiB1cGRhdGVkX2F0OiBUaW1lc3RhbXAsCn0K
+use laravel::model::model;
+use laravel::time::Timestamp;
+
+#[model(table = "guru_mapel_kelas")]
+pub struct GuruMapelKelas {
+    pub id: u64,
+    pub guru_id: u64,
+    pub mapel_id: u64,
+    pub kelas_id: u64,
+    pub semester: String,
+    #[default]
+    pub bobot_sumatif: i64,
+    #[default]
+    pub bobot_sas: i64,
+    pub predikat_sangat_baik: Option<f64>,
+    pub predikat_baik: Option<f64>,
+    pub predikat_cukup: Option<f64>,
+    pub dikirim_pada: Option<Timestamp>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+}
