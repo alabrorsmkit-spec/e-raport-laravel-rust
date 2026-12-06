@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, formatNilai, unduh, unggah } from '../lib/api';
 import RichText from '../components/RichText';
-import { Modal, PesanGalat, kelasInput, kelasTombol, kelasTombolKedua } from '../components/ui';
+import { Modal, PesanGalat, kelasInput, kelasTombol, kelasTombolHijau, kelasTombolKedua } from '../components/ui';
 
 interface GrupKelas {
     mapel_id: number;
@@ -44,7 +44,7 @@ export function GuruBeranda({ onBuka }: { onBuka: (gmkId: number, label: string)
 
     return (
         <div>
-            <h2 className="mb-4 text-lg font-semibold text-slate-800">Kelas Anda</h2>
+            <h2 className="mb-4 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">Kelas Anda</h2>
             <PesanGalat teks={galat} />
             <div className="space-y-4">
                 {grup.map((g) => (
@@ -143,7 +143,7 @@ export function GuruPengampu({
                 ← Kembali ke Kelas Anda
             </button>
             <div className="mb-4 flex items-center gap-3">
-                <h2 className="text-lg font-semibold text-slate-800">{label}</h2>
+                <h2 className="border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">{label}</h2>
                 {terkirim && (
                     <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">
                         Terkirim & Terkunci
@@ -766,7 +766,7 @@ function TabPenilaian({
                 </table>
             </div>
             {!terkirim && (
-                <button className={`${kelasTombol} mt-4`} onClick={() => void kirim()}>
+                <button className={`${kelasTombolHijau} mt-4`} onClick={() => void kirim()}>
                     Kirim Nilai (Kunci)
                 </button>
             )}

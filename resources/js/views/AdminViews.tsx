@@ -1,6 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, unduh, unggah } from '../lib/api';
-import { CrudPage, Modal, PesanGalat, kelasInput, kelasTombol, kelasTombolKedua, type KolomForm } from '../components/ui';
+import {
+    CrudPage,
+    Ikon,
+    KartuStatistik,
+    Modal,
+    PesanGalat,
+    kelasInput,
+    kelasTombol,
+    kelasTombolKedua,
+    type KolomForm,
+} from '../components/ui';
 
 interface Baris {
     id: number;
@@ -20,12 +30,24 @@ export function AdminBeranda() {
     const [galat, setGalat] = useState<string | null>(null);
     const [reopen, setReopen] = useState<Baris | null>(null);
     const [alasan, setAlasan] = useState('');
+    const [hitung, setHitung] = useState({ guru: 0, siswa: 0, kelas: 0, mapel: 0 });
 
     const muat = useCallback(async () => {
         try {
             setBaris(await api.get<Baris[]>('/admin/monitoring'));
         } catch (e) {
             setGalat(e instanceof Error ? e.message : 'Gagal memuat monitoring.');
+        }
+        try {
+            const [guru, siswa, kelas, mapel] = await Promise.all([
+                api.get<Baris[]>('/admin/guru'),
+                api.get<Baris[]>('/admin/siswa'),
+                api.get<Baris[]>('/admin/kelas'),
+                api.get<Baris[]>('/admin/mapel'),
+            ]);
+            setHitung({ guru: guru.length, siswa: siswa.length, kelas: kelas.length, mapel: mapel.length });
+        } catch {
+            // kartu statistik bersifat pelengkap; abaikan bila gagal
         }
     }, []);
 
@@ -49,16 +71,42 @@ export function AdminBeranda() {
 
     return (
         <div>
-            <h2 className="mb-4 text-lg font-semibold text-slate-800">Monitoring Pengiriman Nilai</h2>
+            <div className="mb-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+                <KartuStatistik label="Guru" nilai={hitung.guru} warna="bg-sky-500" ikon={<Ikon.Pengguna className="h-11 w-11" />} />
+                <KartuStatistik
+                    label="Siswa"
+                    nilai={hitung.siswa}
+                    warna="bg-green-500"
+                    ikon={<Ikon.ParaPengguna className="h-11 w-11" />}
+                />
+                <KartuStatistik label="Kelas" nilai={hitung.kelas} warna="bg-red-500" ikon={<Ikon.Kotak className="h-11 w-11" />} />
+                <KartuStatistik
+                    label="Mata Pelajaran"
+                    nilai={hitung.mapel}
+                    warna="bg-amber-500"
+                    ikon={<Ikon.Buku className="h-11 w-11" />}
+                />
+            </div>
+            <div className="mb-5 rounded-lg bg-amber-400 px-5 py-4 text-slate-900 shadow">
+                <div className="mb-1 font-bold">Selamat datang di aplikasi E-Rapor SMK IT AL-ABROR</div>
+                <p className="text-sm leading-relaxed">
+                    Aplikasi ini membantu sekolah mengelola penilaian hasil belajar dan menjadi basis data nilai rapor siswa.
+                    Pantau pengiriman nilai dari guru pada tabel monitoring di bawah — rapor dapat dicetak wali kelas setelah
+                    semua mata pelajaran terkirim.
+                </p>
+            </div>
+            <h2 className="mb-4 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">
+                Monitoring Pengiriman Nilai
+            </h2>
             <PesanGalat teks={galat} />
             <div className="mb-4 grid grid-cols-3 gap-3">
                 {[
-                    ['Total Pengampu', baris.length],
-                    ['Terkirim', terkirim],
-                    ['Belum Upload', baris.length - terkirim],
-                ].map(([label, nilai]) => (
-                    <div key={label} className="rounded-xl bg-white p-4 shadow-sm">
-                        <div className="text-2xl font-bold text-slate-800">{nilai}</div>
+                    ['Total Pengampu', baris.length, 'text-slate-800'],
+                    ['Terkirim', terkirim, 'text-emerald-600'],
+                    ['Belum Upload', baris.length - terkirim, 'text-amber-600'],
+                ].map(([label, nilai, warna]) => (
+                    <div key={label as string} className="rounded-xl bg-white p-4 shadow-sm">
+                        <div className={`text-2xl font-bold ${warna}`}>{nilai}</div>
                         <div className="text-sm text-slate-500">{label}</div>
                     </div>
                 ))}

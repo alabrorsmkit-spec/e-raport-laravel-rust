@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ComponentType } from 'react';
 import { api, ambilSesi, simpanSesi, type Sesi } from '../lib/api';
-import { PesanGalat, kelasInput, kelasTombol } from '../components/ui';
+import { Ikon, PesanGalat, kelasInput } from '../components/ui';
 import { AdminAudit, AdminBeranda, AdminPengaturan, HalamanMaster } from '../views/AdminViews';
 import { GuruBeranda, GuruPengampu } from '../views/GuruViews';
 import { WaliBeranda, WaliKelas } from '../views/WaliViews';
@@ -64,70 +64,83 @@ function Login({ onMasuk }: { onMasuk: (sesi: Sesi) => void }) {
     }
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-slate-100 p-4">
-            <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow">
-                <h1 className="text-xl font-bold text-slate-800">E-Rapor</h1>
-                <p className="mb-5 text-sm text-slate-500">SMK IT AL-ABROR — versi Laravel Rust</p>
-                <PesanGalat teks={galat} />
-                <div className="space-y-3">
-                    <label className="block">
-                        <span className="mb-1 block text-sm font-medium text-slate-600">Username / NIK</span>
-                        <input className={kelasInput} value={username} onChange={(e) => setUsername(e.target.value)} />
-                    </label>
-                    <label className="block">
-                        <span className="mb-1 block text-sm font-medium text-slate-600">Kata Sandi</span>
-                        <input
-                            className={kelasInput}
-                            type="password"
-                            value={sandi}
-                            onChange={(e) => setSandi(e.target.value)}
-                            onKeyDown={(e) => e.key === 'Enter' && void masuk()}
-                        />
-                    </label>
-                    <label className="block">
-                        <span className="mb-1 block text-sm font-medium text-slate-600">Tahun Ajaran</span>
-                        <select className={kelasInput} value={taId} onChange={(e) => setTaId(e.target.value)}>
-                            {daftarTa.map((t) => (
-                                <option key={t.id} value={t.id}>
-                                    {t.nama}
-                                    {t.is_active ? ' (aktif)' : ''}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
-                    <label className="block">
-                        <span className="mb-1 block text-sm font-medium text-slate-600">Semester</span>
-                        <select className={kelasInput} value={semester} onChange={(e) => setSemester(e.target.value)}>
-                            <option value="ganjil">Ganjil</option>
-                            <option value="genap">Genap</option>
-                        </select>
-                    </label>
-                    <button className={`${kelasTombol} w-full`} disabled={sibuk} onClick={() => void masuk()}>
-                        Masuk
-                    </button>
+        <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-samping via-samping-gelap to-hijau-rdm-gelap p-4">
+            <div className="w-full max-w-sm overflow-hidden rounded-2xl bg-white shadow-2xl">
+                <div className="bg-hijau-rdm px-6 py-5 text-center text-white">
+                    <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-white/20">
+                        <Ikon.Buku className="h-7 w-7" />
+                    </div>
+                    <h1 className="text-xl font-bold tracking-wide">E-RAPOR</h1>
+                    <p className="text-sm text-white/85">SMK IT AL-ABROR</p>
+                </div>
+                <div className="p-6">
+                    <PesanGalat teks={galat} />
+                    <div className="space-y-3">
+                        <label className="block">
+                            <span className="mb-1 block text-sm font-medium text-slate-600">Username / NIK</span>
+                            <input className={kelasInput} value={username} onChange={(e) => setUsername(e.target.value)} />
+                        </label>
+                        <label className="block">
+                            <span className="mb-1 block text-sm font-medium text-slate-600">Kata Sandi</span>
+                            <input
+                                className={kelasInput}
+                                type="password"
+                                value={sandi}
+                                onChange={(e) => setSandi(e.target.value)}
+                                onKeyDown={(e) => e.key === 'Enter' && void masuk()}
+                            />
+                        </label>
+                        <label className="block">
+                            <span className="mb-1 block text-sm font-medium text-slate-600">Tahun Ajaran</span>
+                            <select className={kelasInput} value={taId} onChange={(e) => setTaId(e.target.value)}>
+                                {daftarTa.map((t) => (
+                                    <option key={t.id} value={t.id}>
+                                        {t.nama}
+                                        {t.is_active ? ' (aktif)' : ''}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                        <label className="block">
+                            <span className="mb-1 block text-sm font-medium text-slate-600">Semester</span>
+                            <select className={kelasInput} value={semester} onChange={(e) => setSemester(e.target.value)}>
+                                <option value="ganjil">Ganjil</option>
+                                <option value="genap">Genap</option>
+                            </select>
+                        </label>
+                        <button
+                            className="w-full rounded-lg bg-hijau-rdm px-4 py-2.5 text-sm font-semibold text-white shadow hover:bg-hijau-rdm-gelap disabled:opacity-50"
+                            disabled={sibuk}
+                            onClick={() => void masuk()}
+                        >
+                            {sibuk ? 'Memproses…' : 'Masuk'}
+                        </button>
+                    </div>
+                    <p className="mt-4 text-center text-xs text-slate-400">Aplikasi Rapor Digital · SMK IT AL-ABROR</p>
                 </div>
             </div>
         </div>
     );
 }
 
-const MENU_ADMIN: { kunci: string; label: string }[] = [
-    { kunci: 'beranda', label: 'Beranda & Monitoring' },
-    { kunci: 'tahun-ajaran', label: 'Tahun Ajaran' },
-    { kunci: 'jurusan', label: 'Jurusan' },
-    { kunci: 'mapel', label: 'Mata Pelajaran' },
-    { kunci: 'guru', label: 'Data Guru' },
-    { kunci: 'siswa', label: 'Data Siswa' },
-    { kunci: 'kelas', label: 'Data Kelas' },
-    { kunci: 'pengampu', label: 'Pengampu' },
-    { kunci: 'pengaturan', label: 'Pengaturan' },
-    { kunci: 'audit-log', label: 'Audit Log' },
+const MENU_ADMIN: { kunci: string; label: string; ikon: ComponentType<{ className?: string }> }[] = [
+    { kunci: 'beranda', label: 'Beranda & Monitoring', ikon: Ikon.Beranda },
+    { kunci: 'tahun-ajaran', label: 'Tahun Ajaran', ikon: Ikon.Kalender },
+    { kunci: 'jurusan', label: 'Jurusan', ikon: Ikon.Lapisan },
+    { kunci: 'mapel', label: 'Mata Pelajaran', ikon: Ikon.Buku },
+    { kunci: 'guru', label: 'Data Guru', ikon: Ikon.Pengguna },
+    { kunci: 'siswa', label: 'Data Siswa', ikon: Ikon.ParaPengguna },
+    { kunci: 'kelas', label: 'Data Kelas', ikon: Ikon.Kotak },
+    { kunci: 'pengampu', label: 'Pengampu', ikon: Ikon.Tautan },
+    { kunci: 'pengaturan', label: 'Pengaturan', ikon: Ikon.Pengaturan },
+    { kunci: 'audit-log', label: 'Audit Log', ikon: Ikon.Daftar },
 ];
 
 export default function App() {
     const [sesi, setSesi] = useState<Sesi | null>(() => ambilSesi());
     const [tampilan, setTampilan] = useState<Tampilan>({ area: 'guru' });
     const [punyaKelasWali, setPunyaKelasWali] = useState(false);
+    const [namaTa, setNamaTa] = useState('');
 
     const isAdmin = sesi?.roles.includes('admin') ?? false;
     const isGuru = sesi?.roles.includes('guru') ?? false;
@@ -144,6 +157,17 @@ export default function App() {
             .catch(() => setPunyaKelasWali(false));
     }, [sesi?.token]); // eslint-disable-line react-hooks/exhaustive-deps
 
+    useEffect(() => {
+        if (!sesi) return;
+        fetch('/api/tahun-ajaran')
+            .then((r) => r.json())
+            .then((j: { data: TahunAjaran[] }) => {
+                const ta = j.data.find((t) => t.id === sesi.konteks.tahun_ajaran_id);
+                if (ta) setNamaTa(ta.nama);
+            })
+            .catch(() => undefined);
+    }, [sesi?.token]); // eslint-disable-line react-hooks/exhaustive-deps
+
     if (!sesi) return <Login onMasuk={setSesi} />;
 
     async function keluar() {
@@ -157,23 +181,62 @@ export default function App() {
     }
 
     const menuAktif = (cocok: boolean) =>
-        `block w-full rounded-lg px-3 py-2 text-left text-sm ${cocok ? 'bg-blue-700 text-white' : 'text-slate-600 hover:bg-slate-100'}`;
+        `flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm transition-colors ${
+            cocok ? 'bg-blue-600 font-medium text-white shadow' : 'text-slate-300 hover:bg-white/10 hover:text-white'
+        }`;
+
+    const judulHalaman =
+        tampilan.area === 'admin'
+            ? (MENU_ADMIN.find((m) => m.kunci === tampilan.halaman)?.label ?? 'Admin')
+            : tampilan.area === 'guru'
+              ? 'Kelas Anda'
+              : tampilan.area === 'guru-pengampu'
+                ? tampilan.label
+                : tampilan.area === 'wali'
+                  ? 'Kelas Saya'
+                  : tampilan.label;
+
+    const areaLabel = tampilan.area.startsWith('admin')
+        ? 'Admin'
+        : tampilan.area.startsWith('wali')
+          ? 'Wali Kelas'
+          : 'Guru';
+
+    const inisial = sesi.user.name
+        .split(' ')
+        .slice(0, 2)
+        .map((k) => k.charAt(0).toUpperCase())
+        .join('');
 
     return (
-        <div className="flex min-h-screen bg-slate-100">
-            <aside className="sticky top-0 flex h-screen w-60 shrink-0 flex-col bg-white p-4 shadow-sm">
-                <div className="mb-1 text-lg font-bold text-slate-800">E-Rapor</div>
-                <div className="mb-4 text-xs text-slate-400">Laravel Rust · {sesi.konteks.semester}</div>
-                <nav className="flex-1 space-y-1 overflow-y-auto">
+        <div className="flex min-h-screen bg-latar">
+            <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col bg-samping shadow-lg">
+                <div className="flex items-center gap-3 px-4 pt-5 pb-3">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-white text-hijau-rdm">
+                        <Ikon.Buku className="h-6 w-6" />
+                    </div>
+                    <div>
+                        <div className="leading-tight font-bold text-white">E-Rapor</div>
+                        <div className="text-[11px] tracking-wide text-slate-300">SMK IT AL-ABROR</div>
+                    </div>
+                </div>
+                <div className="mx-4 mb-3 rounded border border-dashed border-yellow-300 bg-yellow-400 px-2 py-1.5 text-center text-[11px] font-bold tracking-wider text-slate-900 uppercase">
+                    Semester {sesi.konteks.semester}
+                    {namaTa ? ` ${namaTa}` : ''}
+                </div>
+                <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-3">
                     {isAdmin && (
                         <>
-                            <div className="px-3 pt-2 text-xs font-semibold tracking-wide text-slate-400">ADMIN</div>
+                            <div className="px-3 pt-2 pb-1 text-[11px] font-semibold tracking-widest text-slate-400">
+                                ADMIN
+                            </div>
                             {MENU_ADMIN.map((m) => (
                                 <button
                                     key={m.kunci}
                                     className={menuAktif(tampilan.area === 'admin' && tampilan.halaman === m.kunci)}
                                     onClick={() => setTampilan({ area: 'admin', halaman: m.kunci })}
                                 >
+                                    <m.ikon className="h-5 w-5 shrink-0" />
                                     {m.label}
                                 </button>
                             ))}
@@ -181,22 +244,26 @@ export default function App() {
                     )}
                     {isGuru && (
                         <>
-                            <div className="px-3 pt-2 text-xs font-semibold tracking-wide text-slate-400">GURU</div>
+                            <div className="px-3 pt-2 pb-1 text-[11px] font-semibold tracking-widest text-slate-400">
+                                GURU
+                            </div>
                             <button
                                 className={menuAktif(tampilan.area === 'guru' || tampilan.area === 'guru-pengampu')}
                                 onClick={() => setTampilan({ area: 'guru' })}
                             >
+                                <Ikon.Papan className="h-5 w-5 shrink-0" />
                                 Kelas Anda
                             </button>
                             {punyaKelasWali && (
                                 <>
-                                    <div className="px-3 pt-2 text-xs font-semibold tracking-wide text-slate-400">
+                                    <div className="px-3 pt-3 pb-1 text-[11px] font-semibold tracking-widest text-slate-400">
                                         WALI KELAS
                                     </div>
                                     <button
                                         className={menuAktif(tampilan.area === 'wali' || tampilan.area === 'wali-kelas')}
                                         onClick={() => setTampilan({ area: 'wali' })}
                                     >
+                                        <Ikon.Perisai className="h-5 w-5 shrink-0" />
                                         Kelas Saya
                                     </button>
                                 </>
@@ -204,39 +271,71 @@ export default function App() {
                         </>
                     )}
                 </nav>
-                <div className="border-t border-slate-100 pt-3">
-                    <div className="px-3 text-sm font-medium text-slate-700">{sesi.user.name}</div>
-                    <div className="px-3 text-xs text-slate-400">{sesi.roles.join(', ')}</div>
-                    <button className="mt-2 px-3 text-sm text-red-600 hover:underline" onClick={() => void keluar()}>
+                <div className="border-t border-white/10 px-4 py-3">
+                    <div className="flex items-center gap-3">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white">
+                            {inisial}
+                        </div>
+                        <div className="min-w-0">
+                            <div className="truncate text-sm font-medium text-white">{sesi.user.name}</div>
+                            <div className="text-xs text-slate-400 capitalize">{sesi.roles.join(', ')}</div>
+                        </div>
+                    </div>
+                    <button
+                        className="mt-3 flex items-center gap-2 text-sm text-slate-300 transition-colors hover:text-white"
+                        onClick={() => void keluar()}
+                    >
+                        <Ikon.Keluar className="h-4 w-4" />
                         Keluar
                     </button>
                 </div>
             </aside>
-            <main className="min-w-0 flex-1 p-6">
-                {tampilan.area === 'admin' && tampilan.halaman === 'beranda' && <AdminBeranda />}
-                {tampilan.area === 'admin' && tampilan.halaman === 'pengaturan' && <AdminPengaturan />}
-                {tampilan.area === 'admin' && tampilan.halaman === 'audit-log' && <AdminAudit />}
-                {tampilan.area === 'admin' &&
-                    ['tahun-ajaran', 'jurusan', 'mapel', 'guru', 'siswa', 'kelas', 'pengampu'].includes(tampilan.halaman) && (
-                        <HalamanMaster halaman={tampilan.halaman} />
+            <div className="flex min-w-0 flex-1 flex-col">
+                <header className="sticky top-0 z-40 flex items-center justify-between bg-hijau-rdm px-6 py-3 text-white shadow">
+                    <div className="text-sm">
+                        <span className="text-white/75">Home / {areaLabel} / </span>
+                        <span className="font-semibold">{judulHalaman}</span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                        <div className="text-right leading-tight">
+                            <div className="text-sm font-semibold">{sesi.user.name}</div>
+                            <div className="text-[11px] text-white/75 capitalize">{sesi.roles.join(', ')}</div>
+                        </div>
+                        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-sm font-bold text-hijau-rdm">
+                            {inisial}
+                        </div>
+                    </div>
+                </header>
+                <main className="min-w-0 flex-1 p-6">
+                    {tampilan.area === 'admin' && tampilan.halaman === 'beranda' && <AdminBeranda />}
+                    {tampilan.area === 'admin' && tampilan.halaman === 'pengaturan' && <AdminPengaturan />}
+                    {tampilan.area === 'admin' && tampilan.halaman === 'audit-log' && <AdminAudit />}
+                    {tampilan.area === 'admin' &&
+                        ['tahun-ajaran', 'jurusan', 'mapel', 'guru', 'siswa', 'kelas', 'pengampu'].includes(
+                            tampilan.halaman,
+                        ) && <HalamanMaster halaman={tampilan.halaman} />}
+                    {tampilan.area === 'guru' && (
+                        <GuruBeranda onBuka={(gmkId, label) => setTampilan({ area: 'guru-pengampu', gmkId, label })} />
                     )}
-                {tampilan.area === 'guru' && (
-                    <GuruBeranda onBuka={(gmkId, label) => setTampilan({ area: 'guru-pengampu', gmkId, label })} />
-                )}
-                {tampilan.area === 'guru-pengampu' && (
-                    <GuruPengampu
-                        gmkId={tampilan.gmkId}
-                        label={tampilan.label}
-                        onKembali={() => setTampilan({ area: 'guru' })}
-                    />
-                )}
-                {tampilan.area === 'wali' && (
-                    <WaliBeranda onBuka={(kelasId, label) => setTampilan({ area: 'wali-kelas', kelasId, label })} />
-                )}
-                {tampilan.area === 'wali-kelas' && (
-                    <WaliKelas kelasId={tampilan.kelasId} label={tampilan.label} onKembali={() => setTampilan({ area: 'wali' })} />
-                )}
-            </main>
+                    {tampilan.area === 'guru-pengampu' && (
+                        <GuruPengampu
+                            gmkId={tampilan.gmkId}
+                            label={tampilan.label}
+                            onKembali={() => setTampilan({ area: 'guru' })}
+                        />
+                    )}
+                    {tampilan.area === 'wali' && (
+                        <WaliBeranda onBuka={(kelasId, label) => setTampilan({ area: 'wali-kelas', kelasId, label })} />
+                    )}
+                    {tampilan.area === 'wali-kelas' && (
+                        <WaliKelas
+                            kelasId={tampilan.kelasId}
+                            label={tampilan.label}
+                            onKembali={() => setTampilan({ area: 'wali' })}
+                        />
+                    )}
+                </main>
+            </div>
         </div>
     );
 }

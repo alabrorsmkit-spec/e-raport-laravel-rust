@@ -24,7 +24,7 @@ export function WaliBeranda({ onBuka }: { onBuka: (kelasId: number, label: strin
 
     return (
         <div>
-            <h2 className="mb-4 text-lg font-semibold text-slate-800">Kelas Saya (Wali Kelas)</h2>
+            <h2 className="mb-4 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">Kelas Saya (Wali Kelas)</h2>
             <PesanGalat teks={galat} />
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {kelas.map((k) => (
@@ -133,7 +133,7 @@ export function WaliKelas({
                 ← Kembali ke Kelas Saya
             </button>
             <div className="mb-4 flex items-center gap-3">
-                <h2 className="text-lg font-semibold text-slate-800">Kelas {label}</h2>
+                <h2 className="border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">Kelas {label}</h2>
                 {monitoring &&
                     (monitoring.rapor_cetak_terkunci ? (
                         <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
@@ -493,7 +493,7 @@ function TabSiswa({
                     </div>
                     <div className="mt-4 flex justify-end gap-2">
                         <button
-                            className={kelasTombolKedua}
+                            className="rounded-lg border border-red-300 bg-red-50 px-3 py-1.5 text-sm font-medium text-red-700 shadow-sm hover:bg-red-100"
                             onClick={() =>
                                 void unduh(`/wali-kelas/kelas/${kelasId}/rapor/${rapor.siswa.id}/pdf`, 'rapor.pdf')
                             }
@@ -501,7 +501,7 @@ function TabSiswa({
                             Unduh PDF
                         </button>
                         <button
-                            className={kelasTombolKedua}
+                            className="rounded-lg border border-blue-300 bg-blue-50 px-3 py-1.5 text-sm font-medium text-blue-700 shadow-sm hover:bg-blue-100"
                             onClick={() =>
                                 void unduh(`/wali-kelas/kelas/${kelasId}/rapor/${rapor.siswa.id}/docx`, 'rapor.docx')
                             }

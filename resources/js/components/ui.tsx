@@ -14,7 +14,7 @@ export function Modal({
     return (
         <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4">
             <div className={`w-full ${lebar} my-8 rounded-xl bg-white shadow-xl`}>
-                <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
+                <div className="flex items-center justify-between rounded-t-xl border-b border-slate-200 bg-slate-50 px-5 py-3">
                     <h3 className="font-semibold text-slate-800">{judul}</h3>
                     <button onClick={onTutup} className="text-slate-400 hover:text-slate-600" aria-label="Tutup">
                         ✕
@@ -34,9 +34,142 @@ export function PesanGalat({ teks }: { teks: string | null }) {
 export const kelasInput =
     'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none';
 export const kelasTombol =
-    'rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-50';
+    'rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 disabled:opacity-50';
+export const kelasTombolHijau =
+    'rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-green-700 disabled:opacity-50';
+export const kelasTombolMerah =
+    'rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-red-700 disabled:opacity-50';
 export const kelasTombolKedua =
-    'rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50';
+    'rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 shadow-sm hover:bg-slate-50';
+
+/** Ikon garis sederhana (gaya feather) untuk menu & kartu. */
+function buatIkon(jalur: ReactNode) {
+    return function IkonSvg({ className = 'h-5 w-5' }: { className?: string }) {
+        return (
+            <svg
+                className={className}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden
+            >
+                {jalur}
+            </svg>
+        );
+    };
+}
+
+export const Ikon = {
+    Beranda: buatIkon(
+        <>
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            <path d="M9 22V12h6v10" />
+        </>,
+    ),
+    Kalender: buatIkon(
+        <>
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <path d="M16 2v4M8 2v4M3 10h18" />
+        </>,
+    ),
+    Lapisan: buatIkon(
+        <>
+            <path d="M12 2 2 7l10 5 10-5-10-5z" />
+            <path d="m2 17 10 5 10-5" />
+            <path d="m2 12 10 5 10-5" />
+        </>,
+    ),
+    Buku: buatIkon(
+        <>
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+        </>,
+    ),
+    Pengguna: buatIkon(
+        <>
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+        </>,
+    ),
+    ParaPengguna: buatIkon(
+        <>
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </>,
+    ),
+    Kotak: buatIkon(
+        <>
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+        </>,
+    ),
+    Tautan: buatIkon(
+        <>
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+        </>,
+    ),
+    Pengaturan: buatIkon(
+        <>
+            <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3" />
+            <path d="M1 14h6M9 8h6M17 16h6" />
+        </>,
+    ),
+    Daftar: buatIkon(
+        <>
+            <path d="M8 6h13M8 12h13M8 18h13" />
+            <path d="M3 6h.01M3 12h.01M3 18h.01" />
+        </>,
+    ),
+    Papan: buatIkon(
+        <>
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+            <rect x="8" y="2" width="8" height="4" rx="1" />
+        </>,
+    ),
+    Perisai: buatIkon(<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />),
+    Keluar: buatIkon(
+        <>
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <path d="m16 17 5-5-5-5" />
+            <path d="M21 12H9" />
+        </>,
+    ),
+    Piala: buatIkon(
+        <>
+            <path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z" />
+            <path d="M7 6H4a1 1 0 0 0-1 1c0 2 1.5 3.5 4 3.5M17 6h3a1 1 0 0 1 1 1c0 2-1.5 3.5-4 3.5" />
+        </>,
+    ),
+};
+
+/** Kartu statistik warna-warni ala RDM: angka besar + label + ikon pudar di kanan. */
+export function KartuStatistik({
+    label,
+    nilai,
+    warna,
+    ikon,
+}: {
+    label: string;
+    nilai: number | string;
+    warna: string;
+    ikon: ReactNode;
+}) {
+    return (
+        <div className={`relative overflow-hidden rounded-lg ${warna} px-5 py-4 text-white shadow`}>
+            <div className="text-3xl font-bold">{nilai}</div>
+            <div className="mt-0.5 text-xs font-semibold tracking-wider uppercase">{label}</div>
+            <div className="absolute top-1/2 right-4 -translate-y-1/2 text-white/40">{ikon}</div>
+        </div>
+    );
+}
 
 export interface KolomForm {
     kunci: string;
@@ -135,16 +268,16 @@ export function CrudPage<T extends { id: number }>({
     return (
         <div>
             <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-slate-800">{judul}</h2>
+                <h2 className="border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">{judul}</h2>
                 <button className={kelasTombol} onClick={() => bukaForm(null)}>
                     + Tambah
                 </button>
             </div>
             <PesanGalat teks={galat} />
-            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
                 <table className="w-full text-sm">
                     <thead>
-                        <tr className="border-b border-slate-200 bg-slate-50 text-left text-slate-600">
+                        <tr className="border-b border-slate-200 bg-slate-100 text-left text-slate-600">
                             {kolom.map((k) => (
                                 <th key={k.label} className="px-4 py-2 font-medium">
                                     {k.label}

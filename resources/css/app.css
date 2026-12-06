@@ -11,4 +11,11 @@
         'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
     --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+
+    /* Palet ala RDM (Rapor Digital Madrasah) */
+    --color-samping: #333f58;
+    --color-samping-gelap: #293349;
+    --color-hijau-rdm: #6b9023;
+    --color-hijau-rdm-gelap: #5a7a1d;
+    --color-latar: #e9edf3;
 }
