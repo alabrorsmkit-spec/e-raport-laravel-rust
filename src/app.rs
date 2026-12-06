@@ -20,6 +20,9 @@ pub fn configure() -> ApplicationBuilder {
                 .health("/up");
         })
         .with_middleware(|middleware, _| {
+            // Di belakang proxy Railway: percaya X-Forwarded-* agar IP klien
+            // dan skema URL (https) terbaca benar.
+            middleware.trust_proxies(["*"]);
             middleware.web(|web| {
                 web.append(inertia::middleware(HandleInertiaRequests))
                     .append(example_middleware);
