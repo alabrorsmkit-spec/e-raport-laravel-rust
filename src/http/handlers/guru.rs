@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 
 use crate::http::handlers::{Hasil, ok, pesan, tidak_valid};
 use crate::models::{
-    Absensi, Guru, GuruMapelKelas, JadwalMengajar, Kelas, KelasSiswa, Mapel, NilaiKomponen,
+    Absensi, Guru, GuruMapelKelas, JadwalMengajar, Jurusan, Kelas, KelasSiswa, Mapel, NilaiKomponen,
     NilaiRapor, Siswa, User,
 };
 
@@ -329,6 +329,13 @@ pub async fn beranda(Authenticated(user): Authenticated<User>) -> Hasil {
         {
             let mapel = Mapel::find(gmk.mapel_id).await?;
             let kelas = Kelas::find(gmk.kelas_id).await?;
+            let kelas_label = match &kelas {
+                Some(k) => match Jurusan::find(k.jurusan_id).await? {
+                    Some(j) => Some(format!("{} {}", k.tingkat, j.nama)),
+                    None => Some(format!("{}", k.tingkat)),
+                },
+                None => None,
+            };
             jadwal.push(json!({
                 "id": j.id,
                 "hari": j.hari,
@@ -336,7 +343,7 @@ pub async fn beranda(Authenticated(user): Authenticated<User>) -> Hasil {
                 "jam_selesai": j.jam_selesai,
                 "ruang": j.ruang,
                 "mapel_nama": mapel.map(|m| m.nama),
-                "kelas_label": kelas.map(|k| format!("{} {}", k.tingkat, k.nomor_rombel)),
+                "kelas_label": kelas_label,
                 "semester": gmk.semester,
             }));
         }
@@ -404,10 +411,14 @@ pub async fn kelas_anda(Authenticated(user): Authenticated<User>, request: Reque
             "lengkap_belum_dikirim" => "Lengkap — Belum Dikirim",
             _ => "Belum Upload",
         };
+        let kelas_label = match Jurusan::find(kelas.jurusan_id).await? {
+            Some(j) => format!("{} {}", kelas.tingkat, j.nama),
+            None => format!("{}", kelas.tingkat),
+        };
         let entri_kelas = json!({
             "id": gmk.id,
             "kelas_id": kelas.id,
-            "kelas_label": format!("{} {}", kelas.tingkat, kelas.nomor_rombel),
+            "kelas_label": kelas_label,
             "status": status,
             "status_label": label_status,
             "status_validasi": gmk.status_validasi,

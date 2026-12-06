@@ -539,16 +539,17 @@ pub async fn kelas_store(
 ) -> Hasil {
     wajib_admin!(&user);
     let body: KelasBody = request.json()?;
-    let (Some(ta_id), Some(jurusan_id), Some(tingkat), Some(rombel)) = (
-        body.tahun_ajaran_id,
-        body.jurusan_id,
-        body.tingkat,
-        body.nomor_rombel.clone().filter(|s| !s.trim().is_empty()),
-    ) else {
+    let (Some(ta_id), Some(jurusan_id), Some(tingkat)) = (body.tahun_ajaran_id, body.jurusan_id, body.tingkat) else {
         return Ok(tidak_valid(json!({
-            "kelas": ["tahun_ajaran_id, jurusan_id, tingkat, dan nomor_rombel wajib diisi."]
+            "kelas": ["tahun_ajaran_id, jurusan_id, dan tingkat wajib diisi."]
         })));
     };
+    // Rombel tidak dipakai di UI; kolom lama diisi bawaan agar data tetap konsisten.
+    let rombel = body
+        .nomor_rombel
+        .clone()
+        .filter(|s| !s.trim().is_empty())
+        .unwrap_or_else(|| "1".to_string());
     if TahunAjaran::find(ta_id).await?.is_none() {
         return Ok(err_field("tahun_ajaran_id", "Tahun ajaran tidak ditemukan."));
     }
@@ -660,6 +661,13 @@ async fn pengampu_json(row: &GuruMapelKelas) -> laravel::Result<Value> {
     let guru = Guru::find(row.guru_id).await?;
     let mapel = Mapel::find(row.mapel_id).await?;
     let kelas = Kelas::find(row.kelas_id).await?;
+    let kelas_label = match &kelas {
+        Some(k) => match Jurusan::find(k.jurusan_id).await? {
+            Some(j) => Some(format!("{} {}", k.tingkat, j.nama)),
+            None => Some(format!("{}", k.tingkat)),
+        },
+        None => None,
+    };
     Ok(json!({
         "id": row.id,
         "guru_id": row.guru_id,
@@ -667,7 +675,7 @@ async fn pengampu_json(row: &GuruMapelKelas) -> laravel::Result<Value> {
         "mapel_id": row.mapel_id,
         "mapel_nama": mapel.map(|m| m.nama),
         "kelas_id": row.kelas_id,
-        "kelas_label": kelas.map(|k| format!("{} {}", k.tingkat, k.nomor_rombel)),
+        "kelas_label": kelas_label,
         "semester": row.semester,
         "created_at": row.created_at,
         "updated_at": row.updated_at,
@@ -814,8 +822,8 @@ pub async fn statistik_index(Authenticated(user): Authenticated<User>, request: 
         }
         let jurusan = Jurusan::find(kelas.jurusan_id).await?;
         let label = match jurusan {
-            Some(j) => format!("{} {} {}", kelas.tingkat, j.nama, kelas.nomor_rombel),
-            None => format!("{} {}", kelas.tingkat, kelas.nomor_rombel),
+            Some(j) => format!("{} {}", kelas.tingkat, j.nama),
+            None => format!("{}", kelas.tingkat),
         };
         let jumlah_siswa = KelasSiswa::query()
             .filter(KelasSiswa::kelas_id.eq(kelas.id) & KelasSiswa::status.eq("aktif".to_string()))
@@ -1224,9 +1232,13 @@ async fn jadwal_json(j: &JadwalMengajar) -> laravel::Result<Value> {
         let guru_nama = Guru::find(gmk.guru_id).await?.map(|g| g.nama);
         let mapel_nama = Mapel::find(gmk.mapel_id).await?.map(|m| m.nama);
         let kelas = Kelas::find(gmk.kelas_id).await?;
-        let kelas_label = kelas
-            .as_ref()
-            .map(|k| format!("{} {}", k.tingkat, k.nomor_rombel));
+        let kelas_label = match &kelas {
+            Some(k) => match Jurusan::find(k.jurusan_id).await? {
+                Some(j) => Some(format!("{} {}", k.tingkat, j.nama)),
+                None => Some(format!("{}", k.tingkat)),
+            },
+            None => None,
+        };
         entri["guru_nama"] = json!(guru_nama);
         entri["mapel_nama"] = json!(mapel_nama);
         entri["kelas_label"] = json!(kelas_label);

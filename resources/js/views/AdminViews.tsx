@@ -513,7 +513,7 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                 mapel: mapel.map((m) => ({ nilai: m.id, label: String(m.nama) })),
                 kelas: kelas.map((k) => ({
                     nilai: k.id,
-                    label: `${String(k.tingkat)} ${String(k.jurusan_nama ?? '')} ${String(k.nomor_rombel)}`,
+                    label: `${String(k.tingkat)} ${String(k.jurusan_nama ?? '')}`,
                 })),
                 pengampu: pengampu.map((p) => ({
                     nilai: p.id,
@@ -786,7 +786,6 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
             { kunci: 'tahun_ajaran_id', label: 'Tahun Ajaran', tipe: 'select', opsi: opsi.ta ?? [], wajib: true },
             { kunci: 'jurusan_id', label: 'Jurusan', tipe: 'select', opsi: opsi.jurusan ?? [], wajib: true },
             { kunci: 'tingkat', label: 'Tingkat', tipe: 'number', wajib: true },
-            { kunci: 'nomor_rombel', label: 'Nomor Rombel', wajib: true },
             { kunci: 'kurikulum', label: 'Kurikulum' },
             { kunci: 'wali_kelas_id', label: 'Wali Kelas', tipe: 'select', opsi: opsi.guru ?? [] },
         ];
@@ -796,7 +795,7 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                     judul="Data Kelas"
                     muat={() => api.get<Baris[]>('/admin/kelas')}
                     kolom={[
-                        { label: 'Kelas', isi: (b) => `${String(b.tingkat)} ${String(b.jurusan_nama ?? '')} ${String(b.nomor_rombel)}` },
+                        { label: 'Kelas', isi: (b) => `${String(b.tingkat)} ${String(b.jurusan_nama ?? '')}` },
                         { label: 'Tahun Ajaran', isi: (b) => String(b.tahun_ajaran_nama ?? '-') },
                         { label: 'Wali Kelas', isi: (b) => String(b.wali_kelas_nama ?? '-') },
                         { label: 'Jumlah Siswa', isi: (b) => String(b.jumlah_siswa ?? 0) },
@@ -911,7 +910,7 @@ function ModalAnggota({ kelas, onTutup }: { kelas: Baris; onTutup: () => void })
     }
 
     return (
-        <Modal judul={`Anggota Kelas ${String(kelas.tingkat)} ${String(kelas.nomor_rombel)}`} onTutup={onTutup}>
+        <Modal judul={`Anggota Kelas ${String(kelas.tingkat)} ${String(kelas.jurusan_nama ?? '')}`} onTutup={onTutup}>
             <PesanGalat teks={galat} />
             <div className="mb-4 max-h-72 space-y-1 overflow-y-auto">
                 {semua.map((s) => (
@@ -1485,7 +1484,7 @@ export function AdminPengelolaanRapor() {
                                 <tr key={k.id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 last:border-0">
                                     <td className="px-4 py-3">{i + 1}</td>
                                     <td className="px-4 py-3 font-medium text-slate-700">
-                                        {k.tingkat} {k.jurusan_nama ?? ''} {k.nomor_rombel}
+                                        {k.tingkat} {k.jurusan_nama ?? ''}
                                     </td>
                                     <td className="px-4 py-3">{k.wali_kelas_nama ?? '—'}</td>
                                     <td className="px-4 py-3">

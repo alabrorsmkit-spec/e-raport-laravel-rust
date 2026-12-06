@@ -116,8 +116,8 @@ async fn label_kelas(kelas_id: u64) -> laravel::Result<String> {
     };
     let jurusan = crate::models::Jurusan::find(kelas.jurusan_id).await?;
     Ok(match jurusan {
-        Some(j) => format!("{} {} {}", kelas.tingkat, j.nama, kelas.nomor_rombel),
-        None => format!("{} {}", kelas.tingkat, kelas.nomor_rombel),
+        Some(j) => format!("{} {}", kelas.tingkat, j.nama),
+        None => format!("{}", kelas.tingkat),
     })
 }
 

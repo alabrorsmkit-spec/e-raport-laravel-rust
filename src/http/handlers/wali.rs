@@ -139,8 +139,8 @@ async fn siswa_aktif(kelas_id: u64) -> laravel::Result<Vec<Siswa>> {
 async fn label_kelas(kelas: &Kelas) -> laravel::Result<String> {
     let jurusan = Jurusan::find(kelas.jurusan_id).await?;
     Ok(match jurusan {
-        Some(j) => format!("{} {} {}", kelas.tingkat, j.nama, kelas.nomor_rombel),
-        None => format!("{} {}", kelas.tingkat, kelas.nomor_rombel),
+        Some(j) => format!("{} {}", kelas.tingkat, j.nama),
+        None => format!("{}", kelas.tingkat),
     })
 }
 
