@@ -148,7 +148,49 @@ export const Ikon = {
             <path d="M7 6H4a1 1 0 0 0-1 1c0 2 1.5 3.5 4 3.5M17 6h3a1 1 0 0 1 1 1c0 2-1.5 3.5-4 3.5" />
         </>,
     ),
+    Pensil: buatIkon(
+        <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />,
+    ),
+    Sampah: buatIkon(
+        <>
+            <path d="M3 6h18" />
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+            <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+            <path d="M10 11v6M14 11v6" />
+        </>,
+    ),
+    PutarUlang: buatIkon(
+        <>
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+        </>,
+    ),
+    Berkas: buatIkon(
+        <>
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <path d="M14 2v6h6" />
+            <path d="M16 13H8M16 17H8M10 9H8" />
+        </>,
+    ),
+    Printer: buatIkon(
+        <>
+            <path d="M6 9V2h12v7" />
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+            <rect x="6" y="14" width="12" height="8" />
+        </>,
+    ),
+    Centang: buatIkon(<path d="M20 6 9 17l-5-5" />),
 };
+
+/** Tombol aksi kecil berwarna di dalam tabel — target klik besar, ada ikon. */
+const dasarAksi =
+    'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40';
+export const aksiUbah = `${dasarAksi} bg-amber-100 text-amber-800 hover:bg-amber-200`;
+export const aksiHapus = `${dasarAksi} bg-red-100 text-red-700 hover:bg-red-200`;
+export const aksiBiru = `${dasarAksi} bg-blue-100 text-blue-800 hover:bg-blue-200`;
+export const aksiHijau = `${dasarAksi} bg-emerald-100 text-emerald-800 hover:bg-emerald-200`;
+export const aksiUngu = `${dasarAksi} bg-violet-100 text-violet-800 hover:bg-violet-200`;
+export const aksiAbu = `${dasarAksi} bg-slate-200 text-slate-700 hover:bg-slate-300`;
 
 /** Kartu statistik warna-warni ala RDM: angka besar + label + ikon pudar di kanan. */
 export function KartuStatistik({
@@ -279,31 +321,38 @@ export function CrudPage<T extends { id: number }>({
                     <thead>
                         <tr className="border-b border-slate-200 bg-slate-100 text-left text-slate-600">
                             {kolom.map((k) => (
-                                <th key={k.label} className="px-4 py-2 font-medium">
+                                <th key={k.label} className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">
                                     {k.label}
                                 </th>
                             ))}
-                            <th className="px-4 py-2 font-medium">Aksi</th>
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
                         {baris.map((b) => (
-                            <tr key={b.id} className="border-b border-slate-100 last:border-0">
+                            <tr
+                                key={b.id}
+                                className="border-b border-slate-100 odd:bg-white even:bg-slate-50 hover:bg-blue-50/60 last:border-0"
+                            >
                                 {kolom.map((k) => (
-                                    <td key={k.label} className="px-4 py-2 text-slate-700">
+                                    <td key={k.label} className="px-4 py-3 text-slate-700">
                                         {k.isi(b)}
                                     </td>
                                 ))}
-                                <td className="px-4 py-2 whitespace-nowrap">
-                                    <button className="mr-2 text-blue-700 hover:underline" onClick={() => bukaForm(b)}>
-                                        Ubah
-                                    </button>
-                                    {hapus && (
-                                        <button className="mr-2 text-red-600 hover:underline" onClick={() => void hapusBaris(b)}>
-                                            Hapus
+                                <td className="px-4 py-3 whitespace-nowrap">
+                                    <div className="flex flex-wrap items-center gap-1.5">
+                                        <button className={aksiUbah} onClick={() => bukaForm(b)}>
+                                            <Ikon.Pensil className="h-3.5 w-3.5" />
+                                            Ubah
                                         </button>
-                                    )}
-                                    {aksiBaris?.(b, () => void muatUlang())}
+                                        {hapus && (
+                                            <button className={aksiHapus} onClick={() => void hapusBaris(b)}>
+                                                <Ikon.Sampah className="h-3.5 w-3.5" />
+                                                Hapus
+                                            </button>
+                                        )}
+                                        {aksiBaris?.(b, () => void muatUlang())}
+                                    </div>
                                 </td>
                             </tr>
                         ))}

@@ -1,7 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, formatNilai, unduh, unggah } from '../lib/api';
 import RichText from '../components/RichText';
-import { Modal, PesanGalat, kelasInput, kelasTombol, kelasTombolHijau, kelasTombolKedua } from '../components/ui';
+import {
+    Ikon,
+    Modal,
+    PesanGalat,
+    aksiAbu,
+    aksiBiru,
+    aksiHapus,
+    aksiUbah,
+    kelasInput,
+    kelasTombol,
+    kelasTombolHijau,
+    kelasTombolKedua,
+} from '../components/ui';
 
 interface GrupKelas {
     mapel_id: number;
@@ -390,9 +402,9 @@ function TabTp({
                             <div className="text-sm text-slate-500">Batas ketercapaian: {formatNilai(tp.batas_ketercapaian)}</div>
                         </div>
                         {!terkirim && (
-                            <div className="whitespace-nowrap">
+                            <div className="flex gap-1.5 whitespace-nowrap">
                                 <button
-                                    className="mr-2 text-blue-700 hover:underline"
+                                    className={aksiUbah}
                                     onClick={() =>
                                         setForm({
                                             id: tp.id,
@@ -402,9 +414,11 @@ function TabTp({
                                         })
                                     }
                                 >
+                                    <Ikon.Pensil className="h-3.5 w-3.5" />
                                     Ubah
                                 </button>
-                                <button className="text-red-600 hover:underline" onClick={() => void hapus(tp)}>
+                                <button className={aksiHapus} onClick={() => void hapus(tp)}>
+                                    <Ikon.Sampah className="h-3.5 w-3.5" />
                                     Hapus
                                 </button>
                             </div>
@@ -513,10 +527,10 @@ function TabSumatif({
             <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
                 <table className="w-full text-sm">
                     <thead>
-                        <tr className="border-b border-slate-200 bg-slate-50 text-left text-slate-600">
-                            <th className="px-4 py-2 font-medium">Siswa</th>
+                        <tr className="border-b border-slate-200 bg-slate-100 text-left text-slate-600">
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Siswa</th>
                             {tp.map((t) => (
-                                <th key={t.id} className="px-2 py-2 font-medium">
+                                <th key={t.id} className="px-2 py-3 text-xs font-semibold tracking-wider uppercase">
                                     TP {t.urutan}
                                 </th>
                             ))}
@@ -524,19 +538,19 @@ function TabSumatif({
                     </thead>
                     <tbody>
                         {baris.map((b) => (
-                            <tr key={b.siswa_id} className="border-b border-slate-100 last:border-0">
-                                <td className="px-4 py-2 whitespace-nowrap">{b.nama}</td>
+                            <tr key={b.siswa_id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 hover:bg-blue-50/60 last:border-0">
+                                <td className="px-4 py-3 whitespace-nowrap">{b.nama}</td>
                                 {tp.map((t) => {
                                     const kunci = `${b.siswa_id}:${t.id}`;
                                     const nilai = ubahan[kunci] ?? (b.nilai[String(t.id)] !== undefined ? String(b.nilai[String(t.id)]) : '');
                                     return (
-                                        <td key={t.id} className="px-2 py-1.5">
+                                        <td key={t.id} className="px-2 py-2">
                                             <input
                                                 type="number"
                                                 min={0}
                                                 max={100}
                                                 disabled={terkirim}
-                                                className="w-20 rounded border border-slate-300 px-2 py-1"
+                                                className="w-20 rounded-md border border-slate-300 px-2 py-1.5 text-center shadow-sm focus:border-blue-500 focus:outline-none"
                                                 value={nilai}
                                                 onChange={(e) => setUbahan({ ...ubahan, [kunci]: e.target.value })}
                                             />
@@ -612,22 +626,22 @@ function TabSas({
             <div className="max-w-xl overflow-x-auto rounded-xl border border-slate-200 bg-white">
                 <table className="w-full text-sm">
                     <thead>
-                        <tr className="border-b border-slate-200 bg-slate-50 text-left text-slate-600">
-                            <th className="px-4 py-2 font-medium">Siswa</th>
-                            <th className="px-4 py-2 font-medium">Nilai SAS</th>
+                        <tr className="border-b border-slate-200 bg-slate-100 text-left text-slate-600">
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Siswa</th>
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Nilai SAS</th>
                         </tr>
                     </thead>
                     <tbody>
                         {baris.map((b) => (
-                            <tr key={b.siswa_id} className="border-b border-slate-100 last:border-0">
-                                <td className="px-4 py-2">{b.nama}</td>
-                                <td className="px-4 py-2">
+                            <tr key={b.siswa_id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 hover:bg-blue-50/60 last:border-0">
+                                <td className="px-4 py-3">{b.nama}</td>
+                                <td className="px-4 py-3">
                                     <input
                                         type="number"
                                         min={0}
                                         max={100}
                                         disabled={terkirim}
-                                        className="w-24 rounded border border-slate-300 px-2 py-1"
+                                        className="w-24 rounded-md border border-slate-300 px-2 py-1.5 text-center shadow-sm focus:border-blue-500 focus:outline-none"
                                         value={ubahan[b.siswa_id] ?? (b.nilai !== null ? String(b.nilai) : '')}
                                         onChange={(e) => setUbahan({ ...ubahan, [b.siswa_id]: e.target.value })}
                                     />
@@ -712,30 +726,30 @@ function TabPenilaian({
             <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
                 <table className="w-full text-sm">
                     <thead>
-                        <tr className="border-b border-slate-200 bg-slate-50 text-left text-slate-600">
-                            <th className="px-4 py-2 font-medium">Siswa</th>
-                            <th className="px-4 py-2 font-medium">Rerata</th>
-                            <th className="px-4 py-2 font-medium">SAS</th>
-                            <th className="px-4 py-2 font-medium">Nilai Rapor</th>
-                            <th className="px-4 py-2 font-medium">Predikat</th>
-                            <th className="px-4 py-2 font-medium">Capaian</th>
-                            <th className="px-4 py-2 font-medium">Status</th>
-                            {!terkirim && <th className="px-4 py-2 font-medium">Aksi</th>}
+                        <tr className="border-b border-slate-200 bg-slate-100 text-left text-slate-600">
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Siswa</th>
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Rerata</th>
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">SAS</th>
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Nilai Rapor</th>
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Predikat</th>
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Capaian</th>
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Status</th>
+                            {!terkirim && <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Aksi</th>}
                         </tr>
                     </thead>
                     <tbody>
                         {siswa.map((s) => (
                             <tr key={s.siswa_id} className="border-b border-slate-100 align-top last:border-0">
-                                <td className="px-4 py-2 whitespace-nowrap">{s.nama}</td>
-                                <td className="px-4 py-2">{formatNilai(s.rerata_sumatif)}</td>
-                                <td className="px-4 py-2">{formatNilai(s.nilai_sas)}</td>
+                                <td className="px-4 py-3 whitespace-nowrap">{s.nama}</td>
+                                <td className="px-4 py-3">{formatNilai(s.rerata_sumatif)}</td>
+                                <td className="px-4 py-3">{formatNilai(s.nilai_sas)}</td>
                                 <td className="px-4 py-2 font-semibold">{formatNilai(s.nilai_rapor)}</td>
-                                <td className="px-4 py-2">{s.predikat ?? '—'}</td>
+                                <td className="px-4 py-3">{s.predikat ?? '—'}</td>
                                 <td className="max-w-xs px-4 py-2 text-slate-600">
                                     {s.capaian_plain ?? '—'}
                                     {s.capaian_manual && <span className="ml-1 text-xs text-blue-600">(manual)</span>}
                                 </td>
-                                <td className="px-4 py-2">
+                                <td className="px-4 py-3">
                                     {s.lengkap ? (
                                         <span className="text-emerald-600">Lengkap</span>
                                     ) : (
@@ -743,21 +757,25 @@ function TabPenilaian({
                                     )}
                                 </td>
                                 {!terkirim && (
-                                    <td className="px-4 py-2 whitespace-nowrap">
-                                        <button
-                                            className="mr-2 text-blue-700 hover:underline"
-                                            onClick={() => {
-                                                setEditCapaian(s);
-                                                setHtmlCapaian(s.capaian_html ?? '');
-                                            }}
-                                        >
-                                            Capaian
-                                        </button>
-                                        {s.capaian_manual && (
-                                            <button className="text-slate-500 hover:underline" onClick={() => void regenerasi(s)}>
-                                                Buat Ulang
+                                    <td className="px-4 py-3 whitespace-nowrap">
+                                        <div className="flex gap-1.5">
+                                            <button
+                                                className={aksiBiru}
+                                                onClick={() => {
+                                                    setEditCapaian(s);
+                                                    setHtmlCapaian(s.capaian_html ?? '');
+                                                }}
+                                            >
+                                                <Ikon.Berkas className="h-3.5 w-3.5" />
+                                                Capaian
                                             </button>
-                                        )}
+                                            {s.capaian_manual && (
+                                                <button className={aksiAbu} onClick={() => void regenerasi(s)}>
+                                                    <Ikon.PutarUlang className="h-3.5 w-3.5" />
+                                                    Buat Ulang
+                                                </button>
+                                            )}
+                                        </div>
                                     </td>
                                 )}
                             </tr>

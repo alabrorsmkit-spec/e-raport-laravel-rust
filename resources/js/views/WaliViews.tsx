@@ -1,7 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, formatNilai, unduh } from '../lib/api';
 import RichText from '../components/RichText';
-import { Modal, PesanGalat, kelasInput, kelasTombol, kelasTombolKedua } from '../components/ui';
+import {
+    Ikon,
+    Modal,
+    PesanGalat,
+    aksiBiru,
+    aksiHijau,
+    aksiUngu,
+    kelasInput,
+    kelasTombol,
+    kelasTombolKedua,
+} from '../components/ui';
 
 interface KelasSaya {
     id: number;
@@ -170,18 +180,18 @@ export function WaliKelas({
                 <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
                     <table className="w-full text-sm">
                         <thead>
-                            <tr className="border-b border-slate-200 bg-slate-50 text-left text-slate-600">
-                                <th className="px-4 py-2 font-medium">Mata Pelajaran</th>
-                                <th className="px-4 py-2 font-medium">Guru</th>
-                                <th className="px-4 py-2 font-medium">Status</th>
+                            <tr className="border-b border-slate-200 bg-slate-100 text-left text-slate-600">
+                                <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Mata Pelajaran</th>
+                                <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Guru</th>
+                                <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Status</th>
                             </tr>
                         </thead>
                         <tbody>
                             {monitoring.pengampu.map((p) => (
-                                <tr key={p.id} className="border-b border-slate-100 last:border-0">
-                                    <td className="px-4 py-2">{p.mapel_nama ?? '-'}</td>
-                                    <td className="px-4 py-2">{p.guru_nama ?? '-'}</td>
-                                    <td className="px-4 py-2">
+                                <tr key={p.id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 hover:bg-blue-50/60 last:border-0">
+                                    <td className="px-4 py-3">{p.mapel_nama ?? '-'}</td>
+                                    <td className="px-4 py-3">{p.guru_nama ?? '-'}</td>
+                                    <td className="px-4 py-3">
                                         {p.status === 'terkirim' ? (
                                             <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs text-emerald-700">
                                                 Terkirim
@@ -236,28 +246,28 @@ function TabRekap({ kelasId, setGalat }: { kelasId: number; setGalat: (s: string
             <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
             <table className="w-full text-sm">
                 <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-left text-slate-600">
-                        <th className="px-4 py-2 font-medium">Siswa</th>
+                    <tr className="border-b border-slate-200 bg-slate-100 text-left text-slate-600">
+                        <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Siswa</th>
                         {rekap.mapel.map((m) => (
-                            <th key={m.mapel_id} className="px-3 py-2 font-medium">
+                            <th key={m.mapel_id} className="px-3 py-3 text-xs font-semibold tracking-wider uppercase">
                                 {m.mapel_nama}
                             </th>
                         ))}
-                        <th className="px-3 py-2 font-medium">Rata-rata</th>
-                        <th className="px-3 py-2 font-medium">Peringkat</th>
+                        <th className="px-3 py-3 text-xs font-semibold tracking-wider uppercase">Rata-rata</th>
+                        <th className="px-3 py-3 text-xs font-semibold tracking-wider uppercase">Peringkat</th>
                     </tr>
                 </thead>
                 <tbody>
                     {rekap.siswa.map((s) => (
-                        <tr key={s.siswa_id} className="border-b border-slate-100 last:border-0">
-                            <td className="px-4 py-2 whitespace-nowrap">{s.nama}</td>
+                        <tr key={s.siswa_id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 hover:bg-blue-50/60 last:border-0">
+                            <td className="px-4 py-3 whitespace-nowrap">{s.nama}</td>
                             {rekap.mapel.map((m) => (
-                                <td key={m.mapel_id} className="px-3 py-2">
+                                <td key={m.mapel_id} className="px-3 py-3">
                                     {formatNilai(s.nilai[String(m.mapel_id)])}
                                 </td>
                             ))}
                             <td className="px-3 py-2 font-semibold">{formatNilai(s.rata_rata)}</td>
-                            <td className="px-3 py-2">{s.peringkat ?? '—'}</td>
+                            <td className="px-3 py-3">{s.peringkat ?? '—'}</td>
                         </tr>
                     ))}
                 </tbody>
@@ -350,40 +360,45 @@ function TabSiswa({
             <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
                 <table className="w-full text-sm">
                     <thead>
-                        <tr className="border-b border-slate-200 bg-slate-50 text-left text-slate-600">
-                            <th className="px-4 py-2 font-medium">Siswa</th>
-                            <th className="px-4 py-2 font-medium">Kehadiran (S/I/A)</th>
-                            <th className="px-4 py-2 font-medium">Aksi</th>
+                        <tr className="border-b border-slate-200 bg-slate-100 text-left text-slate-600">
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Siswa</th>
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Kehadiran (S/I/A)</th>
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
                         {daftar.map((s) => (
-                            <tr key={s.siswa_id} className="border-b border-slate-100 last:border-0">
-                                <td className="px-4 py-2">{s.nama}</td>
-                                <td className="px-4 py-2">
+                            <tr key={s.siswa_id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 hover:bg-blue-50/60 last:border-0">
+                                <td className="px-4 py-3">{s.nama}</td>
+                                <td className="px-4 py-3">
                                     {s.sakit} / {s.izin} / {s.alpa}
                                 </td>
-                                <td className="px-4 py-2 whitespace-nowrap">
-                                    <button className="mr-2 text-blue-700 hover:underline" onClick={() => void bukaCatatan(s)}>
-                                        Catatan
-                                    </button>
-                                    <button
-                                        className="mr-2 text-blue-700 hover:underline"
-                                        onClick={() => {
-                                            setHadirUntuk(s);
-                                            setFormHadir({ sakit: s.sakit, izin: s.izin, alpa: s.alpa });
-                                        }}
-                                    >
-                                        Kehadiran
-                                    </button>
-                                    <button
-                                        className={terkunci ? 'text-slate-300' : 'text-blue-700 hover:underline'}
-                                        disabled={terkunci}
-                                        title={terkunci ? 'Terkunci: belum semua mapel terkirim' : ''}
-                                        onClick={() => void bukaRapor(s)}
-                                    >
-                                        Rapor
-                                    </button>
+                                <td className="px-4 py-3 whitespace-nowrap">
+                                    <div className="flex flex-wrap gap-1.5">
+                                        <button className={aksiBiru} onClick={() => void bukaCatatan(s)}>
+                                            <Ikon.Berkas className="h-3.5 w-3.5" />
+                                            Catatan
+                                        </button>
+                                        <button
+                                            className={aksiHijau}
+                                            onClick={() => {
+                                                setHadirUntuk(s);
+                                                setFormHadir({ sakit: s.sakit, izin: s.izin, alpa: s.alpa });
+                                            }}
+                                        >
+                                            <Ikon.Kalender className="h-3.5 w-3.5" />
+                                            Kehadiran
+                                        </button>
+                                        <button
+                                            className={aksiUngu}
+                                            disabled={terkunci}
+                                            title={terkunci ? 'Terkunci: belum semua mapel terkirim' : ''}
+                                            onClick={() => void bukaRapor(s)}
+                                        >
+                                            <Ikon.Printer className="h-3.5 w-3.5" />
+                                            Rapor
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
                         ))}
@@ -461,19 +476,19 @@ function TabSiswa({
                     </div>
                     <table className="w-full text-sm">
                         <thead>
-                            <tr className="border-b border-slate-200 bg-slate-50 text-left text-slate-600">
-                                <th className="px-3 py-2 font-medium">Mata Pelajaran</th>
-                                <th className="px-3 py-2 font-medium">Nilai</th>
-                                <th className="px-3 py-2 font-medium">Predikat</th>
-                                <th className="px-3 py-2 font-medium">Capaian</th>
+                            <tr className="border-b border-slate-200 bg-slate-100 text-left text-slate-600">
+                                <th className="px-3 py-3 text-xs font-semibold tracking-wider uppercase">Mata Pelajaran</th>
+                                <th className="px-3 py-3 text-xs font-semibold tracking-wider uppercase">Nilai</th>
+                                <th className="px-3 py-3 text-xs font-semibold tracking-wider uppercase">Predikat</th>
+                                <th className="px-3 py-3 text-xs font-semibold tracking-wider uppercase">Capaian</th>
                             </tr>
                         </thead>
                         <tbody>
                             {rapor.nilai.map((n, i) => (
                                 <tr key={i} className="border-b border-slate-100 align-top last:border-0">
-                                    <td className="px-3 py-2">{n.mapel_nama}</td>
+                                    <td className="px-3 py-3">{n.mapel_nama}</td>
                                     <td className="px-3 py-2 font-semibold">{formatNilai(n.nilai_rapor)}</td>
-                                    <td className="px-3 py-2">{n.predikat ?? '—'}</td>
+                                    <td className="px-3 py-3">{n.predikat ?? '—'}</td>
                                     <td className="px-3 py-2 text-slate-600">{n.capaian_plain ?? '—'}</td>
                                 </tr>
                             ))}

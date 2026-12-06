@@ -6,6 +6,10 @@ import {
     KartuStatistik,
     Modal,
     PesanGalat,
+    aksiAbu,
+    aksiBiru,
+    aksiHijau,
+    aksiUbah,
     kelasInput,
     kelasTombol,
     kelasTombolKedua,
@@ -114,28 +118,29 @@ export function AdminBeranda() {
             <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
                 <table className="w-full text-sm">
                     <thead>
-                        <tr className="border-b border-slate-200 bg-slate-50 text-left text-slate-600">
-                            <th className="px-4 py-2 font-medium">Guru</th>
-                            <th className="px-4 py-2 font-medium">Mata Pelajaran</th>
-                            <th className="px-4 py-2 font-medium">Kelas</th>
-                            <th className="px-4 py-2 font-medium">Semester</th>
-                            <th className="px-4 py-2 font-medium">Status</th>
-                            <th className="px-4 py-2 font-medium">Aksi</th>
+                        <tr className="border-b border-slate-200 bg-slate-100 text-left text-slate-600">
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Guru</th>
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Mata Pelajaran</th>
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Kelas</th>
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Semester</th>
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Status</th>
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
                         {baris.map((b) => (
-                            <tr key={b.id} className="border-b border-slate-100 last:border-0">
-                                <td className="px-4 py-2">{String(b.guru_nama ?? '-')}</td>
-                                <td className="px-4 py-2">{String(b.mapel_nama ?? '-')}</td>
-                                <td className="px-4 py-2">{String(b.kelas_label ?? '-')}</td>
+                            <tr key={b.id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 hover:bg-blue-50/60 last:border-0">
+                                <td className="px-4 py-3">{String(b.guru_nama ?? '-')}</td>
+                                <td className="px-4 py-3">{String(b.mapel_nama ?? '-')}</td>
+                                <td className="px-4 py-3">{String(b.kelas_label ?? '-')}</td>
                                 <td className="px-4 py-2 capitalize">{String(b.semester)}</td>
-                                <td className="px-4 py-2">
+                                <td className="px-4 py-3">
                                     <LencanaStatus status={String(b.status)} />
                                 </td>
-                                <td className="px-4 py-2">
+                                <td className="px-4 py-3">
                                     {b.status === 'terkirim' && (
-                                        <button className="text-blue-700 hover:underline" onClick={() => setReopen(b)}>
+                                        <button className={aksiUbah} onClick={() => setReopen(b)}>
+                                            <Ikon.PutarUlang className="h-3.5 w-3.5" />
                                             Buka Kembali
                                         </button>
                                     )}
@@ -248,12 +253,13 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                 aksiBaris={(b, muatUlang) =>
                     !b.is_active ? (
                         <button
-                            className="text-emerald-700 hover:underline"
+                            className={aksiHijau}
                             onClick={async () => {
                                 await api.put(`/admin/tahun-ajaran/${b.id}/aktifkan`, {});
                                 muatUlang();
                             }}
                         >
+                            <Ikon.Centang className="h-3.5 w-3.5" />
                             Aktifkan
                         </button>
                     ) : null
@@ -324,7 +330,7 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                 hapus={async (id) => api.del(`/admin/guru/${id}`)}
                 aksiBaris={(b) => (
                     <button
-                        className="text-blue-700 hover:underline"
+                        className={aksiAbu}
                         onClick={async () => {
                             if (window.confirm(`Atur ulang kata sandi ${String(b.nama)} ke NIK-nya?`)) {
                                 await api.post(`/admin/guru/${b.id}/reset-password`, {});
@@ -332,6 +338,7 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                             }
                         }}
                     >
+                        <Ikon.PutarUlang className="h-3.5 w-3.5" />
                         Reset Sandi
                     </button>
                 )}
@@ -423,7 +430,8 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                     simpan={async (id, data) => (id ? api.put(`/admin/kelas/${id}`, data) : api.post('/admin/kelas', data))}
                     hapus={async (id) => api.del(`/admin/kelas/${id}`)}
                     aksiBaris={(b) => (
-                        <button className="text-blue-700 hover:underline" onClick={() => setAnggota(b)}>
+                        <button className={aksiBiru} onClick={() => setAnggota(b)}>
+                            <Ikon.ParaPengguna className="h-3.5 w-3.5" />
                             Anggota
                         </button>
                     )}
@@ -600,22 +608,22 @@ export function AdminAudit() {
             <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
                 <table className="w-full text-sm">
                     <thead>
-                        <tr className="border-b border-slate-200 bg-slate-50 text-left text-slate-600">
-                            <th className="px-4 py-2 font-medium">Waktu</th>
-                            <th className="px-4 py-2 font-medium">Pengguna</th>
-                            <th className="px-4 py-2 font-medium">Aksi</th>
-                            <th className="px-4 py-2 font-medium">Keterangan</th>
+                        <tr className="border-b border-slate-200 bg-slate-100 text-left text-slate-600">
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Waktu</th>
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Pengguna</th>
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Aksi</th>
+                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Keterangan</th>
                         </tr>
                     </thead>
                     <tbody>
                         {baris.map((b) => (
-                            <tr key={b.id} className="border-b border-slate-100 last:border-0">
-                                <td className="px-4 py-2 whitespace-nowrap">
+                            <tr key={b.id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 hover:bg-blue-50/60 last:border-0">
+                                <td className="px-4 py-3 whitespace-nowrap">
                                     {new Date(String(b.created_at)).toLocaleString('id-ID')}
                                 </td>
-                                <td className="px-4 py-2">{String(b.username)}</td>
-                                <td className="px-4 py-2">{String(b.aksi)}</td>
-                                <td className="px-4 py-2">{String(b.keterangan ?? '-')}</td>
+                                <td className="px-4 py-3">{String(b.username)}</td>
+                                <td className="px-4 py-3">{String(b.aksi)}</td>
+                                <td className="px-4 py-3">{String(b.keterangan ?? '-')}</td>
                             </tr>
                         ))}
                         {baris.length === 0 && (
