@@ -320,6 +320,7 @@ export function CrudPage<T extends { id: number }>({
                 <table className="w-full text-sm">
                     <thead>
                         <tr className="border-b border-slate-200 bg-slate-100 text-left text-slate-600">
+                            <th className="w-14 px-4 py-3 text-xs font-semibold tracking-wider uppercase">No</th>
                             {kolom.map((k) => (
                                 <th key={k.label} className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">
                                     {k.label}
@@ -329,11 +330,12 @@ export function CrudPage<T extends { id: number }>({
                         </tr>
                     </thead>
                     <tbody>
-                        {baris.map((b) => (
+                        {baris.map((b, i) => (
                             <tr
                                 key={b.id}
                                 className="border-b border-slate-100 odd:bg-white even:bg-slate-50 hover:bg-blue-50/60 last:border-0"
                             >
+                                <td className="px-4 py-3 text-slate-400">{i + 1}</td>
                                 {kolom.map((k) => (
                                     <td key={k.label} className="px-4 py-3 text-slate-700">
                                         {k.isi(b)}
@@ -358,7 +360,7 @@ export function CrudPage<T extends { id: number }>({
                         ))}
                         {baris.length === 0 && (
                             <tr>
-                                <td colSpan={kolom.length + 1} className="px-4 py-6 text-center text-slate-400">
+                                <td colSpan={kolom.length + 2} className="px-4 py-6 text-center text-slate-400">
                                     Belum ada data.
                                 </td>
                             </tr>
