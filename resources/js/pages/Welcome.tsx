@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
 import laravel from '../../images/laravel.svg';
-import sky from '../../images/sky.webp';
 
 interface Props {
     laravelVersion: string;
@@ -35,7 +34,7 @@ export default function Welcome({ laravelVersion }: Props) {
     );
 }
 
-/** Draws the WebGPU terrain, keeping the sky image for browsers without WebGPU. */
+/** Draws the WebGPU terrain, with a plain gradient fallback for browsers without WebGPU. */
 function Terrain() {
     const canvas = useRef<HTMLCanvasElement>(null);
     const [rendering, setRendering] = useState(false);
@@ -66,10 +65,7 @@ function Terrain() {
     return (
         <>
             {!rendering && (
-                <div
-                    className="absolute inset-0 bg-cover bg-top bg-no-repeat opacity-20"
-                    style={{ backgroundImage: `url(${sky})` }}
-                />
+                <div className="absolute inset-0 bg-gradient-to-b from-sky-100 to-white opacity-60" />
             )}
             <canvas ref={canvas} aria-hidden className="pointer-events-none absolute inset-0 size-full" />
         </>
