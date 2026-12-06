@@ -245,7 +245,7 @@ export default function App() {
         <div className="flex min-h-screen bg-latar">
             <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col bg-samping shadow-lg">
                 <div className="flex items-center gap-3 px-4 pt-5 pb-3">
-                    <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-lg bg-white text-hijau-rdm">
+                    <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-lg bg-blue-600 text-white">
                         {logoSekolah ? (
                             <img src={logoSekolah} alt="Logo sekolah" className="h-full w-full object-contain" />
                         ) : (
@@ -257,9 +257,9 @@ export default function App() {
                         <div className="text-[11px] tracking-wide text-slate-300">SMK IT AL-ABROR</div>
                     </div>
                 </div>
-                <div className="mx-4 mb-3 rounded border border-dashed border-yellow-300 bg-yellow-400 px-2 py-1.5 text-center text-[11px] font-bold tracking-wider text-slate-900 uppercase">
+                <div className="mx-4 mb-3 rounded-lg border border-white/15 bg-white/10 px-2 py-1.5 text-center text-[11px] font-bold tracking-wider text-white uppercase">
                     Semester {sesi.konteks.semester}
-                    {namaTa ? ` ${namaTa}` : ''}
+                    {namaTa ? ` · ${namaTa}` : ''}
                 </div>
                 <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-3">
                     {isAdmin && (
@@ -335,23 +335,30 @@ export default function App() {
                 </div>
             </aside>
             <div className="flex min-w-0 flex-1 flex-col">
-                <header className="sticky top-0 z-40 flex items-center justify-between bg-hijau-rdm px-6 py-3 text-white shadow">
-                    <div className="text-sm">
-                        <span className="text-white/75">Home / {areaLabel} / </span>
-                        <span className="font-semibold">{judulHalaman}</span>
+                <header className="sticky top-0 z-40 flex items-center justify-between border-b border-slate-200 bg-white px-6 py-3 shadow-sm">
+                    <div>
+                        <div className="text-base font-bold text-slate-800">{judulHalaman}</div>
+                        <div className="text-xs text-slate-400">
+                            Home / {areaLabel} / {judulHalaman}
+                        </div>
                     </div>
                     <div className="flex items-center gap-3">
+                        <span className="hidden rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 sm:block">
+                            Tahun Ajaran {namaTa || '—'} · Semester {sesi.konteks.semester}
+                        </span>
                         <div className="text-right leading-tight">
-                            <div className="text-sm font-semibold">{sesi.user.name}</div>
-                            <div className="text-[11px] text-white/75 capitalize">{sesi.roles.join(', ')}</div>
+                            <div className="text-sm font-semibold text-slate-800">{sesi.user.name}</div>
+                            <div className="text-[11px] text-slate-400 capitalize">{sesi.roles.join(', ')}</div>
                         </div>
-                        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-sm font-bold text-hijau-rdm">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white">
                             {inisial}
                         </div>
                     </div>
                 </header>
                 <main className="min-w-0 flex-1 p-6">
-                    {tampilan.area === 'admin' && tampilan.halaman === 'beranda' && <AdminBeranda />}
+                    {tampilan.area === 'admin' && tampilan.halaman === 'beranda' && (
+                        <AdminBeranda onKeAktivitas={() => setTampilan({ area: 'admin', halaman: 'aktivitas' })} />
+                    )}
                     {tampilan.area === 'admin' && tampilan.halaman === 'pengaturan' && <AdminPengaturan />}
                     {tampilan.area === 'admin' && tampilan.halaman === 'akun-admin' && <AdminAkun />}
                     {tampilan.area === 'admin' && tampilan.halaman === 'aktivitas' && <AdminAktivitas />}
@@ -362,7 +369,10 @@ export default function App() {
                             tampilan.halaman,
                         ) && <HalamanMaster halaman={tampilan.halaman} />}
                     {tampilan.area === 'guru' && (
-                        <GuruBeranda onBuka={(gmkId, label) => setTampilan({ area: 'guru-pengampu', gmkId, label })} />
+                        <GuruBeranda
+                            onBuka={(gmkId, label) => setTampilan({ area: 'guru-pengampu', gmkId, label })}
+                            onProfil={() => setTampilan({ area: 'profil' })}
+                        />
                     )}
                     {tampilan.area === 'guru-pengampu' && (
                         <GuruPengampu

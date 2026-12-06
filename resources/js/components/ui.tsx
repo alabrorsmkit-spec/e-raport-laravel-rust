@@ -205,10 +205,12 @@ export function KartuStatistik({
     ikon: ReactNode;
 }) {
     return (
-        <div className={`relative overflow-hidden rounded-lg ${warna} px-5 py-4 text-white shadow`}>
-            <div className="text-3xl font-bold">{nilai}</div>
-            <div className="mt-0.5 text-xs font-semibold tracking-wider uppercase">{label}</div>
-            <div className="absolute top-1/2 right-4 -translate-y-1/2 text-white/40">{ikon}</div>
+        <div className="flex items-center gap-4 rounded-xl bg-white px-5 py-4 shadow-sm">
+            <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full ${warna}`}>{ikon}</div>
+            <div>
+                <div className="text-2xl font-bold text-slate-800">{nilai}</div>
+                <div className="text-sm text-slate-500">{label}</div>
+            </div>
         </div>
     );
 }

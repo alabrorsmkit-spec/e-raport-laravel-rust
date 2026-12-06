@@ -98,6 +98,7 @@ pub fn routes(route: &mut Router) {
         route.get("/guru/guru-mapel-kelas/{id}/daftar-nilai.pdf", ekspor::guru_daftar_nilai_pdf);
 
         route.get("/admin/monitoring", admin::monitoring_index);
+        route.get("/admin/statistik", admin::statistik_index);
         route.post("/admin/guru-mapel-kelas/{id}/reopen", admin::pengampu_reopen);
         route.post("/admin/guru-mapel-kelas/{id}/validasi", admin::pengampu_validasi);
         route.get("/admin/audit-log", admin::audit_log_index);

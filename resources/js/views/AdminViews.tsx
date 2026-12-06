@@ -30,8 +30,27 @@ function LencanaStatus({ status }: { status: string }) {
     );
 }
 
-export function AdminBeranda() {
+interface StatistikKelas {
+    kelas_id: number;
+    label: string;
+    jumlah_siswa: number;
+    rata_nilai: number | null;
+}
+
+function waktuRelatif(iso: string): string {
+    const selisih = Date.now() - new Date(iso).getTime();
+    const menit = Math.floor(selisih / 60000);
+    if (menit < 1) return 'baru saja';
+    if (menit < 60) return `${menit} menit yang lalu`;
+    const jam = Math.floor(menit / 60);
+    if (jam < 24) return `${jam} jam yang lalu`;
+    return `${Math.floor(jam / 24)} hari yang lalu`;
+}
+
+export function AdminBeranda({ onKeAktivitas }: { onKeAktivitas?: () => void }) {
     const [baris, setBaris] = useState<Baris[]>([]);
+    const [statistik, setStatistik] = useState<StatistikKelas[]>([]);
+    const [aktivitas, setAktivitas] = useState<Aktivitas[]>([]);
     const [galat, setGalat] = useState<string | null>(null);
     const [reopen, setReopen] = useState<Baris | null>(null);
     const [alasan, setAlasan] = useState('');
@@ -53,6 +72,18 @@ export function AdminBeranda() {
             setHitung({ guru: guru.length, siswa: siswa.length, kelas: kelas.length, mapel: mapel.length });
         } catch {
             // kartu statistik bersifat pelengkap; abaikan bila gagal
+        }
+        try {
+            const s = await api.get<{ per_kelas: StatistikKelas[] }>('/admin/statistik');
+            setStatistik(s.per_kelas);
+        } catch {
+            // grafik bersifat pelengkap; abaikan bila gagal
+        }
+        try {
+            const a = await api.get<Aktivitas[]>('/admin/aktivitas');
+            setAktivitas(a.slice(0, 5));
+        } catch {
+            // panel aktivitas bersifat pelengkap; abaikan bila gagal
         }
     }, []);
 
@@ -121,28 +152,107 @@ export function AdminBeranda() {
     return (
         <div>
             <div className="mb-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
-                <KartuStatistik label="Guru" nilai={hitung.guru} warna="bg-sky-500" ikon={<Ikon.Pengguna className="h-11 w-11" />} />
+                <KartuStatistik label="Total Guru" nilai={hitung.guru} warna="bg-sky-100 text-sky-600" ikon={<Ikon.Pengguna className="h-7 w-7" />} />
                 <KartuStatistik
-                    label="Siswa"
+                    label="Total Siswa"
                     nilai={hitung.siswa}
-                    warna="bg-green-500"
-                    ikon={<Ikon.ParaPengguna className="h-11 w-11" />}
+                    warna="bg-emerald-100 text-emerald-600"
+                    ikon={<Ikon.ParaPengguna className="h-7 w-7" />}
                 />
-                <KartuStatistik label="Kelas" nilai={hitung.kelas} warna="bg-red-500" ikon={<Ikon.Kotak className="h-11 w-11" />} />
+                <KartuStatistik label="Total Kelas" nilai={hitung.kelas} warna="bg-amber-100 text-amber-600" ikon={<Ikon.Kotak className="h-7 w-7" />} />
                 <KartuStatistik
                     label="Mata Pelajaran"
                     nilai={hitung.mapel}
-                    warna="bg-amber-500"
-                    ikon={<Ikon.Buku className="h-11 w-11" />}
+                    warna="bg-violet-100 text-violet-600"
+                    ikon={<Ikon.Buku className="h-7 w-7" />}
                 />
             </div>
-            <div className="mb-5 rounded-lg bg-amber-400 px-5 py-4 text-slate-900 shadow">
+            <div className="mb-5 rounded-xl bg-gradient-to-r from-blue-700 via-blue-600 to-sky-500 px-5 py-4 text-white shadow">
                 <div className="mb-1 font-bold">Selamat datang di aplikasi E-Rapor SMK IT AL-ABROR</div>
-                <p className="text-sm leading-relaxed">
+                <p className="text-sm leading-relaxed text-white/85">
                     Aplikasi ini membantu sekolah mengelola penilaian hasil belajar dan menjadi basis data nilai rapor siswa.
                     Pantau pengiriman nilai dari guru pada tabel monitoring di bawah — rapor dapat dicetak wali kelas setelah
-                    semua mata pelajaran terkirim.
+                    semua mata pelajaran terkirim dan tervalidasi.
                 </p>
+            </div>
+            <div className="mb-5 grid gap-4 lg:grid-cols-3">
+                <div className="rounded-xl bg-white p-4 shadow-sm lg:col-span-2">
+                    <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="font-semibold text-slate-700">Statistik Akademik</h3>
+                        <div className="flex items-center gap-4 text-xs text-slate-500">
+                            <span className="flex items-center gap-1.5">
+                                <span className="inline-block h-3 w-3 rounded-sm bg-sky-500" /> Jumlah Siswa
+                            </span>
+                            <span className="flex items-center gap-1.5">
+                                <span className="inline-block h-3 w-3 rounded-sm bg-amber-500" /> Rata-rata Nilai Rapor
+                            </span>
+                        </div>
+                    </div>
+                    {statistik.length === 0 || statistik.every((s) => s.jumlah_siswa === 0 && s.rata_nilai === null) ? (
+                        <p className="py-8 text-center text-sm text-slate-400">
+                            Belum ada data siswa/nilai untuk digambarkan pada semester ini.
+                        </p>
+                    ) : (
+                        <svg viewBox="0 0 640 230" className="w-full" role="img" aria-label="Grafik statistik per kelas">
+                            {(() => {
+                                const maksSiswa = Math.max(1, ...statistik.map((s) => s.jumlah_siswa));
+                                const lebarGrup = 640 / statistik.length;
+                                const alas = 195;
+                                const tinggiMaks = 160;
+                                return statistik.map((s, i) => {
+                                    const xGrup = i * lebarGrup + lebarGrup / 2;
+                                    const hSiswa = (s.jumlah_siswa / maksSiswa) * tinggiMaks;
+                                    const hRata = s.rata_nilai !== null ? (s.rata_nilai / 100) * tinggiMaks : 0;
+                                    return (
+                                        <g key={s.kelas_id}>
+                                            <rect x={xGrup - 30} y={alas - hSiswa} width={26} height={hSiswa} rx={3} className="fill-sky-500" />
+                                            <rect x={xGrup + 4} y={alas - hRata} width={26} height={hRata} rx={3} className="fill-amber-500" />
+                                            <text x={xGrup - 17} y={alas - hSiswa - 6} textAnchor="middle" className="fill-slate-700 text-[13px] font-semibold">
+                                                {s.jumlah_siswa}
+                                            </text>
+                                            <text x={xGrup + 17} y={alas - hRata - 6} textAnchor="middle" className="fill-slate-700 text-[13px] font-semibold">
+                                                {s.rata_nilai !== null ? s.rata_nilai.toLocaleString('id-ID') : '-'}
+                                            </text>
+                                            <text x={xGrup} y={alas + 20} textAnchor="middle" className="fill-slate-500 text-[12px]">
+                                                {s.label}
+                                            </text>
+                                        </g>
+                                    );
+                                });
+                            })()}
+                            <line x1={10} y1={195} x2={630} y2={195} className="stroke-slate-200" strokeWidth={1} />
+                        </svg>
+                    )}
+                </div>
+                <div className="rounded-xl bg-white p-4 shadow-sm">
+                    <div className="mb-3 flex items-center justify-between">
+                        <h3 className="font-semibold text-slate-700">Aktivitas Terbaru</h3>
+                        {onKeAktivitas && (
+                            <button className="text-xs font-medium text-blue-600 hover:underline" onClick={onKeAktivitas}>
+                                Lihat Semua
+                            </button>
+                        )}
+                    </div>
+                    <ul className="space-y-3">
+                        {aktivitas.map((a) => (
+                            <li key={a.id} className="flex items-start gap-2.5 text-sm">
+                                <span
+                                    className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${
+                                        a.aksi === 'login' ? 'bg-emerald-500' : a.aksi === 'login_gagal' ? 'bg-red-500' : 'bg-slate-400'
+                                    }`}
+                                />
+                                <span>
+                                    <span className="font-medium text-slate-700">{a.username}</span>{' '}
+                                    <span className="text-slate-500">
+                                        {a.aksi === 'login' ? 'masuk ke aplikasi' : a.aksi === 'login_gagal' ? 'gagal masuk' : 'keluar dari aplikasi'}
+                                    </span>
+                                    <span className="block text-xs text-slate-400">{waktuRelatif(a.created_at)}</span>
+                                </span>
+                            </li>
+                        ))}
+                        {aktivitas.length === 0 && <li className="text-sm text-slate-400">Belum ada aktivitas tercatat.</li>}
+                    </ul>
+                </div>
             </div>
             <h2 className="mb-4 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">
                 Monitoring Pengiriman Nilai

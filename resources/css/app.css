@@ -12,10 +12,10 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
     --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
 
-    /* Palet ala RDM (Rapor Digital Madrasah) */
-    --color-samping: #333f58;
-    --color-samping-gelap: #293349;
-    --color-hijau-rdm: #6b9023;
-    --color-hijau-rdm-gelap: #5a7a1d;
-    --color-latar: #e9edf3;
+    /* Palet mockup E-Rapor SMK: sidebar navy, aksen biru terang, latar terang */
+    --color-samping: #1b3a5c;
+    --color-samping-gelap: #12283f;
+    --color-hijau-rdm: #2563eb;
+    --color-hijau-rdm-gelap: #1d4ed8;
+    --color-latar: #edf1f6;
 }

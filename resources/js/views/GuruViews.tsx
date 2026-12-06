@@ -71,7 +71,13 @@ interface BerandaGuru {
     }[];
 }
 
-export function GuruBeranda({ onBuka }: { onBuka: (gmkId: number, label: string) => void }) {
+export function GuruBeranda({
+    onBuka,
+    onProfil,
+}: {
+    onBuka: (gmkId: number, label: string) => void;
+    onProfil?: () => void;
+}) {
     const [grup, setGrup] = useState<GrupKelas[]>([]);
     const [beranda, setBeranda] = useState<BerandaGuru | null>(null);
     const [galat, setGalat] = useState<string | null>(null);
@@ -116,8 +122,59 @@ export function GuruBeranda({ onBuka }: { onBuka: (gmkId: number, label: string)
                     ))}
                 </div>
             )}
+            <div className="mb-4 rounded-xl bg-white p-4 shadow-sm">
+                <h3 className="mb-3 font-semibold text-slate-700">Menu Cepat</h3>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    {[
+                        {
+                            label: 'Input Nilai',
+                            ikon: <Ikon.Pensil className="h-7 w-7" />,
+                            warna: 'bg-sky-100 text-sky-600',
+                            aksi: () => {
+                                for (const g of grup) {
+                                    const target = g.kelas.find((k) => k.status !== 'terkirim') ?? g.kelas[0];
+                                    if (target) {
+                                        onBuka(target.id, `${g.mapel_nama} — Kelas ${target.kelas_label}`);
+                                        return;
+                                    }
+                                }
+                            },
+                        },
+                        {
+                            label: 'Kelas Saya',
+                            ikon: <Ikon.ParaPengguna className="h-7 w-7" />,
+                            warna: 'bg-emerald-100 text-emerald-600',
+                            aksi: () => document.getElementById('daftar-kelas-anda')?.scrollIntoView({ behavior: 'smooth' }),
+                        },
+                        {
+                            label: 'Jadwal Mengajar',
+                            ikon: <Ikon.Kalender className="h-7 w-7" />,
+                            warna: 'bg-amber-100 text-amber-600',
+                            aksi: () =>
+                                (document.getElementById('jadwal-mengajar') ?? document.getElementById('daftar-kelas-anda'))?.scrollIntoView({
+                                    behavior: 'smooth',
+                                }),
+                        },
+                        {
+                            label: 'Profil & Ganti Sandi',
+                            ikon: <Ikon.Pengguna className="h-7 w-7" />,
+                            warna: 'bg-violet-100 text-violet-600',
+                            aksi: () => onProfil?.(),
+                        },
+                    ].map((m) => (
+                        <button
+                            key={m.label}
+                            onClick={m.aksi}
+                            className="flex flex-col items-center gap-2 rounded-xl border border-slate-200 px-3 py-4 hover:border-blue-400 hover:shadow"
+                        >
+                            <span className={`flex h-12 w-12 items-center justify-center rounded-full ${m.warna}`}>{m.ikon}</span>
+                            <span className="text-sm font-medium text-slate-700">{m.label}</span>
+                        </button>
+                    ))}
+                </div>
+            </div>
             {beranda && beranda.jadwal.length > 0 && (
-                <div className="mb-4 rounded-xl bg-white p-4 shadow-sm">
+                <div id="jadwal-mengajar" className="mb-4 rounded-xl bg-white p-4 shadow-sm">
                     <h3 className="mb-3 font-semibold text-slate-700">Jadwal Mengajar</h3>
                     <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                         {beranda.jadwal.map((j) => (
@@ -134,7 +191,7 @@ export function GuruBeranda({ onBuka }: { onBuka: (gmkId: number, label: string)
                     </div>
                 </div>
             )}
-            <div className="space-y-4">
+            <div id="daftar-kelas-anda" className="space-y-4">
                 {grup.map((g) => (
                     <div key={g.mapel_id} className="rounded-xl bg-white p-4 shadow-sm">
                         <h3 className="mb-3 font-semibold text-slate-700">{g.mapel_nama}</h3>

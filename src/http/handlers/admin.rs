@@ -6,7 +6,7 @@ use serde_json::{Value, json};
 use crate::http::handlers::{Hasil, cek_admin, dibuat, ok, pesan, tidak_valid};
 use crate::models::{
     AuditLog, Guru, GuruMapelKelas, JadwalMengajar, Jurusan, KeputusanKenaikan, Kelas, KelasSiswa,
-    Mapel, Pengaturan, Siswa, TahunAjaran, User, UserRole,
+    Mapel, NilaiRapor, Pengaturan, Siswa, TahunAjaran, User, UserRole,
 };
 
 async fn ditolak(user: &User) -> laravel::Result<Option<(StatusCode, Json<Value>)>> {
@@ -776,6 +776,69 @@ pub async fn monitoring_index(Authenticated(user): Authenticated<User>) -> Hasil
         hasil.push(entri);
     }
     Ok(ok(json!(hasil)))
+}
+
+pub async fn statistik_index(Authenticated(user): Authenticated<User>, request: Request) -> Hasil {
+    wajib_admin!(&user);
+    let semester = match request.header("x-semester") {
+        Some("genap") => "genap",
+        _ => "ganjil",
+    }
+    .to_string();
+    let ta_filter: Option<u64> = request.header("x-tahun-ajaran-id").and_then(|v| v.parse().ok());
+    let mut per_kelas = Vec::new();
+    for kelas in Kelas::query()
+        .order_by(Kelas::tingkat.asc())
+        .order_by(Kelas::id.asc())
+        .get()
+        .await?
+    {
+        if let Some(ta) = ta_filter {
+            if kelas.tahun_ajaran_id != ta {
+                continue;
+            }
+        }
+        let jurusan = Jurusan::find(kelas.jurusan_id).await?;
+        let label = match jurusan {
+            Some(j) => format!("{} {} {}", kelas.tingkat, j.nama, kelas.nomor_rombel),
+            None => format!("{} {}", kelas.tingkat, kelas.nomor_rombel),
+        };
+        let jumlah_siswa = KelasSiswa::query()
+            .filter(KelasSiswa::kelas_id.eq(kelas.id) & KelasSiswa::status.eq("aktif".to_string()))
+            .get()
+            .await?
+            .len();
+        let mut total = 0.0f64;
+        let mut n = 0u32;
+        for gmk in GuruMapelKelas::query()
+            .filter(GuruMapelKelas::kelas_id.eq(kelas.id) & GuruMapelKelas::semester.eq(semester.clone()))
+            .get()
+            .await?
+        {
+            for nr in NilaiRapor::query()
+                .filter(NilaiRapor::guru_mapel_kelas_id.eq(gmk.id))
+                .get()
+                .await?
+            {
+                if let Some(v) = nr.nilai_rapor {
+                    total += v;
+                    n += 1;
+                }
+            }
+        }
+        let rata = if n > 0 {
+            json!(((total / n as f64) * 100.0).round() / 100.0)
+        } else {
+            Value::Null
+        };
+        per_kelas.push(json!({
+            "kelas_id": kelas.id,
+            "label": label,
+            "jumlah_siswa": jumlah_siswa,
+            "rata_nilai": rata,
+        }));
+    }
+    Ok(ok(json!({ "per_kelas": per_kelas })))
 }
 
 #[laravel::input]

@@ -25,6 +25,101 @@ interface KelasSaya {
     kehadiran_total: { sakit: number; izin: number; alpa: number };
 }
 
+interface BarisKehadiran {
+    siswa_id: number;
+    nama: string;
+    sakit: number;
+    izin: number;
+    alpa: number;
+}
+
+function DonatKehadiran({ kelasId, label }: { kelasId: number; label: string }) {
+    const [baris, setBaris] = useState<BarisKehadiran[] | null>(null);
+
+    useEffect(() => {
+        api.get<{ siswa: BarisKehadiran[] }>(`/wali-kelas/kelas/${kelasId}/kehadiran`)
+            .then((d) => setBaris(d.siswa))
+            .catch(() => setBaris([]));
+    }, [kelasId]);
+
+    if (baris === null) return null;
+    const total = baris.length;
+    const hadir = baris.filter((b) => b.sakit === 0 && b.izin === 0 && b.alpa === 0).length;
+    const sakit = baris.filter((b) => b.alpa === 0 && b.sakit > 0).length;
+    const izin = baris.filter((b) => b.alpa === 0 && b.sakit === 0 && b.izin > 0).length;
+    const alpa = baris.filter((b) => b.alpa > 0).length;
+    const persenHadir = total > 0 ? Math.round((hadir / total) * 100) : 0;
+
+    const KELILING = 2 * Math.PI * 52;
+    const segmen = [
+        { nama: 'Hadir', jumlah: hadir, warna: '#10b981' },
+        { nama: 'Sakit', jumlah: sakit, warna: '#f59e0b' },
+        { nama: 'Izin', jumlah: izin, warna: '#0ea5e9' },
+        { nama: 'Alpa', jumlah: alpa, warna: '#ef4444' },
+    ].filter((s) => s.jumlah > 0);
+    let akumulasi = 0;
+    const busur = segmen.map((s) => {
+        const panjang = (s.jumlah / Math.max(1, total)) * KELILING;
+        const el = (
+            <circle
+                key={s.nama}
+                cx={70}
+                cy={70}
+                r={52}
+                fill="none"
+                stroke={s.warna}
+                strokeWidth={16}
+                strokeDasharray={`${panjang} ${KELILING - panjang}`}
+                strokeDashoffset={-akumulasi}
+                transform="rotate(-90 70 70)"
+            />
+        );
+        akumulasi += panjang;
+        return el;
+    });
+
+    return (
+        <div className="mt-4 rounded-xl bg-white p-4 shadow-sm">
+            <h3 className="mb-3 font-semibold text-slate-700">Rekap Kehadiran — Kelas {label}</h3>
+            {total === 0 ? (
+                <p className="text-sm text-slate-400">Belum ada siswa di kelas ini.</p>
+            ) : (
+                <div className="flex flex-wrap items-center gap-6">
+                    <div className="relative h-[140px] w-[140px] shrink-0">
+                        <svg viewBox="0 0 140 140" className="h-full w-full">
+                            <circle cx={70} cy={70} r={52} fill="none" stroke="#e2e8f0" strokeWidth={16} />
+                            {busur}
+                        </svg>
+                        <div className="absolute inset-0 flex flex-col items-center justify-center">
+                            <span className="text-2xl font-bold text-slate-800">{persenHadir}%</span>
+                            <span className="text-xs text-slate-500">Hadir Penuh</span>
+                        </div>
+                    </div>
+                    <ul className="space-y-2 text-sm">
+                        {[
+                            ['Hadir Penuh', hadir, 'bg-emerald-500'],
+                            ['Pernah Sakit', sakit, 'bg-amber-500'],
+                            ['Pernah Izin', izin, 'bg-sky-500'],
+                            ['Pernah Alpa', alpa, 'bg-red-500'],
+                        ].map(([nama, jumlah, warna]) => (
+                            <li key={nama as string} className="flex items-center gap-2">
+                                <span className={`h-3 w-3 rounded-sm ${warna}`} />
+                                <span className="w-28 text-slate-600">{nama}</span>
+                                <span className="font-semibold text-slate-800">{jumlah}</span>
+                                <span className="text-slate-400">siswa</span>
+                            </li>
+                        ))}
+                    </ul>
+                    <p className="w-full text-xs text-slate-400">
+                        Siswa dikelompokkan menurut catatan ketidakhadiran semester ini: alpa didahulukan, lalu sakit,
+                        lalu izin; siswa tanpa catatan ketidakhadiran terhitung hadir penuh.
+                    </p>
+                </div>
+            )}
+        </div>
+    );
+}
+
 export function WaliBeranda({ onBuka }: { onBuka: (kelasId: number, label: string) => void }) {
     const [kelas, setKelas] = useState<KelasSaya[]>([]);
     const [galat, setGalat] = useState<string | null>(null);
@@ -67,6 +162,9 @@ export function WaliBeranda({ onBuka }: { onBuka: (kelasId: number, label: strin
                 ))}
                 {kelas.length === 0 && <p className="text-sm text-slate-400">Anda belum menjadi wali kelas mana pun.</p>}
             </div>
+            {kelas.map((k) => (
+                <DonatKehadiran key={k.id} kelasId={k.id} label={k.label} />
+            ))}
         </div>
     );
 }
