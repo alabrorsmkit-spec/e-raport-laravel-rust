@@ -160,15 +160,30 @@ const MENU_ADMIN: { kunci: string; label: string; ikon: ComponentType<{ classNam
     { kunci: 'jadwal', label: 'Jadwal Mengajar', ikon: Ikon.Kalender },
     { kunci: 'pengelolaan-rapor', label: 'Pengelolaan Rapor', ikon: Ikon.Printer },
     { kunci: 'pengaturan-penilaian', label: 'Pengaturan Penilaian', ikon: Ikon.Papan },
-    { kunci: 'pengaturan', label: 'Pengaturan', ikon: Ikon.Pengaturan },
+    { kunci: 'pengaturan', label: 'Pengaturan Sekolah', ikon: Ikon.Pengaturan },
     { kunci: 'akun-admin', label: 'Akun Admin', ikon: Ikon.Perisai },
     { kunci: 'aktivitas', label: 'Aktivitas Login', ikon: Ikon.Daftar },
     { kunci: 'audit-log', label: 'Audit Log', ikon: Ikon.Daftar },
 ];
 
+// Grup dropdown sidebar admin: menu datar di atas dikelompokkan di sini.
+const GRUP_ADMIN: { label: string; ikon: ComponentType<{ className?: string }>; kunci: string[] }[] = [
+    {
+        label: 'Data Master',
+        ikon: Ikon.Lapisan,
+        kunci: ['tahun-ajaran', 'jurusan', 'mapel', 'guru', 'siswa', 'kelas', 'pengampu', 'jadwal'],
+    },
+    {
+        label: 'Pengaturan',
+        ikon: Ikon.Pengaturan,
+        kunci: ['pengaturan-penilaian', 'pengaturan', 'akun-admin', 'aktivitas', 'audit-log'],
+    },
+];
+
 export default function App() {
     const [sesi, setSesi] = useState<Sesi | null>(() => ambilSesi());
     const [tampilan, setTampilan] = useState<Tampilan>({ area: 'guru' });
+    const [grupTerbuka, setGrupTerbuka] = useState<string | null>(null);
     const [punyaKelasWali, setPunyaKelasWali] = useState(false);
     const [namaTa, setNamaTa] = useState('');
     const [logoSekolah, setLogoSekolah] = useState('');
@@ -225,6 +240,39 @@ export default function App() {
             cocok ? 'bg-blue-600 font-medium text-white shadow' : 'text-slate-300 hover:bg-white/10 hover:text-white'
         }`;
 
+    const grupAktif =
+        tampilan.area === 'admin' ? GRUP_ADMIN.find((g) => g.kunci.includes(tampilan.halaman))?.label : undefined;
+    const tombolMenu = (m: (typeof MENU_ADMIN)[number]) => (
+        <button
+            key={m.kunci}
+            className={menuAktif(tampilan.area === 'admin' && tampilan.halaman === m.kunci)}
+            onClick={() => setTampilan({ area: 'admin', halaman: m.kunci })}
+        >
+            <m.ikon className="h-5 w-5 shrink-0" />
+            {m.label}
+        </button>
+    );
+    const grupMenu = (g: (typeof GRUP_ADMIN)[number]) => {
+        const terbuka = (grupTerbuka ?? grupAktif) === g.label;
+        return (
+            <div key={g.label}>
+                <button
+                    className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
+                    onClick={() => setGrupTerbuka(terbuka ? '' : g.label)}
+                >
+                    <g.ikon className="h-5 w-5 shrink-0" />
+                    <span className="flex-1">{g.label}</span>
+                    <Ikon.PanahBawah className={`h-4 w-4 shrink-0 transition-transform ${terbuka ? '' : '-rotate-90'}`} />
+                </button>
+                {terbuka && (
+                    <div className="mt-1 ml-4 space-y-1 border-l border-white/10 pl-2">
+                        {MENU_ADMIN.filter((m) => g.kunci.includes(m.kunci)).map(tombolMenu)}
+                    </div>
+                )}
+            </div>
+        );
+    };
+
     const judulHalaman =
         tampilan.area === 'admin'
             ? (MENU_ADMIN.find((m) => m.kunci === tampilan.halaman)?.label ?? 'Admin')
@@ -278,16 +326,10 @@ export default function App() {
                             <div className="px-3 pt-2 pb-1 text-[11px] font-semibold tracking-widest text-slate-400">
                                 ADMIN
                             </div>
-                            {MENU_ADMIN.map((m) => (
-                                <button
-                                    key={m.kunci}
-                                    className={menuAktif(tampilan.area === 'admin' && tampilan.halaman === m.kunci)}
-                                    onClick={() => setTampilan({ area: 'admin', halaman: m.kunci })}
-                                >
-                                    <m.ikon className="h-5 w-5 shrink-0" />
-                                    {m.label}
-                                </button>
-                            ))}
+                            {MENU_ADMIN.filter((m) => m.kunci === 'beranda').map(tombolMenu)}
+                            {grupMenu(GRUP_ADMIN[0])}
+                            {MENU_ADMIN.filter((m) => m.kunci === 'pengelolaan-rapor').map(tombolMenu)}
+                            {grupMenu(GRUP_ADMIN[1])}
                         </>
                     )}
                     {isGuru && (
