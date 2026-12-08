@@ -1256,3 +1256,278 @@ pub async fn wali_rapor_docx(
         doc.selesai(),
     ))
 }
+
+// ---------- Wali kelas ala RDM: Leger Excel, Semua Nilai, Sampul, Identitas ----------
+
+pub async fn wali_leger_xlsx(
+    Authenticated(user): Authenticated<User>,
+    Params(id): Params<u64>,
+    request: Request,
+) -> laravel::Result<Download> {
+    let semester = semester_dari(&request);
+    let Some(data) = rekap_json(&user, id, &semester).await? else {
+        return Err(laravel::abort_with(
+            404,
+            "Kelas tidak ditemukan atau Anda bukan wali kelasnya.",
+        ));
+    };
+    let mapel: Vec<(String, String)> = data["mapel"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default()
+        .iter()
+        .map(|m| {
+            (
+                m["mapel_id"].as_u64().unwrap_or(0).to_string(),
+                m["mapel_nama"].as_str().unwrap_or("-").to_string(),
+            )
+        })
+        .collect();
+    let mut judul: Vec<&str> = vec!["No", "Nama"];
+    for (_, nama) in &mapel {
+        judul.push(nama.as_str());
+    }
+    judul.push("Rata-rata");
+    judul.push("Peringkat");
+
+    let mut baris: Vec<Vec<Sel>> = Vec::new();
+    if let Some(daftar) = data["siswa"].as_array() {
+        for (i, s) in daftar.iter().enumerate() {
+            let mut b: Vec<Sel> = vec![
+                Sel::Angka((i + 1) as f64),
+                Sel::Teks(teks_json(s, "nama")),
+            ];
+            for (mapel_id, _) in &mapel {
+                b.push(match s["nilai"].get(mapel_id).and_then(|x| x.as_f64()) {
+                    Some(v) => Sel::Angka(bulat2(v)),
+                    None => Sel::Kosong,
+                });
+            }
+            b.push(match angka_json(s, "rata_rata") {
+                Some(v) => Sel::Angka(bulat2(v)),
+                None => Sel::Kosong,
+            });
+            b.push(match s["peringkat"].as_i64() {
+                Some(p) => Sel::Angka(p as f64),
+                None => Sel::Kosong,
+            });
+            baris.push(b);
+        }
+    }
+    let bytes = buat_xlsx(&[("Leger", judul, baris)])?;
+    Ok(Download::new(format!("leger-kelas-{id}.xlsx"), bytes))
+}
+
+pub async fn wali_nilai_massal_pdf(
+    Authenticated(user): Authenticated<User>,
+    Params(id): Params<u64>,
+    request: Request,
+) -> laravel::Result<Download> {
+    let semester = semester_dari(&request);
+    let anggota = siswa_kelas(id).await?;
+    if anggota.is_empty() {
+        return Err(laravel::abort_with(404, "Tidak ada siswa aktif di kelas ini."));
+    }
+    let mut doc = DokumenPdf::baru();
+    let mut pertama = true;
+    for siswa in &anggota {
+        let data = match susun_rapor(&user, id, siswa.id, &semester).await? {
+            RaporHasil::Siap(d) => d,
+            RaporHasil::Terkunci => {
+                return Err(laravel::abort_with(
+                    423,
+                    "Nilai belum dapat dicetak: nilai belum lengkap, belum divalidasi admin, atau penerbitan belum dibuka.",
+                ));
+            }
+            RaporHasil::SiswaTidakAda => continue,
+            RaporHasil::BukanWali => {
+                return Err(laravel::abort_with(
+                    404,
+                    "Kelas tidak ditemukan atau Anda bukan wali kelasnya.",
+                ));
+            }
+        };
+        if !pertama {
+            doc.halaman_baru();
+        }
+        pertama = false;
+        let sekolah = &data["sekolah"];
+        let sw = &data["siswa"];
+        doc.teks_tengah(52.0, 15.0, true, &teks_json(sekolah, "nama"));
+        doc.teks_tengah(70.0, 12.5, true, "DAFTAR NILAI PESERTA DIDIK");
+        doc.garis(40.0, 82.0, 555.0, 82.0, 1.2);
+        let mut y = 102.0;
+        let identitas = [
+            ("Nama Siswa", teks_json(sw, "nama")),
+            ("NIS / NISN", format!("{} / {}", teks_json(sw, "nis"), teks_json(sw, "nisn"))),
+            ("Kelas", teks_json(&data, "kelas_label")),
+            (
+                "Tahun Ajaran / Semester",
+                format!("{} / {}", teks_json(&data, "tahun_ajaran"), teks_json(&data, "semester")),
+            ),
+        ];
+        for (label, nilai) in identitas {
+            doc.teks(40.0, y, 10.5, true, label);
+            doc.teks(190.0, y, 10.5, false, &format!(": {nilai}"));
+            y += 16.0;
+        }
+        y += 6.0;
+        let kolom: Vec<(&str, f64)> = vec![
+            ("Mata Pelajaran", 300.0),
+            ("Nilai", 80.0),
+            ("Predikat", 135.0),
+        ];
+        let mut baris: Vec<Vec<String>> = Vec::new();
+        if let Some(daftar) = data["nilai"].as_array() {
+            for n in daftar {
+                baris.push(vec![
+                    teks_json(n, "mapel_nama"),
+                    fmt(angka_json(n, "nilai_rapor")),
+                    teks_json(n, "predikat"),
+                ]);
+            }
+        }
+        y = crate::pdf::tabel(&mut doc, y, 40.0, &kolom, &baris);
+        y += 14.0;
+        doc.teks(
+            40.0,
+            y,
+            10.5,
+            false,
+            &format!(
+                "Rata-rata: {}    Peringkat: {}",
+                fmt(angka_json(&data, "rata_rata")),
+                data["peringkat"].as_i64().map(|p| p.to_string()).unwrap_or_else(|| "-".to_string())
+            ),
+        );
+    }
+    Ok(Download::new(format!("nilai-massal-kelas-{id}.pdf"), doc.selesai()))
+}
+
+async fn pastikan_wali_ekspor(
+    user: &User,
+    kelas_id: u64,
+    semester: &str,
+) -> laravel::Result<Kelas> {
+    if rekap_json(user, kelas_id, semester).await?.is_none() {
+        return Err(laravel::abort_with(
+            404,
+            "Kelas tidak ditemukan atau Anda bukan wali kelasnya.",
+        ));
+    }
+    Kelas::find(kelas_id)
+        .await?
+        .ok_or_else(|| laravel::abort_with(404, "Kelas tidak ditemukan."))
+}
+
+pub async fn wali_sampul_pdf(
+    Authenticated(user): Authenticated<User>,
+    Params(id): Params<u64>,
+    request: Request,
+) -> laravel::Result<Download> {
+    let semester = semester_dari(&request);
+    let kelas = pastikan_wali_ekspor(&user, id, &semester).await?;
+    let anggota = siswa_kelas(id).await?;
+    if anggota.is_empty() {
+        return Err(laravel::abort_with(404, "Tidak ada siswa aktif di kelas ini."));
+    }
+    let data0 = crate::http::handlers::wali::susun_inti(&kelas, anggota[0].id, &semester)
+        .await?
+        .ok_or_else(|| laravel::abort_with(404, "Siswa tidak ditemukan."))?;
+    let sekolah_nama = teks_json(&data0["sekolah"], "nama");
+    let kelas_label = teks_json(&data0, "kelas_label");
+    let tahun_ajaran = teks_json(&data0, "tahun_ajaran");
+    let semester_label = if semester == "genap" { "Genap" } else { "Ganjil" };
+    let mut doc = DokumenPdf::baru();
+    let mut pertama = true;
+    for siswa in &anggota {
+        if !pertama {
+            doc.halaman_baru();
+        }
+        pertama = false;
+        doc.teks_tengah(110.0, 17.0, true, &sekolah_nama);
+        doc.teks_tengah(190.0, 24.0, true, "RAPOR");
+        doc.teks_tengah(218.0, 13.0, true, "LAPORAN HASIL BELAJAR PESERTA DIDIK");
+        doc.garis(120.0, 238.0, 475.0, 238.0, 1.0);
+        doc.teks_tengah(330.0, 11.5, false, "Nama Peserta Didik");
+        doc.teks_tengah(358.0, 16.0, true, &siswa.nama.to_uppercase());
+        doc.teks_tengah(
+            402.0,
+            11.5,
+            false,
+            &format!("NIS / NISN : {} / {}", siswa.nis, siswa.nisn.clone().unwrap_or_else(|| "-".to_string())),
+        );
+        doc.teks_tengah(428.0, 11.5, false, &format!("Kelas : {kelas_label}"));
+        doc.teks_tengah(
+            690.0,
+            11.5,
+            false,
+            &format!("Tahun Ajaran {tahun_ajaran} — Semester {semester_label}"),
+        );
+    }
+    Ok(Download::new(format!("sampul-kelas-{id}.pdf"), doc.selesai()))
+}
+
+pub async fn wali_identitas_pdf(
+    Authenticated(user): Authenticated<User>,
+    Params(id): Params<u64>,
+    request: Request,
+) -> laravel::Result<Download> {
+    let semester = semester_dari(&request);
+    let kelas = pastikan_wali_ekspor(&user, id, &semester).await?;
+    let anggota = siswa_kelas(id).await?;
+    if anggota.is_empty() {
+        return Err(laravel::abort_with(404, "Tidak ada siswa aktif di kelas ini."));
+    }
+    let data0 = crate::http::handlers::wali::susun_inti(&kelas, anggota[0].id, &semester)
+        .await?
+        .ok_or_else(|| laravel::abort_with(404, "Siswa tidak ditemukan."))?;
+    let sekolah_nama = teks_json(&data0["sekolah"], "nama");
+    let kelas_label = teks_json(&data0, "kelas_label");
+    let kosong = |v: &Option<String>| v.clone().unwrap_or_else(|| "-".to_string());
+    let mut doc = DokumenPdf::baru();
+    let mut pertama = true;
+    for siswa in &anggota {
+        if !pertama {
+            doc.halaman_baru();
+        }
+        pertama = false;
+        doc.teks_tengah(52.0, 15.0, true, &sekolah_nama);
+        doc.teks_tengah(70.0, 12.5, true, "IDENTITAS PESERTA DIDIK");
+        doc.garis(40.0, 82.0, 555.0, 82.0, 1.2);
+        let ttl = format!(
+            "{}, {}",
+            kosong(&siswa.tempat_lahir),
+            siswa.tanggal_lahir.map(|t| t.to_string()).unwrap_or_else(|| "-".to_string())
+        );
+        let jk = match siswa.jenis_kelamin.as_deref() {
+            Some("L") => "Laki-laki".to_string(),
+            Some("P") => "Perempuan".to_string(),
+            lain => lain.unwrap_or("-").to_string(),
+        };
+        let baris: Vec<(&str, String)> = vec![
+            ("Nama Peserta Didik", siswa.nama.clone()),
+            ("NIS", siswa.nis.clone()),
+            ("NISN", kosong(&siswa.nisn)),
+            ("Jenis Kelamin", jk),
+            ("Tempat, Tanggal Lahir", ttl),
+            ("Agama", kosong(&siswa.agama)),
+            ("Alamat", kosong(&siswa.alamat)),
+            ("Kelas", kelas_label.clone()),
+            ("Nama Ayah", kosong(&siswa.nama_ayah)),
+            ("Pekerjaan Ayah", kosong(&siswa.pekerjaan_ayah)),
+            ("Nama Ibu", kosong(&siswa.nama_ibu)),
+            ("Pekerjaan Ibu", kosong(&siswa.pekerjaan_ibu)),
+            ("Nama Wali", kosong(&siswa.nama_wali)),
+            ("Pekerjaan Wali", kosong(&siswa.pekerjaan_wali)),
+            ("Telepon Orang Tua/Wali", kosong(&siswa.telepon_ortu)),
+        ];
+        let mut y = 104.0;
+        for (label, nilai) in baris {
+            doc.teks(40.0, y, 10.5, true, label);
+            doc.teks(215.0, y, 10.5, false, &format!(": {nilai}"));
+            y += 17.0;
+        }
+    }
+    Ok(Download::new(format!("identitas-kelas-{id}.pdf"), doc.selesai()))
+}

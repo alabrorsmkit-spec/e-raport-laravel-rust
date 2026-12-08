@@ -204,18 +204,13 @@ interface GrupMapelSidebar {
 
 const MENU_WALI: ItemMenu[] = [
     { kunci: 'dashboard', label: 'Dashboard Wali Kelas', ikon: Ikon.Beranda },
-    { kunci: 'info', label: 'Informasi Kelas', ikon: Ikon.Berkas },
     { kunci: 'data-siswa', label: 'Data Siswa', ikon: Ikon.ParaPengguna },
-    { kunci: 'rekap-absensi', label: 'Rekap Absensi', ikon: Ikon.Kalender },
-    { kunci: 'rekap-nilai', label: 'Rekap Nilai', ikon: Ikon.Papan },
-    { kunci: 'ekstrakurikuler', label: 'Ekstrakurikuler', ikon: Ikon.Kotak },
-    { kunci: 'prestasi', label: 'Prestasi', ikon: Ikon.Piala },
+    { kunci: 'absen', label: 'Absen Siswa', ikon: Ikon.Kalender },
     { kunci: 'catatan', label: 'Catatan Wali Kelas', ikon: Ikon.Berkas },
-    { kunci: 'karakter', label: 'Perkembangan Karakter', ikon: Ikon.Perisai },
-    { kunci: 'pemeriksaan', label: 'Pemeriksaan Rapor', ikon: Ikon.Centang },
-    { kunci: 'cetak', label: 'Pratinjau & Cetak Rapor', ikon: Ikon.Printer },
-    { kunci: 'kenaikan', label: 'Rekomendasi Kenaikan', ikon: Ikon.PutarUlang },
-    { kunci: 'riwayat', label: 'Riwayat Rapor', ikon: Ikon.Daftar },
+    { kunci: 'prestasi', label: 'Prestasi', ikon: Ikon.Piala },
+    { kunci: 'status-nilai', label: 'Status Nilai', ikon: Ikon.Centang },
+    { kunci: 'kokurikuler', label: 'Kokurikuler', ikon: Ikon.Kotak },
+    { kunci: 'rapor', label: 'Rapor Siswa', ikon: Ikon.Printer },
 ];
 
 
@@ -678,7 +673,7 @@ export default function App() {
                         <WaliBeranda
                             onBuka={(kelasId, label) => {
                                 setKelasWaliPilihan({ id: kelasId, label });
-                                setTampilan({ area: 'wali', halaman: 'info' });
+                                setTampilan({ area: 'wali', halaman: 'data-siswa' });
                             }}
                         />
                     )}

@@ -1327,3 +1327,132 @@ pub async fn riwayat(
         None => Ok(pesan(StatusCode::NOT_FOUND, "Siswa tidak ditemukan.")),
     }
 }
+
+// ---------- Daftar satu kelas (tabel inline ala RDM) ----------
+
+pub async fn siswa_index(
+    Authenticated(user): Authenticated<User>,
+    Params(id): Params<u64>,
+    request: Request,
+) -> Hasil {
+    let Some(kelas) = kelas_walian(&user, id).await? else {
+        return Ok(pesan(StatusCode::NOT_FOUND, "Kelas tidak ditemukan atau Anda bukan wali kelasnya."));
+    };
+    let mut daftar = Vec::new();
+    for siswa in siswa_aktif(kelas.id).await? {
+        daftar.push(json!({
+            "siswa_id": siswa.id,
+            "nis": siswa.nis,
+            "nisn": siswa.nisn,
+            "nama": siswa.nama,
+            "jenis_kelamin": siswa.jenis_kelamin,
+            "tempat_lahir": siswa.tempat_lahir,
+            "tanggal_lahir": siswa.tanggal_lahir.map(|t| t.to_string()),
+        }));
+    }
+    Ok(ok(json!({ "siswa": daftar })))
+}
+
+pub async fn catatan_index(
+    Authenticated(user): Authenticated<User>,
+    Params(id): Params<u64>,
+    request: Request,
+) -> Hasil {
+    let Some(kelas) = kelas_walian(&user, id).await? else {
+        return Ok(pesan(StatusCode::NOT_FOUND, "Kelas tidak ditemukan atau Anda bukan wali kelasnya."));
+    };
+    let semester = match semester_dari(&request) {
+        Ok(s) => s,
+        Err(e) => return Ok(e),
+    };
+    let mut daftar = Vec::new();
+    for siswa in siswa_aktif(kelas.id).await? {
+        let row = CatatanWaliKelas::query()
+            .filter(
+                CatatanWaliKelas::kelas_id.eq(kelas.id)
+                    & CatatanWaliKelas::siswa_id.eq(siswa.id)
+                    & CatatanWaliKelas::semester.eq(semester.clone()),
+            )
+            .first()
+            .await?;
+        daftar.push(json!({
+            "siswa_id": siswa.id,
+            "nisn": siswa.nisn,
+            "nama": siswa.nama,
+            "jenis_kelamin": siswa.jenis_kelamin,
+            "catatan_plain": row.and_then(|r| r.catatan_plain),
+        }));
+    }
+    Ok(ok(json!({ "siswa": daftar })))
+}
+
+pub async fn kokurikuler_index(
+    Authenticated(user): Authenticated<User>,
+    Params(id): Params<u64>,
+    request: Request,
+) -> Hasil {
+    let Some(kelas) = kelas_walian(&user, id).await? else {
+        return Ok(pesan(StatusCode::NOT_FOUND, "Kelas tidak ditemukan atau Anda bukan wali kelasnya."));
+    };
+    let semester = match semester_dari(&request) {
+        Ok(s) => s,
+        Err(e) => return Ok(e),
+    };
+    let mut daftar = Vec::new();
+    for siswa in siswa_aktif(kelas.id).await? {
+        let row = Kokurikuler::query()
+            .filter(
+                Kokurikuler::kelas_id.eq(kelas.id)
+                    & Kokurikuler::siswa_id.eq(siswa.id)
+                    & Kokurikuler::semester.eq(semester.clone()),
+            )
+            .first()
+            .await?;
+        daftar.push(json!({
+            "siswa_id": siswa.id,
+            "nisn": siswa.nisn,
+            "nama": siswa.nama,
+            "jenis_kelamin": siswa.jenis_kelamin,
+            "deskripsi_plain": row.and_then(|r| r.deskripsi_plain),
+        }));
+    }
+    Ok(ok(json!({ "siswa": daftar })))
+}
+
+pub async fn prestasi_index(
+    Authenticated(user): Authenticated<User>,
+    Params(id): Params<u64>,
+    request: Request,
+) -> Hasil {
+    let Some(kelas) = kelas_walian(&user, id).await? else {
+        return Ok(pesan(StatusCode::NOT_FOUND, "Kelas tidak ditemukan atau Anda bukan wali kelasnya."));
+    };
+    let semester = match semester_dari(&request) {
+        Ok(s) => s,
+        Err(e) => return Ok(e),
+    };
+    let mut daftar = Vec::new();
+    for siswa in siswa_aktif(kelas.id).await? {
+        let rows = Prestasi::query()
+            .filter(
+                Prestasi::kelas_id.eq(kelas.id)
+                    & Prestasi::siswa_id.eq(siswa.id)
+                    & Prestasi::semester.eq(semester.clone()),
+            )
+            .get()
+            .await?;
+        daftar.push(json!({
+            "siswa_id": siswa.id,
+            "nisn": siswa.nisn,
+            "nama": siswa.nama,
+            "jenis_kelamin": siswa.jenis_kelamin,
+            "items": rows.iter().map(|p| json!({
+                "id": p.id,
+                "nama_prestasi": p.nama_prestasi,
+                "tingkat": p.tingkat,
+                "keterangan": p.keterangan,
+            })).collect::<Vec<_>>(),
+        }));
+    }
+    Ok(ok(json!({ "siswa": daftar })))
+}

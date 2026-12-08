@@ -142,6 +142,14 @@ pub fn routes(route: &mut Router) {
         route.get("/wali-kelas/kelas/{id}/rapor-massal.pdf", ekspor::wali_rapor_massal_pdf);
         route.get("/wali-kelas/kelas/{id}/rapor/{siswa}/pdf", ekspor::wali_rapor_pdf);
         route.get("/wali-kelas/kelas/{id}/rapor/{siswa}/docx", ekspor::wali_rapor_docx);
+        route.get("/wali-kelas/kelas/{id}/siswa", wali::siswa_index);
+        route.get("/wali-kelas/kelas/{id}/catatan", wali::catatan_index);
+        route.get("/wali-kelas/kelas/{id}/kokurikuler", wali::kokurikuler_index);
+        route.get("/wali-kelas/kelas/{id}/prestasi", wali::prestasi_index);
+        route.get("/wali-kelas/kelas/{id}/leger.xlsx", ekspor::wali_leger_xlsx);
+        route.get("/wali-kelas/kelas/{id}/nilai-massal.pdf", ekspor::wali_nilai_massal_pdf);
+        route.get("/wali-kelas/kelas/{id}/sampul.pdf", ekspor::wali_sampul_pdf);
+        route.get("/wali-kelas/kelas/{id}/identitas.pdf", ekspor::wali_identitas_pdf);
     });
 
     route.fallback(async || laravel::abort(404));
