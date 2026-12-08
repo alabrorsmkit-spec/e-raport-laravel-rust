@@ -506,9 +506,6 @@ export default function App() {
                             )}
                             {gmkPilihan ? (
                                 <>
-                                    <div className="px-3 pt-3 pb-1 text-xs font-medium text-slate-200">
-                                        {gmkPilihan.label}
-                                    </div>
                                     {MENU_PENGAMPU.map((m) => (
                                         <button
                                             key={m.kunci}
@@ -526,11 +523,7 @@ export default function App() {
                                         </button>
                                     ))}
                                 </>
-                            ) : (
-                                <p className="px-3 pt-2 text-xs text-slate-400">
-                                    Pilih kelas pada grup mapel di atas untuk membuka menu pengampu.
-                                </p>
-                            )}
+                            ) : null}
                         </>
                     )}
                     {areaAktif === 'wali' && (
@@ -557,11 +550,7 @@ export default function App() {
                             {MENU_WALI.map(tombolWali)}
                         </>
                     )}
-                    {areaAktif === 'profil' && (
-                        <div className="px-3 pt-2 text-xs text-slate-400">
-                            Anda sedang membuka profil. Gunakan pengalih area di atas untuk kembali ke menu peran Anda.
-                        </div>
-                    )}
+                    {areaAktif === 'profil' && <div />}
                 </nav>
                 <div className="border-t border-white/10 px-4 py-3">
                     <div className="flex items-center gap-3">

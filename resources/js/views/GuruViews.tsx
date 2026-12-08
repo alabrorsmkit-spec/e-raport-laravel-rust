@@ -567,8 +567,7 @@ function TabBobot({
                     <div className="border-b border-slate-200 px-4 py-3 font-semibold text-slate-700">Bobot Nilai</div>
                     <div className="p-4">
                         <p className="mb-4 rounded-lg bg-violet-100 px-3 py-2 text-sm text-violet-800">
-                            Untuk sekolah yang tidak menyelenggarakan SAS, bobot nilai SAS diisi dengan 0 — Nilai Rapor
-                            menjadi Rerata Sumatif saja.
+                            Tanpa SAS, isi bobot SAS = 0 — Nilai Rapor menjadi Rerata Sumatif saja.
                         </p>
                         <div className="grid gap-4 sm:grid-cols-2">
                             <div>

@@ -619,11 +619,11 @@ function TabStatusNilai({ kelasId }: { kelasId: number }) {
                     </div>
                     {mon.rapor_cetak_terkunci ? (
                         <div className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-700">
-                            Rapor masih terkunci: nilai harus lengkap dan terkirim, divalidasi admin, dan penerbitan dibuka admin di Pengaturan.
+                            Rapor terkunci: nilai belum lengkap, belum divalidasi, atau penerbitan belum dibuka.
                         </div>
                     ) : (
                         <div className="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
-                            Semua nilai lengkap dan penerbitan dibuka — rapor siap dicetak dari menu Rapor Siswa.
+                            Rapor siap dicetak di menu Rapor Siswa.
                         </div>
                     )}
                     <table className="w-full text-sm">
@@ -819,7 +819,7 @@ function TabRaporSiswa({ kelasId }: { kelasId: number }) {
             </div>
             {terkunci && (
                 <div className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-700">
-                    Tombol Semua Rapor dan Semua Nilai aktif setelah semua nilai terkirim, divalidasi admin, dan penerbitan dibuka. Sampul, Identitas, dan Legger tetap bisa diunduh.
+                    Semua Rapor & Semua Nilai aktif setelah nilai lengkap, tervalidasi, dan penerbitan dibuka.
                 </div>
             )}
             <table className="w-full text-sm">
