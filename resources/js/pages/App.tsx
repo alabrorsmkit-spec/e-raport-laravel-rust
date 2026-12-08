@@ -12,7 +12,7 @@ import {
     HalamanMaster,
 } from '../views/AdminViews';
 import ProfilView from '../views/ProfilView';
-import { GuruBeranda, GuruDataSiswa, GuruJadwal, GuruKelasSaya, GuruPengampu } from '../views/GuruViews';
+import { GuruBeranda, GuruDataSiswa, GuruKelasSaya, GuruPengampu } from '../views/GuruViews';
 import { WaliBeranda, WaliKelas } from '../views/WaliViews';
 
 interface TahunAjaran {
@@ -21,7 +21,7 @@ interface TahunAjaran {
     is_active: boolean;
 }
 
-type TabPengampu = 'beranda' | 'bobot' | 'penilaian' | 'absensi' | 'materi';
+type TabPengampu = 'beranda' | 'bobot' | 'penilaian' | 'absensi';
 
 type Tampilan =
     | { area: 'admin'; halaman: string }
@@ -156,7 +156,6 @@ const MENU_ADMIN: { kunci: string; label: string; ikon: ComponentType<{ classNam
     { kunci: 'siswa', label: 'Data Siswa', ikon: Ikon.ParaPengguna },
     { kunci: 'kelas', label: 'Data Kelas', ikon: Ikon.Kotak },
     { kunci: 'pengampu', label: 'Pengampu', ikon: Ikon.Tautan },
-    { kunci: 'jadwal', label: 'Jadwal Mengajar', ikon: Ikon.Kalender },
     { kunci: 'pengelolaan-rapor', label: 'Pengelolaan Rapor', ikon: Ikon.Printer },
     { kunci: 'pengaturan-penilaian', label: 'Pengaturan Penilaian', ikon: Ikon.Papan },
     { kunci: 'pengaturan', label: 'Pengaturan Sekolah', ikon: Ikon.Pengaturan },
@@ -170,7 +169,7 @@ const GRUP_ADMIN: { label: string; ikon: ComponentType<{ className?: string }>; 
     {
         label: 'Data Master',
         ikon: Ikon.Lapisan,
-        kunci: ['tahun-ajaran', 'jurusan', 'mapel', 'guru', 'siswa', 'kelas', 'pengampu', 'jadwal'],
+        kunci: ['tahun-ajaran', 'jurusan', 'mapel', 'guru', 'siswa', 'kelas', 'pengampu'],
     },
     {
         label: 'Pengaturan',
@@ -183,7 +182,6 @@ type ItemMenu = { kunci: string; label: string; ikon: ComponentType<{ className?
 
 const MENU_GURU: ItemMenu[] = [
     { kunci: 'dashboard', label: 'Dashboard Guru', ikon: Ikon.Beranda },
-    { kunci: 'jadwal', label: 'Jadwal Mengajar', ikon: Ikon.Kalender },
     { kunci: 'kelas-saya', label: 'Kelas Saya', ikon: Ikon.ParaPengguna },
     { kunci: 'data-siswa', label: 'Data Siswa', ikon: Ikon.Pengguna },
 ];
@@ -193,7 +191,6 @@ const MENU_PENGAMPU: { kunci: TabPengampu; label: string; ikon: ComponentType<{ 
     { kunci: 'bobot', label: 'Bobot', ikon: Ikon.Pengaturan },
     { kunci: 'penilaian', label: 'Penilaian', ikon: Ikon.Papan },
     { kunci: 'absensi', label: 'Absensi', ikon: Ikon.Daftar },
-    { kunci: 'materi', label: 'Materi Pembelajaran', ikon: Ikon.Berkas },
 ];
 
 interface GrupMapelSidebar {
@@ -638,7 +635,7 @@ export default function App() {
                     {tampilan.area === 'admin' && tampilan.halaman === 'audit-log' && <AdminAudit />}
                     {tampilan.area === 'profil' && <ProfilView />}
                     {tampilan.area === 'admin' &&
-                        ['tahun-ajaran', 'jurusan', 'mapel', 'guru', 'siswa', 'kelas', 'pengampu', 'jadwal'].includes(
+                        ['tahun-ajaran', 'jurusan', 'mapel', 'guru', 'siswa', 'kelas', 'pengampu'].includes(
                             tampilan.halaman,
                         ) && <HalamanMaster halaman={tampilan.halaman} />}
                     {tampilan.area === 'guru' && tampilan.halaman === 'dashboard' && (
@@ -647,7 +644,7 @@ export default function App() {
                             onProfil={() => setTampilan({ area: 'profil' })}
                         />
                     )}
-                    {tampilan.area === 'guru' && tampilan.halaman === 'jadwal' && <GuruJadwal />}
+
                     {tampilan.area === 'guru' && tampilan.halaman === 'kelas-saya' && (
                         <GuruKelasSaya
                             onBuka={(gmkId, label) => bukaPengampu(gmkId, label, 'beranda')}

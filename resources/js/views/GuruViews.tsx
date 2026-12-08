@@ -61,16 +61,6 @@ interface BerandaGuru {
     jumlah_pengampu: number;
     jumlah_terkirim: number;
     jumlah_tervalidasi: number;
-    jadwal: {
-        id: number;
-        hari: string;
-        jam_mulai: string;
-        jam_selesai: string;
-        ruang: string | null;
-        mapel_nama: string | null;
-        kelas_label: string | null;
-        semester: string;
-    }[];
 }
 
 export function GuruBeranda({
@@ -208,36 +198,17 @@ export function GuruBeranda({
                 </div>
             </div>
 
-            {beranda && beranda.jadwal.length > 0 && (
-                <div className="rounded-xl bg-white p-5 shadow-sm">
-                    <h3 className="mb-3 font-semibold text-slate-700">Jadwal Mengajar</h3>
-                    <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                        {beranda.jadwal.map((j) => (
-                            <div key={j.id} className="rounded-lg border border-slate-200 px-3 py-2 text-sm">
-                                <div className="font-medium text-slate-800">
-                                    {j.hari} · {j.jam_mulai}–{j.jam_selesai}
-                                </div>
-                                <div className="text-slate-500">
-                                    {j.mapel_nama ?? '-'} — Kelas {j.kelas_label ?? '-'}
-                                    {j.ruang ? ` · Ruang ${j.ruang}` : ''} · <span className="capitalize">{j.semester}</span>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            )}
         </div>
     );
 }
 
-const TAB = ['beranda', 'bobot', 'penilaian', 'absensi', 'materi'] as const;
+const TAB = ['beranda', 'bobot', 'penilaian', 'absensi'] as const;
 type Tab = (typeof TAB)[number];
 const LABEL_TAB: Record<Tab, string> = {
     beranda: 'Beranda',
     bobot: 'Bobot',
     penilaian: 'Penilaian',
     absensi: 'Absensi',
-    materi: 'Materi Pembelajaran',
 };
 
 export function GuruPengampu({
@@ -360,7 +331,7 @@ export function GuruPengampu({
                 <TabPenilaian gmkId={gmkId} terkirim={terkirim} setGalat={setGalat} onTerkirim={muatStatus} />
             )}
             {tab === 'absensi' && <TabAbsensi gmkId={gmkId} setGalat={setGalat} />}
-            {tab === 'materi' && <TabMateri gmkId={gmkId} terkirim={terkirim} setGalat={setGalat} />}
+
         </div>
     );
 }
@@ -1477,184 +1448,6 @@ function TampilanSas({
     );
 }
 
-
-interface BarisMateri {
-    id: number;
-    judul: string;
-    deskripsi: string | null;
-    tautan: string | null;
-}
-
-function TabMateri({ gmkId, terkirim, setGalat }: { gmkId: number; terkirim: boolean; setGalat: (s: string | null) => void }) {
-    const [daftar, setDaftar] = useState<BarisMateri[]>([]);
-    const [form, setForm] = useState<{ id: number | null; judul: string; deskripsi: string; tautan: string } | null>(null);
-
-    const muat = useCallback(async () => {
-        try {
-            setDaftar(await api.get<BarisMateri[]>(`/guru/guru-mapel-kelas/${gmkId}/materi`));
-        } catch (e) {
-            setGalat(e instanceof Error ? e.message : 'Gagal memuat materi pembelajaran.');
-        }
-    }, [gmkId, setGalat]);
-
-    useEffect(() => {
-        void muat();
-    }, [muat]);
-
-    async function simpan() {
-        if (!form || !form.judul.trim()) return;
-        const isi = {
-            judul: form.judul,
-            deskripsi: form.deskripsi || null,
-            tautan: form.tautan || null,
-        };
-        try {
-            if (form.id === null) await api.post(`/guru/guru-mapel-kelas/${gmkId}/materi`, isi);
-            else await api.put(`/guru/guru-mapel-kelas/${gmkId}/materi/${form.id}`, isi);
-            setForm(null);
-            await muat();
-        } catch (e) {
-            setGalat(e instanceof Error ? e.message : 'Gagal menyimpan materi.');
-        }
-    }
-
-    async function hapus(id: number) {
-        if (!window.confirm('Hapus materi ini?')) return;
-        try {
-            await api.del(`/guru/guru-mapel-kelas/${gmkId}/materi/${id}`);
-            await muat();
-        } catch (e) {
-            setGalat(e instanceof Error ? e.message : 'Gagal menghapus materi.');
-        }
-    }
-
-    return (
-        <div className="rounded-xl bg-white p-4 shadow-sm">
-            <div className="mb-3 flex items-center justify-between">
-                <p className="text-sm text-slate-500">Materi pembelajaran yang digunakan pada mata pelajaran dan kelas ini.</p>
-                {!terkirim && (
-                    <button className={kelasTombol} onClick={() => setForm({ id: null, judul: '', deskripsi: '', tautan: '' })}>
-                        + Materi
-                    </button>
-                )}
-            </div>
-            <div className="space-y-2">
-                {daftar.map((m) => (
-                    <div key={m.id} className="rounded-lg border border-slate-200 px-3 py-2">
-                        <div className="flex items-start justify-between gap-2">
-                            <div className="font-medium text-slate-800">{m.judul}</div>
-                            {!terkirim && (
-                                <div className="flex shrink-0 gap-1.5">
-                                    <button
-                                        className={aksiBiru}
-                                        onClick={() =>
-                                            setForm({ id: m.id, judul: m.judul, deskripsi: m.deskripsi ?? '', tautan: m.tautan ?? '' })
-                                        }
-                                    >
-                                        Ubah
-                                    </button>
-                                    <button className={aksiAbu} onClick={() => void hapus(m.id)}>
-                                        Hapus
-                                    </button>
-                                </div>
-                            )}
-                        </div>
-                        {m.deskripsi && <p className="mt-0.5 text-sm text-slate-500">{m.deskripsi}</p>}
-                        {m.tautan && (
-                            <a className="text-sm text-blue-700 hover:underline" href={m.tautan} target="_blank" rel="noreferrer">
-                                {m.tautan}
-                            </a>
-                        )}
-                    </div>
-                ))}
-                {daftar.length === 0 && <p className="py-3 text-center text-sm text-slate-400">Belum ada materi.</p>}
-            </div>
-            {form && (
-                <Modal judul={form.id === null ? 'Tambah Materi' : 'Ubah Materi'} onTutup={() => setForm(null)}>
-                    <div className="space-y-3">
-                        <label className="block">
-                            <span className="mb-1 block text-sm font-medium text-slate-600">Judul Materi</span>
-                            <input className={kelasInput} value={form.judul} onChange={(e) => setForm({ ...form, judul: e.target.value })} />
-                        </label>
-                        <label className="block">
-                            <span className="mb-1 block text-sm font-medium text-slate-600">Deskripsi</span>
-                            <textarea
-                                className={kelasInput}
-                                rows={3}
-                                value={form.deskripsi}
-                                onChange={(e) => setForm({ ...form, deskripsi: e.target.value })}
-                            />
-                        </label>
-                        <label className="block">
-                            <span className="mb-1 block text-sm font-medium text-slate-600">Tautan (opsional)</span>
-                            <input
-                                className={kelasInput}
-                                placeholder="https://…"
-                                value={form.tautan}
-                                onChange={(e) => setForm({ ...form, tautan: e.target.value })}
-                            />
-                        </label>
-                    </div>
-                    <div className="mt-4 flex justify-end gap-2">
-                        <button className={kelasTombolKedua} onClick={() => setForm(null)}>
-                            Batal
-                        </button>
-                        <button className={kelasTombol} onClick={() => void simpan()}>
-                            Simpan Materi
-                        </button>
-                    </div>
-                </Modal>
-            )}
-        </div>
-    );
-}
-
-// ---------- Halaman Jadwal Mengajar ----------
-
-const URUTAN_HARI = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-
-export function GuruJadwal() {
-    const [beranda, setBeranda] = useState<BerandaGuru | null>(null);
-
-    useEffect(() => {
-        api.get<BerandaGuru>('/guru/beranda')
-            .then(setBeranda)
-            .catch(() => undefined);
-    }, []);
-
-    if (!beranda) return <p className="text-sm text-slate-400">Memuat jadwal…</p>;
-    const perHari = URUTAN_HARI.map((hari) => ({ hari, isi: beranda.jadwal.filter((j) => j.hari === hari) })).filter(
-        (h) => h.isi.length > 0,
-    );
-
-    return (
-        <div>
-            <h2 className="mb-4 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">Jadwal Mengajar</h2>
-            {perHari.length === 0 && (
-                <p className="text-sm text-slate-400">Belum ada jadwal mengajar. Jadwal diatur oleh admin.</p>
-            )}
-            <div className="space-y-4">
-                {perHari.map(({ hari, isi }) => (
-                    <div key={hari} className="rounded-xl bg-white p-4 shadow-sm">
-                        <h3 className="mb-3 font-semibold text-slate-700">{hari}</h3>
-                        <div className="space-y-2">
-                            {isi.map((j) => (
-                                <div key={j.id} className="flex flex-wrap items-center gap-x-3 rounded-lg border border-slate-200 px-3 py-2 text-sm">
-                                    <span className="font-semibold text-blue-700">
-                                        {j.jam_mulai}–{j.jam_selesai}
-                                    </span>
-                                    <span className="font-medium text-slate-800">{j.mapel_nama ?? '-'}</span>
-                                    <span className="text-slate-500">Kelas {j.kelas_label ?? '-'}</span>
-                                    {j.ruang && <span className="text-slate-500">Ruang {j.ruang}</span>}
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                ))}
-            </div>
-        </div>
-    );
-}
 
 // ---------- Halaman Kelas Saya (guru) ----------
 

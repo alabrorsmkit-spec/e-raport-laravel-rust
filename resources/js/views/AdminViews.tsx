@@ -815,38 +815,6 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
         );
     }
 
-    if (halaman === 'jadwal') {
-        return (
-            <CrudPage<Baris>
-                judul="Jadwal Mengajar"
-                muat={() => api.get<Baris[]>('/admin/jadwal')}
-                kolom={[
-                    { label: 'Hari', isi: (b) => String(b.hari) },
-                    { label: 'Jam', isi: (b) => `${String(b.jam_mulai)}–${String(b.jam_selesai)}` },
-                    { label: 'Guru', isi: (b) => String(b.guru_nama ?? '-') },
-                    { label: 'Mapel', isi: (b) => String(b.mapel_nama ?? '-') },
-                    { label: 'Kelas', isi: (b) => String(b.kelas_label ?? '-') },
-                    { label: 'Ruang', isi: (b) => String(b.ruang ?? '-') },
-                ]}
-                kolomForm={[
-                    { kunci: 'guru_mapel_kelas_id', label: 'Pengampu', tipe: 'select', opsi: opsi.pengampu ?? [], wajib: true },
-                    {
-                        kunci: 'hari',
-                        label: 'Hari',
-                        tipe: 'select',
-                        opsi: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'].map((h) => ({ nilai: h, label: h })),
-                        wajib: true,
-                    },
-                    { kunci: 'jam_mulai', label: 'Jam Mulai (JJ:MM)', wajib: true },
-                    { kunci: 'jam_selesai', label: 'Jam Selesai (JJ:MM)', wajib: true },
-                    { kunci: 'ruang', label: 'Ruang' },
-                ]}
-                simpan={async (id, data) => (id ? api.put(`/admin/jadwal/${id}`, data) : api.post('/admin/jadwal', data))}
-                hapus={async (id) => api.del(`/admin/jadwal/${id}`)}
-            />
-        );
-    }
-
     // pengampu
     const kolomForm: KolomForm[] = [
         { kunci: 'guru_id', label: 'Guru', tipe: 'select', opsi: opsi.guru ?? [], wajib: true },
