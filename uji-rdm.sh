@@ -1,0 +1,137 @@
+#!/bin/bash
+# Uji model penilaian ala RDM: Sumatif (per TP) + SAS, bobot Sumatif/SAS,
+# dashboard/kelas-anda guru, Excel template per TP, dan gerbang Kirim.
+B=http://127.0.0.1:8000/api
+J='Content-Type: application/json'
+H1='X-Tahun-Ajaran-Id: 1'
+H2='X-Semester: ganjil'
+LULUS=0; GAGAL=0
+cek() { # label, harap, aktual
+  if [ "$2" = "$3" ]; then echo "  LULUS: $1"; LULUS=$((LULUS+1)); else echo "  GAGAL: $1 (harap=$2 aktual=$3)"; GAGAL=$((GAGAL+1)); fi
+}
+ambil() { python3 -c "import sys,json;d=json.load(sys.stdin);print(eval(sys.argv[1]))" "$1"; }
+
+AT=$(curl -s -X POST $B/auth/login -H "$J" -d '{"username":"admin","password":"admin12345","tahun_ajaran_id":1,"semester":"ganjil"}' | ambil "d['data']['token']")
+A="Authorization: Bearer $AT"
+echo "== login admin ok =="
+
+JID=$(curl -s $B/admin/jurusan -H "$A" | ambil "d['data'][0]['id'] if d['data'] else ''")
+if [ -z "$JID" ]; then
+  JID=$(curl -s -X POST $B/admin/jurusan -H "$J" -H "$A" -d '{"nama":"TKJ"}' | ambil "d['data']['id']")
+fi
+MID=$(curl -s -X POST $B/admin/mapel -H "$J" -H "$A" -d '{"nama":"Mapel Uji RDM","kelompok":"Kejuruan","urutan_rapor":96}' | ambil "d['data']['id']")
+MID2=$(curl -s -X POST $B/admin/mapel -H "$J" -H "$A" -d '{"nama":"Mapel Uji RDM Dua","kelompok":"Umum","urutan_rapor":95}' | ambil "d['data']['id']")
+GID=$(curl -s -X POST $B/admin/guru -H "$J" -H "$A" -d '{"nama":"Guru Uji RDM","nik":"3201234567890011"}' | ambil "d['data']['id']")
+S1ID=$(curl -s -X POST $B/admin/siswa -H "$J" -H "$A" -d '{"nama":"Siswa RDM Satu","nis":"9201","nisn":"0092001","jenis_kelamin":"L"}' | ambil "d['data']['id']")
+S2ID=$(curl -s -X POST $B/admin/siswa -H "$J" -H "$A" -d '{"nama":"Siswa RDM Dua","nis":"9202","nisn":"0092002","jenis_kelamin":"P"}' | ambil "d['data']['id']")
+S3ID=$(curl -s -X POST $B/admin/siswa -H "$J" -H "$A" -d '{"nama":"Siswa RDM Tiga","nis":"9203","nisn":"0092003","jenis_kelamin":"L"}' | ambil "d['data']['id']")
+KID=$(curl -s -X POST $B/admin/kelas -H "$J" -H "$A" -d "{\"tahun_ajaran_id\":1,\"jurusan_id\":$JID,\"tingkat\":10,\"kurikulum\":\"Merdeka\",\"wali_kelas_id\":$GID}" | ambil "d['data']['id']")
+curl -s -X PUT $B/admin/kelas/$KID/siswa -H "$J" -H "$A" -d "{\"siswa_ids\":[$S1ID,$S2ID,$S3ID]}" > /dev/null
+GMK=$(curl -s -X POST $B/admin/pengampu -H "$J" -H "$A" -d "{\"guru_id\":$GID,\"mapel_id\":$MID,\"kelas_id\":$KID,\"semester\":\"ganjil\"}" | ambil "d['data']['id']")
+echo "kelas=$KID pengampu=$GMK"
+
+GT=$(curl -s -X POST $B/auth/login -H "$J" -d '{"username":"3201234567890011","password":"3201234567890011","tahun_ajaran_id":1,"semester":"ganjil"}' | ambil "d['data']['token']")
+G="Authorization: Bearer $GT"
+
+echo "-- bobot bawaan + Pengaturan Penilaian --"
+BOBOT=$(curl -s $B/guru/guru-mapel-kelas/$GMK/bobot -H "$G")
+cek "bobot sumatif bawaan 1" "1" "$(echo "$BOBOT" | ambil "d['data']['bobot_sumatif']")"
+cek "bobot sas bawaan 1" "1" "$(echo "$BOBOT" | ambil "d['data']['bobot_sas']")"
+cek "persentase sumatif bawaan 50" "50.0" "$(echo "$BOBOT" | ambil "d['data']['persentase_sumatif']")"
+PENG=$(curl -s $B/admin/pengaturan -H "$A")
+cek "pengaturan memuat bobot_default_sumatif" "True" "$(echo "$PENG" | ambil "'bobot_default_sumatif' in d['data']")"
+cek "pengaturan tidak lagi memuat bobot_default_tugas" "True" "$(echo "$PENG" | ambil "'bobot_default_tugas' not in d['data']")"
+curl -s -X PUT $B/admin/pengaturan -H "$J" -H "$A" -d '{"bobot_default_sas":"3"}' > /dev/null
+GMK2=$(curl -s -X POST $B/admin/pengampu -H "$J" -H "$A" -d "{\"guru_id\":$GID,\"mapel_id\":$MID2,\"kelas_id\":$KID,\"semester\":\"ganjil\"}" | ambil "d['data']['id']")
+BOBOT2=$(curl -s $B/guru/guru-mapel-kelas/$GMK2/bobot -H "$G")
+cek "bobot sas pengampu kedua mengikuti bawaan admin (3)" "3" "$(echo "$BOBOT2" | ambil "d['data']['bobot_sas']")"
+curl -s -X PUT $B/admin/pengaturan -H "$J" -H "$A" -d '{"bobot_default_sas":""}' > /dev/null
+
+echo "-- bobot: ubah + jam per minggu --"
+curl -s -X PUT $B/guru/guru-mapel-kelas/$GMK/bobot -H "$J" -H "$G" -d '{"bobot_sumatif":2,"bobot_sas":1,"jam_per_minggu":4}' > /dev/null
+BOBOT=$(curl -s $B/guru/guru-mapel-kelas/$GMK/bobot -H "$G")
+cek "persentase sumatif 66.67" "66.67" "$(echo "$BOBOT" | ambil "d['data']['persentase_sumatif']")"
+cek "jam per minggu tersimpan 4" "4" "$(echo "$BOBOT" | ambil "d['data']['jam_per_minggu']")"
+KODEB=$(curl -s -o /dev/null -w "%{http_code}" -X PUT $B/guru/guru-mapel-kelas/$GMK/bobot -H "$J" -H "$G" -d '{"bobot_sumatif":0,"bobot_sas":0}')
+cek "bobot total 0 ditolak (422)" "422" "$KODEB"
+
+echo "-- TP: buat dengan ringkasan + batas --"
+KODET=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/guru/guru-mapel-kelas/$GMK/tp -H "$J" -H "$G" -d '{"judul":"","batas_ketercapaian":70}')
+cek "TP tanpa judul ditolak (422)" "422" "$KODET"
+TP1=$(curl -s -X POST $B/guru/guru-mapel-kelas/$GMK/tp -H "$J" -H "$G" -d '{"judul":"Memahami konsep jaringan","ringkasan_html":"<p>Menjelaskan topologi jaringan</p>","batas_ketercapaian":70}')
+TP1ID=$(echo "$TP1" | ambil "d['data']['id']")
+cek "TP1 batas 70" "70.0" "$(echo "$TP1" | ambil "d['data']['batas_ketercapaian']")"
+cek "TP1 ringkasan polos" "Menjelaskan topologi jaringan" "$(echo "$TP1" | ambil "d['data']['ringkasan_plain']")"
+TP2ID=$(curl -s -X POST $B/guru/guru-mapel-kelas/$GMK/tp -H "$J" -H "$G" -d '{"judul":"Praktik konfigurasi","batas_ketercapaian":75}' | ambil "d['data']['id']")
+
+echo "-- sumatif: isi per TP + ketercapaian --"
+KODEV=$(curl -s -o /dev/null -w "%{http_code}" -X PUT $B/guru/guru-mapel-kelas/$GMK/sumatif/$TP1ID -H "$J" -H "$G" -d "{\"baris\":[{\"siswa_id\":$S1ID,\"nilai\":101}]}")
+cek "nilai 101 ditolak (422)" "422" "$KODEV"
+curl -s -X PUT $B/guru/guru-mapel-kelas/$GMK/sumatif/$TP1ID -H "$J" -H "$G" -d "{\"baris\":[{\"siswa_id\":$S1ID,\"nilai\":80},{\"siswa_id\":$S2ID,\"nilai\":60}]}" > /dev/null
+SUM1=$(curl -s $B/guru/guru-mapel-kelas/$GMK/sumatif/$TP1ID -H "$G")
+cek "ketercapaian 80/batas70 = Baik" "Baik" "$(echo "$SUM1" | ambil "next(s for s in d['data']['siswa'] if s['nama']=='Siswa RDM Satu')['ketercapaian']")"
+cek "ketercapaian 60/batas70 = Belum Tercapai" "Belum Tercapai" "$(echo "$SUM1" | ambil "next(s for s in d['data']['siswa'] if s['nama']=='Siswa RDM Dua')['ketercapaian']")"
+curl -s -X PUT $B/guru/guru-mapel-kelas/$GMK/sumatif/$TP2ID -H "$J" -H "$G" -d "{\"baris\":[{\"siswa_id\":$S1ID,\"nilai\":90},{\"siswa_id\":$S2ID,\"nilai\":80}]}" > /dev/null
+
+echo "-- SAS + hitung nilai rapor berbobot 2:1 --"
+curl -s -X PUT $B/guru/guru-mapel-kelas/$GMK/sas -H "$J" -H "$G" -d "{\"baris\":[{\"siswa_id\":$S1ID,\"nilai\":95},{\"siswa_id\":$S2ID,\"nilai\":70}]}" > /dev/null
+NILAI=$(curl -s $B/guru/guru-mapel-kelas/$GMK/penilaian -H "$G")
+cek "S1 rerata sumatif 85" "85.0" "$(echo "$NILAI" | ambil "next(s for s in d['data']['siswa'] if s['nama']=='Siswa RDM Satu')['rerata_sumatif']")"
+cek "S1 sas 95" "95.0" "$(echo "$NILAI" | ambil "next(s for s in d['data']['siswa'] if s['nama']=='Siswa RDM Satu')['sas']")"
+cek "S1 nilai rapor 88.33" "88.33" "$(echo "$NILAI" | ambil "next(s for s in d['data']['siswa'] if s['nama']=='Siswa RDM Satu')['nilai_rapor']")"
+cek "S1 predikat Baik" "Baik" "$(echo "$NILAI" | ambil "next(s for s in d['data']['siswa'] if s['nama']=='Siswa RDM Satu')['predikat']")"
+cek "S2 nilai rapor 70" "70.0" "$(echo "$NILAI" | ambil "next(s for s in d['data']['siswa'] if s['nama']=='Siswa RDM Dua')['nilai_rapor']")"
+cek "S3 belum lengkap" "False" "$(echo "$NILAI" | ambil "next(s for s in d['data']['siswa'] if s['nama']=='Siswa RDM Tiga')['lengkap']")"
+
+echo "-- gerbang kirim --"
+KODEK0=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/guru/guru-mapel-kelas/$GMK/kirim -H "$G")
+cek "kirim ditolak selama S3 kosong (422)" "422" "$KODEK0"
+curl -s -X PUT $B/guru/guru-mapel-kelas/$GMK/sumatif/$TP1ID -H "$J" -H "$G" -d "{\"baris\":[{\"siswa_id\":$S3ID,\"nilai\":75}]}" > /dev/null
+curl -s -X PUT $B/guru/guru-mapel-kelas/$GMK/sumatif/$TP2ID -H "$J" -H "$G" -d "{\"baris\":[{\"siswa_id\":$S3ID,\"nilai\":85}]}" > /dev/null
+curl -s -X PUT $B/guru/guru-mapel-kelas/$GMK/sas -H "$J" -H "$G" -d "{\"baris\":[{\"siswa_id\":$S3ID,\"nilai\":80}]}" > /dev/null
+KODEK=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/guru/guru-mapel-kelas/$GMK/kirim -H "$G")
+cek "kirim setelah lengkap (200)" "200" "$KODEK"
+KODEL=$(curl -s -o /dev/null -w "%{http_code}" -X PUT $B/guru/guru-mapel-kelas/$GMK/sas -H "$J" -H "$G" -d "{\"baris\":[{\"siswa_id\":$S1ID,\"nilai\":50}]}")
+cek "ubah SAS setelah kirim terkunci (423)" "423" "$KODEL"
+KODETP=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/guru/guru-mapel-kelas/$GMK/tp -H "$J" -H "$G" -d '{"judul":"TP susulan"}')
+cek "tambah TP setelah kirim terkunci (423)" "423" "$KODETP"
+
+echo "-- bobot SAS 0: nilai rapor = rerata sumatif, kirim tanpa SAS --"
+curl -s -X PUT $B/guru/guru-mapel-kelas/$GMK2/bobot -H "$J" -H "$G" -d '{"bobot_sumatif":1,"bobot_sas":0}' > /dev/null
+TPX=$(curl -s -X POST $B/guru/guru-mapel-kelas/$GMK2/tp -H "$J" -H "$G" -d '{"judul":"TP tanpa SAS","batas_ketercapaian":70}' | ambil "d['data']['id']")
+curl -s -X PUT $B/guru/guru-mapel-kelas/$GMK2/sumatif/$TPX -H "$J" -H "$G" -d "{\"baris\":[{\"siswa_id\":$S1ID,\"nilai\":88},{\"siswa_id\":$S2ID,\"nilai\":92},{\"siswa_id\":$S3ID,\"nilai\":84}]}" > /dev/null
+NILAI2=$(curl -s $B/guru/guru-mapel-kelas/$GMK2/penilaian -H "$G")
+cek "tanpa SAS: nilai rapor S1 = rerata 88" "88.0" "$(echo "$NILAI2" | ambil "next(s for s in d['data']['siswa'] if s['nama']=='Siswa RDM Satu')['nilai_rapor']")"
+KODET2=$(curl -s -o /tmp/template-rdm.xlsx -w "%{http_code}" $B/guru/guru-mapel-kelas/$GMK/template-nilai -H "$G")
+cek "unduh template nilai (200)" "200" "$KODET2"
+IMP=$(curl -s -X POST $B/guru/guru-mapel-kelas/$GMK2/impor-nilai -H "$G" -F "file=@/tmp/template-rdm.xlsx")
+cek "impor template kembali (terisi >= 1)" "True" "$(echo "$IMP" | ambil "d['data']['terisi']>=1 if 'data' in d else False")"
+KODEK2=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/guru/guru-mapel-kelas/$GMK2/kirim -H "$G")
+cek "kirim tanpa SAS (200)" "200" "$KODEK2"
+
+echo "-- kelas-anda untuk sidebar mapel + dashboard --"
+KA=$(curl -s $B/guru/kelas-anda -H "$G" -H "$H1" -H "$H2")
+cek "kelas-anda grup mapel pertama" "Mapel Uji RDM" "$(echo "$KA" | ambil "d['data'][0]['mapel_nama']")"
+cek "kelas-anda jumlah siswa 3" "3" "$(echo "$KA" | ambil "d['data'][0]['kelas'][0]['jumlah_siswa']")"
+cek "kelas-anda status terkirim" "terkirim" "$(echo "$KA" | ambil "d['data'][0]['kelas'][0]['status']")"
+BERANDA=$(curl -s $B/guru/beranda -H "$G")
+cek "beranda guru memuat nik" "3201234567890011" "$(echo "$BERANDA" | ambil "d['data']['guru']['nik']")"
+
+echo "-- Excel + PDF --"
+KODEE=$(curl -s -o /dev/null -w "%{http_code}" $B/guru/guru-mapel-kelas/$GMK/ekspor-nilai -H "$G")
+cek "ekspor nilai (200)" "200" "$KODEE"
+KODEPDF=$(curl -s -o /tmp/daftar-rdm.pdf -w "%{http_code}" $B/guru/guru-mapel-kelas/$GMK/daftar-nilai.pdf -H "$G")
+cek "daftar nilai PDF (200)" "200" "$KODEPDF"
+cek "berkas daftar nilai adalah PDF" "%PDF" "$(head -c 4 /tmp/daftar-rdm.pdf)"
+
+echo "-- absensi tetap jalan + admin --"
+TGL=$(date +%F)
+KODEABS=$(curl -s -o /dev/null -w "%{http_code}" -X PUT $B/guru/guru-mapel-kelas/$GMK/absensi/$TGL -H "$J" -H "$G" -d "{\"baris\":[{\"siswa_id\":$S1ID,\"status\":\"hadir\"}]}")
+cek "absensi setelah kirim tetap bisa (200)" "200" "$KODEABS"
+KODELEG=$(curl -s -o /dev/null -w "%{http_code}" $B/admin/kelas/$KID/leger.pdf -H "$A" -H "$H1" -H "$H2")
+cek "leger admin (200)" "200" "$KODELEG"
+KODELAP=$(curl -s -o /dev/null -w "%{http_code}" $B/admin/laporan.xlsx -H "$A" -H "$H1" -H "$H2")
+cek "laporan admin (200)" "200" "$KODELAP"
+
+echo ""
+echo "HASIL UJI RDM: $LULUS LULUS, $GAGAL GAGAL"

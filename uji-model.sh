@@ -1,4 +1,6 @@
 #!/bin/bash
+# ARSIP — model komponen Tugas/UH/UTS/UAS sudah diganti model Sumatif + SAS ala RDM (2026-12-08).
+# Skrip ini TIDAK berlaku lagi; gunakan uji-rdm.sh.
 # Uji model penilaian baru (komponen Tugas/UH/UTS/UAS + Keterampilan + Sikap),
 # absensi harian guru, dan fitur admin ala mockup (Pengaturan Penilaian,
 # Pengelolaan Rapor, Export Laporan).

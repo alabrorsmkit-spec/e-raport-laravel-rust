@@ -20,6 +20,7 @@ pub struct GuruMapelKelas {
     pub bobot_uts: i64,
     #[default]
     pub bobot_uas: i64,
+    pub jam_per_minggu: Option<i64>,
     pub predikat_sangat_baik: Option<f64>,
     pub predikat_baik: Option<f64>,
     pub predikat_cukup: Option<f64>,

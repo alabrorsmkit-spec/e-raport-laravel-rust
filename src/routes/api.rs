@@ -90,7 +90,10 @@ pub fn routes(route: &mut Router) {
         route.put("/guru/guru-mapel-kelas/{id}/bobot", guru::bobot_put);
         route.get("/guru/guru-mapel-kelas/{id}/predikat", guru::predikat_get);
         route.put("/guru/guru-mapel-kelas/{id}/predikat", guru::predikat_put);
-        route.put("/guru/guru-mapel-kelas/{id}/komponen", guru::komponen_put);
+        route.get("/guru/guru-mapel-kelas/{id}/sumatif/{tp}", guru::sumatif_get);
+        route.put("/guru/guru-mapel-kelas/{id}/sumatif/{tp}", guru::sumatif_put);
+        route.get("/guru/guru-mapel-kelas/{id}/sas", guru::sas_get);
+        route.put("/guru/guru-mapel-kelas/{id}/sas", guru::sas_put);
         route.get("/guru/guru-mapel-kelas/{id}/absensi/{tanggal}", guru::absensi_get);
         route.put("/guru/guru-mapel-kelas/{id}/absensi/{tanggal}", guru::absensi_put);
         route.get("/guru/guru-mapel-kelas/{id}/absensi-rekap/{bulan}", guru::absensi_rekap);

@@ -21,7 +21,7 @@ interface TahunAjaran {
     is_active: boolean;
 }
 
-type TabPengampu = 'bobot' | 'input' | 'tp' | 'materi' | 'absensi' | 'penilaian';
+type TabPengampu = 'beranda' | 'bobot' | 'penilaian' | 'absensi' | 'materi';
 
 type Tampilan =
     | { area: 'admin'; halaman: string }
@@ -189,13 +189,18 @@ const MENU_GURU: ItemMenu[] = [
 ];
 
 const MENU_PENGAMPU: { kunci: TabPengampu; label: string; ikon: ComponentType<{ className?: string }> }[] = [
-    { kunci: 'input', label: 'Input Penilaian', ikon: Ikon.Pensil },
-    { kunci: 'tp', label: 'Tujuan Pembelajaran', ikon: Ikon.Buku },
-    { kunci: 'materi', label: 'Materi Pembelajaran', ikon: Ikon.Berkas },
+    { kunci: 'beranda', label: 'Beranda', ikon: Ikon.Beranda },
+    { kunci: 'bobot', label: 'Bobot', ikon: Ikon.Pengaturan },
+    { kunci: 'penilaian', label: 'Penilaian', ikon: Ikon.Papan },
     { kunci: 'absensi', label: 'Absensi', ikon: Ikon.Daftar },
-    { kunci: 'penilaian', label: 'Rekap & Pengiriman', ikon: Ikon.Papan },
-    { kunci: 'bobot', label: 'Komponen & Bobot', ikon: Ikon.Pengaturan },
+    { kunci: 'materi', label: 'Materi Pembelajaran', ikon: Ikon.Berkas },
 ];
+
+interface GrupMapelSidebar {
+    mapel_id: number;
+    mapel_nama: string;
+    kelas: { id: number; kelas_label: string; status: string }[];
+}
 
 const MENU_WALI: ItemMenu[] = [
     { kunci: 'dashboard', label: 'Dashboard Wali Kelas', ikon: Ikon.Beranda },
@@ -225,6 +230,8 @@ export default function App() {
     const [kelasDataSiswa, setKelasDataSiswa] = useState<number | undefined>(undefined);
     const [kelasWaliPilihan, setKelasWaliPilihan] = useState<{ id: number; label: string } | null>(null);
     const [daftarKelasWali, setDaftarKelasWali] = useState<{ id: number; label: string }[]>([]);
+    const [grupMapel, setGrupMapel] = useState<GrupMapelSidebar[]>([]);
+    const [mapelTertutup, setMapelTertutup] = useState<number[]>([]);
     const [namaTa, setNamaTa] = useState('');
     const [logoSekolah, setLogoSekolah] = useState('');
 
@@ -245,6 +252,13 @@ export default function App() {
         if (!sesi) return;
         if (isAdmin) setTampilan({ area: 'admin', halaman: 'beranda' });
         else setTampilan({ area: 'guru', halaman: 'dashboard' });
+    }, [sesi?.token]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    useEffect(() => {
+        if (!sesi || !isGuru) return;
+        api.get<GrupMapelSidebar[]>('/guru/kelas-anda')
+            .then(setGrupMapel)
+            .catch(() => setGrupMapel([]));
     }, [sesi?.token]); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
@@ -280,7 +294,7 @@ export default function App() {
         setSesi(null);
     }
 
-    function bukaPengampu(gmkId: number, label: string, tabAwal: TabPengampu = 'input') {
+    function bukaPengampu(gmkId: number, label: string, tabAwal: TabPengampu = 'beranda') {
         setGmkPilihan({ id: gmkId, label });
         setTampilan({ area: 'guru', halaman: 'pengampu', tabAwal });
     }
@@ -447,11 +461,62 @@ export default function App() {
                             </div>
                             {MENU_GURU.map(tombolGuru)}
                             <div className="px-3 pt-3 pb-1 text-[11px] font-semibold tracking-widest text-slate-400">
-                                PENGAMPU DIPILIH
+                                MAPEL SAYA
                             </div>
+                            {grupMapel.map((g) => {
+                                const tertutup = mapelTertutup.includes(g.mapel_id);
+                                return (
+                                    <div key={g.mapel_id}>
+                                        <button
+                                            className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium text-slate-200 transition-colors hover:bg-white/10"
+                                            onClick={() =>
+                                                setMapelTertutup((lama) =>
+                                                    tertutup ? lama.filter((x) => x !== g.mapel_id) : [...lama, g.mapel_id],
+                                                )
+                                            }
+                                        >
+                                            <Ikon.Buku className="h-5 w-5 shrink-0" />
+                                            <span className="flex-1">{g.mapel_nama}</span>
+                                            <Ikon.PanahBawah
+                                                className={`h-4 w-4 shrink-0 transition-transform ${tertutup ? '-rotate-90' : ''}`}
+                                            />
+                                        </button>
+                                        {!tertutup &&
+                                            g.kelas.map((k) => (
+                                                <button
+                                                    key={k.id}
+                                                    className={menuAktif(
+                                                        gmkPilihan?.id === k.id &&
+                                                            tampilan.area === 'guru' &&
+                                                            tampilan.halaman === 'pengampu',
+                                                    )}
+                                                    onClick={() =>
+                                                        bukaPengampu(k.id, `${g.mapel_nama} — Kelas ${k.kelas_label}`, 'beranda')
+                                                    }
+                                                >
+                                                    <span
+                                                        className={`ml-7 h-2 w-2 shrink-0 rounded-full ${
+                                                            k.status === 'terkirim'
+                                                                ? 'bg-emerald-400'
+                                                                : k.status === 'lengkap_belum_dikirim'
+                                                                  ? 'bg-sky-400'
+                                                                  : 'bg-amber-400'
+                                                        }`}
+                                                    />
+                                                    Kelas {k.kelas_label}
+                                                </button>
+                                            ))}
+                                    </div>
+                                );
+                            })}
+                            {grupMapel.length === 0 && (
+                                <p className="px-3 text-xs text-slate-400">Belum ada mapel yang diampu pada konteks ini.</p>
+                            )}
                             {gmkPilihan ? (
                                 <>
-                                    <div className="px-3 pb-1 text-xs font-medium text-slate-200">{gmkPilihan.label}</div>
+                                    <div className="px-3 pt-3 pb-1 text-xs font-medium text-slate-200">
+                                        {gmkPilihan.label}
+                                    </div>
                                     {MENU_PENGAMPU.map((m) => (
                                         <button
                                             key={m.kunci}
@@ -470,8 +535,8 @@ export default function App() {
                                     ))}
                                 </>
                             ) : (
-                                <p className="px-3 text-xs text-slate-400">
-                                    Pilih mata pelajaran dari Dashboard atau Kelas Saya untuk membuka menu pengampu.
+                                <p className="px-3 pt-2 text-xs text-slate-400">
+                                    Pilih kelas pada grup mapel di atas untuk membuka menu pengampu.
                                 </p>
                             )}
                         </>
@@ -583,14 +648,14 @@ export default function App() {
                         ) && <HalamanMaster halaman={tampilan.halaman} />}
                     {tampilan.area === 'guru' && tampilan.halaman === 'dashboard' && (
                         <GuruBeranda
-                            onBuka={(gmkId, label) => bukaPengampu(gmkId, label, 'input')}
+                            onBuka={(gmkId, label) => bukaPengampu(gmkId, label, 'beranda')}
                             onProfil={() => setTampilan({ area: 'profil' })}
                         />
                     )}
                     {tampilan.area === 'guru' && tampilan.halaman === 'jadwal' && <GuruJadwal />}
                     {tampilan.area === 'guru' && tampilan.halaman === 'kelas-saya' && (
                         <GuruKelasSaya
-                            onBuka={(gmkId, label) => bukaPengampu(gmkId, label, 'input')}
+                            onBuka={(gmkId, label) => bukaPengampu(gmkId, label, 'beranda')}
                             onDataSiswa={(kelasId) => {
                                 setKelasDataSiswa(kelasId);
                                 setTampilan({ area: 'guru', halaman: 'data-siswa' });
@@ -602,10 +667,10 @@ export default function App() {
                     )}
                     {tampilan.area === 'guru' && tampilan.halaman === 'pengampu' && gmkPilihan && (
                         <GuruPengampu
-                            key={`${gmkPilihan.id}-${tampilan.tabAwal ?? 'input'}`}
+                            key={`${gmkPilihan.id}-${tampilan.tabAwal ?? 'beranda'}`}
                             gmkId={gmkPilihan.id}
                             label={gmkPilihan.label}
-                            tabAwal={tampilan.tabAwal ?? 'input'}
+                            tabAwal={tampilan.tabAwal ?? 'beranda'}
                             onKembali={() => setTampilan({ area: 'guru', halaman: 'dashboard' })}
                         />
                     )}

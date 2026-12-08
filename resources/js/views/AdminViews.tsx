@@ -1327,10 +1327,8 @@ export function AdminPengaturanPenilaian() {
     async function simpan() {
         try {
             await api.put('/admin/pengaturan', {
-                bobot_default_tugas: data.bobot_default_tugas || '1',
-                bobot_default_uh: data.bobot_default_uh || '1',
-                bobot_default_uts: data.bobot_default_uts || '1',
-                bobot_default_uas: data.bobot_default_uas || '1',
+                bobot_default_sumatif: data.bobot_default_sumatif || '1',
+                bobot_default_sas: data.bobot_default_sas || '1',
                 predikat_default_sangat_baik: data.predikat_default_sangat_baik || '90',
                 predikat_default_baik: data.predikat_default_baik || '80',
                 predikat_default_cukup: data.predikat_default_cukup || '70',
@@ -1342,10 +1340,8 @@ export function AdminPengaturanPenilaian() {
     }
 
     const komponen: [string, string, string][] = [
-        ['Tugas', 'Nilai tugas dan latihan siswa', 'bobot_default_tugas'],
-        ['Ulangan Harian (UH)', 'Ulangan per bab/materi', 'bobot_default_uh'],
-        ['UTS', 'Ujian Tengah Semester', 'bobot_default_uts'],
-        ['UAS', 'Ujian Akhir Semester', 'bobot_default_uas'],
+        ['Sumatif', 'Rerata nilai sumatif per TP (Tujuan Pembelajaran)', 'bobot_default_sumatif'],
+        ['SAS', 'Nilai Sumatif Akhir Semester; isi 0 bila sekolah tidak menyelenggarakan SAS', 'bobot_default_sas'],
         ['Keterampilan', 'Praktik, proyek, dan unjuk kerja (diisi guru per siswa)', ''],
         ['Sikap', 'Predikat sikap per siswa: Sangat Baik / Baik / Cukup / Kurang', ''],
     ];
@@ -1354,9 +1350,9 @@ export function AdminPengaturanPenilaian() {
         <div className="max-w-3xl">
             <h2 className="mb-1 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">Pengaturan Penilaian</h2>
             <p className="mb-4 text-sm text-slate-500">
-                Komponen penilaian yang dipakai semua guru. Bobot bawaan di bawah berlaku untuk pengampu yang baru dibuat;
-                guru tetap dapat menyesuaikan bobot di kelasnya masing-masing. Nilai Akhir rapor = rata-rata Pengetahuan
-                (berbobot Tugas/UH/UTS/UAS) dan Keterampilan.
+                Model penilaian yang dipakai semua guru (ala RDM). Bobot bawaan di bawah berlaku untuk pengampu yang
+                baru dibuat; guru tetap dapat menyesuaikan bobot di kelasnya masing-masing. Nilai Rapor = gabungan
+                Rerata Sumatif (per TP) dan SAS sesuai bobot; bobot SAS 0 berarti Nilai Rapor = Rerata Sumatif.
             </p>
             <PesanGalat teks={galat} />
             {info && <div className="mb-3 rounded-lg bg-emerald-50 px-4 py-2 text-sm text-emerald-700">{info}</div>}

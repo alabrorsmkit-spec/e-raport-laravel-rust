@@ -735,10 +735,8 @@ pub async fn pengampu_store(
         mapel_id,
         kelas_id,
         semester,
-        bobot_tugas: bobot_default("bobot_default_tugas").await,
-        bobot_uh: bobot_default("bobot_default_uh").await,
-        bobot_uts: bobot_default("bobot_default_uts").await,
-        bobot_uas: bobot_default("bobot_default_uas").await,
+        bobot_sumatif: bobot_default("bobot_default_sumatif").await,
+        bobot_sas: bobot_default("bobot_default_sas").await,
     })
     .await?;
     Ok(dibuat(pengampu_json(&row).await?))
@@ -990,7 +988,7 @@ pub struct PengaturanBody {
     pub penerbitan_dibuka: Option<String>,
 }
 
-const KUNCI_PENGATURAN: [&str; 19] = [
+const KUNCI_PENGATURAN: [&str; 17] = [
     "nama_sekolah",
     "npsn_sekolah",
     "alamat_sekolah",
@@ -1003,10 +1001,8 @@ const KUNCI_PENGATURAN: [&str; 19] = [
     "periode_mulai",
     "periode_selesai",
     "penerbitan_dibuka",
-    "bobot_default_tugas",
-    "bobot_default_uh",
-    "bobot_default_uts",
-    "bobot_default_uas",
+    "bobot_default_sumatif",
+    "bobot_default_sas",
     "predikat_default_sangat_baik",
     "predikat_default_baik",
     "predikat_default_cukup",

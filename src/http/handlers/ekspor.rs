@@ -11,7 +11,7 @@ use crate::docx::DokumenWord;
 use crate::http::handlers::wali::{RaporHasil, rekap_json, susun_rapor};
 use crate::http::handlers::{Hasil, ok, pesan};
 use crate::models::{
-    Guru, GuruMapelKelas, Kelas, KelasSiswa, Mapel, NilaiKomponen, NilaiRapor, Siswa, User,
+    Guru, GuruMapelKelas, Kelas, KelasSiswa, Mapel, NilaiRapor, NilaiSas, NilaiSumatif, Siswa, User,
     UserRole,
 };
 use crate::pdf::DokumenPdf;
@@ -100,16 +100,73 @@ async fn siswa_kelas(kelas_id: u64) -> laravel::Result<Vec<Siswa>> {
     Ok(hasil)
 }
 
-async fn komponen_dari(gmk_id: u64, siswa_id: u64) -> laravel::Result<Option<NilaiKomponen>> {
-    Ok(NilaiKomponen::query()
-        .filter(
-            NilaiKomponen::guru_mapel_kelas_id.eq(gmk_id)
-                & NilaiKomponen::siswa_id.eq(siswa_id),
-        )
-        .first()
-        .await?)
+async fn daftar_tp(gmk_id: u64) -> laravel::Result<Vec<crate::models::TpLingkupMateri>> {
+    let mut rows = crate::models::TpLingkupMateri::query()
+        .filter(crate::models::TpLingkupMateri::guru_mapel_kelas_id.eq(gmk_id))
+        .get()
+        .await?;
+    rows.sort_by_key(|t| t.urutan);
+    Ok(rows)
 }
 
+async fn sumatif_dari(gmk_id: u64, siswa_id: u64, tp_id: u64) -> laravel::Result<Option<f64>> {
+    let row = NilaiSumatif::query()
+        .filter(
+            NilaiSumatif::guru_mapel_kelas_id.eq(gmk_id)
+                & NilaiSumatif::siswa_id.eq(siswa_id)
+                & NilaiSumatif::tp_id.eq(tp_id),
+        )
+        .first()
+        .await?;
+    Ok(row.map(|r| r.nilai))
+}
+
+async fn sas_dari(gmk_id: u64, siswa_id: u64) -> laravel::Result<Option<f64>> {
+    let row = NilaiSas::query()
+        .filter(NilaiSas::guru_mapel_kelas_id.eq(gmk_id) & NilaiSas::siswa_id.eq(siswa_id))
+        .first()
+        .await?;
+    Ok(row.map(|r| r.nilai))
+}
+
+/// (rerata sumatif, SAS, nilai rapor) seorang siswa — cermin mesin penilaian guru.
+async fn hitung_siswa(
+    gmk: &GuruMapelKelas,
+    siswa_id: u64,
+) -> laravel::Result<(Option<f64>, Option<f64>, Option<f64>)> {
+    let semua = NilaiSumatif::query()
+        .filter(
+            NilaiSumatif::guru_mapel_kelas_id.eq(gmk.id) & NilaiSumatif::siswa_id.eq(siswa_id),
+        )
+        .get()
+        .await?;
+    let rerata = if semua.is_empty() {
+        None
+    } else {
+        Some(bulat2(
+            semua.iter().map(|n| n.nilai).sum::<f64>() / semua.len() as f64,
+        ))
+    };
+    let sas = sas_dari(gmk.id, siswa_id).await?;
+    let akhir = match rerata {
+        None => None,
+        Some(r) => {
+            if gmk.bobot_sas <= 0 {
+                Some(r)
+            } else if gmk.bobot_sumatif <= 0 {
+                sas
+            } else {
+                sas.map(|s| {
+                    bulat2(
+                        (r * gmk.bobot_sumatif as f64 + s * gmk.bobot_sas as f64)
+                            / (gmk.bobot_sumatif + gmk.bobot_sas) as f64,
+                    )
+                })
+            }
+        }
+    };
+    Ok((rerata, sas, akhir))
+}
 async fn label_kelas(kelas_id: u64) -> laravel::Result<String> {
     let Some(kelas) = Kelas::find(kelas_id).await? else {
         return Ok("-".to_string());
@@ -119,41 +176,6 @@ async fn label_kelas(kelas_id: u64) -> laravel::Result<String> {
         Some(j) => format!("{} {}", kelas.tingkat, j.nama),
         None => format!("{}", kelas.tingkat),
     })
-}
-
-/// (pengetahuan, keterampilan, nilai akhir) seorang siswa — cermin mesin penilaian komponen.
-async fn hitung_siswa(
-    gmk: &GuruMapelKelas,
-    siswa_id: u64,
-) -> laravel::Result<(Option<f64>, Option<f64>, Option<f64>)> {
-    let Some(k) = komponen_dari(gmk.id, siswa_id).await? else {
-        return Ok((None, None, None));
-    };
-    let mut bobot = [gmk.bobot_tugas, gmk.bobot_uh, gmk.bobot_uts, gmk.bobot_uas];
-    if bobot.iter().all(|b| *b == 0) {
-        bobot = [1, 1, 1, 1];
-    }
-    let nilai = [k.tugas, k.uh, k.uts, k.uas];
-    let mut total_bobot = 0.0f64;
-    let mut total_nilai = 0.0f64;
-    for (b, n) in bobot.iter().zip(nilai.iter()) {
-        if let Some(v) = n {
-            if *b > 0 {
-                total_bobot += *b as f64;
-                total_nilai += *b as f64 * v;
-            }
-        }
-    }
-    let pengetahuan = if total_bobot > 0.0 {
-        Some(bulat2(total_nilai / total_bobot))
-    } else {
-        None
-    };
-    let akhir = match (pengetahuan, k.keterampilan) {
-        (Some(p), Some(ket)) => Some(bulat2((p + ket) / 2.0)),
-        _ => None,
-    };
-    Ok((pengetahuan, k.keterampilan, akhir))
 }
 
 // ---------- Pembantu Excel ----------
@@ -260,8 +282,6 @@ fn buka_buku(bytes: Vec<u8>) -> laravel::Result<Xlsx<Cursor<Vec<u8>>>> {
 
 // ---------- Guru: template, impor, ekspor, daftar nilai PDF ----------
 
-const KOLOM_KOMPONEN: [&str; 7] = ["NIS", "Nama", "Tugas", "UH", "UTS", "UAS", "Keterampilan"];
-
 pub async fn guru_template(
     Authenticated(user): Authenticated<User>,
     Params(id): Params<u64>,
@@ -270,24 +290,27 @@ pub async fn guru_template(
         return Err(laravel::abort_with(404, "Pengampu tidak ditemukan."));
     };
     let siswa = siswa_kelas(gmk.kelas_id).await?;
+    let tps = daftar_tp(gmk.id).await?;
+    let mut headers: Vec<String> = vec!["NIS".into(), "Nama".into()];
+    for tp in &tps {
+        headers.push(format!("TP {}", tp.urutan));
+    }
+    headers.push("SAS".into());
+    let header_refs: Vec<&str> = headers.iter().map(|s| s.as_str()).collect();
+    let sel = |v: Option<f64>| match v {
+        Some(n) => Sel::Angka(n),
+        None => Sel::Kosong,
+    };
     let mut baris: Vec<Vec<Sel>> = Vec::new();
     for s in &siswa {
-        let k = komponen_dari(gmk.id, s.id).await?;
-        let sel = |v: Option<f64>| match v {
-            Some(n) => Sel::Angka(n),
-            None => Sel::Kosong,
-        };
-        baris.push(vec![
-            Sel::Teks(s.nis.clone()),
-            Sel::Teks(s.nama.clone()),
-            sel(k.as_ref().and_then(|r| r.tugas)),
-            sel(k.as_ref().and_then(|r| r.uh)),
-            sel(k.as_ref().and_then(|r| r.uts)),
-            sel(k.as_ref().and_then(|r| r.uas)),
-            sel(k.as_ref().and_then(|r| r.keterampilan)),
-        ]);
+        let mut b = vec![Sel::Teks(s.nis.clone()), Sel::Teks(s.nama.clone())];
+        for tp in &tps {
+            b.push(sel(sumatif_dari(gmk.id, s.id, tp.id).await?));
+        }
+        b.push(sel(sas_dari(gmk.id, s.id).await?));
+        baris.push(b);
     }
-    let bytes = buat_xlsx(&[("Nilai", KOLOM_KOMPONEN.to_vec(), baris)])?;
+    let bytes = buat_xlsx(&[("Nilai", header_refs, baris)])?;
     Ok(Download::new(format!("template-nilai-{id}.xlsx"), bytes))
 }
 
@@ -316,6 +339,7 @@ pub async fn guru_impor(
         }
     };
     let siswa = siswa_kelas(gmk.kelas_id).await?;
+    let tps = daftar_tp(gmk.id).await?;
     let mut terisi = 0usize;
     let mut kesalahan: Vec<String> = Vec::new();
 
@@ -330,11 +354,21 @@ pub async fn guru_impor(
                 continue;
             };
             let ambil = |j: usize| -> Option<f64> { baris.get(j).and_then(sel_angka) };
-            let (tugas, uh, uts, uas, keterampilan) =
-                (ambil(2), ambil(3), ambil(4), ambil(5), ambil(6));
+            let mut nilai_tp: Vec<Option<f64>> = Vec::new();
             let mut sah = true;
-            for v in [tugas, uh, uts, uas, keterampilan].into_iter().flatten() {
-                if !(0.0..=100.0).contains(&v) {
+            for j in 0..tps.len() {
+                let v = ambil(2 + j);
+                if let Some(x) = v {
+                    if !(0.0..=100.0).contains(&x) {
+                        kesalahan.push(format!("Baris {}: nilai di luar 0-100.", i + 1));
+                        sah = false;
+                    }
+                }
+                nilai_tp.push(v);
+            }
+            let v_sas = ambil(2 + tps.len());
+            if let Some(x) = v_sas {
+                if !(0.0..=100.0).contains(&x) {
                     kesalahan.push(format!("Baris {}: nilai di luar 0-100.", i + 1));
                     sah = false;
                 }
@@ -342,35 +376,57 @@ pub async fn guru_impor(
             if !sah {
                 continue;
             }
-            if tugas.is_none() && uh.is_none() && uts.is_none() && uas.is_none() && keterampilan.is_none() {
+            if nilai_tp.iter().all(|v| v.is_none()) && v_sas.is_none() {
                 continue;
             }
-            let ada = komponen_dari(gmk.id, s.id).await?;
-            match ada {
-                Some(mut row) => {
-                    update!(row {
-                        tugas,
-                        uh,
-                        uts,
-                        uas,
-                        keterampilan,
-                    })
+            for (tp, v) in tps.iter().zip(nilai_tp.iter()) {
+                let ada = NilaiSumatif::query()
+                    .filter(
+                        NilaiSumatif::guru_mapel_kelas_id.eq(gmk.id)
+                            & NilaiSumatif::siswa_id.eq(s.id)
+                            & NilaiSumatif::tp_id.eq(tp.id),
+                    )
+                    .first()
                     .await?;
+                match (ada, v) {
+                    (Some(mut row), Some(n)) => {
+                        update!(row { nilai: *n }).await?;
+                    }
+                    (Some(row), None) => {
+                        row.delete().await?;
+                    }
+                    (None, Some(n)) => {
+                        create!(NilaiSumatif {
+                            guru_mapel_kelas_id: gmk.id,
+                            siswa_id: s.id,
+                            tp_id: tp.id,
+                            nilai: *n,
+                        })
+                        .await?;
+                    }
+                    (None, None) => {}
                 }
-                None => {
-                    create!(NilaiKomponen {
+            }
+            let ada_sas = NilaiSas::query()
+                .filter(NilaiSas::guru_mapel_kelas_id.eq(gmk.id) & NilaiSas::siswa_id.eq(s.id))
+                .first()
+                .await?;
+            match (ada_sas, v_sas) {
+                (Some(mut row), Some(n)) => {
+                    update!(row { nilai: n }).await?;
+                }
+                (Some(row), None) => {
+                    row.delete().await?;
+                }
+                (None, Some(n)) => {
+                    create!(NilaiSas {
                         guru_mapel_kelas_id: gmk.id,
                         siswa_id: s.id,
-                        tugas,
-                        uh,
-                        uts,
-                        uas,
-                        keterampilan,
-                        sikap_predikat: None,
-                        sikap_deskripsi: None,
+                        nilai: n,
                     })
                     .await?;
                 }
+                (None, None) => {}
             }
             terisi += 1;
         }
@@ -389,52 +445,44 @@ pub async fn guru_ekspor(
         return Err(laravel::abort_with(404, "Pengampu tidak ditemukan."));
     };
     let siswa = siswa_kelas(gmk.kelas_id).await?;
-    let header: Vec<&str> = vec![
-        "NIS",
-        "Nama",
-        "Tugas",
-        "UH",
-        "UTS",
-        "UAS",
-        "Pengetahuan",
-        "Keterampilan",
-        "Nilai Rapor",
-        "Predikat",
-        "Sikap",
-        "Capaian",
-    ];
+    let tps = daftar_tp(gmk.id).await?;
+    let mut headers: Vec<String> = vec!["NIS".into(), "Nama".into()];
+    for tp in &tps {
+        headers.push(format!("TP {}", tp.urutan));
+    }
+    headers.extend([
+        "Rerata Sumatif".into(),
+        "SAS".into(),
+        "Nilai Rapor".into(),
+        "Predikat".into(),
+        "Capaian".into(),
+    ]);
+    let header_refs: Vec<&str> = headers.iter().map(|s| s.as_str()).collect();
+    let sel = |v: Option<f64>| match v {
+        Some(n) => Sel::Angka(n),
+        None => Sel::Kosong,
+    };
     let mut baris: Vec<Vec<Sel>> = Vec::new();
     for s in &siswa {
-        let k = komponen_dari(gmk.id, s.id).await?;
-        let (pengetahuan, keterampilan, rapor) = hitung_siswa(&gmk, s.id).await?;
+        let (rerata, sas, rapor) = hitung_siswa(&gmk, s.id).await?;
         let rapor_row = NilaiRapor::query()
             .filter(NilaiRapor::guru_mapel_kelas_id.eq(gmk.id) & NilaiRapor::siswa_id.eq(s.id))
             .first()
             .await?;
-        let sel = |v: Option<f64>| match v {
-            Some(n) => Sel::Angka(n),
-            None => Sel::Kosong,
-        };
-        baris.push(vec![
-            Sel::Teks(s.nis.clone()),
-            Sel::Teks(s.nama.clone()),
-            sel(k.as_ref().and_then(|r| r.tugas)),
-            sel(k.as_ref().and_then(|r| r.uh)),
-            sel(k.as_ref().and_then(|r| r.uts)),
-            sel(k.as_ref().and_then(|r| r.uas)),
-            sel(pengetahuan),
-            sel(keterampilan),
-            sel(rapor),
-            Sel::Teks(label_predikat(&gmk, rapor)),
-            Sel::Teks(
-                k.as_ref()
-                    .and_then(|r| r.sikap_predikat.clone())
-                    .unwrap_or_default(),
-            ),
-            Sel::Teks(rapor_row.and_then(|r| r.capaian_plain).unwrap_or_default()),
-        ]);
+        let mut b = vec![Sel::Teks(s.nis.clone()), Sel::Teks(s.nama.clone())];
+        for tp in &tps {
+            b.push(sel(sumatif_dari(gmk.id, s.id, tp.id).await?));
+        }
+        b.push(sel(rerata));
+        b.push(sel(sas));
+        b.push(sel(rapor));
+        b.push(Sel::Teks(label_predikat(&gmk, rapor)));
+        b.push(Sel::Teks(
+            rapor_row.and_then(|r| r.capaian_plain).unwrap_or_default(),
+        ));
+        baris.push(b);
     }
-    let bytes = buat_xlsx(&[("Nilai", header, baris)])?;
+    let bytes = buat_xlsx(&[("Nilai", header_refs, baris)])?;
     Ok(Download::new(format!("nilai-{id}.xlsx"), bytes))
 }
 
@@ -450,30 +498,21 @@ pub async fn guru_daftar_nilai_pdf(
 
     let kolom: Vec<(&str, f64)> = vec![
         ("No", 24.0),
-        ("Nama", 118.0),
-        ("Tugas", 38.0),
-        ("UH", 38.0),
-        ("UTS", 38.0),
-        ("UAS", 38.0),
-        ("Pengetahuan", 54.0),
-        ("Keterampilan", 54.0),
-        ("Rapor", 44.0),
-        ("Predikat", 62.0),
+        ("Nama", 150.0),
+        ("Rerata Sumatif", 84.0),
+        ("SAS", 56.0),
+        ("Nilai Rapor", 70.0),
+        ("Predikat", 84.0),
     ];
 
     let mut baris: Vec<Vec<String>> = Vec::new();
     for (i, s) in siswa.iter().enumerate() {
-        let k = komponen_dari(gmk.id, s.id).await?;
-        let (pengetahuan, keterampilan, rapor) = hitung_siswa(&gmk, s.id).await?;
+        let (rerata, sas, rapor) = hitung_siswa(&gmk, s.id).await?;
         baris.push(vec![
             format!("{}", i + 1),
             s.nama.clone(),
-            fmt(k.as_ref().and_then(|r| r.tugas)),
-            fmt(k.as_ref().and_then(|r| r.uh)),
-            fmt(k.as_ref().and_then(|r| r.uts)),
-            fmt(k.as_ref().and_then(|r| r.uas)),
-            fmt(pengetahuan),
-            fmt(keterampilan),
+            fmt(rerata),
+            fmt(sas),
             fmt(rapor),
             label_predikat(&gmk, rapor),
         ]);
@@ -495,6 +534,7 @@ pub async fn guru_daftar_nilai_pdf(
     crate::pdf::tabel(&mut doc, 84.0, 40.0, &kolom, &baris);
     Ok(Download::new(format!("daftar-nilai-{id}.pdf"), doc.selesai()))
 }
+
 
 // ---------- Admin: template, impor, ekspor siswa ----------
 

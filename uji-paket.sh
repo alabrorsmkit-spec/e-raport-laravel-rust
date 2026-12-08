@@ -59,13 +59,15 @@ cek "beranda guru ada jadwal" "True" "$(echo "$BERANDA" | ambil "len(d['data']['
 echo "-- Paket B: periode pengisian ditutup --"
 KMRN=$(date -d "3 days ago" +%F)
 curl -s -X PUT $B/admin/pengaturan -H "$J" -H "$A" -d "{\"periode_selesai\":\"$KMRN\"}" > /dev/null
-KODEP=$(curl -s -o /dev/null -w "%{http_code}" -X PUT $B/guru/guru-mapel-kelas/$GMK/bobot -H "$J" -H "$G" -d '{"bobot_tugas":1,"bobot_uh":1,"bobot_uts":1,"bobot_uas":1}')
+KODEP=$(curl -s -o /dev/null -w "%{http_code}" -X PUT $B/guru/guru-mapel-kelas/$GMK/bobot -H "$J" -H "$G" -d '{"bobot_sumatif":1,"bobot_sas":1}')
 cek "bobot ditolak saat periode tutup (423)" "423" "$KODEP"
 curl -s -X PUT $B/admin/pengaturan -H "$J" -H "$A" -d '{"periode_selesai":""}' > /dev/null
-KODEP2=$(curl -s -o /dev/null -w "%{http_code}" -X PUT $B/guru/guru-mapel-kelas/$GMK/bobot -H "$J" -H "$G" -d '{"bobot_tugas":1,"bobot_uh":1,"bobot_uts":1,"bobot_uas":1}')
+KODEP2=$(curl -s -o /dev/null -w "%{http_code}" -X PUT $B/guru/guru-mapel-kelas/$GMK/bobot -H "$J" -H "$G" -d '{"bobot_sumatif":1,"bobot_sas":1}')
 cek "bobot diterima setelah periode dibuka (200)" "200" "$KODEP2"
 
-curl -s -X PUT $B/guru/guru-mapel-kelas/$GMK/komponen -H "$J" -H "$G" -d "{\"baris\":[{\"siswa_id\":$S1ID,\"tugas\":90,\"uh\":80,\"uts\":85,\"uas\":85,\"keterampilan\":85,\"sikap_predikat\":\"Baik\"},{\"siswa_id\":$S2ID,\"tugas\":70,\"uh\":70,\"uts\":70,\"uas\":70,\"keterampilan\":70}]}" > /dev/null
+TPID=$(curl -s -X POST $B/guru/guru-mapel-kelas/$GMK/tp -H "$J" -H "$G" -d '{"judul":"TP Uji Paket","batas_ketercapaian":70}' | ambil "d['data']['id']")
+curl -s -X PUT $B/guru/guru-mapel-kelas/$GMK/sumatif/$TPID -H "$J" -H "$G" -d "{\"baris\":[{\"siswa_id\":$S1ID,\"nilai\":90},{\"siswa_id\":$S2ID,\"nilai\":70}]}" > /dev/null
+curl -s -X PUT $B/guru/guru-mapel-kelas/$GMK/sas -H "$J" -H "$G" -d "{\"baris\":[{\"siswa_id\":$S1ID,\"nilai\":80},{\"siswa_id\":$S2ID,\"nilai\":70}]}" > /dev/null
 KODEK=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/guru/guru-mapel-kelas/$GMK/kirim -H "$G")
 cek "guru kirim nilai (200)" "200" "$KODEK"
 
