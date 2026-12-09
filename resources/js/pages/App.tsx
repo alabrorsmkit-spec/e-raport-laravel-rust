@@ -527,30 +527,42 @@ export default function App() {
                     {areaAktif === 'profil' && <div />}
                 </nav>
                 <div className="border-t border-white/10 px-4 py-3">
-                    <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white">
-                            {inisial}
-                        </div>
-                        <div className="min-w-0">
-                            <div className="truncate text-sm font-medium text-white">{sesi.user.name}</div>
-                            <div className="text-xs text-slate-400 capitalize">{sesi.roles.join(', ')}</div>
-                        </div>
-                    </div>
-                    <div className="mt-3 text-[11px] font-semibold tracking-widest text-slate-400">AKUN</div>
-                    <button
-                        className="mt-2 flex items-center gap-2 text-sm text-slate-300 transition-colors hover:text-white"
-                        onClick={() => setTampilan({ area: 'profil' })}
-                    >
-                        <Ikon.Pengguna className="h-4 w-4" />
-                        Profil & Ganti Sandi
-                    </button>
-                    <button
-                        className="mt-2 flex items-center gap-2 text-sm text-slate-300 transition-colors hover:text-white"
-                        onClick={() => void keluar()}
-                    >
-                        <Ikon.Keluar className="h-4 w-4" />
-                        Logout
-                    </button>
+                    {areaAktif === 'admin' ? (
+                        <>
+                            <div className="flex items-center gap-3">
+                                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white">
+                                    {inisial}
+                                </div>
+                                <div className="min-w-0">
+                                    <div className="truncate text-sm font-medium text-white">{sesi.user.name}</div>
+                                    <div className="text-xs text-slate-400 capitalize">{sesi.roles.join(', ')}</div>
+                                </div>
+                            </div>
+                            <div className="mt-3 text-[11px] font-semibold tracking-widest text-slate-400">AKUN</div>
+                            <button
+                                className="mt-2 flex items-center gap-2 text-sm text-slate-300 transition-colors hover:text-white"
+                                onClick={() => setTampilan({ area: 'profil' })}
+                            >
+                                <Ikon.Pengguna className="h-4 w-4" />
+                                Profil & Ganti Sandi
+                            </button>
+                            <button
+                                className="mt-2 flex items-center gap-2 text-sm text-slate-300 transition-colors hover:text-white"
+                                onClick={() => void keluar()}
+                            >
+                                <Ikon.Keluar className="h-4 w-4" />
+                                Logout
+                            </button>
+                        </>
+                    ) : (
+                        <button
+                            className="flex w-full items-center gap-3 rounded-md px-2 py-2 text-left text-sm text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
+                            onClick={() => void keluar()}
+                        >
+                            <Ikon.Keluar className="h-5 w-5 shrink-0" />
+                            Logout
+                        </button>
+                    )}
                 </div>
                     </aside>
                 </>
