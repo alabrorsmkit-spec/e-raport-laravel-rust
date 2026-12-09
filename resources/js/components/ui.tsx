@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ChangeEvent, type KeyboardEvent, type ReactNode } from 'react';
 
 export function Modal({
     judul,
@@ -228,7 +228,68 @@ export const Ikon = {
             <path d="M4 18h16" />
         </>,
     ),
+    Mata: buatIkon(
+        <>
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+            <circle cx="12" cy="12" r="3" />
+        </>,
+    ),
+    MataTertutup: buatIkon(
+        <>
+            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+            <path d="m1 1 22 22" />
+        </>,
+    ),
 };
+
+/** Input kata sandi bersama dengan tombol mata di dalam field: klik mata
+ *  menukar tampil/sembunyi (password ↔ text) tanpa mengubah nilai. */
+export function InputSandi({
+    value,
+    onChange,
+    onKeyDown,
+    placeholder,
+    autoComplete,
+    autoFocus,
+    disabled,
+    className = '',
+}: {
+    value: string;
+    onChange: (e: ChangeEvent<HTMLInputElement>) => void;
+    onKeyDown?: (e: KeyboardEvent<HTMLInputElement>) => void;
+    placeholder?: string;
+    autoComplete?: string;
+    autoFocus?: boolean;
+    disabled?: boolean;
+    className?: string;
+}) {
+    const [tampil, setTampil] = useState(false);
+    return (
+        <div className={`relative ${className}`}>
+            <input
+                type={tampil ? 'text' : 'password'}
+                className={`${kelasInput} pr-10`}
+                value={value}
+                onChange={onChange}
+                onKeyDown={onKeyDown}
+                placeholder={placeholder}
+                autoComplete={autoComplete}
+                autoFocus={autoFocus}
+                disabled={disabled}
+            />
+            <button
+                type="button"
+                tabIndex={-1}
+                onClick={() => setTampil((t) => !t)}
+                className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600"
+                aria-label={tampil ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                title={tampil ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+            >
+                {tampil ? <Ikon.MataTertutup className="h-5 w-5" /> : <Ikon.Mata className="h-5 w-5" />}
+            </button>
+        </div>
+    );
+}
 
 /** Tombol aksi kecil berwarna di dalam tabel — target klik besar, ada ikon. */
 const dasarAksi =
@@ -338,6 +399,7 @@ export function CrudPage<T extends { id: number }>({
     const [baris, setBaris] = useState<T[]>([]);
     const [galat, setGalat] = useState<string | null>(null);
     const [form, setForm] = useState<{ id: number | null; data: Record<string, string> } | null>(null);
+    const [detail, setDetail] = useState<T | null>(null);
     const [sibuk, setSibuk] = useState(false);
     const { tanya, elemen } = usePopupKonfirmasi();
 
@@ -403,6 +465,33 @@ export function CrudPage<T extends { id: number }>({
         }
     }
 
+    /** Daftar label–nilai untuk modal Detail: dari definisi form (field sandi
+     *  tidak pernah ditampilkan), dilengkapi kolom tabel yang belum tercakup. */
+    function daftarDetail(b: T): { label: string; nilai: ReactNode }[] {
+        const hasil: { label: string; nilai: ReactNode }[] = [];
+        const sudah = new Set<string>();
+        for (const k of kolomForm) {
+            if (k.tipe === 'password') continue;
+            const mentah = (b as unknown as Record<string, unknown>)[k.kunci];
+            let nilai: ReactNode = '—';
+            if (mentah !== null && mentah !== undefined && mentah !== '') {
+                nilai =
+                    k.tipe === 'select'
+                        ? (k.opsi?.find((o) => String(o.nilai) === String(mentah))?.label ?? String(mentah))
+                        : String(mentah);
+            }
+            hasil.push({ label: k.label, nilai });
+            sudah.add(k.label);
+        }
+        for (const k of kolom) {
+            if (sudah.has(k.label)) continue;
+            const v = k.isi(b);
+            hasil.push({ label: k.label, nilai: v === null || v === undefined || v === '' ? '—' : v });
+            sudah.add(k.label);
+        }
+        return hasil;
+    }
+
     function hapusBaris(b: T) {
         if (!hapus) return;
         tanya('Hapus Data', 'Hapus data ini? Tindakan ini tidak dapat dibatalkan.', 'Hapus', () => void lakukanHapus(b));
@@ -454,17 +543,21 @@ export function CrudPage<T extends { id: number }>({
                                 ))}
                                 <td className="px-4 py-3 whitespace-nowrap">
                                     <div className="flex flex-wrap items-center gap-1.5">
+                                        <button className={aksiBiru} onClick={() => setDetail(b)}>
+                                            <Ikon.Mata className="h-3.5 w-3.5" />
+                                            Detail
+                                        </button>
                                         <button className={aksiUbah} onClick={() => bukaForm(b)}>
                                             <Ikon.Pensil className="h-3.5 w-3.5" />
                                             Ubah
                                         </button>
+                                        {aksiBaris?.(b, () => void muatUlang())}
                                         {hapus && (
                                             <button className={aksiHapus} onClick={() => void hapusBaris(b)}>
                                                 <Ikon.Sampah className="h-3.5 w-3.5" />
                                                 Hapus
                                             </button>
                                         )}
-                                        {aksiBaris?.(b, () => void muatUlang())}
                                     </div>
                                 </td>
                             </tr>
@@ -509,19 +602,16 @@ export function CrudPage<T extends { id: number }>({
                                         value={form.data[k.kunci]}
                                         onChange={(e) => setForm({ ...form, data: { ...form.data, [k.kunci]: e.target.value } })}
                                     />
+                                ) : k.tipe === 'password' ? (
+                                    <InputSandi
+                                        autoComplete="new-password"
+                                        value={form.data[k.kunci]}
+                                        onChange={(e) => setForm({ ...form, data: { ...form.data, [k.kunci]: e.target.value } })}
+                                    />
                                 ) : (
                                     <input
                                         className={kelasInput}
-                                        type={
-                                            k.tipe === 'number'
-                                                ? 'number'
-                                                : k.tipe === 'date'
-                                                  ? 'date'
-                                                  : k.tipe === 'password'
-                                                    ? 'password'
-                                                    : 'text'
-                                        }
-                                        autoComplete={k.tipe === 'password' ? 'new-password' : undefined}
+                                        type={k.tipe === 'number' ? 'number' : k.tipe === 'date' ? 'date' : 'text'}
                                         value={form.data[k.kunci]}
                                         onChange={(e) => setForm({ ...form, data: { ...form.data, [k.kunci]: e.target.value } })}
                                     />
@@ -536,6 +626,24 @@ export function CrudPage<T extends { id: number }>({
                                 Simpan
                             </button>
                         </div>
+                    </div>
+                </Modal>
+            )}
+
+            {detail && (
+                <Modal judul={`Detail ${judul}`} onTutup={() => setDetail(null)}>
+                    <dl>
+                        {daftarDetail(detail).map((d) => (
+                            <div key={d.label} className="flex gap-3 border-b border-slate-100 py-2 last:border-0">
+                                <dt className="w-40 shrink-0 text-sm font-medium text-slate-500">{d.label}</dt>
+                                <dd className="text-sm text-slate-800">{d.nilai}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                    <div className="flex justify-end pt-3">
+                        <button className={kelasTombolKedua} onClick={() => setDetail(null)}>
+                            Tutup
+                        </button>
                     </div>
                 </Modal>
             )}

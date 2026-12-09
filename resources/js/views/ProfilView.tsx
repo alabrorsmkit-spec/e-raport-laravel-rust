@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
-import { PanelDatar, PesanGalat, kelasInput, kelasTombol, usePopupKonfirmasi } from '../components/ui';
+import { InputSandi, PanelDatar, PesanGalat, kelasInput, kelasTombol, usePopupKonfirmasi } from '../components/ui';
 
 interface Profil {
     id: number;
@@ -117,30 +117,15 @@ export default function ProfilView() {
                 <div className="space-y-3">
                 <label className="block">
                     <span className="mb-1 block text-sm font-medium text-slate-600">Kata Sandi Lama</span>
-                    <input
-                        type="password"
-                        className={kelasInput}
-                        value={sandiLama}
-                        onChange={(e) => setSandiLama(e.target.value)}
-                    />
+                    <InputSandi value={sandiLama} onChange={(e) => setSandiLama(e.target.value)} />
                 </label>
                 <label className="block">
                     <span className="mb-1 block text-sm font-medium text-slate-600">Kata Sandi Baru (min. 6 karakter)</span>
-                    <input
-                        type="password"
-                        className={kelasInput}
-                        value={sandiBaru}
-                        onChange={(e) => setSandiBaru(e.target.value)}
-                    />
+                    <InputSandi value={sandiBaru} onChange={(e) => setSandiBaru(e.target.value)} />
                 </label>
                 <label className="block">
                     <span className="mb-1 block text-sm font-medium text-slate-600">Ulangi Kata Sandi Baru</span>
-                    <input
-                        type="password"
-                        className={kelasInput}
-                        value={sandiUlang}
-                        onChange={(e) => setSandiUlang(e.target.value)}
-                    />
+                    <InputSandi value={sandiUlang} onChange={(e) => setSandiUlang(e.target.value)} />
                 </label>
                 <button
                     className={kelasTombol}

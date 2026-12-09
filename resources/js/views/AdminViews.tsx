@@ -3,6 +3,7 @@ import { api, unduh, unggah } from '../lib/api';
 import {
     CrudPage,
     Ikon,
+    InputSandi,
     KartuStatistik,
     Modal,
     PanelDatar,
@@ -683,9 +684,8 @@ function ModalResetSandiGuru({ guru, onTutup }: { guru: Baris; onTutup: () => vo
         <Modal judul={`Reset Sandi ${String(guru.nama)}`} onTutup={onTutup} lebar="max-w-md">
             <PesanGalat teks={galat} />
             <label className="mb-1 block text-sm font-medium text-slate-700">Kata Sandi Baru</label>
-            <input
-                type="password"
-                className={`${kelasInput} mb-2`}
+            <InputSandi
+                className="mb-2"
                 value={sandi}
                 onChange={(e) => setSandi(e.target.value)}
                 placeholder="Min. 6 karakter"
@@ -931,6 +931,7 @@ export function AdminAkun() {
     const [daftar, setDaftar] = useState<AkunAdmin[]>([]);
     const [galat, setGalat] = useState<string | null>(null);
     const [form, setForm] = useState({ name: '', username: '', sandi: '' });
+    const [detail, setDetail] = useState<AkunAdmin | null>(null);
     const { tanya, elemen } = usePopupKonfirmasi();
 
     const muat = useCallback(async () => {
@@ -1005,9 +1006,7 @@ export function AdminAkun() {
                     value={form.username}
                     onChange={(e) => setForm({ ...form, username: e.target.value })}
                 />
-                <input
-                    type="password"
-                    className={kelasInput}
+                <InputSandi
                     placeholder="Kata sandi (min. 6)"
                     value={form.sandi}
                     onChange={(e) => setForm({ ...form, sandi: e.target.value })}
@@ -1045,6 +1044,10 @@ export function AdminAkun() {
                                 </td>
                                 <td className="px-4 py-3">
                                     <div className="flex flex-wrap gap-1.5">
+                                        <button className={aksiBiru} onClick={() => setDetail(a)}>
+                                            <Ikon.Mata className="h-3.5 w-3.5" />
+                                            Detail
+                                        </button>
                                         <button className={aksiAbu} onClick={() => void resetSandi(a)}>
                                             <Ikon.PutarUlang className="h-3.5 w-3.5" />
                                             Reset Sandi
@@ -1071,6 +1074,28 @@ export function AdminAkun() {
                     </tbody>
                 </table>
             </div>
+            {detail && (
+                <Modal judul="Detail Akun Admin" onTutup={() => setDetail(null)}>
+                    <dl>
+                        {[
+                            { label: 'Nama', nilai: detail.name },
+                            { label: 'Username', nilai: detail.username ?? '—' },
+                            { label: 'Email', nilai: detail.email },
+                            { label: 'Status', nilai: detail.is_active ? 'Aktif' : 'Nonaktif' },
+                        ].map((d) => (
+                            <div key={d.label} className="flex gap-3 border-b border-slate-100 py-2 last:border-0">
+                                <dt className="w-40 shrink-0 text-sm font-medium text-slate-500">{d.label}</dt>
+                                <dd className="text-sm text-slate-800">{d.nilai}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                    <div className="flex justify-end pt-3">
+                        <button className={kelasTombolKedua} onClick={() => setDetail(null)}>
+                            Tutup
+                        </button>
+                    </div>
+                </Modal>
+            )}
             {elemen}
         </div>
     );

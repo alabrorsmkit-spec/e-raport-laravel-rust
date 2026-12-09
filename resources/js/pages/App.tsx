@@ -1,6 +1,6 @@
 import { useEffect, useState, type ComponentType } from 'react';
 import { api, ambilSesi, simpanSesi, type Sesi } from '../lib/api';
-import { Ikon, PesanGalat, kelasInput, labelKelasPendek, usePopupKonfirmasi } from '../components/ui';
+import { Ikon, InputSandi, PesanGalat, kelasInput, labelKelasPendek, usePopupKonfirmasi } from '../components/ui';
 import {
     AdminAktivitas,
     AdminAkun,
@@ -105,9 +105,7 @@ function Login({ onMasuk }: { onMasuk: (sesi: Sesi) => void }) {
                         </label>
                         <label className="block">
                             <span className="mb-1 block text-sm font-medium text-slate-600">Kata Sandi</span>
-                            <input
-                                className={kelasInput}
-                                type="password"
+                            <InputSandi
                                 value={sandi}
                                 onChange={(e) => setSandi(e.target.value)}
                                 onKeyDown={(e) => e.key === 'Enter' && void masuk()}
