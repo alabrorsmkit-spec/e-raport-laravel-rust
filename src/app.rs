@@ -1,4 +1,5 @@
 use laravel::foundation::ApplicationBuilder;
+use laravel::head::Head;
 use laravel::{Application, inertia, model};
 
 use crate::http::middleware::{HandleInertiaRequests, example_middleware};
@@ -7,6 +8,14 @@ use crate::routes;
 
 pub fn configure() -> ApplicationBuilder {
     Application::configure()
+        .with_head(|head, _| {
+            head.defaults(
+                Head::new()
+                    .title("E-Rapor SMK IT AL-ABROR")
+                    .title_template("%s · E-Rapor SMK IT AL-ABROR")
+                    .application_name("E-Rapor SMK IT AL-ABROR"),
+            );
+        })
         .with_migrations(laravel::db::migrations!("database/migrations"))
         .with_schema(laravel::db::schema!("database/schema"))
         .with_auth(|auth, _| {
