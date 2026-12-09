@@ -39,6 +39,13 @@ fn tolak_terkirim(gmk: &GuruMapelKelas) -> Option<(StatusCode, Json<Value>)> {
     }
 }
 
+async fn tolak_terkunci_kelas(
+    gmk: &GuruMapelKelas,
+) -> laravel::Result<Option<(StatusCode, Json<Value>)>> {
+    crate::http::handlers::tolak_bila_kelas_terkunci(gmk.kelas_id, &gmk.semester).await
+}
+
+
 async fn siswa_aktif(kelas_id: u64) -> laravel::Result<Vec<Siswa>> {
     let mut hasil = Vec::new();
     for ks in KelasSiswa::query()
@@ -500,6 +507,9 @@ pub async fn bobot_put(
     if let Some(tolak) = tolak_terkirim(&gmk) {
         return Ok(tolak);
     }
+    if let Some(tolak) = tolak_terkunci_kelas(&gmk).await? {
+        return Ok(tolak);
+    }
     if let Some(tolak) = crate::http::handlers::tolak_bila_periode_ditutup().await? {
         return Ok(tolak);
     }
@@ -557,6 +567,9 @@ pub async fn predikat_put(
         return Ok(pesan(StatusCode::NOT_FOUND, "Pengampu tidak ditemukan."));
     };
     if let Some(tolak) = tolak_terkirim(&gmk) {
+        return Ok(tolak);
+    }
+    if let Some(tolak) = tolak_terkunci_kelas(&gmk).await? {
         return Ok(tolak);
     }
     if let Some(tolak) = crate::http::handlers::tolak_bila_periode_ditutup().await? {
@@ -677,6 +690,9 @@ pub async fn sumatif_put(
     if let Some(tolak) = tolak_terkirim(&gmk) {
         return Ok(tolak);
     }
+    if let Some(tolak) = tolak_terkunci_kelas(&gmk).await? {
+        return Ok(tolak);
+    }
     if let Some(tolak) = crate::http::handlers::tolak_bila_periode_ditutup().await? {
         return Ok(tolak);
     }
@@ -750,6 +766,9 @@ pub async fn sas_put(
         return Ok(pesan(StatusCode::NOT_FOUND, "Pengampu tidak ditemukan."));
     };
     if let Some(tolak) = tolak_terkirim(&gmk) {
+        return Ok(tolak);
+    }
+    if let Some(tolak) = tolak_terkunci_kelas(&gmk).await? {
         return Ok(tolak);
     }
     if let Some(tolak) = crate::http::handlers::tolak_bila_periode_ditutup().await? {
@@ -1000,6 +1019,9 @@ pub async fn capaian_put(
     if let Some(tolak) = tolak_terkirim(&gmk) {
         return Ok(tolak);
     }
+    if let Some(tolak) = tolak_terkunci_kelas(&gmk).await? {
+        return Ok(tolak);
+    }
     if let Some(tolak) = crate::http::handlers::tolak_bila_periode_ditutup().await? {
         return Ok(tolak);
     }
@@ -1041,6 +1063,9 @@ pub async fn capaian_regenerasi(
     if let Some(tolak) = tolak_terkirim(&gmk) {
         return Ok(tolak);
     }
+    if let Some(tolak) = tolak_terkunci_kelas(&gmk).await? {
+        return Ok(tolak);
+    }
     if let Some(tolak) = crate::http::handlers::tolak_bila_periode_ditutup().await? {
         return Ok(tolak);
     }
@@ -1066,6 +1091,9 @@ pub async fn kirim(Authenticated(user): Authenticated<User>, Params(id): Params<
     };
     if gmk.dikirim_pada.is_some() {
         return Ok(pesan(StatusCode::LOCKED, "Nilai sudah dikirim sebelumnya."));
+    }
+    if let Some(tolak) = tolak_terkunci_kelas(&gmk).await? {
+        return Ok(tolak);
     }
     if let Some(tolak) = crate::http::handlers::tolak_bila_periode_ditutup().await? {
         return Ok(tolak);
@@ -1231,6 +1259,9 @@ pub async fn tp_store(
     if let Some(tolak) = tolak_terkirim(&gmk) {
         return Ok(tolak);
     }
+    if let Some(tolak) = tolak_terkunci_kelas(&gmk).await? {
+        return Ok(tolak);
+    }
     if let Some(tolak) = crate::http::handlers::tolak_bila_periode_ditutup().await? {
         return Ok(tolak);
     }
@@ -1279,6 +1310,9 @@ pub async fn tp_update(
         return Ok(pesan(StatusCode::NOT_FOUND, "Pengampu tidak ditemukan."));
     };
     if let Some(tolak) = tolak_terkirim(&gmk) {
+        return Ok(tolak);
+    }
+    if let Some(tolak) = tolak_terkunci_kelas(&gmk).await? {
         return Ok(tolak);
     }
     if let Some(tolak) = crate::http::handlers::tolak_bila_periode_ditutup().await? {
@@ -1337,6 +1371,9 @@ pub async fn tp_destroy(
     if let Some(tolak) = tolak_terkirim(&gmk) {
         return Ok(tolak);
     }
+    if let Some(tolak) = tolak_terkunci_kelas(&gmk).await? {
+        return Ok(tolak);
+    }
     if let Some(tolak) = crate::http::handlers::tolak_bila_periode_ditutup().await? {
         return Ok(tolak);
     }
@@ -1391,6 +1428,9 @@ pub async fn materi_store(
     if let Some(tolak) = tolak_terkirim(&gmk) {
         return Ok(tolak);
     }
+    if let Some(tolak) = tolak_terkunci_kelas(&gmk).await? {
+        return Ok(tolak);
+    }
     if let Some(tolak) = crate::http::handlers::tolak_bila_periode_ditutup().await? {
         return Ok(tolak);
     }
@@ -1418,6 +1458,9 @@ pub async fn materi_update(
         return Ok(pesan(StatusCode::NOT_FOUND, "Pengampu tidak ditemukan."));
     };
     if let Some(tolak) = tolak_terkirim(&gmk) {
+        return Ok(tolak);
+    }
+    if let Some(tolak) = tolak_terkunci_kelas(&gmk).await? {
         return Ok(tolak);
     }
     if let Some(tolak) = crate::http::handlers::tolak_bila_periode_ditutup().await? {
@@ -1451,6 +1494,9 @@ pub async fn materi_destroy(
         return Ok(pesan(StatusCode::NOT_FOUND, "Pengampu tidak ditemukan."));
     };
     if let Some(tolak) = tolak_terkirim(&gmk) {
+        return Ok(tolak);
+    }
+    if let Some(tolak) = tolak_terkunci_kelas(&gmk).await? {
         return Ok(tolak);
     }
     if let Some(tolak) = crate::http::handlers::tolak_bila_periode_ditutup().await? {
