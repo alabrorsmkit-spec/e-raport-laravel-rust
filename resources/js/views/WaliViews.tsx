@@ -845,7 +845,7 @@ function TabRaporSiswa({ kelasId }: { kelasId: number }) {
 
     return (
         <div className={gayaKartu}>
-            <JudulTab judul="Data Rapor" />
+            <JudulTab judul="Rapor Siswa" />
             <PesanGalat teks={galat} />
             <div className="mb-4 flex flex-wrap gap-2">
                 <button
