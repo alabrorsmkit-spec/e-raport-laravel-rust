@@ -215,6 +215,7 @@ export default function App() {
     const [sesi, setSesi] = useState<Sesi | null>(() => ambilSesi());
     const [tampilan, setTampilan] = useState<Tampilan>({ area: 'guru', halaman: 'dashboard' });
     const [grupTerbuka, setGrupTerbuka] = useState<string | null>(null);
+    const [waliTerbuka, setWaliTerbuka] = useState(false);
     const [sidebarBuka, setSidebarBuka] = useState<boolean>(
         () => typeof window === 'undefined' || window.innerWidth >= 1024,
     );
@@ -353,6 +354,37 @@ export default function App() {
         </button>
     );
 
+    const pemilihKelasWali = daftarKelasWali.length > 1 && (
+        <select
+            className="mb-2 w-full rounded-md border border-white/15 bg-white/10 px-2 py-1.5 text-sm text-white"
+            value={kelasWaliPilihan?.id ?? ''}
+            onChange={(e) => {
+                const k = daftarKelasWali.find((x) => x.id === Number(e.target.value));
+                if (k) setKelasWaliPilihan({ id: k.id, label: k.label });
+            }}
+        >
+            {daftarKelasWali.map((k) => (
+                <option key={k.id} value={k.id} className="text-slate-800">
+                    Kelas {k.label}
+                </option>
+            ))}
+        </select>
+    );
+
+    const blokMenuWali = (
+        <>
+            {pemilihKelasWali}
+            {MENU_WALI.map(tombolWali)}
+        </>
+    );
+
+    // Guru yang juga wali kelas memakai sidebar guru yang memuat seksi Wali
+    // Kelas sekaligus (ala RDM); sidebar wali tersendiri hanya untuk akun
+    // non-guru.
+    const sidebarGuru = areaAktif === 'guru' || (areaAktif === 'wali' && isGuru);
+    const sidebarWali = areaAktif === 'wali' && !isGuru;
+    const waliExpand = waliTerbuka || tampilan.area === 'wali';
+
     const judulHalaman =
         tampilan.area === 'admin'
             ? (MENU_ADMIN.find((m) => m.kunci === tampilan.halaman)?.label ?? 'Admin')
@@ -446,7 +478,7 @@ export default function App() {
                             {grupMenu(GRUP_ADMIN[1])}
                         </>
                     )}
-                    {areaAktif === 'guru' && (
+                    {sidebarGuru && (
                         <>
                             <div className="px-3 pt-2 pb-1 text-[11px] font-semibold tracking-widest text-slate-400">
                                 GURU
@@ -486,16 +518,12 @@ export default function App() {
                                                         bukaPengampu(k.id, `${g.mapel_nama} — Kelas ${k.kelas_label}`, 'beranda')
                                                     }
                                                 >
-                                                    <span
-                                                        className={`ml-7 h-2 w-2 shrink-0 rounded-full ${
-                                                            k.status === 'terkirim'
-                                                                ? 'bg-emerald-400'
-                                                                : k.status === 'lengkap_belum_dikirim'
-                                                                  ? 'bg-sky-400'
-                                                                  : 'bg-amber-400'
-                                                        }`}
-                                                    />
-                                                    Kelas {k.kelas_label}
+                                                    <span className="ml-7 flex-1">Kelas {k.kelas_label}</span>
+                                                    {k.status === 'terkirim' && (
+                                                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">
+                                                            <Ikon.Centang className="h-3 w-3" />
+                                                        </span>
+                                                    )}
                                                 </button>
                                             ))}
                                     </div>
@@ -524,30 +552,34 @@ export default function App() {
                                     ))}
                                 </>
                             ) : null}
+                            {punyaKelasWali && (
+                                <>
+                                    <div className="px-3 pt-3 pb-1 text-[11px] font-semibold tracking-widest text-slate-400">
+                                        TUGAS TAMBAHAN
+                                    </div>
+                                    <button
+                                        className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
+                                        onClick={() => setWaliTerbuka(!waliExpand)}
+                                    >
+                                        <Ikon.Pengguna className="h-5 w-5 shrink-0" />
+                                        <span className="flex-1">Wali Kelas</span>
+                                        <Ikon.PanahBawah
+                                            className={`h-4 w-4 shrink-0 transition-transform ${waliExpand ? '' : '-rotate-90'}`}
+                                        />
+                                    </button>
+                                    {waliExpand && (
+                                        <div className="mt-1 ml-4 space-y-1 border-l border-white/10 pl-2">{blokMenuWali}</div>
+                                    )}
+                                </>
+                            )}
                         </>
                     )}
-                    {areaAktif === 'wali' && (
+                    {sidebarWali && (
                         <>
                             <div className="px-3 pt-2 pb-1 text-[11px] font-semibold tracking-widest text-slate-400">
                                 WALI KELAS
                             </div>
-                            {daftarKelasWali.length > 1 && (
-                                <select
-                                    className="mb-2 w-full rounded-md border border-white/15 bg-white/10 px-2 py-1.5 text-sm text-white"
-                                    value={kelasWaliPilihan?.id ?? ''}
-                                    onChange={(e) => {
-                                        const k = daftarKelasWali.find((x) => x.id === Number(e.target.value));
-                                        if (k) setKelasWaliPilihan({ id: k.id, label: k.label });
-                                    }}
-                                >
-                                    {daftarKelasWali.map((k) => (
-                                        <option key={k.id} value={k.id} className="text-slate-800">
-                                            Kelas {k.label}
-                                        </option>
-                                    ))}
-                                </select>
-                            )}
-                            {MENU_WALI.map(tombolWali)}
+                            {blokMenuWali}
                         </>
                     )}
                     {areaAktif === 'profil' && <div />}
@@ -562,8 +594,9 @@ export default function App() {
                             <div className="text-xs text-slate-400 capitalize">{sesi.roles.join(', ')}</div>
                         </div>
                     </div>
+                    <div className="mt-3 text-[11px] font-semibold tracking-widest text-slate-400">AKUN</div>
                     <button
-                        className="mt-3 flex items-center gap-2 text-sm text-slate-300 transition-colors hover:text-white"
+                        className="mt-2 flex items-center gap-2 text-sm text-slate-300 transition-colors hover:text-white"
                         onClick={() => setTampilan({ area: 'profil' })}
                     >
                         <Ikon.Pengguna className="h-4 w-4" />
@@ -574,7 +607,7 @@ export default function App() {
                         onClick={() => void keluar()}
                     >
                         <Ikon.Keluar className="h-4 w-4" />
-                        Keluar
+                        Logout
                     </button>
                 </div>
                     </aside>
