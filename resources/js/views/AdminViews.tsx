@@ -283,9 +283,9 @@ export function AdminBeranda({ onKeAktivitas }: { onKeAktivitas?: () => void }) 
 export function HalamanMaster({ halaman }: { halaman: string }) {
     const [opsi, setOpsi] = useState<Record<string, { nilai: number; label: string }[]>>({});
     const [anggota, setAnggota] = useState<Baris | null>(null);
+    const [resetGuru, setResetGuru] = useState<Baris | null>(null);
     const [sinyalSiswa, setSinyalSiswa] = useState(0);
     const berkasImporSiswa = useRef<HTMLInputElement>(null);
-    const { tanya, elemen } = usePopupKonfirmasi();
 
     async function imporSiswa(file: File) {
         try {
@@ -466,15 +466,7 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                 hapus={async (id) => api.del(`/admin/guru/${id}`)}
                 aksiBaris={(b, muatUlang) => (
                     <>
-                        <button
-                            className={aksiAbu}
-                            onClick={() =>
-                                tanya('Reset Sandi', `Atur ulang kata sandi ${String(b.nama)} ke NIK-nya?`, 'Reset', async () => {
-                                    await api.post(`/admin/guru/${b.id}/reset-password`, {});
-                                    window.alert('Kata sandi diatur ulang ke NIK.');
-                                })
-                            }
-                        >
+                        <button className={aksiAbu} onClick={() => setResetGuru(b)}>
                             <Ikon.PutarUlang className="h-3.5 w-3.5" />
                             Reset Sandi
                         </button>
@@ -493,7 +485,7 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                     </>
                 )}
             />
-            {elemen}
+            {resetGuru && <ModalResetSandiGuru guru={resetGuru} onTutup={() => setResetGuru(null)} />}
             </>
         );
     }
@@ -660,6 +652,55 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
             simpan={async (id, data) => (id ? api.put(`/admin/pengampu/${id}`, data) : api.post('/admin/pengampu', data))}
             hapus={async (id) => api.del(`/admin/pengampu/${id}`)}
         />
+    );
+}
+
+function ModalResetSandiGuru({ guru, onTutup }: { guru: Baris; onTutup: () => void }) {
+    const [sandi, setSandi] = useState('Smk@2026');
+    const [galat, setGalat] = useState<string | null>(null);
+    const [proses, setProses] = useState(false);
+
+    async function kirim() {
+        setProses(true);
+        setGalat(null);
+        try {
+            const bebas = sandi.trim();
+            // Field kosong dikirim tanpa sandi: backend mengatur sandi ke NIK guru.
+            await api.post(`/admin/guru/${guru.id}/reset-password`, bebas ? { sandi: bebas } : {});
+            onTutup();
+            window.alert(
+                bebas
+                    ? `Kata sandi ${String(guru.nama)} diatur ulang.`
+                    : `Kata sandi ${String(guru.nama)} diatur ulang ke NIK.`,
+            );
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Gagal mengatur ulang sandi.');
+            setProses(false);
+        }
+    }
+
+    return (
+        <Modal judul={`Reset Sandi ${String(guru.nama)}`} onTutup={onTutup} lebar="max-w-md">
+            <PesanGalat teks={galat} />
+            <label className="mb-1 block text-sm font-medium text-slate-700">Kata Sandi Baru</label>
+            <input
+                type="password"
+                className={`${kelasInput} mb-2`}
+                value={sandi}
+                onChange={(e) => setSandi(e.target.value)}
+                placeholder="Min. 6 karakter"
+                autoFocus
+            />
+            <p className="mb-4 text-xs text-slate-500">Kosongkan bila sandi ingin diatur ke NIK guru ini.</p>
+            <div className="flex justify-end gap-2">
+                <button className={kelasTombolKedua} onClick={onTutup} disabled={proses}>
+                    Batal
+                </button>
+                <button className={kelasTombol} onClick={() => void kirim()} disabled={proses}>
+                    Reset Sandi
+                </button>
+            </div>
+        </Modal>
     );
 }
 
