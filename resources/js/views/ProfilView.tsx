@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
-import { PanelDatar, PesanGalat, kelasInput, kelasTombol } from '../components/ui';
+import { PanelDatar, PesanGalat, kelasInput, kelasTombol, usePopupKonfirmasi } from '../components/ui';
 
 interface Profil {
     id: number;
@@ -26,6 +26,7 @@ export default function ProfilView() {
     const [sandiLama, setSandiLama] = useState('');
     const [sandiBaru, setSandiBaru] = useState('');
     const [sandiUlang, setSandiUlang] = useState('');
+    const { tanya, elemen } = usePopupKonfirmasi();
 
     useEffect(() => {
         api.get<Profil>('/auth/profil')
@@ -103,7 +104,10 @@ export default function ProfilView() {
                     <span className="mb-1 block text-sm font-medium text-slate-600">Email</span>
                     <input className={kelasInput} value={email} onChange={(e) => setEmail(e.target.value)} />
                 </label>
-                <button className={kelasTombol} onClick={() => void simpanProfil()}>
+                <button
+                    className={kelasTombol}
+                    onClick={() => tanya('Simpan Data', 'Simpan profil ini?', 'Simpan', () => void simpanProfil())}
+                >
                     Simpan Profil
                 </button>
                 </div>
@@ -138,11 +142,15 @@ export default function ProfilView() {
                         onChange={(e) => setSandiUlang(e.target.value)}
                     />
                 </label>
-                <button className={kelasTombol} onClick={() => void gantiSandi()}>
+                <button
+                    className={kelasTombol}
+                    onClick={() => tanya('Simpan Data', 'Ganti kata sandi sekarang?', 'Simpan', () => void gantiSandi())}
+                >
                     Ganti Kata Sandi
                 </button>
                 </div>
             </PanelDatar>
+            {elemen}
         </div>
     );
 }

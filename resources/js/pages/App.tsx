@@ -1,6 +1,6 @@
 import { useEffect, useState, type ComponentType } from 'react';
 import { api, ambilSesi, simpanSesi, type Sesi } from '../lib/api';
-import { Ikon, PesanGalat, kelasInput, labelKelasPendek } from '../components/ui';
+import { Ikon, PesanGalat, kelasInput, labelKelasPendek, usePopupKonfirmasi } from '../components/ui';
 import {
     AdminAktivitas,
     AdminAkun,
@@ -263,6 +263,8 @@ export default function App() {
             })
             .catch(() => undefined);
     }, [sesi?.token]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    const { tanya, elemen } = usePopupKonfirmasi();
 
     if (!sesi) return <Login onMasuk={setSesi} />;
 
@@ -548,7 +550,7 @@ export default function App() {
                             </button>
                             <button
                                 className="mt-2 flex items-center gap-2 text-sm text-slate-300 transition-colors hover:text-white"
-                                onClick={() => void keluar()}
+                                onClick={() => tanya('Keluar', 'Keluar dari aplikasi?', 'Keluar', () => void keluar())}
                             >
                                 <Ikon.Keluar className="h-4 w-4" />
                                 Logout
@@ -557,7 +559,7 @@ export default function App() {
                     ) : (
                         <button
                             className="flex w-full items-center gap-3 rounded-md px-2 py-2 text-left text-sm text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
-                            onClick={() => void keluar()}
+                            onClick={() => tanya('Keluar', 'Keluar dari aplikasi?', 'Keluar', () => void keluar())}
                         >
                             <Ikon.Keluar className="h-5 w-5 shrink-0" />
                             Logout
@@ -639,6 +641,7 @@ export default function App() {
                     )}
                 </main>
             </div>
+            {elemen}
         </div>
     );
 }

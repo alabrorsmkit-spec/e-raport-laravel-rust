@@ -31,6 +31,46 @@ export function PesanGalat({ teks }: { teks: string | null }) {
     return <div className="mb-3 rounded-md border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-700">{teks}</div>;
 }
 
+export interface MintaKonfirmasi {
+    judul: string;
+    pesan: string;
+    teksYa: string;
+    aksi: () => void;
+}
+
+/** Popup konfirmasi bersama (modal datar): pesan satu baris + tombol Ya/Batal. */
+export function PopupKonfirmasi({ minta, onTutup }: { minta: MintaKonfirmasi; onTutup: () => void }) {
+    return (
+        <Modal judul={minta.judul} onTutup={onTutup} lebar="max-w-sm">
+            <p className="text-sm text-slate-600">{minta.pesan}</p>
+            <div className="mt-4 flex justify-end gap-2">
+                <button className={kelasTombolKedua} onClick={onTutup}>
+                    Batal
+                </button>
+                <button
+                    className={kelasTombol}
+                    onClick={() => {
+                        onTutup();
+                        minta.aksi();
+                    }}
+                >
+                    {minta.teksYa}
+                </button>
+            </div>
+        </Modal>
+    );
+}
+
+/** State popup konfirmasi untuk satu komponen: panggil tanya(...) dari tombol
+ *  Simpan/Hapus/Keluar, lalu render `elemen` di akhir JSX komponen. */
+export function usePopupKonfirmasi() {
+    const [minta, setMinta] = useState<MintaKonfirmasi | null>(null);
+    const tanya = (judul: string, pesan: string, teksYa: string, aksi: () => void) =>
+        setMinta({ judul, pesan, teksYa, aksi });
+    const elemen = minta ? <PopupKonfirmasi minta={minta} onTutup={() => setMinta(null)} /> : null;
+    return { tanya, elemen };
+}
+
 export const kelasInput =
     'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none';
 export const kelasTombol =
@@ -192,7 +232,7 @@ export const Ikon = {
 
 /** Tombol aksi kecil berwarna di dalam tabel — target klik besar, ada ikon. */
 const dasarAksi =
-    'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40';
+    'inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-1 text-xs font-semibold shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40';
 export const aksiUbah = `${dasarAksi} bg-amber-500 text-white hover:bg-amber-600`;
 export const aksiHapus = `${dasarAksi} bg-red-600 text-white hover:bg-red-700`;
 export const aksiBiru = `${dasarAksi} bg-blue-600 text-white hover:bg-blue-700`;
@@ -262,9 +302,13 @@ export function labelKelasPendek(label: string): string {
 export interface KolomForm {
     kunci: string;
     label: string;
-    tipe?: 'text' | 'number' | 'select' | 'textarea' | 'date';
+    tipe?: 'text' | 'number' | 'select' | 'textarea' | 'date' | 'password';
     opsi?: { nilai: string | number; label: string }[];
     wajib?: boolean;
+    /** Nilai awal yang sudah terisi saat membuat data baru (form Tambah). */
+    bawaan?: string;
+    /** Hanya tampil dan terkirim pada form Tambah; tidak muncul di form Ubah. */
+    hanyaTambah?: boolean;
 }
 
 export interface KolomTabel<T> {
@@ -295,6 +339,7 @@ export function CrudPage<T extends { id: number }>({
     const [galat, setGalat] = useState<string | null>(null);
     const [form, setForm] = useState<{ id: number | null; data: Record<string, string> } | null>(null);
     const [sibuk, setSibuk] = useState(false);
+    const { tanya, elemen } = usePopupKonfirmasi();
 
     const muatUlang = useCallback(async () => {
         try {
@@ -308,22 +353,37 @@ export function CrudPage<T extends { id: number }>({
         void muatUlang();
     }, [muatUlang, muatUlangSinyal]);
 
+    function kolomAktif(untukUbah: boolean): KolomForm[] {
+        return kolomForm.filter((k) => !(k.hanyaTambah && untukUbah));
+    }
+
     function bukaForm(awal: T | null) {
         const data: Record<string, string> = {};
-        for (const k of kolomForm) {
+        for (const k of kolomAktif(awal !== null)) {
             const nilai = awal ? (awal as unknown as Record<string, unknown>)[k.kunci] : undefined;
-            data[k.kunci] = nilai === null || nilai === undefined ? '' : String(nilai);
+            data[k.kunci] = nilai === null || nilai === undefined ? (awal ? '' : (k.bawaan ?? '')) : String(nilai);
         }
         setForm({ id: awal ? awal.id : null, data });
     }
 
-    async function kirimForm() {
+    function kirimForm() {
+        if (!form) return;
+        setGalat(null);
+        const kurang = kolomAktif(form.id !== null).find((k) => k.wajib && (form.data[k.kunci] ?? '').trim() === '');
+        if (kurang) {
+            setGalat(`${kurang.label} wajib diisi.`);
+            return;
+        }
+        tanya('Simpan Data', 'Simpan data ini?', 'Simpan', () => void simpanForm());
+    }
+
+    async function simpanForm() {
         if (!form) return;
         setSibuk(true);
         setGalat(null);
         try {
             const data: Record<string, unknown> = {};
-            for (const k of kolomForm) {
+            for (const k of kolomAktif(form.id !== null)) {
                 const mentah = form.data[k.kunci] ?? '';
                 if (mentah === '') {
                     data[k.kunci] = k.wajib ? '' : null;
@@ -343,8 +403,13 @@ export function CrudPage<T extends { id: number }>({
         }
     }
 
-    async function hapusBaris(b: T) {
-        if (!hapus || !window.confirm('Hapus data ini?')) return;
+    function hapusBaris(b: T) {
+        if (!hapus) return;
+        tanya('Hapus Data', 'Hapus data ini? Tindakan ini tidak dapat dibatalkan.', 'Hapus', () => void lakukanHapus(b));
+    }
+
+    async function lakukanHapus(b: T) {
+        if (!hapus) return;
         try {
             await hapus(b.id);
             await muatUlang();
@@ -418,7 +483,7 @@ export function CrudPage<T extends { id: number }>({
             {form && (
                 <Modal judul={form.id ? `Ubah ${judul}` : `Tambah ${judul}`} onTutup={() => setForm(null)}>
                     <div className="space-y-3">
-                        {kolomForm.map((k) => (
+                        {kolomAktif(form.id !== null).map((k) => (
                             <label key={k.kunci} className="block">
                                 <span className="mb-1 block text-sm font-medium text-slate-600">
                                     {k.label}
@@ -447,7 +512,16 @@ export function CrudPage<T extends { id: number }>({
                                 ) : (
                                     <input
                                         className={kelasInput}
-                                        type={k.tipe === 'number' ? 'number' : k.tipe === 'date' ? 'date' : 'text'}
+                                        type={
+                                            k.tipe === 'number'
+                                                ? 'number'
+                                                : k.tipe === 'date'
+                                                  ? 'date'
+                                                  : k.tipe === 'password'
+                                                    ? 'password'
+                                                    : 'text'
+                                        }
+                                        autoComplete={k.tipe === 'password' ? 'new-password' : undefined}
                                         value={form.data[k.kunci]}
                                         onChange={(e) => setForm({ ...form, data: { ...form.data, [k.kunci]: e.target.value } })}
                                     />
@@ -465,6 +539,7 @@ export function CrudPage<T extends { id: number }>({
                     </div>
                 </Modal>
             )}
+            {elemen}
         </div>
     );
 }

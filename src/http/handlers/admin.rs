@@ -32,6 +32,24 @@ fn err_field(field: &str, teks: &str) -> (StatusCode, Json<Value>) {
     tidak_valid(json!({ field: [teks] }))
 }
 
+/// Validasi kata sandi yang ditetapkan admin (form tambah guru & reset sandi).
+/// Tidak dikirim (None) berarti pemanggil memakai perilaku lamanya; bila
+/// dikirim, sandi wajib terisi dan minimal 6 karakter. Catatan: middleware
+/// mengubah string kosong menjadi null, jadi sandi "" tiba sebagai None.
+fn validasi_sandi(
+    mentah: Option<&str>,
+    field: &str,
+) -> Result<Option<String>, (StatusCode, Json<Value>)> {
+    match mentah.map(str::trim) {
+        None => Ok(None),
+        Some("") => Err(err_field(field, "Kata sandi wajib diisi.")),
+        Some(s) if s.chars().count() < 6 => {
+            Err(err_field(field, "Kata sandi minimal 6 karakter."))
+        }
+        Some(s) => Ok(Some(s.to_string())),
+    }
+}
+
 // ---------- Tahun Ajaran ----------
 
 #[laravel::input]
@@ -205,6 +223,7 @@ pub async fn mapel_destroy(Authenticated(user): Authenticated<User>, mapel: Mape
 pub struct GuruBody {
     pub nama: Option<String>,
     pub nik: Option<String>,
+    pub password: Option<String>,
     pub nip: Option<String>,
     pub telepon: Option<String>,
     pub status_kepegawaian: Option<String>,
@@ -249,6 +268,13 @@ pub async fn guru_store(
     if Guru::first_where(Guru::nik.eq(nik.clone())).await?.is_some() {
         return Ok(err_field("nik", "NIK sudah terdaftar."));
     }
+    // Sandi awal dari form tambah guru; bila tidak dikirim sama sekali,
+    // perilaku lama berlaku (sandi awal = NIK). Akun yang sudah ada tidak
+    // pernah diubah sandinya di sini.
+    let sandi = match validasi_sandi(body.password.as_deref(), "password") {
+        Ok(s) => s,
+        Err(e) => return Ok(e),
+    };
 
     let akun = match User::first_where(User::username.eq(nik.clone())).await? {
         Some(u) => u,
@@ -257,7 +283,7 @@ pub async fn guru_store(
                 name: nama.clone(),
                 email: format!("{nik}@guru.local"),
                 username: Some(nik.clone()),
-                password: nik.clone(),
+                password: sandi.clone().unwrap_or_else(|| nik.clone()),
             })
             .await?
         }
@@ -352,8 +378,31 @@ pub async fn guru_destroy(Authenticated(user): Authenticated<User>, guru: Guru) 
     Ok(pesan(StatusCode::OK, "Guru dihapus."))
 }
 
-pub async fn guru_reset_password(Authenticated(user): Authenticated<User>, guru: Guru) -> Hasil {
+#[laravel::input]
+pub struct ResetSandiBody {
+    pub sandi: Option<String>,
+}
+
+pub async fn guru_reset_password(
+    Authenticated(user): Authenticated<User>,
+    guru: Guru,
+    request: Request,
+) -> Hasil {
     wajib_admin!(&user);
+    // Body JSON opsional: {"sandi": "..."} menetapkan sandi bebas; tanpa body
+    // (atau tanpa field sandi) perilaku lama berlaku — sandi diatur ke NIK.
+    let ada_body = request
+        .content()
+        .is_some_and(|b| b.iter().any(|c| !c.is_ascii_whitespace()));
+    let sandi = if ada_body {
+        let body: ResetSandiBody = request.json()?;
+        match validasi_sandi(body.sandi.as_deref(), "sandi") {
+            Ok(s) => s,
+            Err(e) => return Ok(e),
+        }
+    } else {
+        None
+    };
     let Some(akun_id) = guru.user_id else {
         return Ok(pesan(
             StatusCode::UNPROCESSABLE_ENTITY,
@@ -363,9 +412,17 @@ pub async fn guru_reset_password(Authenticated(user): Authenticated<User>, guru:
     let Some(mut akun) = User::find(akun_id).await? else {
         return Ok(pesan(StatusCode::NOT_FOUND, "Akun pengguna tidak ditemukan."));
     };
-    let nik = guru.nik.clone();
-    update!(akun { password: nik }).await?;
-    Ok(pesan(StatusCode::OK, "Kata sandi diatur ulang ke NIK guru."))
+    match sandi {
+        Some(s) => {
+            update!(akun { password: s }).await?;
+            Ok(pesan(StatusCode::OK, "Kata sandi diatur ulang."))
+        }
+        None => {
+            let nik = guru.nik.clone();
+            update!(akun { password: nik }).await?;
+            Ok(pesan(StatusCode::OK, "Kata sandi diatur ulang ke NIK guru."))
+        }
+    }
 }
 
 // ---------- Siswa ----------

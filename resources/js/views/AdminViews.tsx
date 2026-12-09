@@ -15,6 +15,7 @@ import {
     kelasInput,
     kelasTombol,
     kelasTombolKedua,
+    usePopupKonfirmasi,
     type KolomForm,
 } from '../components/ui';
 
@@ -284,6 +285,7 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
     const [anggota, setAnggota] = useState<Baris | null>(null);
     const [sinyalSiswa, setSinyalSiswa] = useState(0);
     const berkasImporSiswa = useRef<HTMLInputElement>(null);
+    const { tanya, elemen } = usePopupKonfirmasi();
 
     async function imporSiswa(file: File) {
         try {
@@ -419,12 +421,13 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
 
     if (halaman === 'guru') {
         return (
+            <>
             <CrudPage<Baris>
                 judul="Data Guru"
                 muat={() => api.get<Baris[]>('/admin/guru')}
                 kolom={[
                     { label: 'Nama', isi: (b) => String(b.nama) },
-                    { label: 'NIK (username & sandi awal)', isi: (b) => String(b.nik) },
+                    { label: 'NIK (username)', isi: (b) => String(b.nik) },
                     { label: 'NIP', isi: (b) => String(b.nip ?? '-') },
                     { label: 'Telepon', isi: (b) => String(b.telepon ?? '-') },
                     { label: 'Kepegawaian', isi: (b) => String(b.status_kepegawaian ?? '-') },
@@ -443,6 +446,7 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                 kolomForm={[
                     { kunci: 'nama', label: 'Nama Guru', wajib: true },
                     { kunci: 'nik', label: 'NIK', wajib: true },
+                    { kunci: 'password', label: 'Kata Sandi', tipe: 'password', wajib: true, bawaan: 'Smk@2026', hanyaTambah: true },
                     { kunci: 'nip', label: 'NIP (opsional)' },
                     { kunci: 'telepon', label: 'Telepon/WA' },
                     {
@@ -464,12 +468,12 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                     <>
                         <button
                             className={aksiAbu}
-                            onClick={async () => {
-                                if (window.confirm(`Atur ulang kata sandi ${String(b.nama)} ke NIK-nya?`)) {
+                            onClick={() =>
+                                tanya('Reset Sandi', `Atur ulang kata sandi ${String(b.nama)} ke NIK-nya?`, 'Reset', async () => {
                                     await api.post(`/admin/guru/${b.id}/reset-password`, {});
                                     window.alert('Kata sandi diatur ulang ke NIK.');
-                                }
-                            }}
+                                })
+                            }
                         >
                             <Ikon.PutarUlang className="h-3.5 w-3.5" />
                             Reset Sandi
@@ -489,6 +493,8 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                     </>
                 )}
             />
+            {elemen}
+            </>
         );
     }
 
@@ -661,6 +667,7 @@ function ModalAnggota({ kelas, onTutup }: { kelas: Baris; onTutup: () => void })
     const [semua, setSemua] = useState<Baris[]>([]);
     const [terpilih, setTerpilih] = useState<Set<number>>(new Set());
     const [galat, setGalat] = useState<string | null>(null);
+    const { tanya, elemen } = usePopupKonfirmasi();
 
     useEffect(() => {
         (async () => {
@@ -713,16 +720,21 @@ function ModalAnggota({ kelas, onTutup }: { kelas: Baris; onTutup: () => void })
                 <button className={kelasTombolKedua} onClick={onTutup}>
                     Batal
                 </button>
-                <button className={kelasTombol} onClick={() => void simpan()}>
+                <button
+                    className={kelasTombol}
+                    onClick={() => tanya('Simpan Data', 'Simpan anggota kelas ini?', 'Simpan', () => void simpan())}
+                >
                     Simpan Anggota
                 </button>
             </div>
+            {elemen}
         </Modal>
     );
 }
 
 export function AdminPengaturan() {
     const [data, setData] = useState<Record<string, string>>({});
+    const { tanya, elemen } = usePopupKonfirmasi();
     const [galat, setGalat] = useState<string | null>(null);
     const [info, setInfo] = useState<string | null>(null);
 
@@ -809,10 +821,14 @@ export function AdminPengaturan() {
                         <option value="1">Dibuka — wali kelas boleh mencetak rapor yang sudah tervalidasi</option>
                     </select>
                 </label>
-                <button className={kelasTombol} onClick={() => void simpan()}>
+                <button
+                    className={kelasTombol}
+                    onClick={() => tanya('Simpan Data', 'Simpan pengaturan ini?', 'Simpan', () => void simpan())}
+                >
                     Simpan Pengaturan
                 </button>
             </div>
+            {elemen}
         </div>
     );
 }
@@ -874,6 +890,7 @@ export function AdminAkun() {
     const [daftar, setDaftar] = useState<AkunAdmin[]>([]);
     const [galat, setGalat] = useState<string | null>(null);
     const [form, setForm] = useState({ name: '', username: '', sandi: '' });
+    const { tanya, elemen } = usePopupKonfirmasi();
 
     const muat = useCallback(async () => {
         try {
@@ -917,8 +934,11 @@ export function AdminAkun() {
         }
     }
 
-    async function hapus(a: AkunAdmin) {
-        if (!window.confirm(`Hapus akun admin ${a.name}? Tindakan ini tidak dapat dibatalkan.`)) return;
+    function hapus(a: AkunAdmin) {
+        tanya('Hapus Akun', `Hapus akun admin ${a.name}? Tindakan ini tidak dapat dibatalkan.`, 'Hapus', () => void lakukanHapus(a));
+    }
+
+    async function lakukanHapus(a: AkunAdmin) {
         try {
             await api.del(`/admin/akun-admin/${a.id}`);
             await muat();
@@ -951,7 +971,10 @@ export function AdminAkun() {
                     value={form.sandi}
                     onChange={(e) => setForm({ ...form, sandi: e.target.value })}
                 />
-                <button className={kelasTombol} onClick={() => void tambah()}>
+                <button
+                    className={kelasTombol}
+                    onClick={() => tanya('Simpan Data', 'Tambah akun admin ini?', 'Simpan', () => void tambah())}
+                >
                     + Tambah Admin
                 </button>
             </div>
@@ -1007,6 +1030,7 @@ export function AdminAkun() {
                     </tbody>
                 </table>
             </div>
+            {elemen}
         </div>
     );
 }
@@ -1090,6 +1114,7 @@ export function AdminPengaturanPenilaian() {
     const [data, setData] = useState<Record<string, string>>({});
     const [galat, setGalat] = useState<string | null>(null);
     const [info, setInfo] = useState<string | null>(null);
+    const { tanya, elemen } = usePopupKonfirmasi();
 
     useEffect(() => {
         api.get<Record<string, string | null>>('/admin/pengaturan')
@@ -1192,10 +1217,14 @@ export function AdminPengaturanPenilaian() {
                         />
                     </label>
                 ))}
-                <button className={kelasTombol} onClick={() => void simpan()}>
+                <button
+                    className={kelasTombol}
+                    onClick={() => tanya('Simpan Data', 'Simpan pengaturan penilaian ini?', 'Simpan', () => void simpan())}
+                >
                     Simpan Pengaturan Penilaian
                 </button>
             </div>
+            {elemen}
         </div>
     );
 }

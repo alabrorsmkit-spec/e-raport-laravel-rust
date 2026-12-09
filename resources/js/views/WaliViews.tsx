@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, formatNilai, unduh } from '../lib/api';
-import { Modal, PanelDatar, PesanGalat, kelasInput, kelasTombol, labelKelasPendek } from '../components/ui';
+import { Modal, PanelDatar, PesanGalat, kelasInput, kelasTombol, labelKelasPendek, usePopupKonfirmasi } from '../components/ui';
 
 interface SiswaWali {
     siswa_id: number;
@@ -258,6 +258,7 @@ function TabAbsenWali({ kelasId }: { kelasId: number }) {
     const [galat, setGalat] = useState<string | null>(null);
     const [sukses, setSukses] = useState<string | null>(null);
     const [menyimpan, setMenyimpan] = useState(false);
+    const { tanya, elemen } = usePopupKonfirmasi();
 
     useEffect(() => {
         api.get<{ siswa: BarisKehadiran[] }>(`/wali-kelas/kelas/${kelasId}/kehadiran`)
@@ -295,7 +296,11 @@ function TabAbsenWali({ kelasId }: { kelasId: number }) {
         <PanelDatar
             judul="Data Absen Siswa"
             kanan={
-                <button className={kelasTombol} onClick={() => void simpan()} disabled={menyimpan}>
+                <button
+                    className={kelasTombol}
+                    onClick={() => tanya('Simpan Data', 'Simpan data absen siswa ini?', 'Simpan', () => void simpan())}
+                    disabled={menyimpan}
+                >
                     {menyimpan ? 'Menyimpan…' : 'Simpan'}
                 </button>
             }
@@ -331,6 +336,7 @@ function TabAbsenWali({ kelasId }: { kelasId: number }) {
                     )}
                 </tbody>
             </table>
+            {elemen}
         </PanelDatar>
     );
 }
@@ -343,6 +349,7 @@ function TabCatatanWali({ kelasId }: { kelasId: number }) {
     const [galat, setGalat] = useState<string | null>(null);
     const [sukses, setSukses] = useState<string | null>(null);
     const [menyimpan, setMenyimpan] = useState(false);
+    const { tanya, elemen } = usePopupKonfirmasi();
 
     useEffect(() => {
         api.get<{ siswa: BarisCatatan[] }>(`/wali-kelas/kelas/${kelasId}/catatan`)
@@ -375,7 +382,11 @@ function TabCatatanWali({ kelasId }: { kelasId: number }) {
         <PanelDatar
             judul="Catatan Wali Kelas"
             kanan={
-                <button className={kelasTombol} onClick={() => void simpan()} disabled={menyimpan}>
+                <button
+                    className={kelasTombol}
+                    onClick={() => tanya('Simpan Data', 'Simpan catatan wali kelas ini?', 'Simpan', () => void simpan())}
+                    disabled={menyimpan}
+                >
                     {menyimpan ? 'Menyimpan…' : 'Simpan'}
                 </button>
             }
@@ -409,6 +420,7 @@ function TabCatatanWali({ kelasId }: { kelasId: number }) {
                     )}
                 </tbody>
             </table>
+            {elemen}
         </PanelDatar>
     );
 }
@@ -426,6 +438,7 @@ function TabPrestasiWali({ kelasId }: { kelasId: number }) {
     const [fTingkat, setFTingkat] = useState('Sekolah');
     const [fKeterangan, setFKeterangan] = useState('');
     const [menyimpan, setMenyimpan] = useState(false);
+    const { tanya, elemen } = usePopupKonfirmasi();
 
     const muat = () => {
         api.get<{ siswa: BarisPrestasi[] }>(`/wali-kelas/kelas/${kelasId}/prestasi`)
@@ -516,7 +529,14 @@ function TabPrestasiWali({ kelasId }: { kelasId: number }) {
                                             <button
                                                 className="rounded px-1 text-red-600 hover:bg-slate-100"
                                                 title="Hapus prestasi"
-                                                onClick={() => void hapusItem(b, idx)}
+                                                onClick={() =>
+                                                    tanya(
+                                                        'Hapus Prestasi',
+                                                        `Hapus prestasi "${it.nama_prestasi}"?`,
+                                                        'Hapus',
+                                                        () => void hapusItem(b, idx),
+                                                    )
+                                                }
                                             >
                                                 ×
                                             </button>
@@ -564,13 +584,18 @@ function TabPrestasiWali({ kelasId }: { kelasId: number }) {
                             <button className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50" onClick={() => setModal(false)}>
                                 Tutup
                             </button>
-                            <button className={kelasTombol} onClick={() => void tambah()} disabled={menyimpan || !fNama.trim()}>
+                            <button
+                                className={kelasTombol}
+                                onClick={() => tanya('Simpan Data', 'Simpan prestasi ini?', 'Simpan', () => void tambah())}
+                                disabled={menyimpan || !fNama.trim()}
+                            >
                                 {menyimpan ? 'Menyimpan…' : 'Simpan'}
                             </button>
                         </div>
                     </div>
                 </Modal>
             )}
+            {elemen}
         </PanelDatar>
     );
 }
@@ -711,6 +736,7 @@ function TabKokurikulerWali({ kelasId }: { kelasId: number }) {
     const [galat, setGalat] = useState<string | null>(null);
     const [sukses, setSukses] = useState<string | null>(null);
     const [menyimpan, setMenyimpan] = useState(false);
+    const { tanya, elemen } = usePopupKonfirmasi();
 
     useEffect(() => {
         api.get<{ siswa: BarisKokurikuler[] }>(`/wali-kelas/kelas/${kelasId}/kokurikuler`)
@@ -743,7 +769,11 @@ function TabKokurikulerWali({ kelasId }: { kelasId: number }) {
         <PanelDatar
             judul="Daftar Nilai Kokurikuler"
             kanan={
-                <button className={kelasTombol} onClick={() => void simpan()} disabled={menyimpan}>
+                <button
+                    className={kelasTombol}
+                    onClick={() => tanya('Simpan Data', 'Simpan data kokurikuler ini?', 'Simpan', () => void simpan())}
+                    disabled={menyimpan}
+                >
                     {menyimpan ? 'Menyimpan…' : 'Simpan'}
                 </button>
             }
@@ -777,6 +807,7 @@ function TabKokurikulerWali({ kelasId }: { kelasId: number }) {
                     )}
                 </tbody>
             </table>
+            {elemen}
         </PanelDatar>
     );
 }

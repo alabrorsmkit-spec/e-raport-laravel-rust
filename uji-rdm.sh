@@ -147,5 +147,31 @@ cek "siswa.xlsx header + 3 siswa + nama benar" "True 3 True" "$ISI_SX"
 KODESX2=$(curl -s -o /dev/null -w "%{http_code}" $B/guru/guru-mapel-kelas/$GMK/siswa.xlsx -H "$A")
 cek "siswa.xlsx admin bukan pengampu (404)" "404" "$KODESX2"
 
+echo "-- sandi guru: dari form tambah + reset-password --"
+G2ID=$(curl -s -X POST $B/admin/guru -H "$J" -H "$A" -d '{"nama":"Guru Uji Sandi","nik":"3201234567890022","password":"SandiForm123"}' | ambil "d['data']['id']")
+cek "guru dibuat dengan sandi form" "True" "$([ -n "$G2ID" ] && echo True || echo False)"
+KODELF=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/auth/login -H "$J" -d '{"username":"3201234567890022","password":"SandiForm123","tahun_ajaran_id":1,"semester":"ganjil"}')
+cek "login guru baru pakai sandi form (200)" "200" "$KODELF"
+KODELN=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/auth/login -H "$J" -d '{"username":"3201234567890022","password":"3201234567890022","tahun_ajaran_id":1,"semester":"ganjil"}')
+cek "login guru baru pakai NIK ditolak (401)" "401" "$KODELN"
+KODEPD=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/admin/guru -H "$J" -H "$A" -d '{"nama":"Guru Sandi Pendek","nik":"3201234567890033","password":"abc12"}')
+cek "sandi form < 6 karakter ditolak (422)" "422" "$KODEPD"
+G3ID=$(curl -s -X POST $B/admin/guru -H "$J" -H "$A" -d '{"nama":"Guru Sandi Kosong","nik":"3201234567890044","password":""}' | ambil "d['data']['id']")
+cek "sandi kosong dianggap tidak dikirim (guru tetap dibuat)" "True" "$([ -n "$G3ID" ] && echo True || echo False)"
+KODEKS=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/auth/login -H "$J" -d '{"username":"3201234567890044","password":"3201234567890044","tahun_ajaran_id":1,"semester":"ganjil"}')
+cek "login pakai NIK untuk sandi kosong (200)" "200" "$KODEKS"
+curl -s -X POST $B/admin/guru/$G2ID/reset-password -H "$J" -H "$A" -d '{"sandi":"SandiBebas123"}' > /dev/null
+KODELB=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/auth/login -H "$J" -d '{"username":"3201234567890022","password":"SandiBebas123","tahun_ajaran_id":1,"semester":"ganjil"}')
+cek "login setelah reset sandi bebas (200)" "200" "$KODELB"
+KODELF2=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/auth/login -H "$J" -d '{"username":"3201234567890022","password":"SandiForm123","tahun_ajaran_id":1,"semester":"ganjil"}')
+cek "sandi lama tidak berlaku setelah reset bebas (401)" "401" "$KODELF2"
+curl -s -X POST $B/admin/guru/$G2ID/reset-password -H "$A" > /dev/null
+KODELN2=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/auth/login -H "$J" -d '{"username":"3201234567890022","password":"3201234567890022","tahun_ajaran_id":1,"semester":"ganjil"}')
+cek "login pakai NIK setelah reset tanpa body (200)" "200" "$KODELN2"
+curl -s -X POST $B/admin/guru/$G2ID/reset-password -H "$J" -H "$A" -d '{"sandi":"SandiBebas123"}' > /dev/null
+curl -s -X POST $B/admin/guru/$G2ID/reset-password -H "$J" -H "$A" -d '{}' > /dev/null
+KODELN3=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/auth/login -H "$J" -d '{"username":"3201234567890022","password":"3201234567890022","tahun_ajaran_id":1,"semester":"ganjil"}')
+cek "login pakai NIK setelah reset body {} (200)" "200" "$KODELN3"
+
 echo ""
 echo "HASIL UJI RDM: $LULUS LULUS, $GAGAL GAGAL"

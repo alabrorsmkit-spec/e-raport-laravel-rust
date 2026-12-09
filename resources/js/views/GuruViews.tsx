@@ -14,6 +14,7 @@ import {
     kelasTombolKedua,
     kelasTombolMerah,
     labelKelasPendek,
+    usePopupKonfirmasi,
 } from '../components/ui';
 
 /** Tombol Export amber solid ala RDM (halaman Penilaian pengampu). */
@@ -719,6 +720,7 @@ function TabBobot({
     const [sb, setSb] = useState('90');
     const [bk, setBk] = useState('80');
     const [ck, setCk] = useState('70');
+    const { tanya, elemen } = usePopupKonfirmasi();
 
     const muat = useCallback(async () => {
         try {
@@ -830,7 +832,10 @@ function TabBobot({
                 </div>
                 {!terkirim && (
                     <div className="mt-4 text-right">
-                        <button className={kelasTombol} onClick={() => void simpanBobot()}>
+                        <button
+                            className={kelasTombol}
+                            onClick={() => tanya('Simpan Data', 'Simpan bobot penilaian ini?', 'Simpan', () => void simpanBobot())}
+                        >
                             Simpan
                         </button>
                     </div>
@@ -863,12 +868,16 @@ function TabBobot({
                 </div>
                 {!terkirim && (
                     <div className="mt-4 text-right">
-                        <button className={kelasTombol} onClick={() => void simpanPredikat()}>
+                        <button
+                            className={kelasTombol}
+                            onClick={() => tanya('Simpan Data', 'Simpan predikat nilai rapor ini?', 'Simpan', () => void simpanPredikat())}
+                        >
                             Simpan Predikat
                         </button>
                     </div>
                 )}
             </PanelDatar>
+            {elemen}
         </div>
     );
 }
@@ -904,6 +913,7 @@ function TabAbsensi({ gmkId, setGalat }: { gmkId: number; setGalat: (s: string |
     const [pilihan, setPilihan] = useState<Record<number, string>>({});
     const [rekap, setRekap] = useState<BarisRekapAbsensi[]>([]);
     const [info, setInfo] = useState<string | null>(null);
+    const { tanya, elemen } = usePopupKonfirmasi();
 
     const muat = useCallback(async () => {
         try {
@@ -1013,7 +1023,10 @@ function TabAbsensi({ gmkId, setGalat }: { gmkId: number; setGalat: (s: string |
                     </table>
                 </div>
                 <div className="mt-3 text-right">
-                    <button className={kelasTombol} onClick={() => void simpan()}>
+                    <button
+                        className={kelasTombol}
+                        onClick={() => tanya('Simpan Data', 'Simpan absensi ini?', 'Simpan', () => void simpan())}
+                    >
                         Simpan Absensi
                     </button>
                 </div>
@@ -1069,6 +1082,7 @@ function TabAbsensi({ gmkId, setGalat }: { gmkId: number; setGalat: (s: string |
                     </table>
                 </div>
             </PanelDatar>
+            {elemen}
         </div>
     );
 }
@@ -1109,6 +1123,7 @@ function TabPenilaian({
     const [siswa, setSiswa] = useState<SiswaPenilaian[]>([]);
     const [editCapaian, setEditCapaian] = useState<SiswaPenilaian | null>(null);
     const [htmlCapaian, setHtmlCapaian] = useState('');
+    const { tanya, elemen } = usePopupKonfirmasi();
 
     const muat = useCallback(async () => {
         try {
@@ -1123,11 +1138,16 @@ function TabPenilaian({
         void muat();
     }, [muat]);
 
-    async function kirim() {
-        if (
-            !window.confirm('Kirim nilai? Setelah terkirim, nilai terkunci dan hanya admin yang dapat membuka kembali.')
-        )
-            return;
+    function kirim() {
+        tanya(
+            'Kirim Nilai',
+            'Kirim nilai? Setelah terkirim, nilai terkunci dan hanya admin yang dapat membuka kembali.',
+            'Kirim',
+            () => void lakukanKirim(),
+        );
+    }
+
+    async function lakukanKirim() {
         try {
             await api.post(`/guru/guru-mapel-kelas/${gmkId}/kirim`, {});
             onTerkirim();
@@ -1280,12 +1300,16 @@ function TabPenilaian({
                         <button className={kelasTombolKedua} onClick={() => setEditCapaian(null)}>
                             Batal
                         </button>
-                        <button className={kelasTombol} onClick={() => void simpanCapaian()}>
+                        <button
+                            className={kelasTombol}
+                            onClick={() => tanya('Simpan Data', 'Simpan capaian kompetensi ini?', 'Simpan', () => void simpanCapaian())}
+                        >
                             Simpan Capaian
                         </button>
                     </div>
                 </Modal>
             )}
+            {elemen}
         </PanelDatar>
     );
 }
@@ -1352,6 +1376,7 @@ function FormNilaiTp({
     const [massal, setMassal] = useState('');
     const [cari, setCari] = useState('');
     const [menyimpan, setMenyimpan] = useState(false);
+    const { tanya, elemen } = usePopupKonfirmasi();
 
     const batasNum = batas.trim() === '' ? null : parseFloat(batas);
     const interval = rentangInterval(batasNum);
@@ -1538,10 +1563,15 @@ function FormNilaiTp({
                 <button className={kelasTombolKedua} onClick={onBatal} disabled={menyimpan}>
                     Batal
                 </button>
-                <button className={kelasTombol} onClick={() => void simpan()} disabled={menyimpan}>
+                <button
+                    className={kelasTombol}
+                    onClick={() => tanya('Simpan Data', 'Simpan TP dan nilai sumatif ini?', 'Simpan', () => void simpan())}
+                    disabled={menyimpan}
+                >
                     {menyimpan ? 'Menyimpan…' : 'Simpan'}
                 </button>
             </div>
+            {elemen}
         </div>
     );
 }
@@ -1564,6 +1594,7 @@ function TampilanSumatif({
     const [isian, setIsian] = useState<Record<number, Record<number, string>>>({});
     const [cari, setCari] = useState('');
     const [formTp, setFormTp] = useState<{ tp: BarisTpBaru | null } | null>(null);
+    const { tanya, elemen } = usePopupKonfirmasi();
 
     const muatSemua = useCallback(async () => {
         try {
@@ -1594,8 +1625,11 @@ function TampilanSumatif({
         void muatSemua();
     }, [muatSemua]);
 
-    async function hapusTp(tp: BarisTpBaru) {
-        if (!window.confirm(`Hapus TP ${tp.urutan} beserta nilai sumatifnya?`)) return;
+    function hapusTp(tp: BarisTpBaru) {
+        tanya('Hapus TP', `Hapus TP ${tp.urutan} beserta nilai sumatifnya?`, 'Hapus', () => void lakukanHapusTp(tp));
+    }
+
+    async function lakukanHapusTp(tp: BarisTpBaru) {
         try {
             await api.del(`/guru/guru-mapel-kelas/${gmkId}/tp/${tp.id}`);
             await muatSemua();
@@ -1758,6 +1792,7 @@ function TampilanSumatif({
                     />
                 </Modal>
             )}
+            {elemen}
         </section>
     );
 }
@@ -1781,6 +1816,7 @@ function TampilanSas({
     const [isian, setIsian] = useState<Record<number, string>>({});
     const [cari, setCari] = useState('');
     const [massal, setMassal] = useState('');
+    const { tanya, elemen } = usePopupKonfirmasi();
 
     const muat = useCallback(async () => {
         try {
@@ -1904,11 +1940,15 @@ function TampilanSas({
             </div>
             {!terkirim && (
                 <div className="mt-4 text-right">
-                    <button className={kelasTombol} onClick={() => void simpan()}>
+                    <button
+                        className={kelasTombol}
+                        onClick={() => tanya('Simpan Data', 'Simpan nilai SAS ini?', 'Simpan', () => void simpan())}
+                    >
                         Simpan Nilai SAS
                     </button>
                 </div>
             )}
+            {elemen}
         </PanelNilai>
     );
 }
