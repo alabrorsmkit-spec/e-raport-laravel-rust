@@ -325,6 +325,11 @@ pub async fn guru_impor(
     if gmk.dikirim_pada.is_some() {
         return Ok(pesan(StatusCode::LOCKED, "Nilai sudah dikirim dan terkunci."));
     }
+    if let Some(tolak) =
+        crate::http::handlers::tolak_bila_kelas_terkunci(gmk.kelas_id, &gmk.semester).await?
+    {
+        return Ok(tolak);
+    }
     if let Some(tolak) = crate::http::handlers::tolak_bila_periode_ditutup().await? {
         return Ok(tolak);
     }
