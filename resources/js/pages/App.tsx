@@ -619,12 +619,7 @@ export default function App() {
                     )}
 
                     {tampilan.area === 'guru' && tampilan.halaman === 'pengampu' && gmkPilihan && (
-                        <GuruPengampu
-                            key={gmkPilihan.id}
-                            gmkId={gmkPilihan.id}
-                            label={gmkPilihan.label}
-                            onKembali={() => setTampilan({ area: 'guru', halaman: 'dashboard' })}
-                        />
+                        <GuruPengampu key={gmkPilihan.id} gmkId={gmkPilihan.id} label={gmkPilihan.label} />
                     )}
                     {tampilan.area === 'wali' && tampilan.halaman === 'dashboard' && (
                         <WaliBeranda

@@ -33,12 +33,14 @@ function PanelNilai({
     subjudul,
     onKembali,
     onExport,
+    extra,
     children,
 }: {
     judul: string;
     subjudul?: string;
     onKembali: () => void;
     onExport: () => void;
+    extra?: ReactNode;
     children: ReactNode;
 }) {
     return (
@@ -52,6 +54,7 @@ function PanelNilai({
                     <button className={kelasTombolMerah} onClick={onKembali}>
                         ← Kembali
                     </button>
+                    {extra}
                     <button className={tombolExport} onClick={onExport}>
                         Export
                     </button>
@@ -59,6 +62,97 @@ function PanelNilai({
             </header>
             <div className="p-4">{children}</div>
         </section>
+    );
+}
+
+/** Tombol Upload + modal alur impor Excel nilai pengampu (endpoint impor-nilai yang
+ * sudah ada; berkasnya memuat kolom per TP dan SAS). Di dalam modal yang sama guru
+ * mengunduh template dan nilai saat ini dalam format Excel. */
+function AlurImporNilai({
+    gmkId,
+    setGalat,
+    onSelesai,
+}: {
+    gmkId: number;
+    setGalat: (s: string | null) => void;
+    onSelesai: () => void;
+}) {
+    const [terbuka, setTerbuka] = useState(false);
+    const berkasRef = useRef<HTMLInputElement>(null);
+
+    async function lakukanUnggah(file: File) {
+        try {
+            const hasil = await unggah<{ terisi: number; kesalahan: string[] }>(
+                `/guru/guru-mapel-kelas/${gmkId}/impor-nilai`,
+                file,
+            );
+            setGalat(
+                hasil.kesalahan.length > 0
+                    ? `Impor selesai: ${hasil.terisi} baris terisi. ${hasil.kesalahan.join(' ')}`
+                    : null,
+            );
+            if (hasil.kesalahan.length === 0) window.alert(`Impor selesai: ${hasil.terisi} baris terisi.`);
+            setTerbuka(false);
+            onSelesai();
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Impor gagal.');
+        }
+    }
+
+    function unduhAman(path: string, nama: string) {
+        void unduh(path, nama).catch((e) =>
+            setGalat(e instanceof Error ? e.message : 'Gagal mengunduh berkas Excel.'),
+        );
+    }
+
+    return (
+        <>
+            <button className={kelasTombolHijau} onClick={() => setTerbuka(true)}>
+                Upload
+            </button>
+            {terbuka && (
+                <Modal judul="Impor Nilai Excel" onTutup={() => setTerbuka(false)}>
+                    <p className="text-sm text-slate-600">
+                        Unduh template Excel, isi nilai pada kolom TP dan SAS, lalu unggah kembali berkasnya.
+                    </p>
+                    <div className="mt-4 flex flex-col gap-2">
+                        <button
+                            className={kelasTombolKedua}
+                            onClick={() =>
+                                unduhAman(`/guru/guru-mapel-kelas/${gmkId}/template-nilai`, 'template-nilai.xlsx')
+                            }
+                        >
+                            Unduh Template Excel
+                        </button>
+                        <button
+                            className={kelasTombolKedua}
+                            onClick={() => unduhAman(`/guru/guru-mapel-kelas/${gmkId}/ekspor-nilai`, 'nilai.xlsx')}
+                        >
+                            Unduh Nilai Saat Ini (Excel)
+                        </button>
+                        <button className={kelasTombol} onClick={() => berkasRef.current?.click()}>
+                            Pilih Berkas & Unggah
+                        </button>
+                        <input
+                            ref={berkasRef}
+                            type="file"
+                            accept=".xlsx"
+                            className="hidden"
+                            onChange={(e) => {
+                                const f = e.target.files?.[0];
+                                if (f) void lakukanUnggah(f);
+                                e.target.value = '';
+                            }}
+                        />
+                    </div>
+                    <div className="mt-4 text-right">
+                        <button className={kelasTombolKedua} onClick={() => setTerbuka(false)}>
+                            Tutup
+                        </button>
+                    </div>
+                </Modal>
+            )}
+        </>
     );
 }
 
@@ -279,29 +373,10 @@ const LABEL_TAB: Record<Tab, string> = {
     absensi: 'Absensi',
 };
 
-export function GuruPengampu({ gmkId, label, onKembali }: { gmkId: number; label: string; onKembali: () => void }) {
+export function GuruPengampu({ gmkId, label }: { gmkId: number; label: string }) {
     const [tab, setTab] = useState<Tab>('beranda');
     const [terkirim, setTerkirim] = useState(false);
     const [galat, setGalat] = useState<string | null>(null);
-    const berkasImpor = useRef<HTMLInputElement>(null);
-
-    async function lakukanImpor(file: File) {
-        try {
-            const hasil = await unggah<{ terisi: number; kesalahan: string[] }>(
-                `/guru/guru-mapel-kelas/${gmkId}/impor-nilai`,
-                file,
-            );
-            setGalat(
-                hasil.kesalahan.length > 0
-                    ? `Impor selesai: ${hasil.terisi} baris terisi. ${hasil.kesalahan.join(' ')}`
-                    : null,
-            );
-            if (hasil.kesalahan.length === 0) window.alert(`Impor selesai: ${hasil.terisi} baris terisi.`);
-            setTab('penilaian');
-        } catch (e) {
-            setGalat(e instanceof Error ? e.message : 'Impor gagal.');
-        }
-    }
 
     const muatStatus = useCallback(async () => {
         try {
@@ -320,56 +395,7 @@ export function GuruPengampu({ gmkId, label, onKembali }: { gmkId: number; label
 
     return (
         <div>
-            <button className="mb-2 text-sm text-blue-700 hover:underline" onClick={onKembali}>
-                ← Kembali ke Kelas Anda
-            </button>
-            <div className="mb-4 flex items-center gap-3">
-                <h2 className="border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">{label}</h2>
-                {terkirim && (
-                    <span className="rounded bg-emerald-600 px-2 py-0.5 text-xs font-semibold text-white">
-                        Terkirim & Terkunci
-                    </span>
-                )}
-            </div>
             <PesanGalat teks={galat} />
-            <div className="mb-4 flex flex-wrap gap-2">
-                <button
-                    className={kelasTombolKedua}
-                    onClick={() => void unduh(`/guru/guru-mapel-kelas/${gmkId}/template-nilai`, 'template-nilai.xlsx')}
-                >
-                    Template Excel
-                </button>
-                {!terkirim && (
-                    <>
-                        <button className={kelasTombolKedua} onClick={() => berkasImpor.current?.click()}>
-                            Impor Nilai
-                        </button>
-                        <input
-                            ref={berkasImpor}
-                            type="file"
-                            accept=".xlsx"
-                            className="hidden"
-                            onChange={(e) => {
-                                const f = e.target.files?.[0];
-                                if (f) void lakukanImpor(f);
-                                e.target.value = '';
-                            }}
-                        />
-                    </>
-                )}
-                <button
-                    className={kelasTombolKedua}
-                    onClick={() => void unduh(`/guru/guru-mapel-kelas/${gmkId}/ekspor-nilai`, 'nilai.xlsx')}
-                >
-                    Ekspor Nilai
-                </button>
-                <button
-                    className={kelasTombolKedua}
-                    onClick={() => void unduh(`/guru/guru-mapel-kelas/${gmkId}/daftar-nilai.pdf`, 'daftar-nilai.pdf')}
-                >
-                    Daftar Nilai PDF
-                </button>
-            </div>
             <div className="mb-4 flex flex-wrap gap-1 border-b border-slate-200">
                 {TAB.map((t) => (
                     <button
@@ -1266,6 +1292,260 @@ function TabPenilaian({
 
 // ---------- Nilai Sumatif per TP ----------
 
+/** Cermin persis label_ketercapaian di backend (guru.rs): di bawah batas = Belum
+ * Tercapai; di atasnya rentang (100 - batas) terbagi tiga: Cukup, Baik, Sangat Baik. */
+function labelKetercapaian(nilai: number, batas: number): string {
+    if (nilai < batas) return 'Belum Tercapai';
+    const sisa = (100 - batas) / 3;
+    if (nilai >= batas + 2 * sisa) return 'Sangat Baik';
+    if (nilai >= batas + sisa) return 'Baik';
+    return 'Cukup';
+}
+
+/** Rentang interval tampilan (bilangan bulat) dari batas ketercapaian, mengikuti
+ * ambang labelKetercapaian di atas; null bila batas belum diisi/tidak sah. */
+function rentangInterval(batas: number | null): { label: string; rentang: string }[] {
+    const kosong = [
+        { label: 'Belum Tercapai', rentang: '-' },
+        { label: 'Cukup', rentang: '-' },
+        { label: 'Baik', rentang: '-' },
+        { label: 'Sangat Baik', rentang: '-' },
+    ];
+    if (batas === null || Number.isNaN(batas) || batas < 0 || batas > 100) return kosong;
+    const sisa = (100 - batas) / 3;
+    const bawah = (x: number) => Math.ceil(x);
+    const atas = (x: number) => Math.min(100, Math.ceil(x) - 1);
+    const rentang = (lo: number, hi: number) => (lo > hi ? '-' : `${lo} - ${hi}`);
+    return [
+        { label: 'Belum Tercapai', rentang: rentang(0, atas(batas)) },
+        { label: 'Cukup', rentang: rentang(bawah(batas), atas(batas + sisa)) },
+        { label: 'Baik', rentang: rentang(bawah(batas + sisa), atas(batas + 2 * sisa)) },
+        { label: 'Sangat Baik', rentang: rentang(bawah(batas + 2 * sisa), 100) },
+    ];
+}
+
+/** Form gabungan ala RDM "Tambah Nilai": definisi TP (urutan, judul, ringkasan,
+ * batas + interval live) dan nilai semua siswa untuk TP itu dalam satu layar. */
+function FormNilaiTp({
+    gmkId,
+    tp,
+    urutanTampil,
+    siswa,
+    nilaiAwal,
+    setGalat,
+    onBatal,
+    onSelesai,
+}: {
+    gmkId: number;
+    tp: BarisTpBaru | null;
+    urutanTampil: number;
+    siswa: BarisNilaiTp[];
+    nilaiAwal: Record<number, string>;
+    setGalat: (s: string | null) => void;
+    onBatal: () => void;
+    onSelesai: () => void;
+}) {
+    const [judul, setJudul] = useState(tp?.judul ?? '');
+    const [ringkasan, setRingkasan] = useState(tp?.ringkasan_plain ?? '');
+    const [batas, setBatas] = useState(tp ? String(tp.batas_ketercapaian) : '');
+    const [isian, setIsian] = useState<Record<number, string>>(nilaiAwal);
+    const [massal, setMassal] = useState('');
+    const [cari, setCari] = useState('');
+    const [menyimpan, setMenyimpan] = useState(false);
+
+    const batasNum = batas.trim() === '' ? null : parseFloat(batas);
+    const interval = rentangInterval(batasNum);
+    const tampil = siswa.filter((s) => cocokCari(s, cari));
+
+    function isiMassal(v: string) {
+        setMassal(v);
+        if (v === '') return;
+        setIsian((lama) => ({ ...lama, ...Object.fromEntries(siswa.map((s) => [s.siswa_id, v])) }));
+    }
+
+    async function simpan() {
+        setMenyimpan(true);
+        try {
+            const kirimTp = {
+                judul,
+                ringkasan_html: ringkasan.trim() === '' ? undefined : `<p>${ringkasan.trim()}</p>`,
+                batas_ketercapaian: parseFloat(batas) || 75,
+            };
+            let tpId = tp?.id;
+            if (tp) {
+                await api.put(`/guru/guru-mapel-kelas/${gmkId}/tp/${tp.id}`, kirimTp);
+            } else {
+                const baru = await api.post<BarisTpBaru>(`/guru/guru-mapel-kelas/${gmkId}/tp`, kirimTp);
+                tpId = baru.id;
+            }
+            await api.put(`/guru/guru-mapel-kelas/${gmkId}/sumatif/${tpId}`, {
+                baris: siswa.map((s) => {
+                    const v = isian[s.siswa_id];
+                    return {
+                        siswa_id: s.siswa_id,
+                        nilai: v === '' || v === undefined ? null : parseFloat(v),
+                    };
+                }),
+            });
+            onSelesai();
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Gagal menyimpan TP dan nilai sumatif.');
+        } finally {
+            setMenyimpan(false);
+        }
+    }
+
+    return (
+        <div>
+            <div className="mb-4 grid gap-4 md:grid-cols-2">
+                <div className="space-y-3">
+                    <div>
+                        <label className="mb-1 block text-sm font-medium text-slate-600">TP/LM Ke</label>
+                        <input
+                            type="number"
+                            className={`${kelasInput} w-28`}
+                            value={urutanTampil}
+                            placeholder="Contoh:1"
+                            readOnly
+                            title="Nomor urut TP ditentukan otomatis mengikuti urutan TP yang ada"
+                        />
+                    </div>
+                    <div>
+                        <label className="mb-1 block text-sm font-medium text-slate-600">
+                            Tujuan Pembelajaran / Lingkup Materi
+                        </label>
+                        <input
+                            className={`${kelasInput} w-full`}
+                            value={judul}
+                            onChange={(e) => setJudul(e.target.value)}
+                            placeholder="Contoh: Memahami konsep dasar jaringan"
+                        />
+                    </div>
+                    <div>
+                        <label className="mb-1 block text-sm font-medium text-slate-600">
+                            Ringkasan TP/Lingkup Materi
+                        </label>
+                        <textarea
+                            className={`${kelasInput} w-full`}
+                            rows={4}
+                            value={ringkasan}
+                            onChange={(e) => setRingkasan(e.target.value)}
+                            placeholder="Poin penting dari TP/Lingkup Materi, diawali kata kerja operasional"
+                        />
+                    </div>
+                </div>
+                <div className="space-y-3">
+                    <div>
+                        <label className="mb-1 block text-sm font-medium text-slate-600">
+                            Nilai Batas Ketercapaian
+                        </label>
+                        <input
+                            type="number"
+                            min={0}
+                            max={100}
+                            className={`${kelasInput} w-28`}
+                            value={batas}
+                            onChange={(e) => setBatas(e.target.value)}
+                            placeholder="Contoh:65"
+                        />
+                    </div>
+                    <div>
+                        <span className="mb-1 block text-sm font-medium text-slate-600">Interval</span>
+                        <ul className="divide-y divide-slate-100 rounded-md border border-slate-200 text-sm">
+                            {interval.map((b) => (
+                                <li key={b.label} className="flex items-center justify-between px-3 py-1.5">
+                                    <span className="text-slate-600">{b.label}</span>
+                                    <span className="font-medium text-slate-700">{b.rentang}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <KotakCari nilai={cari} onUbah={setCari} />
+
+            <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                    <thead>
+                        <tr className="border-b border-slate-200 bg-slate-100">
+                            <th className={thDatar}>NISN</th>
+                            <th className={thDatar}>Nama</th>
+                            <th className={thDatar}>L/P</th>
+                            <th className={thDatar}>
+                                <span className="flex items-center gap-2">
+                                    Nilai
+                                    <input
+                                        type="number"
+                                        min={0}
+                                        max={100}
+                                        className="w-20 rounded border border-slate-300 bg-white px-2 py-1 text-sm normal-case focus:border-blue-500 focus:outline-none"
+                                        value={massal}
+                                        placeholder="00"
+                                        title="Isi nilai yang sama ke semua siswa"
+                                        onChange={(e) => isiMassal(e.target.value)}
+                                    />
+                                </span>
+                            </th>
+                            <th className={thDatar}>Ketercapaian</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {tampil.map((s) => {
+                            const v = isian[s.siswa_id];
+                            const angka = v === '' || v === undefined ? null : parseFloat(v);
+                            return (
+                                <tr
+                                    key={s.siswa_id}
+                                    className="border-b border-slate-100 odd:bg-white even:bg-slate-50 last:border-0"
+                                >
+                                    <td className="px-3 py-2">{s.nisn ?? s.nis}</td>
+                                    <td className="px-3 py-2">{s.nama}</td>
+                                    <td className="px-3 py-2">{s.jenis_kelamin ?? '—'}</td>
+                                    <td className="px-2 py-1.5">
+                                        <input
+                                            type="number"
+                                            min={0}
+                                            max={100}
+                                            className={`${inputNilai} w-full`}
+                                            value={v ?? ''}
+                                            placeholder="00"
+                                            onChange={(e) =>
+                                                setIsian((lama) => ({ ...lama, [s.siswa_id]: e.target.value }))
+                                            }
+                                        />
+                                    </td>
+                                    <td className="px-3 py-2 text-slate-600">
+                                        {angka === null || Number.isNaN(angka) || batasNum === null
+                                            ? '—'
+                                            : labelKetercapaian(angka, batasNum)}
+                                    </td>
+                                </tr>
+                            );
+                        })}
+                        {tampil.length === 0 && (
+                            <tr>
+                                <td colSpan={5} className="px-3 py-4 text-center text-slate-400">
+                                    Tidak ada siswa.
+                                </td>
+                            </tr>
+                        )}
+                    </tbody>
+                </table>
+            </div>
+
+            <div className="mt-4 flex justify-end gap-2">
+                <button className={kelasTombolKedua} onClick={onBatal} disabled={menyimpan}>
+                    Batal
+                </button>
+                <button className={kelasTombol} onClick={() => void simpan()} disabled={menyimpan}>
+                    {menyimpan ? 'Menyimpan…' : 'Simpan'}
+                </button>
+            </div>
+        </div>
+    );
+}
+
 function TampilanSumatif({
     gmkId,
     terkirim,
@@ -1283,12 +1563,7 @@ function TampilanSumatif({
     const [daftarSiswa, setDaftarSiswa] = useState<BarisNilaiTp[]>([]);
     const [isian, setIsian] = useState<Record<number, Record<number, string>>>({});
     const [cari, setCari] = useState('');
-    const [modalTp, setModalTp] = useState<{
-        id: number | null;
-        judul: string;
-        ringkasan: string;
-        batas: string;
-    } | null>(null);
+    const [formTp, setFormTp] = useState<{ tp: BarisTpBaru | null } | null>(null);
 
     const muatSemua = useCallback(async () => {
         try {
@@ -1303,6 +1578,11 @@ function TampilanSumatif({
                     r.siswa.map((s) => [s.siswa_id, s.nilai === null ? '' : String(s.nilai)]),
                 );
             }
+            if (roster.length === 0) {
+                // Belum ada TP: daftar siswa diambil dari endpoint SAS (roster kelas yang sama).
+                const r = await api.get<{ siswa: BarisNilaiTp[] }>(`/guru/guru-mapel-kelas/${gmkId}/sas`);
+                roster = r.siswa;
+            }
             setDaftarSiswa(roster);
             setIsian(baru);
         } catch (e) {
@@ -1313,45 +1593,6 @@ function TampilanSumatif({
     useEffect(() => {
         void muatSemua();
     }, [muatSemua]);
-
-    async function simpanNilai() {
-        try {
-            for (const t of tps) {
-                await api.put(`/guru/guru-mapel-kelas/${gmkId}/sumatif/${t.id}`, {
-                    baris: daftarSiswa.map((s) => {
-                        const v = isian[t.id]?.[s.siswa_id];
-                        return {
-                            siswa_id: s.siswa_id,
-                            nilai: v === '' || v === undefined ? null : parseFloat(v),
-                        };
-                    }),
-                });
-            }
-            await muatSemua();
-        } catch (e) {
-            setGalat(e instanceof Error ? e.message : 'Gagal menyimpan nilai sumatif.');
-        }
-    }
-
-    async function simpanTp() {
-        if (!modalTp) return;
-        const kirim = {
-            judul: modalTp.judul,
-            ringkasan_html: modalTp.ringkasan.trim() === '' ? undefined : `<p>${modalTp.ringkasan.trim()}</p>`,
-            batas_ketercapaian: parseFloat(modalTp.batas) || 75,
-        };
-        try {
-            if (modalTp.id === null) {
-                await api.post(`/guru/guru-mapel-kelas/${gmkId}/tp`, kirim);
-            } else {
-                await api.put(`/guru/guru-mapel-kelas/${gmkId}/tp/${modalTp.id}`, kirim);
-            }
-            setModalTp(null);
-            await muatSemua();
-        } catch (e) {
-            setGalat(e instanceof Error ? e.message : 'Gagal menyimpan TP.');
-        }
-    }
 
     async function hapusTp(tp: BarisTpBaru) {
         if (!window.confirm(`Hapus TP ${tp.urutan} beserta nilai sumatifnya?`)) return;
@@ -1372,201 +1613,156 @@ function TampilanSumatif({
     const tampil = daftarSiswa.filter((s) => cocokCari(s, cari));
 
     return (
-        <PanelNilai judul="Nilai Sumatif Lingkup Materi" subjudul={subjudul} onKembali={onKembali} onExport={eksporPdf}>
-            {!terkirim && (
-                <div className="mb-3">
+        <section className="rounded-md border border-slate-300 bg-white">
+            <header className="flex flex-wrap items-start justify-between gap-2 px-4 pt-3">
+                <div>
+                    <h3 className="text-lg font-semibold text-slate-800">
+                        {formTp ? (formTp.tp ? 'Ubah Nilai Sumatif' : 'Tambah Nilai Sumatif') : 'Nilai Sumatif Lingkup Materi'}
+                    </h3>
+                    {subjudul && <p className="text-sm text-slate-500">{subjudul}</p>}
+                </div>
+                <div className="flex gap-2">
                     <button
-                        className={kelasTombol}
-                        onClick={() => setModalTp({ id: null, judul: '', ringkasan: '', batas: '75' })}
+                        className={kelasTombolMerah}
+                        onClick={() => (formTp ? setFormTp(null) : onKembali())}
                     >
-                        + Tambah TP
+                        ← Kembali
                     </button>
-                </div>
-            )}
-
-            {tps.length === 0 && (
-                <div className="rounded-md border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-500">
-                    Belum ada TP. Klik <b>+ Tambah TP</b> untuk membuat Tujuan Pembelajaran pertama.
-                </div>
-            )}
-
-            {tps.length > 0 && (
-                <>
-                    <div className="mb-3 divide-y divide-slate-100 rounded-md border border-slate-200">
-                        {tps.map((t) => (
-                            <div key={t.id} className="flex flex-wrap items-start gap-2 px-3 py-2 text-sm">
-                                <span className="font-semibold whitespace-nowrap text-slate-700">TP {t.urutan}</span>
-                                <span className="min-w-0">
-                                    <span className="text-slate-600">{t.judul}</span>
-                                    {t.ringkasan_plain && (
-                                        <span className="block text-xs text-slate-400">{t.ringkasan_plain}</span>
-                                    )}
-                                </span>
-                                <span className="text-xs whitespace-nowrap text-slate-400">
-                                    Batas {t.batas_ketercapaian}
-                                </span>
-                                {!terkirim && (
-                                    <span className="ml-auto flex gap-1.5">
-                                        <button
-                                            className={aksiBiru}
-                                            onClick={() =>
-                                                setModalTp({
-                                                    id: t.id,
-                                                    judul: t.judul,
-                                                    ringkasan: t.ringkasan_plain ?? '',
-                                                    batas: String(t.batas_ketercapaian),
-                                                })
-                                            }
-                                        >
-                                            <Ikon.Pensil className="h-3.5 w-3.5" />
-                                            Ubah
-                                        </button>
-                                        <button className={aksiAbu} onClick={() => void hapusTp(t)}>
-                                            <Ikon.Sampah className="h-3.5 w-3.5" />
-                                            Hapus
-                                        </button>
-                                    </span>
-                                )}
-                            </div>
-                        ))}
-                    </div>
-
-                    <KotakCari nilai={cari} onUbah={setCari} />
-
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-sm">
-                            <thead>
-                                <tr className="border-b border-slate-200 bg-slate-100">
-                                    <th className={thDatar} rowSpan={2}>
-                                        No
-                                    </th>
-                                    <th className={thDatar} rowSpan={2}>
-                                        NISN
-                                    </th>
-                                    <th className={thDatar} rowSpan={2}>
-                                        Nama
-                                    </th>
-                                    <th className={thDatar} rowSpan={2}>
-                                        L/P
-                                    </th>
-                                    <th className={thDatarTengah} colSpan={tps.length}>
-                                        Nilai
-                                    </th>
-                                </tr>
-                                <tr className="border-b border-slate-200 bg-slate-100">
-                                    {tps.map((t) => (
-                                        <th key={t.id} className={thDatarTengah} title={t.judul}>
-                                            {t.urutan}
-                                        </th>
-                                    ))}
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {tampil.map((s, i) => (
-                                    <tr
-                                        key={s.siswa_id}
-                                        className="border-b border-slate-100 odd:bg-white even:bg-slate-50 last:border-0"
-                                    >
-                                        <td className="px-3 py-2">{i + 1}</td>
-                                        <td className="px-3 py-2">{s.nisn ?? s.nis}</td>
-                                        <td className="px-3 py-2">{s.nama}</td>
-                                        <td className="px-3 py-2">{s.jenis_kelamin ?? '—'}</td>
-                                        {tps.map((t) => (
-                                            <td key={t.id} className="px-2 py-1.5">
-                                                <input
-                                                    type="number"
-                                                    min={0}
-                                                    max={100}
-                                                    className={`${inputNilai} w-20`}
-                                                    value={isian[t.id]?.[s.siswa_id] ?? ''}
-                                                    disabled={terkirim}
-                                                    placeholder="00"
-                                                    onChange={(e) =>
-                                                        setIsian((lama) => ({
-                                                            ...lama,
-                                                            [t.id]: { ...lama[t.id], [s.siswa_id]: e.target.value },
-                                                        }))
-                                                    }
-                                                />
-                                            </td>
-                                        ))}
-                                    </tr>
-                                ))}
-                                {tampil.length === 0 && (
-                                    <tr>
-                                        <td colSpan={4 + tps.length} className="px-3 py-4 text-center text-slate-400">
-                                            Tidak ada siswa.
-                                        </td>
-                                    </tr>
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
-                    {!terkirim && (
-                        <div className="mt-4 text-right">
-                            <button className={kelasTombol} onClick={() => void simpanNilai()}>
-                                Simpan Nilai Sumatif
-                            </button>
-                        </div>
+                    {!formTp && !terkirim && (
+                        <button className={kelasTombol} onClick={() => setFormTp({ tp: null })}>
+                            + Tambah
+                        </button>
                     )}
-                </>
-            )}
+                    {!formTp && !terkirim && (
+                        <AlurImporNilai gmkId={gmkId} setGalat={setGalat} onSelesai={() => void muatSemua()} />
+                    )}
+                    {!formTp && (
+                        <button className={tombolExport} onClick={eksporPdf}>
+                            Export
+                        </button>
+                    )}
+                </div>
+            </header>
+            <div className="p-4">
+                {formTp ? (
+                    <FormNilaiTp
+                        gmkId={gmkId}
+                        tp={formTp.tp}
+                        urutanTampil={formTp.tp ? formTp.tp.urutan : tps.length + 1}
+                        siswa={daftarSiswa}
+                        nilaiAwal={formTp.tp ? (isian[formTp.tp.id] ?? {}) : {}}
+                        setGalat={setGalat}
+                        onBatal={() => setFormTp(null)}
+                        onSelesai={() => {
+                            setFormTp(null);
+                            void muatSemua();
+                        }}
+                    />
+                ) : (
+                    <>
+                        {tps.length === 0 && (
+                            <div className="rounded-md border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-500">
+                                Belum ada TP. Klik <b>+ Tambah</b> untuk membuat Tujuan Pembelajaran pertama beserta
+                                nilainya.
+                            </div>
+                        )}
 
-            {modalTp && (
-                <Modal
-                    judul={modalTp.id === null ? 'Tambah TP' : 'Ubah TP'}
-                    onTutup={() => setModalTp(null)}
-                    lebar="max-w-xl"
-                >
-                    <div className="space-y-3">
-                        <div>
-                            <label className="mb-1 block text-sm font-medium text-slate-600">
-                                Tujuan Pembelajaran / Lingkup Materi
-                            </label>
-                            <input
-                                className={`${kelasInput} w-full`}
-                                value={modalTp.judul}
-                                onChange={(e) => setModalTp({ ...modalTp, judul: e.target.value })}
-                                placeholder="Contoh: Memahami konsep dasar jaringan"
-                            />
-                        </div>
-                        <div>
-                            <label className="mb-1 block text-sm font-medium text-slate-600">
-                                Ringkasan TP/Lingkup Materi
-                            </label>
-                            <textarea
-                                className={`${kelasInput} w-full`}
-                                rows={3}
-                                value={modalTp.ringkasan}
-                                onChange={(e) => setModalTp({ ...modalTp, ringkasan: e.target.value })}
-                                placeholder="Poin penting dari TP/Lingkup Materi, diawali kata kerja operasional"
-                            />
-                        </div>
-                        <div>
-                            <label className="mb-1 block text-sm font-medium text-slate-600">
-                                Nilai Batas Ketercapaian
-                            </label>
-                            <input
-                                type="number"
-                                min={0}
-                                max={100}
-                                className={`${kelasInput} w-28`}
-                                value={modalTp.batas}
-                                onChange={(e) => setModalTp({ ...modalTp, batas: e.target.value })}
-                            />
-                        </div>
-                    </div>
-                    <div className="mt-4 flex justify-end gap-2">
-                        <button className={kelasTombolKedua} onClick={() => setModalTp(null)}>
-                            Batal
-                        </button>
-                        <button className={kelasTombol} onClick={() => void simpanTp()}>
-                            Simpan TP
-                        </button>
-                    </div>
-                </Modal>
-            )}
-        </PanelNilai>
+                        {tps.length > 0 && (
+                            <>
+                                <KotakCari nilai={cari} onUbah={setCari} />
+
+                                <div className="overflow-x-auto">
+                                    <table className="w-full text-sm">
+                                        <thead>
+                                            <tr className="border-b border-slate-200 bg-slate-100">
+                                                <th className={thDatar} rowSpan={2}>
+                                                    No
+                                                </th>
+                                                <th className={thDatar} rowSpan={2}>
+                                                    NISN
+                                                </th>
+                                                <th className={thDatar} rowSpan={2}>
+                                                    Nama
+                                                </th>
+                                                <th className={thDatar} rowSpan={2}>
+                                                    L/P
+                                                </th>
+                                                <th className={thDatarTengah} colSpan={tps.length}>
+                                                    Nilai
+                                                </th>
+                                            </tr>
+                                            <tr className="border-b border-slate-200 bg-slate-100">
+                                                {tps.map((t) => (
+                                                    <th key={t.id} className={thDatarTengah}>
+                                                        <span className="flex items-center justify-center gap-1.5">
+                                                            <span>{t.urutan}</span>
+                                                            {!terkirim && (
+                                                                <>
+                                                                    <button
+                                                                        type="button"
+                                                                        title={`Ubah TP ${t.urutan} beserta nilainya`}
+                                                                        className="text-emerald-600 hover:text-emerald-700"
+                                                                        onClick={() => setFormTp({ tp: t })}
+                                                                    >
+                                                                        <Ikon.Pensil className="h-3.5 w-3.5" />
+                                                                    </button>
+                                                                    <button
+                                                                        type="button"
+                                                                        title={`Hapus TP ${t.urutan}`}
+                                                                        className="text-sm leading-none font-bold text-red-600 hover:text-red-700"
+                                                                        onClick={() => void hapusTp(t)}
+                                                                    >
+                                                                        ✕
+                                                                    </button>
+                                                                </>
+                                                            )}
+                                                        </span>
+                                                        <span
+                                                            className="mx-auto block max-w-28 truncate text-[10px] font-normal tracking-normal normal-case text-slate-500"
+                                                            title={`${t.judul}${t.ringkasan_plain ? ` — ${t.ringkasan_plain}` : ''} · Batas ${t.batas_ketercapaian}`}
+                                                        >
+                                                            {t.judul}
+                                                        </span>
+                                                    </th>
+                                                ))}
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {tampil.map((s, i) => (
+                                                <tr
+                                                    key={s.siswa_id}
+                                                    className="border-b border-slate-100 odd:bg-white even:bg-slate-50 last:border-0"
+                                                >
+                                                    <td className="px-3 py-2">{i + 1}</td>
+                                                    <td className="px-3 py-2">{s.nisn ?? s.nis}</td>
+                                                    <td className="px-3 py-2">{s.nama}</td>
+                                                    <td className="px-3 py-2">{s.jenis_kelamin ?? '—'}</td>
+                                                    {tps.map((t) => (
+                                                        <td key={t.id} className="px-3 py-2 text-center">
+                                                            {isian[t.id]?.[s.siswa_id] ? isian[t.id][s.siswa_id] : '—'}
+                                                        </td>
+                                                    ))}
+                                                </tr>
+                                            ))}
+                                            {tampil.length === 0 && (
+                                                <tr>
+                                                    <td
+                                                        colSpan={4 + tps.length}
+                                                        className="px-3 py-4 text-center text-slate-400"
+                                                    >
+                                                        Tidak ada siswa.
+                                                    </td>
+                                                </tr>
+                                            )}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </>
+                        )}
+                    </>
+                )}
+            </div>
+        </section>
     );
 }
 
@@ -1636,7 +1832,17 @@ function TampilanSas({
     const tampil = baris.filter((s) => cocokCari(s, cari));
 
     return (
-        <PanelNilai judul="Nilai SAS" subjudul={subjudul} onKembali={onKembali} onExport={eksporPdf}>
+        <PanelNilai
+            judul="Nilai SAS"
+            subjudul={subjudul}
+            onKembali={onKembali}
+            onExport={eksporPdf}
+            extra={
+                !terkirim ? (
+                    <AlurImporNilai gmkId={gmkId} setGalat={setGalat} onSelesai={() => void muat()} />
+                ) : undefined
+            }
+        >
             <KotakCari nilai={cari} onUbah={setCari} />
             <div className="overflow-x-auto">
                 <table className="w-full text-sm">
