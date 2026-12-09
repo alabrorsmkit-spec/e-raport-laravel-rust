@@ -13,6 +13,7 @@ import {
     kelasTombolHijau,
     kelasTombolKedua,
     kelasTombolMerah,
+    labelKelasPendek,
 } from '../components/ui';
 
 /** Tombol Export amber solid ala RDM (halaman Penilaian pengampu). */
@@ -223,7 +224,7 @@ export function GuruBeranda({
                                     className="cursor-pointer border-b border-slate-100 last:border-0 hover:bg-slate-50"
                                     onClick={() => onBuka(k.id, `${g.mapel_nama} — Kelas ${k.kelas_label}`)}
                                 >
-                                    <td className="px-3 py-2 font-medium text-blue-700">Kelas {k.kelas_label}</td>
+                                    <td className="px-3 py-2 font-medium text-blue-700">{labelKelasPendek(k.kelas_label)}</td>
                                     <td className="px-3 py-2">{g.mapel_nama}</td>
                                     <td className="px-3 py-2">
                                         <span

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, formatNilai, unduh } from '../lib/api';
-import { Modal, PanelDatar, PesanGalat, kelasInput, kelasTombol } from '../components/ui';
+import { Modal, PanelDatar, PesanGalat, kelasInput, kelasTombol, labelKelasPendek } from '../components/ui';
 
 interface SiswaWali {
     siswa_id: number;
@@ -61,8 +61,6 @@ function ttlSiswa(s: SiswaWali): string {
 }
 
 const gayaTh = 'px-3 py-3 text-left text-xs font-semibold tracking-wider text-slate-600 uppercase';
-const gayaKartu = 'rounded-xl border border-slate-200 bg-white p-5 shadow-sm';
-
 function KepalaTabel({ kolom }: { kolom: string[] }) {
     return (
         <thead>
@@ -77,20 +75,20 @@ function KepalaTabel({ kolom }: { kolom: string[] }) {
 
 function PillStatus({ terkirim }: { terkirim: boolean }) {
     return terkirim ? (
-        <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-700">Terkirim</span>
+        <span className="rounded bg-emerald-600 px-2.5 py-0.5 text-xs font-semibold text-white">Terkirim</span>
     ) : (
-        <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-medium text-rose-700">Belum</span>
+        <span className="rounded bg-red-600 px-2.5 py-0.5 text-xs font-semibold text-white">Belum</span>
     );
 }
 
 function PillValidasi({ status }: { status: string }) {
     if (status === 'diterima')
-        return <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-700">Diterima</span>;
+        return <span className="rounded bg-emerald-600 px-2.5 py-0.5 text-xs font-semibold text-white">Diterima</span>;
     if (status === 'dikembalikan')
-        return <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-medium text-rose-700">Dikembalikan</span>;
+        return <span className="rounded bg-red-600 px-2.5 py-0.5 text-xs font-semibold text-white">Dikembalikan</span>;
     if (status === 'menunggu')
-        return <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-700">Menunggu</span>;
-    return <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-500">Belum</span>;
+        return <span className="rounded bg-amber-500 px-2.5 py-0.5 text-xs font-semibold text-white">Menunggu</span>;
+    return <span className="rounded bg-slate-500 px-2.5 py-0.5 text-xs font-semibold text-white">Belum</span>;
 }
 
 // ---------- Dashboard wali kelas ala RDM ----------
@@ -131,7 +129,7 @@ export function WaliBeranda({ onBuka }: { onBuka: (kelasId: number, label: strin
                         <dl className="space-y-2 text-sm">
                             <div className="flex justify-between gap-3">
                                 <dt className="text-slate-500">Kelas</dt>
-                                <dd className="font-semibold">{k.label}</dd>
+                                <dd className="font-semibold">{labelKelasPendek(k.label)}</dd>
                             </div>
                             <div className="flex justify-between gap-3">
                                 <dt className="text-slate-500">Jumlah Siswa</dt>
@@ -156,8 +154,8 @@ export function WaliBeranda({ onBuka }: { onBuka: (kelasId: number, label: strin
                                 <KepalaTabel kolom={['Kelas', 'Mapel', 'Guru', 'Status Nilai']} />
                                 <tbody>
                                     {(monitoring[k.id]?.pengampu ?? []).map((p) => (
-                                        <tr key={p.id} className="border-b border-slate-100 last:border-0">
-                                            <td className="px-3 py-2">{k.label}</td>
+                                        <tr key={p.id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 last:border-0">
+                                            <td className="px-3 py-2">{labelKelasPendek(k.label)}</td>
                                             <td className="px-3 py-2">{p.mapel_nama ?? '-'}</td>
                                             <td className="px-3 py-2">{p.guru_nama ?? '-'}</td>
                                             <td className="px-3 py-2"><PillStatus terkirim={p.status === 'terkirim'} /></td>
@@ -194,18 +192,9 @@ export function WaliKelas({ kelasId, halaman }: { kelasId: number; label: string
     );
 }
 
-function JudulTab({ judul, kanan }: { judul: string; kanan?: React.ReactNode }) {
-    return (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-semibold text-slate-800">{judul}</h2>
-            {kanan}
-        </div>
-    );
-}
-
 function PesanSukses({ pesan }: { pesan: string | null }) {
     if (!pesan) return null;
-    return <div className="mb-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{pesan}</div>;
+    return <div className="mb-3 rounded-md border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{pesan}</div>;
 }
 
 // ---------- Data Siswa ----------
@@ -226,24 +215,23 @@ function TabDataSiswaWali({ kelasId }: { kelasId: number }) {
     );
 
     return (
-        <div className={gayaKartu}>
-            <JudulTab
-                judul="Data Siswa"
-                kanan={
-                    <input
-                        className={`${kelasInput} w-56`}
-                        placeholder="Cari nama / NISN…"
-                        value={cari}
-                        onChange={(e) => setCari(e.target.value)}
-                    />
-                }
-            />
+        <PanelDatar
+            judul="Data Siswa"
+            kanan={
+                <input
+                    className={`${kelasInput} w-56`}
+                    placeholder="Cari nama / NISN…"
+                    value={cari}
+                    onChange={(e) => setCari(e.target.value)}
+                />
+            }
+        >
             <PesanGalat teks={galat} />
             <table className="w-full text-sm">
                 <KepalaTabel kolom={['#', 'NISN', 'Nama', 'L/P', 'TTL']} />
                 <tbody>
                     {tampil.map((s, i) => (
-                        <tr key={s.siswa_id} className="border-b border-slate-100 last:border-0">
+                        <tr key={s.siswa_id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 last:border-0">
                             <td className="px-3 py-2">{i + 1}</td>
                             <td className="px-3 py-2">{s.nisn ?? '-'}</td>
                             <td className="px-3 py-2 font-medium">{s.nama}</td>
@@ -258,7 +246,7 @@ function TabDataSiswaWali({ kelasId }: { kelasId: number }) {
                     )}
                 </tbody>
             </table>
-        </div>
+        </PanelDatar>
     );
 }
 
@@ -304,22 +292,21 @@ function TabAbsenWali({ kelasId }: { kelasId: number }) {
     };
 
     return (
-        <div className={gayaKartu}>
-            <JudulTab
-                judul="Data Absen Siswa"
-                kanan={
-                    <button className={kelasTombol} onClick={() => void simpan()} disabled={menyimpan}>
-                        {menyimpan ? 'Menyimpan…' : 'Simpan'}
-                    </button>
-                }
-            />
+        <PanelDatar
+            judul="Data Absen Siswa"
+            kanan={
+                <button className={kelasTombol} onClick={() => void simpan()} disabled={menyimpan}>
+                    {menyimpan ? 'Menyimpan…' : 'Simpan'}
+                </button>
+            }
+        >
             <PesanGalat teks={galat} />
             <PesanSukses pesan={sukses} />
             <table className="w-full text-sm">
                 <KepalaTabel kolom={['No', 'NISN', 'Nama', 'L/P', 'Sakit', 'Ijin', 'Alpa']} />
                 <tbody>
                     {baris.map((b, i) => (
-                        <tr key={b.siswa_id} className="border-b border-slate-100 last:border-0">
+                        <tr key={b.siswa_id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 last:border-0">
                             <td className="px-3 py-2">{i + 1}</td>
                             <td className="px-3 py-2">{info[b.siswa_id]?.nisn ?? '-'}</td>
                             <td className="px-3 py-2 font-medium">{b.nama}</td>
@@ -344,7 +331,7 @@ function TabAbsenWali({ kelasId }: { kelasId: number }) {
                     )}
                 </tbody>
             </table>
-        </div>
+        </PanelDatar>
     );
 }
 
@@ -385,22 +372,21 @@ function TabCatatanWali({ kelasId }: { kelasId: number }) {
     };
 
     return (
-        <div className={gayaKartu}>
-            <JudulTab
-                judul="Catatan Wali Kelas"
-                kanan={
-                    <button className={kelasTombol} onClick={() => void simpan()} disabled={menyimpan}>
-                        {menyimpan ? 'Menyimpan…' : 'Simpan'}
-                    </button>
-                }
-            />
+        <PanelDatar
+            judul="Catatan Wali Kelas"
+            kanan={
+                <button className={kelasTombol} onClick={() => void simpan()} disabled={menyimpan}>
+                    {menyimpan ? 'Menyimpan…' : 'Simpan'}
+                </button>
+            }
+        >
             <PesanGalat teks={galat} />
             <PesanSukses pesan={sukses} />
             <table className="w-full text-sm">
                 <KepalaTabel kolom={['No', 'NISN', 'Nama', 'L/P', 'Catatan']} />
                 <tbody>
                     {baris.map((b, i) => (
-                        <tr key={b.siswa_id} className="border-b border-slate-100 align-top last:border-0">
+                        <tr key={b.siswa_id} className="border-b border-slate-100 align-top odd:bg-white even:bg-slate-50 last:border-0">
                             <td className="px-3 py-2">{i + 1}</td>
                             <td className="px-3 py-2">{b.nisn ?? '-'}</td>
                             <td className="px-3 py-2 font-medium">{b.nama}</td>
@@ -423,7 +409,7 @@ function TabCatatanWali({ kelasId }: { kelasId: number }) {
                     )}
                 </tbody>
             </table>
-        </div>
+        </PanelDatar>
     );
 }
 
@@ -493,27 +479,26 @@ function TabPrestasiWali({ kelasId }: { kelasId: number }) {
     };
 
     return (
-        <div className={gayaKartu}>
-            <JudulTab
-                judul="Data Prestasi"
-                kanan={
-                    <button
-                        className={kelasTombol}
-                        onClick={() => {
-                            setFSiswa(baris[0]?.siswa_id ?? 0);
-                            setModal(true);
-                        }}
-                    >
-                        + Tambah
-                    </button>
-                }
-            />
+        <PanelDatar
+            judul="Data Prestasi"
+            kanan={
+                <button
+                    className={kelasTombol}
+                    onClick={() => {
+                        setFSiswa(baris[0]?.siswa_id ?? 0);
+                        setModal(true);
+                    }}
+                >
+                    + Tambah
+                </button>
+            }
+        >
             <PesanGalat teks={galat} />
             <table className="w-full text-sm">
                 <KepalaTabel kolom={['No', 'NISN', 'Nama', 'L/P', 'Prestasi']} />
                 <tbody>
                     {baris.map((b, i) => (
-                        <tr key={b.siswa_id} className="border-b border-slate-100 align-top last:border-0">
+                        <tr key={b.siswa_id} className="border-b border-slate-100 align-top odd:bg-white even:bg-slate-50 last:border-0">
                             <td className="px-3 py-2">{i + 1}</td>
                             <td className="px-3 py-2">{b.nisn ?? '-'}</td>
                             <td className="px-3 py-2 font-medium">{b.nama}</td>
@@ -529,7 +514,7 @@ function TabPrestasiWali({ kelasId }: { kelasId: number }) {
                                                 {it.keterangan ? <span className="text-slate-500"> — {it.keterangan}</span> : null}
                                             </span>
                                             <button
-                                                className="rounded px-1 text-rose-600 hover:bg-rose-50"
+                                                className="rounded px-1 text-red-600 hover:bg-slate-100"
                                                 title="Hapus prestasi"
                                                 onClick={() => void hapusItem(b, idx)}
                                             >
@@ -576,7 +561,7 @@ function TabPrestasiWali({ kelasId }: { kelasId: number }) {
                             <input className={kelasInput} value={fKeterangan} onChange={(e) => setFKeterangan(e.target.value)} />
                         </label>
                         <div className="flex justify-end gap-2 pt-1">
-                            <button className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50" onClick={() => setModal(false)}>
+                            <button className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50" onClick={() => setModal(false)}>
                                 Tutup
                             </button>
                             <button className={kelasTombol} onClick={() => void tambah()} disabled={menyimpan || !fNama.trim()}>
@@ -586,7 +571,7 @@ function TabPrestasiWali({ kelasId }: { kelasId: number }) {
                     </div>
                 </Modal>
             )}
-        </div>
+        </PanelDatar>
     );
 }
 
@@ -627,8 +612,7 @@ function TabStatusNilai({ kelasId }: { kelasId: number }) {
 
     return (
         <div className="space-y-4">
-            <div className={gayaKartu}>
-                <JudulTab judul="Progres Nilai" />
+            <PanelDatar judul="Progres Nilai">
                 <PesanGalat teks={galat} />
                 {mon && (
                     <>
@@ -638,24 +622,23 @@ function TabStatusNilai({ kelasId }: { kelasId: number }) {
                                 {mon.mapel_terkirim}/{mon.total_mapel} · {persen}%
                             </span>
                         </div>
-                        <div className="h-3 overflow-hidden rounded-full bg-slate-200">
-                            <div className="h-full rounded-full bg-blue-600 transition-all" style={{ width: `${persen}%` }} />
+                        <div className="h-2.5 overflow-hidden rounded-sm bg-slate-200">
+                            <div className="h-full bg-blue-600 transition-all" style={{ width: `${persen}%` }} />
                         </div>
                     </>
                 )}
-            </div>
-            <div className={gayaKartu}>
-            <JudulTab
+            </PanelDatar>
+            <PanelDatar
                 judul="Status Nilai"
                 kanan={
                     mon ? (
                         mon.nilai_terkunci ? (
-                            <span className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-semibold text-white">
+                            <span className="rounded-md bg-red-600 px-3 py-1.5 text-sm font-semibold text-white">
                                 Nilai Terkunci
                             </span>
                         ) : (
                             <button
-                                className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-semibold text-white shadow hover:bg-red-700 disabled:opacity-50"
+                                className="rounded-md bg-red-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
                                 disabled={!mon.semua_terkirim}
                                 onClick={() => setKonfirmasiKunci(true)}
                             >
@@ -664,18 +647,18 @@ function TabStatusNilai({ kelasId }: { kelasId: number }) {
                         )
                     ) : undefined
                 }
-            />
+            >
             {konfirmasiKunci && (
                 <Modal judul="Kunci Nilai" onTutup={() => setKonfirmasiKunci(false)}>
                     <div className="flex justify-end gap-2">
                         <button
-                            className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
+                            className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
                             onClick={() => setKonfirmasiKunci(false)}
                         >
                             Batal
                         </button>
                         <button
-                            className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+                            className="rounded-md bg-red-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
                             disabled={mengunci}
                             onClick={() => void kunciNilai()}
                         >
@@ -687,11 +670,11 @@ function TabStatusNilai({ kelasId }: { kelasId: number }) {
             {mon && (
                 <>
                     {mon.rapor_cetak_terkunci ? (
-                        <div className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-700">
+                        <div className="mb-4 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-700">
                             Rapor terkunci: nilai belum lengkap, belum divalidasi, atau penerbitan belum dibuka.
                         </div>
                     ) : (
-                        <div className="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
+                        <div className="mb-4 rounded-md border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
                             Rapor siap dicetak di menu Rapor Siswa.
                         </div>
                     )}
@@ -699,7 +682,7 @@ function TabStatusNilai({ kelasId }: { kelasId: number }) {
                         <KepalaTabel kolom={['Mapel', 'Guru', 'Nilai', 'Validasi Admin']} />
                         <tbody>
                             {mon.pengampu.map((p) => (
-                                <tr key={p.id} className="border-b border-slate-100 last:border-0">
+                                <tr key={p.id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 last:border-0">
                                     <td className="px-3 py-2 font-medium">{p.mapel_nama ?? '-'}</td>
                                     <td className="px-3 py-2">{p.guru_nama ?? '-'}</td>
                                     <td className="px-3 py-2"><PillStatus terkirim={p.status === 'terkirim'} /></td>
@@ -715,7 +698,7 @@ function TabStatusNilai({ kelasId }: { kelasId: number }) {
                     </table>
                 </>
             )}
-            </div>
+            </PanelDatar>
         </div>
     );
 }
@@ -757,22 +740,21 @@ function TabKokurikulerWali({ kelasId }: { kelasId: number }) {
     };
 
     return (
-        <div className={gayaKartu}>
-            <JudulTab
-                judul="Daftar Nilai Kokurikuler"
-                kanan={
-                    <button className={kelasTombol} onClick={() => void simpan()} disabled={menyimpan}>
-                        {menyimpan ? 'Menyimpan…' : 'Simpan'}
-                    </button>
-                }
-            />
+        <PanelDatar
+            judul="Daftar Nilai Kokurikuler"
+            kanan={
+                <button className={kelasTombol} onClick={() => void simpan()} disabled={menyimpan}>
+                    {menyimpan ? 'Menyimpan…' : 'Simpan'}
+                </button>
+            }
+        >
             <PesanGalat teks={galat} />
             <PesanSukses pesan={sukses} />
             <table className="w-full text-sm">
                 <KepalaTabel kolom={['No', 'NISN', 'Nama', 'L/P', 'Deskripsi Kokurikuler']} />
                 <tbody>
                     {baris.map((b, i) => (
-                        <tr key={b.siswa_id} className="border-b border-slate-100 align-top last:border-0">
+                        <tr key={b.siswa_id} className="border-b border-slate-100 align-top odd:bg-white even:bg-slate-50 last:border-0">
                             <td className="px-3 py-2">{i + 1}</td>
                             <td className="px-3 py-2">{b.nisn ?? '-'}</td>
                             <td className="px-3 py-2 font-medium">{b.nama}</td>
@@ -795,14 +777,14 @@ function TabKokurikulerWali({ kelasId }: { kelasId: number }) {
                     )}
                 </tbody>
             </table>
-        </div>
+        </PanelDatar>
     );
 }
 
 // ---------- Rapor Siswa ----------
 
 const gayaTombolWarna =
-    'rounded-lg px-3 py-1.5 text-sm font-medium text-white shadow-sm disabled:cursor-not-allowed disabled:opacity-50';
+    'rounded-md px-3 py-1.5 text-sm font-medium text-white shadow-sm disabled:cursor-not-allowed disabled:opacity-50';
 
 function TabRaporSiswa({ kelasId }: { kelasId: number }) {
     const [siswa, setSiswa] = useState<SiswaWali[]>([]);
@@ -844,8 +826,7 @@ function TabRaporSiswa({ kelasId }: { kelasId: number }) {
     };
 
     return (
-        <div className={gayaKartu}>
-            <JudulTab judul="Rapor Siswa" />
+        <PanelDatar judul="Rapor Siswa">
             <PesanGalat teks={galat} />
             <div className="mb-4 flex flex-wrap gap-2">
                 <button
@@ -888,7 +869,7 @@ function TabRaporSiswa({ kelasId }: { kelasId: number }) {
                 </button>
             </div>
             {terkunci && (
-                <div className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-700">
+                <div className="mb-4 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-700">
                     Semua Rapor & Semua Nilai aktif setelah nilai lengkap, tervalidasi, dan penerbitan dibuka.
                 </div>
             )}
@@ -896,7 +877,7 @@ function TabRaporSiswa({ kelasId }: { kelasId: number }) {
                 <KepalaTabel kolom={['#', 'NISN', 'Nama', 'L/P', 'TTL', 'Aksi']} />
                 <tbody>
                     {siswa.map((s, i) => (
-                        <tr key={s.siswa_id} className="border-b border-slate-100 last:border-0">
+                        <tr key={s.siswa_id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 last:border-0">
                             <td className="px-3 py-2">{i + 1}</td>
                             <td className="px-3 py-2">{s.nisn ?? '-'}</td>
                             <td className="px-3 py-2 font-medium">{s.nama}</td>
@@ -905,20 +886,20 @@ function TabRaporSiswa({ kelasId }: { kelasId: number }) {
                             <td className="px-3 py-2">
                                 <div className="flex flex-wrap gap-1.5">
                                     <button
-                                        className="rounded-lg bg-red-500 px-2.5 py-1 text-xs font-medium text-white hover:bg-red-600"
+                                        className="rounded-md bg-red-500 px-2.5 py-1 text-xs font-medium text-white hover:bg-red-600"
                                         onClick={() => void bukaNilai(s)}
                                     >
                                         Nilai
                                     </button>
                                     <button
-                                        className="rounded-lg bg-sky-500 px-2.5 py-1 text-xs font-medium text-white hover:bg-sky-600 disabled:cursor-not-allowed disabled:opacity-50"
+                                        className="rounded-md bg-sky-500 px-2.5 py-1 text-xs font-medium text-white hover:bg-sky-600 disabled:cursor-not-allowed disabled:opacity-50"
                                         disabled={terkunci}
                                         onClick={() => void unduh(`/wali-kelas/kelas/${kelasId}/rapor/${s.siswa_id}/pdf`, 'rapor.pdf')}
                                     >
                                         Rapor
                                     </button>
                                     <button
-                                        className="rounded-lg bg-blue-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-blue-700"
+                                        className="rounded-md bg-blue-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-blue-700"
                                         onClick={() => void bukaRekap(s)}
                                     >
                                         Rekap
@@ -941,7 +922,7 @@ function TabRaporSiswa({ kelasId }: { kelasId: number }) {
                         <KepalaTabel kolom={['Mata Pelajaran', 'Nilai']} />
                         <tbody>
                             {rekapPilih.rekap.mapel.map((m) => (
-                                <tr key={m.mapel_id} className="border-b border-slate-100 last:border-0">
+                                <tr key={m.mapel_id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 last:border-0">
                                     <td className="px-3 py-2">{m.mapel_nama}</td>
                                     <td className="px-3 py-2 font-semibold">
                                         {formatNilai(rekapPilih.baris.nilai[String(m.mapel_id)] ?? null)}
@@ -960,7 +941,7 @@ function TabRaporSiswa({ kelasId }: { kelasId: number }) {
                     </div>
                 </Modal>
             )}
-        </div>
+        </PanelDatar>
     );
 }
 interface KelasSaya {
@@ -1077,7 +1058,7 @@ function PratinjauRapor({ rapor, kelasId, onTutup }: { rapor: Rapor; kelasId: nu
                         </thead>
                         <tbody>
                             {rapor.nilai.map((n, i) => (
-                                <tr key={i} className="border-b border-slate-100 align-top last:border-0">
+                                <tr key={i} className="border-b border-slate-100 align-top odd:bg-white even:bg-slate-50 last:border-0">
                                     <td className="px-3 py-3">{n.mapel_nama}</td>
                                     <td className="px-3 py-2 font-semibold">{formatNilai(n.nilai_rapor)}</td>
                                     <td className="px-3 py-3">{n.predikat ?? '—'}</td>
@@ -1087,11 +1068,11 @@ function PratinjauRapor({ rapor, kelasId, onTutup }: { rapor: Rapor; kelasId: nu
                         </tbody>
                     </table>
                     <div className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
-                        <div className="rounded-lg bg-slate-50 p-3">
+                        <div className="rounded-md border border-slate-200 bg-slate-50 p-3">
                             <div className="font-medium text-slate-600">Catatan Wali Kelas</div>
                             <p>{rapor.catatan_wali_kelas ?? '—'}</p>
                         </div>
-                        <div className="rounded-lg bg-slate-50 p-3">
+                        <div className="rounded-md border border-slate-200 bg-slate-50 p-3">
                             <div className="font-medium text-slate-600">Ketidakhadiran</div>
                             <p>
                                 Sakit {rapor.kehadiran.sakit} · Izin {rapor.kehadiran.izin} · Alpa {rapor.kehadiran.alpa} hari
@@ -1101,7 +1082,7 @@ function PratinjauRapor({ rapor, kelasId, onTutup }: { rapor: Rapor; kelasId: nu
                     {(rapor.ekstrakurikuler.length > 0 || rapor.prestasi.length > 0 || rapor.kokurikuler_plain || rapor.pkl) && (
                         <div className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
                             {rapor.ekstrakurikuler.length > 0 && (
-                                <div className="rounded-lg bg-slate-50 p-3">
+                                <div className="rounded-md border border-slate-200 bg-slate-50 p-3">
                                     <div className="font-medium text-slate-600">Ekstrakurikuler</div>
                                     <ul className="mt-1 list-inside list-disc">
                                         {rapor.ekstrakurikuler.map((e, i) => (
@@ -1114,7 +1095,7 @@ function PratinjauRapor({ rapor, kelasId, onTutup }: { rapor: Rapor; kelasId: nu
                                 </div>
                             )}
                             {rapor.prestasi.length > 0 && (
-                                <div className="rounded-lg bg-slate-50 p-3">
+                                <div className="rounded-md border border-slate-200 bg-slate-50 p-3">
                                     <div className="font-medium text-slate-600">Prestasi</div>
                                     <ul className="mt-1 list-inside list-disc">
                                         {rapor.prestasi.map((p, i) => (
@@ -1127,13 +1108,13 @@ function PratinjauRapor({ rapor, kelasId, onTutup }: { rapor: Rapor; kelasId: nu
                                 </div>
                             )}
                             {rapor.kokurikuler_plain && (
-                                <div className="rounded-lg bg-slate-50 p-3">
+                                <div className="rounded-md border border-slate-200 bg-slate-50 p-3">
                                     <div className="font-medium text-slate-600">Kokurikuler</div>
                                     <p>{rapor.kokurikuler_plain}</p>
                                 </div>
                             )}
                             {rapor.pkl && (
-                                <div className="rounded-lg bg-slate-50 p-3">
+                                <div className="rounded-md border border-slate-200 bg-slate-50 p-3">
                                     <div className="font-medium text-slate-600">PKL</div>
                                     <p>
                                         {rapor.pkl.nama_perusahaan}
@@ -1144,14 +1125,14 @@ function PratinjauRapor({ rapor, kelasId, onTutup }: { rapor: Rapor; kelasId: nu
                         </div>
                     )}
                     {rapor.keputusan && (
-                        <div className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm">
+                        <div className="mt-3 rounded-md border border-emerald-300 bg-emerald-50 p-3 text-sm">
                             <span className="font-medium text-emerald-800">Keputusan: {rapor.keputusan.label}</span>
                             {rapor.keputusan.keterangan ? <span className="text-emerald-700"> — {rapor.keputusan.keterangan}</span> : null}
                         </div>
                     )}
                     <div className="mt-4 flex justify-end gap-2">
                         <button
-                            className="rounded-lg border border-red-300 bg-red-50 px-3 py-1.5 text-sm font-medium text-red-700 shadow-sm hover:bg-red-100"
+                            className="rounded-md bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700"
                             onClick={() =>
                                 void unduh(`/wali-kelas/kelas/${kelasId}/rapor/${rapor.siswa.id}/pdf`, 'rapor.pdf')
                             }
@@ -1159,7 +1140,7 @@ function PratinjauRapor({ rapor, kelasId, onTutup }: { rapor: Rapor; kelasId: nu
                             Unduh PDF
                         </button>
                         <button
-                            className="rounded-lg border border-blue-300 bg-blue-50 px-3 py-1.5 text-sm font-medium text-blue-700 shadow-sm hover:bg-blue-100"
+                            className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
                             onClick={() =>
                                 void unduh(`/wali-kelas/kelas/${kelasId}/rapor/${rapor.siswa.id}/docx`, 'rapor.docx')
                             }

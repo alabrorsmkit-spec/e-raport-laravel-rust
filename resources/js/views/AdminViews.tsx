@@ -25,9 +25,9 @@ interface Baris {
 
 function LencanaStatus({ status }: { status: string }) {
     return status === 'terkirim' ? (
-        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">Terkirim</span>
+        <span className="rounded bg-emerald-600 px-2 py-0.5 text-xs font-semibold text-white">Terkirim</span>
     ) : (
-        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">Belum Upload</span>
+        <span className="rounded bg-amber-500 px-2 py-0.5 text-xs font-semibold text-white">Belum Upload</span>
     );
 }
 
@@ -258,7 +258,7 @@ export function AdminBeranda({ onKeAktivitas }: { onKeAktivitas?: () => void }) 
                             </select>
                         </label>
                         {hasilKenaikan && (
-                            <div className="rounded-lg bg-emerald-50 px-4 py-2 text-sm text-emerald-700">{hasilKenaikan}</div>
+                            <div className="rounded-md border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm text-emerald-700">{hasilKenaikan}</div>
                         )}
                         <div className="flex justify-end gap-2">
                             <button className={kelasTombolKedua} onClick={() => setKenaikan(false)}>
@@ -336,7 +336,7 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                         label: 'Status',
                         isi: (b) =>
                             b.is_active ? (
-                                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs text-emerald-700">Aktif</span>
+                                <span className="rounded bg-emerald-600 px-2 py-0.5 text-xs font-medium text-white">Aktif</span>
                             ) : (
                                 <span className="text-slate-400">-</span>
                             ),
@@ -434,9 +434,9 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                             b.akun_aktif === null || b.akun_aktif === undefined ? (
                                 <span className="text-slate-400">Tanpa akun</span>
                             ) : b.akun_aktif ? (
-                                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">Aktif</span>
+                                <span className="rounded bg-emerald-600 px-2 py-0.5 text-xs font-semibold text-white">Aktif</span>
                             ) : (
-                                <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">Nonaktif</span>
+                                <span className="rounded bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">Nonaktif</span>
                             ),
                     },
                 ]}
@@ -532,9 +532,9 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                         label: 'Status',
                         isi: (b) =>
                             b.status === 'aktif' || !b.status ? (
-                                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">Aktif</span>
+                                <span className="rounded bg-emerald-600 px-2 py-0.5 text-xs font-semibold text-white">Aktif</span>
                             ) : (
-                                <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-600">
+                                <span className="rounded bg-slate-500 px-2 py-0.5 text-xs font-semibold text-white">
                                     {String(b.status)}
                                 </span>
                             ),
@@ -691,7 +691,7 @@ function ModalAnggota({ kelas, onTutup }: { kelas: Baris; onTutup: () => void })
             <PesanGalat teks={galat} />
             <div className="mb-4 max-h-72 space-y-1 overflow-y-auto">
                 {semua.map((s) => (
-                    <label key={s.id} className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-slate-50">
+                    <label key={s.id} className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-slate-50">
                         <input
                             type="checkbox"
                             checked={terpilih.has(s.id)}
@@ -760,10 +760,10 @@ export function AdminPengaturan() {
 
     return (
         <div className="max-w-xl">
-            <h2 className="mb-4 text-lg font-semibold text-slate-800">Pengaturan Sekolah</h2>
+            <h2 className="mb-4 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">Pengaturan Sekolah</h2>
             <PesanGalat teks={galat} />
-            {info && <div className="mb-3 rounded-lg bg-emerald-50 px-4 py-2 text-sm text-emerald-700">{info}</div>}
-            <div className="space-y-3 rounded-xl bg-white p-5 shadow-sm">
+            {info && <div className="mb-3 rounded-md border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm text-emerald-700">{info}</div>}
+            <div className="space-y-3 rounded-md border border-slate-300 bg-white p-5">
                 {Object.keys(label).map((k) => (
                     <label key={k} className="block">
                         <span className="mb-1 block text-sm font-medium text-slate-600">{label[k]}</span>
@@ -826,8 +826,8 @@ export function AdminAudit() {
     }, []);
     return (
         <div>
-            <h2 className="mb-4 text-lg font-semibold text-slate-800">Audit Log</h2>
-            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+            <h2 className="mb-4 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">Audit Log</h2>
+            <div className="overflow-x-auto rounded-md border border-slate-300 bg-white">
                 <table className="w-full text-sm">
                     <thead>
                         <tr className="border-b border-slate-200 bg-slate-100 text-left text-slate-600">
@@ -839,7 +839,7 @@ export function AdminAudit() {
                     </thead>
                     <tbody>
                         {baris.map((b) => (
-                            <tr key={b.id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 hover:bg-blue-50/60 last:border-0">
+                            <tr key={b.id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 hover:bg-slate-100 last:border-0">
                                 <td className="px-4 py-3 whitespace-nowrap">
                                     {new Date(String(b.created_at)).toLocaleString('id-ID')}
                                 </td>
@@ -931,7 +931,7 @@ export function AdminAkun() {
         <div>
             <h2 className="mb-4 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">Akun Admin</h2>
             <PesanGalat teks={galat} />
-            <div className="mb-4 grid gap-3 rounded-xl bg-white p-4 shadow-sm sm:grid-cols-4">
+            <div className="mb-4 grid gap-3 rounded-md border border-slate-300 bg-white p-4 sm:grid-cols-4">
                 <input
                     className={kelasInput}
                     placeholder="Nama admin"
@@ -955,7 +955,7 @@ export function AdminAkun() {
                     + Tambah Admin
                 </button>
             </div>
-            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+            <div className="overflow-x-auto rounded-md border border-slate-300 bg-white">
                 <table className="w-full text-sm">
                     <thead>
                         <tr className="border-b border-slate-200 bg-slate-100 text-left text-slate-600">
@@ -968,15 +968,15 @@ export function AdminAkun() {
                     </thead>
                     <tbody>
                         {daftar.map((a, i) => (
-                            <tr key={a.id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 hover:bg-blue-50/60 last:border-0">
+                            <tr key={a.id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 hover:bg-slate-100 last:border-0">
                                 <td className="px-4 py-3 text-slate-400">{i + 1}</td>
                                 <td className="px-4 py-3">{a.name}</td>
                                 <td className="px-4 py-3">{a.username ?? '-'}</td>
                                 <td className="px-4 py-3">
                                     {a.is_active ? (
-                                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">Aktif</span>
+                                        <span className="rounded bg-emerald-600 px-2 py-0.5 text-xs font-semibold text-white">Aktif</span>
                                     ) : (
-                                        <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">Nonaktif</span>
+                                        <span className="rounded bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">Nonaktif</span>
                                     )}
                                 </td>
                                 <td className="px-4 py-3">
@@ -1039,7 +1039,7 @@ export function AdminAktivitas() {
         <div>
             <h2 className="mb-4 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">Aktivitas Login</h2>
             <PesanGalat teks={galat} />
-            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+            <div className="overflow-x-auto rounded-md border border-slate-300 bg-white">
                 <table className="w-full text-sm">
                     <thead>
                         <tr className="border-b border-slate-200 bg-slate-100 text-left text-slate-600">
@@ -1052,17 +1052,17 @@ export function AdminAktivitas() {
                     </thead>
                     <tbody>
                         {daftar.map((a, i) => (
-                            <tr key={a.id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 hover:bg-blue-50/60 last:border-0">
+                            <tr key={a.id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 hover:bg-slate-100 last:border-0">
                                 <td className="px-4 py-3 text-slate-400">{i + 1}</td>
                                 <td className="px-4 py-3 whitespace-nowrap">{new Date(a.created_at).toLocaleString('id-ID')}</td>
                                 <td className="px-4 py-3">{a.username}</td>
                                 <td className="px-4 py-3">
                                     {a.aksi === 'login' ? (
-                                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">Masuk</span>
+                                        <span className="rounded bg-emerald-600 px-2 py-0.5 text-xs font-semibold text-white">Masuk</span>
                                     ) : a.aksi === 'login_gagal' ? (
-                                        <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">Gagal masuk</span>
+                                        <span className="rounded bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">Gagal masuk</span>
                                     ) : (
-                                        <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-600">
+                                        <span className="rounded bg-slate-500 px-2 py-0.5 text-xs font-semibold text-white">
                                             {labelAksi[a.aksi] ?? a.aksi}
                                         </span>
                                     )}
@@ -1132,8 +1132,8 @@ export function AdminPengaturanPenilaian() {
                 Rerata Sumatif (per TP) dan SAS sesuai bobot; bobot SAS 0 berarti Nilai Rapor = Rerata Sumatif.
             </p>
             <PesanGalat teks={galat} />
-            {info && <div className="mb-3 rounded-lg bg-emerald-50 px-4 py-2 text-sm text-emerald-700">{info}</div>}
-            <div className="mb-4 overflow-x-auto rounded-xl border border-slate-200 bg-white">
+            {info && <div className="mb-3 rounded-md border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm text-emerald-700">{info}</div>}
+            <div className="mb-4 overflow-x-auto rounded-md border border-slate-300 bg-white">
                 <table className="w-full text-sm">
                     <thead>
                         <tr className="border-b border-slate-200 bg-slate-100 text-left text-slate-600">
@@ -1163,7 +1163,7 @@ export function AdminPengaturanPenilaian() {
                                     )}
                                 </td>
                                 <td className="px-4 py-3">
-                                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">
+                                    <span className="rounded bg-emerald-600 px-2 py-0.5 text-xs font-semibold text-white">
                                         Aktif
                                     </span>
                                 </td>
@@ -1172,7 +1172,7 @@ export function AdminPengaturanPenilaian() {
                     </tbody>
                 </table>
             </div>
-            <div className="space-y-3 rounded-xl bg-white p-5 shadow-sm">
+            <div className="space-y-3 rounded-md border border-slate-300 bg-white p-5">
                 <h3 className="font-semibold text-slate-700">Ambang Predikat Bawaan</h3>
                 {(
                     [
@@ -1306,7 +1306,7 @@ export function AdminPengelolaanRapor() {
                 mengikuti status pengiriman dan validasi nilai pada semester yang sedang aktif.
             </p>
             <PesanGalat teks={galat} />
-            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+            <div className="overflow-x-auto rounded-md border border-slate-300 bg-white">
                 <table className="w-full text-sm">
                     <thead>
                         <tr className="border-b border-slate-200 bg-slate-100 text-left text-slate-600">
@@ -1336,7 +1336,7 @@ export function AdminPengelolaanRapor() {
                                                 ? 'Belum ada pengampu'
                                                 : `${siap.terkirim}/${siap.total} terkirim · ${siap.tervalidasi}/${siap.total} tervalidasi`}
                                             {kunci && (
-                                                <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
+                                                <span className="ml-2 rounded bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">
                                                     Nilai Terkunci
                                                 </span>
                                             )}
@@ -1383,7 +1383,7 @@ export function AdminPengelolaanRapor() {
                                                     <table className="w-full text-sm">
                                                         <tbody>
                                                             {pengampuKelas.map((b) => (
-                                                                <tr key={b.id} className="border-b border-slate-100 last:border-0">
+                                                                <tr key={b.id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 last:border-0">
                                                                     <td className="py-2 pr-3">{String(b.guru_nama ?? '-')}</td>
                                                                     <td className="py-2 pr-3">{String(b.mapel_nama ?? '-')}</td>
                                                                     <td className="py-2 pr-3 capitalize">{String(b.semester)}</td>
@@ -1391,17 +1391,17 @@ export function AdminPengelolaanRapor() {
                                                                         <div className="flex flex-wrap gap-1">
                                                                             <LencanaStatus status={String(b.status)} />
                                                                             {b.status === 'terkirim' && b.status_validasi === 'menunggu' && (
-                                                                                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
+                                                                                <span className="rounded bg-amber-500 px-2 py-0.5 text-xs font-semibold text-white">
                                                                                     Menunggu Validasi
                                                                                 </span>
                                                                             )}
                                                                             {b.status_validasi === 'diterima' && (
-                                                                                <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">
+                                                                                <span className="rounded bg-blue-600 px-2 py-0.5 text-xs font-semibold text-white">
                                                                                     Diterima
                                                                                 </span>
                                                                             )}
                                                                             {b.status_validasi === 'dikembalikan' && (
-                                                                                <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
+                                                                                <span className="rounded bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">
                                                                                     Dikembalikan
                                                                                 </span>
                                                                             )}

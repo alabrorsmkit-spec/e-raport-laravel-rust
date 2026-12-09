@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
-import { PesanGalat, kelasInput, kelasTombol } from '../components/ui';
+import { PanelDatar, PesanGalat, kelasInput, kelasTombol } from '../components/ui';
 
 interface Profil {
     id: number;
@@ -70,8 +70,9 @@ export default function ProfilView() {
         <div className="max-w-xl">
             <h2 className="mb-4 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">Profil Saya</h2>
             <PesanGalat teks={galat} />
-            {info && <div className="mb-3 rounded-lg bg-emerald-50 px-4 py-2 text-sm text-emerald-700">{info}</div>}
-            <div className="space-y-3 rounded-xl bg-white p-5 shadow-sm">
+            {info && <div className="mb-3 rounded-md border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm text-emerald-700">{info}</div>}
+            <PanelDatar>
+                <div className="space-y-3">
                 <div className="grid grid-cols-2 gap-3 text-sm">
                     <div>
                         <div className="text-slate-500">Username</div>
@@ -105,10 +106,11 @@ export default function ProfilView() {
                 <button className={kelasTombol} onClick={() => void simpanProfil()}>
                     Simpan Profil
                 </button>
-            </div>
+                </div>
+            </PanelDatar>
 
-            <h3 className="mt-6 mb-3 text-lg font-semibold text-slate-800">Ganti Kata Sandi</h3>
-            <div className="space-y-3 rounded-xl bg-white p-5 shadow-sm">
+            <PanelDatar judul="Ganti Kata Sandi" className="mt-6">
+                <div className="space-y-3">
                 <label className="block">
                     <span className="mb-1 block text-sm font-medium text-slate-600">Kata Sandi Lama</span>
                     <input
@@ -139,7 +141,8 @@ export default function ProfilView() {
                 <button className={kelasTombol} onClick={() => void gantiSandi()}>
                     Ganti Kata Sandi
                 </button>
-            </div>
+                </div>
+            </PanelDatar>
         </div>
     );
 }

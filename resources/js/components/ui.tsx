@@ -13,8 +13,8 @@ export function Modal({
 }) {
     return (
         <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4">
-            <div className={`w-full ${lebar} my-8 rounded-xl bg-white shadow-xl`}>
-                <div className="flex items-center justify-between rounded-t-xl border-b border-slate-200 bg-slate-50 px-5 py-3">
+            <div className={`w-full ${lebar} my-8 rounded-md border border-slate-300 bg-white shadow-lg`}>
+                <div className="flex items-center justify-between rounded-t-md border-b border-slate-200 bg-slate-50 px-5 py-3">
                     <h3 className="font-semibold text-slate-800">{judul}</h3>
                     <button onClick={onTutup} className="text-slate-400 hover:text-slate-600" aria-label="Tutup">
                         ✕
@@ -28,7 +28,7 @@ export function Modal({
 
 export function PesanGalat({ teks }: { teks: string | null }) {
     if (!teks) return null;
-    return <div className="mb-3 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">{teks}</div>;
+    return <div className="mb-3 rounded-md border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-700">{teks}</div>;
 }
 
 export const kelasInput =
@@ -193,12 +193,12 @@ export const Ikon = {
 /** Tombol aksi kecil berwarna di dalam tabel — target klik besar, ada ikon. */
 const dasarAksi =
     'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40';
-export const aksiUbah = `${dasarAksi} bg-amber-100 text-amber-800 hover:bg-amber-200`;
-export const aksiHapus = `${dasarAksi} bg-red-100 text-red-700 hover:bg-red-200`;
-export const aksiBiru = `${dasarAksi} bg-blue-100 text-blue-800 hover:bg-blue-200`;
-export const aksiHijau = `${dasarAksi} bg-emerald-100 text-emerald-800 hover:bg-emerald-200`;
-export const aksiUngu = `${dasarAksi} bg-violet-100 text-violet-800 hover:bg-violet-200`;
-export const aksiAbu = `${dasarAksi} bg-slate-200 text-slate-700 hover:bg-slate-300`;
+export const aksiUbah = `${dasarAksi} bg-amber-500 text-white hover:bg-amber-600`;
+export const aksiHapus = `${dasarAksi} bg-red-600 text-white hover:bg-red-700`;
+export const aksiBiru = `${dasarAksi} bg-blue-600 text-white hover:bg-blue-700`;
+export const aksiHijau = `${dasarAksi} bg-emerald-600 text-white hover:bg-emerald-700`;
+export const aksiUngu = `${dasarAksi} bg-violet-600 text-white hover:bg-violet-700`;
+export const aksiAbu = `${dasarAksi} bg-slate-600 text-white hover:bg-slate-700`;
 
 /** Kartu statistik datar ala RDM: kartu putih berbatas tegas, ikon dalam kotak warna solid. */
 export function KartuStatistik({
@@ -246,6 +246,17 @@ export function PanelDatar({
             <div className="p-4">{children}</div>
         </section>
     );
+}
+
+/** Label kelas pendek ala RDM: "10 Teknik Komputer jaringan" menjadi "Kelas 10 TKJ"
+ *  (singkatan = inisial tiap kata nama jurusan, dikapitalkan). Hanya untuk tampilan
+ *  ringkas (sidebar & tabel Kelas Anda); label lengkap tetap dipakai di tempat lain. */
+export function labelKelasPendek(label: string): string {
+    const bagian = label.trim().split(/\s+/).filter(Boolean);
+    if (bagian.length <= 1) return `Kelas ${label.trim()}`;
+    const [tingkat, ...kataJurusan] = bagian;
+    const singkatan = kataJurusan.map((k) => k.charAt(0).toUpperCase()).join('');
+    return `Kelas ${tingkat} ${singkatan}`;
 }
 
 export interface KolomForm {
@@ -351,7 +362,7 @@ export function CrudPage<T extends { id: number }>({
                 </button>
             </div>
             <PesanGalat teks={galat} />
-            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div className="overflow-x-auto rounded-md border border-slate-300 bg-white">
                 <table className="w-full text-sm">
                     <thead>
                         <tr className="border-b border-slate-200 bg-slate-100 text-left text-slate-600">
@@ -368,7 +379,7 @@ export function CrudPage<T extends { id: number }>({
                         {baris.map((b, i) => (
                             <tr
                                 key={b.id}
-                                className="border-b border-slate-100 odd:bg-white even:bg-slate-50 hover:bg-blue-50/60 last:border-0"
+                                className="border-b border-slate-100 odd:bg-white even:bg-slate-50 hover:bg-slate-100 last:border-0"
                             >
                                 <td className="px-4 py-3 text-slate-400">{i + 1}</td>
                                 {kolom.map((k) => (

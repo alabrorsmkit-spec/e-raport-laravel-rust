@@ -1,6 +1,6 @@
 import { useEffect, useState, type ComponentType } from 'react';
 import { api, ambilSesi, simpanSesi, type Sesi } from '../lib/api';
-import { Ikon, PesanGalat, kelasInput } from '../components/ui';
+import { Ikon, PesanGalat, kelasInput, labelKelasPendek } from '../components/ui';
 import {
     AdminAktivitas,
     AdminAkun,
@@ -210,7 +210,7 @@ export default function App() {
     const [kelasWaliPilihan, setKelasWaliPilihan] = useState<{ id: number; label: string } | null>(null);
     const [daftarKelasWali, setDaftarKelasWali] = useState<{ id: number; label: string }[]>([]);
     const [grupMapel, setGrupMapel] = useState<GrupMapelSidebar[]>([]);
-    const [mapelTertutup, setMapelTertutup] = useState<number[]>([]);
+    const [mapelTerbuka, setMapelTerbuka] = useState<number[]>([]);
     const [namaTa, setNamaTa] = useState('');
     const [logoSekolah, setLogoSekolah] = useState('');
 
@@ -354,7 +354,7 @@ export default function App() {
         >
             {daftarKelasWali.map((k) => (
                 <option key={k.id} value={k.id} className="text-slate-800">
-                    Kelas {k.label}
+                    {labelKelasPendek(k.label)}
                 </option>
             ))}
         </select>
@@ -450,24 +450,24 @@ export default function App() {
                                 MAPEL SAYA
                             </div>
                             {grupMapel.map((g) => {
-                                const tertutup = mapelTertutup.includes(g.mapel_id);
+                                const terbuka = mapelTerbuka.includes(g.mapel_id);
                                 return (
                                     <div key={g.mapel_id}>
                                         <button
                                             className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium text-slate-200 transition-colors hover:bg-white/10"
                                             onClick={() =>
-                                                setMapelTertutup((lama) =>
-                                                    tertutup ? lama.filter((x) => x !== g.mapel_id) : [...lama, g.mapel_id],
+                                                setMapelTerbuka((lama) =>
+                                                    terbuka ? lama.filter((x) => x !== g.mapel_id) : [...lama, g.mapel_id],
                                                 )
                                             }
                                         >
                                             <Ikon.Buku className="h-5 w-5 shrink-0" />
                                             <span className="flex-1">{g.mapel_nama}</span>
                                             <Ikon.PanahBawah
-                                                className={`h-4 w-4 shrink-0 transition-transform ${tertutup ? '-rotate-90' : ''}`}
+                                                className={`h-4 w-4 shrink-0 transition-transform ${terbuka ? '' : '-rotate-90'}`}
                                             />
                                         </button>
-                                        {!tertutup &&
+                                        {terbuka &&
                                             g.kelas.map((k) => (
                                                 <button
                                                     key={k.id}
@@ -480,7 +480,7 @@ export default function App() {
                                                         bukaPengampu(k.id, `${g.mapel_nama} — Kelas ${k.kelas_label}`)
                                                     }
                                                 >
-                                                    <span className="ml-7 flex-1">Kelas {k.kelas_label}</span>
+                                                    <span className="ml-7 flex-1">{labelKelasPendek(k.kelas_label)}</span>
                                                     {k.status === 'terkirim' && (
                                                         <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">
                                                             <Ikon.Centang className="h-3 w-3" />
@@ -585,9 +585,6 @@ export default function App() {
                         </div>
                     </div>
                     <div className="flex items-center gap-3">
-                        <span className="hidden rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 sm:block">
-                            Tahun Ajaran {namaTa || '—'} · Semester {sesi.konteks.semester}
-                        </span>
                         <div className="text-right leading-tight">
                             <div className="text-sm font-semibold text-slate-800">{sesi.user.name}</div>
                             <div className="text-[11px] text-slate-400 capitalize">{sesi.roles.join(', ')}</div>
