@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { api, unduh, unggah } from '../lib/api';
 import {
     CrudPage,
@@ -48,20 +48,12 @@ function waktuRelatif(iso: string): string {
 }
 
 export function AdminBeranda({ onKeAktivitas }: { onKeAktivitas?: () => void }) {
-    const [baris, setBaris] = useState<Baris[]>([]);
     const [statistik, setStatistik] = useState<StatistikKelas[]>([]);
     const [aktivitas, setAktivitas] = useState<Aktivitas[]>([]);
     const [galat, setGalat] = useState<string | null>(null);
-    const [reopen, setReopen] = useState<Baris | null>(null);
-    const [alasan, setAlasan] = useState('');
     const [hitung, setHitung] = useState({ guru: 0, siswa: 0, kelas: 0, mapel: 0 });
 
     const muat = useCallback(async () => {
-        try {
-            setBaris(await api.get<Baris[]>('/admin/monitoring'));
-        } catch (e) {
-            setGalat(e instanceof Error ? e.message : 'Gagal memuat monitoring.');
-        }
         try {
             const [guru, siswa, kelas, mapel] = await Promise.all([
                 api.get<Baris[]>('/admin/guru'),
@@ -91,20 +83,6 @@ export function AdminBeranda({ onKeAktivitas }: { onKeAktivitas?: () => void }) 
         void muat();
     }, [muat]);
 
-    async function kirimReopen() {
-        if (!reopen) return;
-        try {
-            await api.post(`/admin/guru-mapel-kelas/${reopen.id}/reopen`, { alasan });
-            setReopen(null);
-            setAlasan('');
-            await muat();
-        } catch (e) {
-            setGalat(e instanceof Error ? e.message : 'Gagal membuka kembali.');
-        }
-    }
-
-    const [validasi, setValidasi] = useState<{ baris: Baris; keputusan: 'terima' | 'kembalikan' } | null>(null);
-    const [catatanValidasi, setCatatanValidasi] = useState('');
     const [kenaikan, setKenaikan] = useState(false);
     const [daftarTa, setDaftarTa] = useState<Baris[]>([]);
     const [taAsal, setTaAsal] = useState('');
@@ -131,24 +109,6 @@ export function AdminBeranda({ onKeAktivitas }: { onKeAktivitas?: () => void }) 
         }
     }
 
-    async function kirimValidasi() {
-        if (!validasi) return;
-        try {
-            await api.post(`/admin/guru-mapel-kelas/${validasi.baris.id}/validasi`, {
-                keputusan: validasi.keputusan,
-                catatan: catatanValidasi || null,
-            });
-            setValidasi(null);
-            setCatatanValidasi('');
-            await muat();
-        } catch (e) {
-            setGalat(e instanceof Error ? e.message : 'Gagal memvalidasi.');
-        }
-    }
-
-    const terkirim = baris.filter((b) => b.status === 'terkirim').length;
-    const tervalidasi = baris.filter((b) => b.status_validasi === 'diterima').length;
-
     return (
         <div>
             <div className="mb-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -171,10 +131,10 @@ export function AdminBeranda({ onKeAktivitas }: { onKeAktivitas?: () => void }) 
                 <div className="mb-1 font-bold">Selamat datang di aplikasi E-Rapor SMK IT AL-ABROR</div>
                 <p className="text-sm leading-relaxed text-white/85">
                     Aplikasi ini membantu sekolah mengelola penilaian hasil belajar dan menjadi basis data nilai rapor siswa.
-                    Pantau pengiriman nilai dari guru pada tabel monitoring di bawah — rapor dapat dicetak wali kelas setelah
-                    semua mata pelajaran terkirim dan tervalidasi.
+                    Rapor dapat dicetak wali kelas setelah semua mata pelajaran terkirim dan tervalidasi.
                 </p>
             </div>
+            <PesanGalat teks={galat} />
             <div className="mb-5 grid gap-4 lg:grid-cols-3">
                 <div className="rounded-xl bg-white p-4 shadow-sm lg:col-span-2">
                     <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
@@ -260,103 +220,6 @@ export function AdminBeranda({ onKeAktivitas }: { onKeAktivitas?: () => void }) 
                     </ul>
                 </div>
             </div>
-            <h2 className="mb-4 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">
-                Monitoring Pengiriman Nilai
-            </h2>
-            <PesanGalat teks={galat} />
-            <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-                {[
-                    ['Total Pengampu', baris.length, 'text-slate-800'],
-                    ['Terkirim', terkirim, 'text-emerald-600'],
-                    ['Tervalidasi', tervalidasi, 'text-blue-600'],
-                    ['Belum Upload', baris.length - terkirim, 'text-amber-600'],
-                ].map(([label, nilai, warna]) => (
-                    <div key={label as string} className="rounded-xl bg-white p-4 shadow-sm">
-                        <div className={`text-2xl font-bold ${warna}`}>{nilai}</div>
-                        <div className="text-sm text-slate-500">{label}</div>
-                    </div>
-                ))}
-            </div>
-            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-                <table className="w-full text-sm">
-                    <thead>
-                        <tr className="border-b border-slate-200 bg-slate-100 text-left text-slate-600">
-                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Guru</th>
-                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Mata Pelajaran</th>
-                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Kelas</th>
-                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Semester</th>
-                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Status</th>
-                            <th className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {baris.map((b) => (
-                            <tr key={b.id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 hover:bg-blue-50/60 last:border-0">
-                                <td className="px-4 py-3">{String(b.guru_nama ?? '-')}</td>
-                                <td className="px-4 py-3">{String(b.mapel_nama ?? '-')}</td>
-                                <td className="px-4 py-3">{String(b.kelas_label ?? '-')}</td>
-                                <td className="px-4 py-2 capitalize">{String(b.semester)}</td>
-                                <td className="px-4 py-3">
-                                    <div className="flex flex-wrap gap-1">
-                                        <LencanaStatus status={String(b.status)} />
-                                        {b.status === 'terkirim' && b.status_validasi === 'menunggu' && (
-                                            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
-                                                Menunggu Validasi
-                                            </span>
-                                        )}
-                                        {b.status_validasi === 'diterima' && (
-                                            <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">
-                                                Diterima
-                                            </span>
-                                        )}
-                                        {b.status_validasi === 'dikembalikan' && (
-                                            <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
-                                                Dikembalikan
-                                            </span>
-                                        )}
-                                    </div>
-                                </td>
-                                <td className="px-4 py-3">
-                                    <div className="flex flex-wrap gap-1.5">
-                                        {b.status === 'terkirim' && b.status_validasi === 'menunggu' && (
-                                            <>
-                                                <button
-                                                    className={aksiHijau}
-                                                    onClick={() => setValidasi({ baris: b, keputusan: 'terima' })}
-                                                >
-                                                    <Ikon.Centang className="h-3.5 w-3.5" />
-                                                    Terima
-                                                </button>
-                                                <button
-                                                    className={aksiUbah}
-                                                    onClick={() => setValidasi({ baris: b, keputusan: 'kembalikan' })}
-                                                >
-                                                    <Ikon.PutarUlang className="h-3.5 w-3.5" />
-                                                    Kembalikan
-                                                </button>
-                                            </>
-                                        )}
-                                        {b.status === 'terkirim' && b.status_validasi === 'diterima' && (
-                                            <button className={aksiUbah} onClick={() => setReopen(b)}>
-                                                <Ikon.PutarUlang className="h-3.5 w-3.5" />
-                                                Buka Kembali
-                                            </button>
-                                        )}
-                                    </div>
-                                </td>
-                            </tr>
-                        ))}
-                        {baris.length === 0 && (
-                            <tr>
-                                <td colSpan={6} className="px-4 py-6 text-center text-slate-400">
-                                    Belum ada pengampu.
-                                </td>
-                            </tr>
-                        )}
-                    </tbody>
-                </table>
-            </div>
-
             <div className="mt-5 rounded-xl bg-white p-4 shadow-sm">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
@@ -372,26 +235,6 @@ export function AdminBeranda({ onKeAktivitas }: { onKeAktivitas?: () => void }) 
                 </div>
             </div>
 
-            {reopen && (
-                <Modal judul="Buka Kembali Nilai" onTutup={() => setReopen(null)}>
-                    <p className="mb-3 text-sm text-slate-600">
-                        Nilai {String(reopen.mapel_nama)} oleh {String(reopen.guru_nama)} akan dibuka kembali dan tercatat di
-                        audit log.
-                    </p>
-                    <label className="mb-4 block">
-                        <span className="mb-1 block text-sm font-medium text-slate-600">Alasan *</span>
-                        <textarea className={kelasInput} rows={3} value={alasan} onChange={(e) => setAlasan(e.target.value)} />
-                    </label>
-                    <div className="flex justify-end gap-2">
-                        <button className={kelasTombolKedua} onClick={() => setReopen(null)}>
-                            Batal
-                        </button>
-                        <button className={kelasTombol} onClick={() => void kirimReopen()}>
-                            Buka Kembali
-                        </button>
-                    </div>
-                </Modal>
-            )}
 
             {kenaikan && (
                 <Modal judul="Kenaikan Kelas Massal" onTutup={() => setKenaikan(false)}>
@@ -433,43 +276,6 @@ export function AdminBeranda({ onKeAktivitas }: { onKeAktivitas?: () => void }) 
                                 Jalankan Proses
                             </button>
                         </div>
-                    </div>
-                </Modal>
-            )}
-
-            {validasi && (
-                <Modal
-                    judul={validasi.keputusan === 'terima' ? 'Terima Nilai' : 'Kembalikan Nilai ke Guru'}
-                    onTutup={() => setValidasi(null)}
-                >
-                    <p className="mb-3 text-sm text-slate-600">
-                        Nilai {String(validasi.baris.mapel_nama)} oleh {String(validasi.baris.guru_nama)}
-                        {validasi.keputusan === 'terima'
-                            ? ' akan ditandai diterima (tervalidasi).'
-                            : ' akan dibuka kembali agar guru dapat memperbaikinya.'}
-                    </p>
-                    <label className="mb-4 block">
-                        <span className="mb-1 block text-sm font-medium text-slate-600">
-                            Catatan {validasi.keputusan === 'kembalikan' ? '*' : '(opsional)'}
-                        </span>
-                        <textarea
-                            className={kelasInput}
-                            rows={3}
-                            value={catatanValidasi}
-                            onChange={(e) => setCatatanValidasi(e.target.value)}
-                        />
-                    </label>
-                    <div className="flex justify-end gap-2">
-                        <button className={kelasTombolKedua} onClick={() => setValidasi(null)}>
-                            Batal
-                        </button>
-                        <button
-                            className={kelasTombol}
-                            disabled={validasi.keputusan === 'kembalikan' && !catatanValidasi.trim()}
-                            onClick={() => void kirimValidasi()}
-                        >
-                            {validasi.keputusan === 'terima' ? 'Terima Nilai' : 'Kembalikan Nilai'}
-                        </button>
                     </div>
                 </Modal>
             )}
@@ -1456,6 +1262,39 @@ export function AdminPengelolaanRapor() {
         return { total: terkait.length, terkirim, tervalidasi };
     }
 
+    const [detailKelasId, setDetailKelasId] = useState<number | null>(null);
+    const [validasi, setValidasi] = useState<{ baris: Baris; keputusan: 'terima' | 'kembalikan' } | null>(null);
+    const [catatanValidasi, setCatatanValidasi] = useState('');
+    const [reopen, setReopen] = useState<Baris | null>(null);
+    const [alasanReopen, setAlasanReopen] = useState('');
+
+    async function kirimValidasi() {
+        if (!validasi) return;
+        try {
+            await api.post(`/admin/guru-mapel-kelas/${validasi.baris.id}/validasi`, {
+                keputusan: validasi.keputusan,
+                catatan: catatanValidasi || null,
+            });
+            setValidasi(null);
+            setCatatanValidasi('');
+            await muat();
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Gagal memvalidasi.');
+        }
+    }
+
+    async function kirimReopen() {
+        if (!reopen) return;
+        try {
+            await api.post(`/admin/guru-mapel-kelas/${reopen.id}/reopen`, { alasan: alasanReopen });
+            setReopen(null);
+            setAlasanReopen('');
+            await muat();
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Gagal membuka kembali.');
+        }
+    }
+
     return (
         <div>
             <h2 className="mb-1 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">Pengelolaan Rapor</h2>
@@ -1479,49 +1318,133 @@ export function AdminPengelolaanRapor() {
                         {kelas.map((k, i) => {
                             const siap = kesiapan(k.id);
                             const kunci = kunciNilai.find((kn) => kn.kelas_id === k.id);
+                            const pengampuKelas = monitoring.filter((m) => m.kelas_id === k.id);
+                            const detailBuka = detailKelasId === k.id;
                             return (
-                                <tr key={k.id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 last:border-0">
-                                    <td className="px-4 py-3">{i + 1}</td>
-                                    <td className="px-4 py-3 font-medium text-slate-700">
-                                        {k.tingkat} {k.jurusan_nama ?? ''}
-                                    </td>
-                                    <td className="px-4 py-3">{k.wali_kelas_nama ?? '—'}</td>
-                                    <td className="px-4 py-3">
-                                        {siap.total === 0
-                                            ? 'Belum ada pengampu'
-                                            : `${siap.terkirim}/${siap.total} terkirim · ${siap.tervalidasi}/${siap.total} tervalidasi`}
-                                        {kunci && (
-                                            <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
-                                                Nilai Terkunci
-                                            </span>
-                                        )}
-                                    </td>
-                                    <td className="px-4 py-3 whitespace-nowrap">
-                                        <div className="flex gap-1.5">
-                                            <button
-                                                className={aksiBiru}
-                                                onClick={() => void unduh(`/admin/kelas/${k.id}/leger.pdf`, 'leger.pdf')}
-                                            >
-                                                <Ikon.Printer className="h-3.5 w-3.5" />
-                                                Leger PDF
-                                            </button>
-                                            <button
-                                                className={aksiHijau}
-                                                onClick={() =>
-                                                    void unduh(`/admin/kelas/${k.id}/rapor-massal.pdf`, 'rapor-massal.pdf')
-                                                }
-                                            >
-                                                <Ikon.Berkas className="h-3.5 w-3.5" />
-                                                Rapor Massal PDF
-                                            </button>
+                                <Fragment key={k.id}>
+                                    <tr className="border-b border-slate-100 odd:bg-white even:bg-slate-50">
+                                        <td className="px-4 py-3">{i + 1}</td>
+                                        <td className="px-4 py-3 font-medium text-slate-700">
+                                            {k.tingkat} {k.jurusan_nama ?? ''}
+                                        </td>
+                                        <td className="px-4 py-3">{k.wali_kelas_nama ?? '—'}</td>
+                                        <td className="px-4 py-3">
+                                            {siap.total === 0
+                                                ? 'Belum ada pengampu'
+                                                : `${siap.terkirim}/${siap.total} terkirim · ${siap.tervalidasi}/${siap.total} tervalidasi`}
                                             {kunci && (
-                                                <button className={aksiUbah} onClick={() => setBukaKunci(kunci)}>
-                                                    Buka Kunci Nilai
-                                                </button>
+                                                <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
+                                                    Nilai Terkunci
+                                                </span>
                                             )}
-                                        </div>
-                                    </td>
-                                </tr>
+                                        </td>
+                                        <td className="px-4 py-3 whitespace-nowrap">
+                                            <div className="flex gap-1.5">
+                                                <button
+                                                    className={aksiAbu}
+                                                    onClick={() => setDetailKelasId(detailBuka ? null : k.id)}
+                                                >
+                                                    <Ikon.Centang className="h-3.5 w-3.5" />
+                                                    Validasi
+                                                </button>
+                                                <button
+                                                    className={aksiBiru}
+                                                    onClick={() => void unduh(`/admin/kelas/${k.id}/leger.pdf`, 'leger.pdf')}
+                                                >
+                                                    <Ikon.Printer className="h-3.5 w-3.5" />
+                                                    Leger PDF
+                                                </button>
+                                                <button
+                                                    className={aksiHijau}
+                                                    onClick={() =>
+                                                        void unduh(`/admin/kelas/${k.id}/rapor-massal.pdf`, 'rapor-massal.pdf')
+                                                    }
+                                                >
+                                                    <Ikon.Berkas className="h-3.5 w-3.5" />
+                                                    Rapor Massal PDF
+                                                </button>
+                                                {kunci && (
+                                                    <button className={aksiUbah} onClick={() => setBukaKunci(kunci)}>
+                                                        Buka Kunci Nilai
+                                                    </button>
+                                                )}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {detailBuka && (
+                                        <tr className="border-b border-slate-100 bg-slate-50/70">
+                                            <td colSpan={5} className="px-4 py-3">
+                                                {pengampuKelas.length === 0 ? (
+                                                    <span className="text-slate-400">Belum ada pengampu di kelas ini.</span>
+                                                ) : (
+                                                    <table className="w-full text-sm">
+                                                        <tbody>
+                                                            {pengampuKelas.map((b) => (
+                                                                <tr key={b.id} className="border-b border-slate-100 last:border-0">
+                                                                    <td className="py-2 pr-3">{String(b.guru_nama ?? '-')}</td>
+                                                                    <td className="py-2 pr-3">{String(b.mapel_nama ?? '-')}</td>
+                                                                    <td className="py-2 pr-3 capitalize">{String(b.semester)}</td>
+                                                                    <td className="py-2 pr-3">
+                                                                        <div className="flex flex-wrap gap-1">
+                                                                            <LencanaStatus status={String(b.status)} />
+                                                                            {b.status === 'terkirim' && b.status_validasi === 'menunggu' && (
+                                                                                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
+                                                                                    Menunggu Validasi
+                                                                                </span>
+                                                                            )}
+                                                                            {b.status_validasi === 'diterima' && (
+                                                                                <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">
+                                                                                    Diterima
+                                                                                </span>
+                                                                            )}
+                                                                            {b.status_validasi === 'dikembalikan' && (
+                                                                                <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
+                                                                                    Dikembalikan
+                                                                                </span>
+                                                                            )}
+                                                                        </div>
+                                                                    </td>
+                                                                    <td className="py-2 whitespace-nowrap">
+                                                                        <div className="flex flex-wrap gap-1.5">
+                                                                            {b.status === 'terkirim' && b.status_validasi === 'menunggu' && (
+                                                                                <>
+                                                                                    <button
+                                                                                        className={aksiHijau}
+                                                                                        onClick={() =>
+                                                                                            setValidasi({ baris: b, keputusan: 'terima' })
+                                                                                        }
+                                                                                    >
+                                                                                        <Ikon.Centang className="h-3.5 w-3.5" />
+                                                                                        Terima
+                                                                                    </button>
+                                                                                    <button
+                                                                                        className={aksiUbah}
+                                                                                        onClick={() =>
+                                                                                            setValidasi({ baris: b, keputusan: 'kembalikan' })
+                                                                                        }
+                                                                                    >
+                                                                                        <Ikon.PutarUlang className="h-3.5 w-3.5" />
+                                                                                        Kembalikan
+                                                                                    </button>
+                                                                                </>
+                                                                            )}
+                                                                            {b.status === 'terkirim' && b.status_validasi === 'diterima' && (
+                                                                                <button className={aksiUbah} onClick={() => setReopen(b)}>
+                                                                                    <Ikon.PutarUlang className="h-3.5 w-3.5" />
+                                                                                    Buka Kembali
+                                                                                </button>
+                                                                            )}
+                                                                        </div>
+                                                                    </td>
+                                                                </tr>
+                                                            ))}
+                                                        </tbody>
+                                                    </table>
+                                                )}
+                                            </td>
+                                        </tr>
+                                    )}
+                                </Fragment>
                             );
                         })}
                         {kelas.length === 0 && (
@@ -1553,6 +1476,67 @@ export function AdminPengelolaanRapor() {
                                 Buka Kunci
                             </button>
                         </div>
+                    </div>
+                </Modal>
+            )}
+            {validasi && (
+                <Modal
+                    judul={validasi.keputusan === 'terima' ? 'Terima Nilai' : 'Kembalikan Nilai ke Guru'}
+                    onTutup={() => setValidasi(null)}
+                >
+                    <p className="mb-3 text-sm text-slate-600">
+                        Nilai {String(validasi.baris.mapel_nama)} oleh {String(validasi.baris.guru_nama)}
+                        {validasi.keputusan === 'terima'
+                            ? ' akan ditandai diterima (tervalidasi).'
+                            : ' akan dibuka kembali agar guru dapat memperbaikinya.'}
+                    </p>
+                    <label className="mb-4 block">
+                        <span className="mb-1 block text-sm font-medium text-slate-600">
+                            Catatan {validasi.keputusan === 'kembalikan' ? '*' : '(opsional)'}
+                        </span>
+                        <textarea
+                            className={kelasInput}
+                            rows={3}
+                            value={catatanValidasi}
+                            onChange={(e) => setCatatanValidasi(e.target.value)}
+                        />
+                    </label>
+                    <div className="flex justify-end gap-2">
+                        <button className={kelasTombolKedua} onClick={() => setValidasi(null)}>
+                            Batal
+                        </button>
+                        <button
+                            className={kelasTombol}
+                            disabled={validasi.keputusan === 'kembalikan' && !catatanValidasi.trim()}
+                            onClick={() => void kirimValidasi()}
+                        >
+                            {validasi.keputusan === 'terima' ? 'Terima Nilai' : 'Kembalikan Nilai'}
+                        </button>
+                    </div>
+                </Modal>
+            )}
+            {reopen && (
+                <Modal judul="Buka Kembali Nilai" onTutup={() => setReopen(null)}>
+                    <p className="mb-3 text-sm text-slate-600">
+                        Nilai {String(reopen.mapel_nama)} oleh {String(reopen.guru_nama)} akan dibuka kembali dan tercatat di
+                        audit log.
+                    </p>
+                    <label className="mb-4 block">
+                        <span className="mb-1 block text-sm font-medium text-slate-600">Alasan *</span>
+                        <textarea
+                            className={kelasInput}
+                            rows={3}
+                            value={alasanReopen}
+                            onChange={(e) => setAlasanReopen(e.target.value)}
+                        />
+                    </label>
+                    <div className="flex justify-end gap-2">
+                        <button className={kelasTombolKedua} onClick={() => setReopen(null)}>
+                            Batal
+                        </button>
+                        <button className={kelasTombol} disabled={!alasanReopen.trim()} onClick={() => void kirimReopen()}>
+                            Buka Kembali
+                        </button>
                     </div>
                 </Modal>
             )}

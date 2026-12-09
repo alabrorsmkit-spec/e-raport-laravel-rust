@@ -148,7 +148,7 @@ function Login({ onMasuk }: { onMasuk: (sesi: Sesi) => void }) {
     );
 }
 const MENU_ADMIN: { kunci: string; label: string; ikon: ComponentType<{ className?: string }> }[] = [
-    { kunci: 'beranda', label: 'Beranda & Monitoring', ikon: Ikon.Beranda },
+    { kunci: 'beranda', label: 'Beranda', ikon: Ikon.Beranda },
     { kunci: 'tahun-ajaran', label: 'Tahun Ajaran', ikon: Ikon.Kalender },
     { kunci: 'jurusan', label: 'Jurusan', ikon: Ikon.Lapisan },
     { kunci: 'mapel', label: 'Mata Pelajaran', ikon: Ikon.Buku },
