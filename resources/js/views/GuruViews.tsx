@@ -215,14 +215,12 @@ export function GuruPengampu({
     gmkId,
     label,
     onKembali,
-    tabAwal,
 }: {
     gmkId: number;
     label: string;
     onKembali: () => void;
-    tabAwal?: Tab;
 }) {
-    const [tab, setTab] = useState<Tab>(tabAwal ?? 'beranda');
+    const [tab, setTab] = useState<Tab>('beranda');
     const [terkirim, setTerkirim] = useState(false);
     const [galat, setGalat] = useState<string | null>(null);
     const berkasImpor = useRef<HTMLInputElement>(null);
@@ -1446,80 +1444,3 @@ function TampilanSas({
         </div>
     );
 }
-
-
-// ---------- Halaman Kelas Saya (guru) ----------
-
-interface KelasSayaGuru {
-    kelas_id: number;
-    kelas_label: string;
-    tingkat: number;
-    jumlah_siswa: number;
-    mapel: { gmk_id: number; mapel_id: number; mapel_nama: string | null; status: string; status_validasi: string }[];
-}
-
-export function GuruKelasSaya({ onBuka }: { onBuka: (gmkId: number, label: string) => void }) {
-    const [kelas, setKelas] = useState<KelasSayaGuru[]>([]);
-    const [galat, setGalat] = useState<string | null>(null);
-
-    useEffect(() => {
-        api.get<KelasSayaGuru[]>('/guru/kelas-saya')
-            .then(setKelas)
-            .catch((e) => setGalat(e instanceof Error ? e.message : 'Gagal memuat kelas.'));
-    }, []);
-
-    return (
-        <div>
-            <h2 className="mb-4 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">Kelas Saya</h2>
-            <PesanGalat teks={galat} />
-            <div className="space-y-4">
-                {kelas.map((k) => (
-                    <div key={k.kelas_id} className="rounded-xl bg-white p-4 shadow-sm">
-                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                            <h3 className="font-semibold text-slate-700">Kelas {k.kelas_label}</h3>
-                            <span className="text-sm text-slate-500">{k.jumlah_siswa} siswa</span>
-                        </div>
-                        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                            {k.mapel.map((m) => (
-                                <button
-                                    key={m.gmk_id}
-                                    onClick={() => onBuka(m.gmk_id, `${m.mapel_nama ?? ''} — Kelas ${k.kelas_label}`)}
-                                    className="rounded-xl border border-slate-200 p-4 text-left hover:border-blue-400 hover:shadow"
-                                >
-                                    <div className="font-medium text-slate-800">{m.mapel_nama ?? '-'}</div>
-                                    <span
-                                        className={`mt-2 inline-block rounded-full px-2 py-0.5 text-xs font-medium ${
-                                            m.status === 'terkirim'
-                                                ? 'bg-emerald-100 text-emerald-700'
-                                                : m.status === 'lengkap_belum_dikirim'
-                                                  ? 'bg-sky-100 text-sky-700'
-                                                  : 'bg-amber-100 text-amber-700'
-                                        }`}
-                                    >
-                                        {m.status === 'terkirim'
-                                            ? 'Terkirim'
-                                            : m.status === 'lengkap_belum_dikirim'
-                                              ? 'Lengkap — Belum Dikirim'
-                                              : 'Belum Upload'}
-                                    </span>
-                                    {m.status_validasi === 'diterima' && (
-                                        <span className="mt-1 ml-1 inline-block rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">
-                                            Diterima Admin
-                                        </span>
-                                    )}
-                                    {m.status_validasi === 'dikembalikan' && (
-                                        <span className="mt-1 ml-1 inline-block rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
-                                            Dikembalikan
-                                        </span>
-                                    )}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-                ))}
-                {kelas.length === 0 && <p className="text-sm text-slate-400">Belum ada kelas yang Anda ajar pada konteks ini.</p>}
-            </div>
-        </div>
-    );
-}
-

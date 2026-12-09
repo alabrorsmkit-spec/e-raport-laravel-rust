@@ -12,7 +12,7 @@ import {
     HalamanMaster,
 } from '../views/AdminViews';
 import ProfilView from '../views/ProfilView';
-import { GuruBeranda, GuruKelasSaya, GuruPengampu } from '../views/GuruViews';
+import { GuruBeranda, GuruPengampu } from '../views/GuruViews';
 import { WaliBeranda, WaliKelas } from '../views/WaliViews';
 
 interface TahunAjaran {
@@ -21,11 +21,9 @@ interface TahunAjaran {
     is_active: boolean;
 }
 
-type TabPengampu = 'beranda' | 'bobot' | 'penilaian' | 'absensi';
-
 type Tampilan =
     | { area: 'admin'; halaman: string }
-    | { area: 'guru'; halaman: string; tabAwal?: TabPengampu }
+    | { area: 'guru'; halaman: string }
     | { area: 'wali'; halaman: string }
     | { area: 'profil' };
 
@@ -180,17 +178,7 @@ const GRUP_ADMIN: { label: string; ikon: ComponentType<{ className?: string }>; 
 
 type ItemMenu = { kunci: string; label: string; ikon: ComponentType<{ className?: string }> };
 
-const MENU_GURU: ItemMenu[] = [
-    { kunci: 'dashboard', label: 'Dashboard Guru', ikon: Ikon.Beranda },
-    { kunci: 'kelas-saya', label: 'Kelas Saya', ikon: Ikon.ParaPengguna },
-];
-
-const MENU_PENGAMPU: { kunci: TabPengampu; label: string; ikon: ComponentType<{ className?: string }> }[] = [
-    { kunci: 'beranda', label: 'Beranda', ikon: Ikon.Beranda },
-    { kunci: 'bobot', label: 'Bobot', ikon: Ikon.Pengaturan },
-    { kunci: 'penilaian', label: 'Penilaian', ikon: Ikon.Papan },
-    { kunci: 'absensi', label: 'Absensi', ikon: Ikon.Daftar },
-];
+const MENU_GURU: ItemMenu[] = [{ kunci: 'dashboard', label: 'Dashboard Guru', ikon: Ikon.Beranda }];
 
 interface GrupMapelSidebar {
     mapel_id: number;
@@ -288,9 +276,9 @@ export default function App() {
         setSesi(null);
     }
 
-    function bukaPengampu(gmkId: number, label: string, tabAwal: TabPengampu = 'beranda') {
+    function bukaPengampu(gmkId: number, label: string) {
         setGmkPilihan({ id: gmkId, label });
-        setTampilan({ area: 'guru', halaman: 'pengampu', tabAwal });
+        setTampilan({ area: 'guru', halaman: 'pengampu' });
     }
 
     const areaAktif = tampilan.area;
@@ -489,7 +477,7 @@ export default function App() {
                                                             tampilan.halaman === 'pengampu',
                                                     )}
                                                     onClick={() =>
-                                                        bukaPengampu(k.id, `${g.mapel_nama} — Kelas ${k.kelas_label}`, 'beranda')
+                                                        bukaPengampu(k.id, `${g.mapel_nama} — Kelas ${k.kelas_label}`)
                                                     }
                                                 >
                                                     <span className="ml-7 flex-1">Kelas {k.kelas_label}</span>
@@ -506,26 +494,6 @@ export default function App() {
                             {grupMapel.length === 0 && (
                                 <p className="px-3 text-xs text-slate-400">Belum ada mapel yang diampu pada konteks ini.</p>
                             )}
-                            {gmkPilihan ? (
-                                <>
-                                    {MENU_PENGAMPU.map((m) => (
-                                        <button
-                                            key={m.kunci}
-                                            className={menuAktif(
-                                                tampilan.area === 'guru' &&
-                                                    tampilan.halaman === 'pengampu' &&
-                                                    tampilan.tabAwal === m.kunci,
-                                            )}
-                                            onClick={() =>
-                                                setTampilan({ area: 'guru', halaman: 'pengampu', tabAwal: m.kunci })
-                                            }
-                                        >
-                                            <m.ikon className="h-5 w-5 shrink-0" />
-                                            {m.label}
-                                        </button>
-                                    ))}
-                                </>
-                            ) : null}
                             {punyaKelasWali && (
                                 <>
                                     <div className="px-3 pt-3 pb-1 text-[11px] font-semibold tracking-widest text-slate-400">
@@ -636,20 +604,16 @@ export default function App() {
                         ) && <HalamanMaster halaman={tampilan.halaman} />}
                     {tampilan.area === 'guru' && tampilan.halaman === 'dashboard' && (
                         <GuruBeranda
-                            onBuka={(gmkId, label) => bukaPengampu(gmkId, label, 'beranda')}
+                            onBuka={(gmkId, label) => bukaPengampu(gmkId, label)}
                             onProfil={() => setTampilan({ area: 'profil' })}
                         />
                     )}
 
-                    {tampilan.area === 'guru' && tampilan.halaman === 'kelas-saya' && (
-                        <GuruKelasSaya onBuka={(gmkId, label) => bukaPengampu(gmkId, label, 'beranda')} />
-                    )}
                     {tampilan.area === 'guru' && tampilan.halaman === 'pengampu' && gmkPilihan && (
                         <GuruPengampu
-                            key={`${gmkPilihan.id}-${tampilan.tabAwal ?? 'beranda'}`}
+                            key={gmkPilihan.id}
                             gmkId={gmkPilihan.id}
                             label={gmkPilihan.label}
-                            tabAwal={tampilan.tabAwal ?? 'beranda'}
                             onKembali={() => setTampilan({ area: 'guru', halaman: 'dashboard' })}
                         />
                     )}
