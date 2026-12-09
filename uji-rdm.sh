@@ -133,5 +133,19 @@ cek "leger admin (200)" "200" "$KODELEG"
 KODELAP=$(curl -s -o /dev/null -w "%{http_code}" $B/admin/laporan.xlsx -H "$A" -H "$H1" -H "$H2")
 cek "laporan admin (200)" "200" "$KODELAP"
 
+echo "-- daftar siswa mapel xlsx (Beranda pengampu -> Excel) --"
+KODESX=$(curl -s -o /tmp/siswa-mapel-uji.xlsx -w "%{http_code}" $B/guru/guru-mapel-kelas/$GMK/siswa.xlsx -H "$G")
+cek "siswa.xlsx guru pengampu (200)" "200" "$KODESX"
+ISI_SX=$(python3 -c "
+import openpyxl
+wb = openpyxl.load_workbook('/tmp/siswa-mapel-uji.xlsx')
+ws = wb['Siswa']
+baris = list(ws.iter_rows(values_only=True))
+print(baris[0] == ('No', 'NISN', 'Nama', 'L/P'), len(baris) - 1, any(r[2] == 'Siswa RDM Satu' for r in baris[1:]))
+")
+cek "siswa.xlsx header + 3 siswa + nama benar" "True 3 True" "$ISI_SX"
+KODESX2=$(curl -s -o /dev/null -w "%{http_code}" $B/guru/guru-mapel-kelas/$GMK/siswa.xlsx -H "$A")
+cek "siswa.xlsx admin bukan pengampu (404)" "404" "$KODESX2"
+
 echo ""
 echo "HASIL UJI RDM: $LULUS LULUS, $GAGAL GAGAL"

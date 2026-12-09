@@ -105,6 +105,7 @@ pub fn routes(route: &mut Router) {
         route.post("/guru/guru-mapel-kelas/{id}/impor-nilai", ekspor::guru_impor);
         route.get("/guru/guru-mapel-kelas/{id}/ekspor-nilai", ekspor::guru_ekspor);
         route.get("/guru/guru-mapel-kelas/{id}/daftar-nilai.pdf", ekspor::guru_daftar_nilai_pdf);
+        route.get("/guru/guru-mapel-kelas/{id}/siswa.xlsx", ekspor::guru_siswa_xlsx);
 
         route.get("/admin/monitoring", admin::monitoring_index);
         route.get("/admin/statistik", admin::statistik_index);

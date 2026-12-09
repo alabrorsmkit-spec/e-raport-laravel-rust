@@ -556,6 +556,33 @@ pub async fn guru_daftar_nilai_pdf(
     Ok(Download::new(format!("daftar-nilai-{id}.pdf"), doc.selesai()))
 }
 
+/// Daftar siswa mapel (Beranda pengampu → tombol Excel): hanya guru pengampu.
+pub async fn guru_siswa_xlsx(
+    Authenticated(user): Authenticated<User>,
+    Params(id): Params<u64>,
+) -> laravel::Result<Download> {
+    let Some(gmk) = milik_guru(&user, id).await? else {
+        return Err(laravel::abort_with(404, "Pengampu tidak ditemukan."));
+    };
+    let siswa = siswa_kelas(gmk.kelas_id).await?;
+    let mut baris: Vec<Vec<Sel>> = Vec::new();
+    for (i, s) in siswa.iter().enumerate() {
+        baris.push(vec![
+            Sel::Angka((i + 1) as f64),
+            Sel::Teks(
+                s.nisn
+                    .clone()
+                    .filter(|x| !x.is_empty())
+                    .unwrap_or_else(|| s.nis.clone()),
+            ),
+            Sel::Teks(s.nama.clone()),
+            Sel::Teks(s.jenis_kelamin.clone().unwrap_or_default()),
+        ]);
+    }
+    let bytes = buat_xlsx(&[("Siswa", vec!["No", "NISN", "Nama", "L/P"], baris)])?;
+    Ok(Download::new(format!("siswa-mapel-{id}.xlsx"), bytes))
+}
+
 
 // ---------- Admin: template, impor, ekspor siswa ----------
 

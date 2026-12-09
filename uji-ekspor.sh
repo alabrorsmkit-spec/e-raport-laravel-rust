@@ -53,6 +53,21 @@ echo "-- daftar nilai PDF --"
 curl -s $B/guru/guru-mapel-kelas/1/daftar-nilai.pdf -H "$G" -o daftar.pdf
 head -c 4 daftar.pdf; echo " ($(stat -c%s daftar.pdf) byte)"
 
+echo "-- daftar siswa mapel xlsx (Beranda pengampu -> Excel) --"
+KODES=$(curl -s -o siswa-mapel.xlsx -w "%{http_code}" $B/guru/guru-mapel-kelas/1/siswa.xlsx -H "$G")
+echo "kode guru pemilik: $KODES (harap 200)"
+KODES2=$(curl -s -o /dev/null -w "%{http_code}" $B/guru/guru-mapel-kelas/1/siswa.xlsx -H "$A")
+echo "kode admin (bukan pengampu): $KODES2 (harap 404)"
+python3 -c "
+import openpyxl
+wb = openpyxl.load_workbook('siswa-mapel.xlsx')
+ws = wb['Siswa']
+baris = list(ws.iter_rows(values_only=True))
+print('header:', baris[0])
+print('baris pertama:', baris[1])
+print('jumlah baris siswa:', len(baris) - 1)
+"
+
 echo "-- template + impor siswa admin --"
 curl -s $B/admin/siswa/template -H "$A" -o template-siswa.xlsx
 python3 -c "
