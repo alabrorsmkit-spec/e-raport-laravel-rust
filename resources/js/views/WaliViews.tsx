@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { api, formatNilai, unduh } from '../lib/api';
 import { Modal, PesanGalat, kelasInput, kelasTombol } from '../components/ui';
 
@@ -595,28 +595,97 @@ function TabPrestasiWali({ kelasId }: { kelasId: number }) {
 function TabStatusNilai({ kelasId }: { kelasId: number }) {
     const [mon, setMon] = useState<Monitoring | null>(null);
     const [galat, setGalat] = useState<string | null>(null);
+    const [konfirmasiKunci, setKonfirmasiKunci] = useState(false);
+    const [mengunci, setMengunci] = useState(false);
 
-    useEffect(() => {
+    const muat = useCallback(() => {
         api.get<Monitoring>(`/wali-kelas/kelas/${kelasId}/monitoring`)
             .then(setMon)
             .catch((e) => setGalat(e instanceof Error ? e.message : 'Gagal memuat status nilai.'));
     }, [kelasId]);
 
+    useEffect(() => {
+        muat();
+    }, [muat]);
+
+    const kunciNilai = async () => {
+        setMengunci(true);
+        setGalat(null);
+        try {
+            await api.post(`/wali-kelas/kelas/${kelasId}/kunci-nilai`);
+            setKonfirmasiKunci(false);
+            muat();
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Gagal mengunci nilai.');
+            setKonfirmasiKunci(false);
+        } finally {
+            setMengunci(false);
+        }
+    };
+
     const persen = mon && mon.total_mapel > 0 ? Math.round((mon.mapel_terkirim / mon.total_mapel) * 100) : 0;
 
     return (
-        <div className={gayaKartu}>
-            <JudulTab judul="Status Nilai" />
-            <PesanGalat teks={galat} />
+        <div className="space-y-4">
+            <div className={gayaKartu}>
+                <JudulTab judul="Progres Nilai" />
+                <PesanGalat teks={galat} />
+                {mon && (
+                    <>
+                        <div className="mb-1 flex items-center justify-between text-sm">
+                            <span className="font-medium text-slate-700">Rapor</span>
+                            <span className="text-slate-500">
+                                {mon.mapel_terkirim}/{mon.total_mapel} · {persen}%
+                            </span>
+                        </div>
+                        <div className="h-3 overflow-hidden rounded-full bg-slate-200">
+                            <div className="h-full rounded-full bg-blue-600 transition-all" style={{ width: `${persen}%` }} />
+                        </div>
+                    </>
+                )}
+            </div>
+            <div className={gayaKartu}>
+            <JudulTab
+                judul="Status Nilai"
+                kanan={
+                    mon ? (
+                        mon.nilai_terkunci ? (
+                            <span className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-semibold text-white">
+                                Nilai Terkunci
+                            </span>
+                        ) : (
+                            <button
+                                className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-semibold text-white shadow hover:bg-red-700 disabled:opacity-50"
+                                disabled={!mon.semua_terkirim}
+                                onClick={() => setKonfirmasiKunci(true)}
+                            >
+                                Kunci Nilai
+                            </button>
+                        )
+                    ) : undefined
+                }
+            />
+            {konfirmasiKunci && (
+                <Modal judul="Kunci Nilai" onTutup={() => setKonfirmasiKunci(false)}>
+                    <div className="flex justify-end gap-2">
+                        <button
+                            className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
+                            onClick={() => setKonfirmasiKunci(false)}
+                        >
+                            Batal
+                        </button>
+                        <button
+                            className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+                            disabled={mengunci}
+                            onClick={() => void kunciNilai()}
+                        >
+                            {mengunci ? 'Mengunci…' : 'Kunci Nilai'}
+                        </button>
+                    </div>
+                </Modal>
+            )}
             {mon && (
                 <>
-                    <div className="mb-1 flex items-center justify-between text-sm">
-                        <span className="font-medium text-slate-700">Progres Nilai — Rapor: {persen}%</span>
-                        <span className="text-slate-500">{mon.mapel_terkirim} dari {mon.total_mapel} mapel terkirim</span>
-                    </div>
-                    <div className="mb-4 h-3 overflow-hidden rounded-full bg-slate-200">
-                        <div className="h-full rounded-full bg-red-500 transition-all" style={{ width: `${persen}%` }} />
-                    </div>
                     {mon.rapor_cetak_terkunci ? (
                         <div className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-700">
                             Rapor terkunci: nilai belum lengkap, belum divalidasi, atau penerbitan belum dibuka.
@@ -646,6 +715,7 @@ function TabStatusNilai({ kelasId }: { kelasId: number }) {
                     </table>
                 </>
             )}
+            </div>
         </div>
     );
 }
@@ -928,6 +998,9 @@ interface Monitoring {
     mapel_tervalidasi: number;
     penerbitan_dibuka: boolean;
     rapor_cetak_terkunci: boolean;
+    nilai_terkunci: boolean;
+    dikunci_pada: string | null;
+    semua_terkirim: boolean;
 }
 
 interface BarisRekap {
