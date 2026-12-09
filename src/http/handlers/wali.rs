@@ -204,6 +204,7 @@ pub async fn kelas_saya(Authenticated(user): Authenticated<User>, request: Reque
             "mapel_tervalidasi": tervalidasi,
             "penerbitan_dibuka": penerbitan_dibuka().await?,
             "rapor_cetak_terkunci": kunci,
+            "nilai_terkunci": crate::http::handlers::kunci_kelas(kelas.id, &semester).await?.is_some(),
             "kehadiran_total": { "sakit": total_sakit, "izin": total_izin, "alpa": total_alpa },
         }));
     }
@@ -239,6 +240,7 @@ pub async fn monitoring(
         }));
     }
     let (total, terkirim, tervalidasi, kunci) = ringkasan(kelas.id, &semester).await?;
+    let kunci_kelas = crate::http::handlers::kunci_kelas(kelas.id, &semester).await?;
     Ok(ok(json!({
         "kelas_id": kelas.id,
         "kelas_label": label_kelas(&kelas).await?,
@@ -247,8 +249,57 @@ pub async fn monitoring(
         "mapel_tervalidasi": tervalidasi,
         "penerbitan_dibuka": penerbitan_dibuka().await?,
         "rapor_cetak_terkunci": kunci,
+        "nilai_terkunci": kunci_kelas.is_some(),
+        "dikunci_pada": kunci_kelas.as_ref().map(|k| k.dikunci_pada),
+        "semua_terkirim": total > 0 && terkirim == total,
         "pengampu": daftar,
     })))
+}
+
+pub async fn kunci_nilai(
+    Authenticated(user): Authenticated<User>,
+    Params(id): Params<u64>,
+    request: Request,
+) -> Hasil {
+    let Some(kelas) = kelas_walian(&user, id).await? else {
+        return Ok(pesan(StatusCode::NOT_FOUND, "Kelas tidak ditemukan atau Anda bukan wali kelasnya."));
+    };
+    let semester = match semester_dari(&request) {
+        Ok(s) => s,
+        Err(e) => return Ok(e),
+    };
+    if crate::http::handlers::kunci_kelas(kelas.id, &semester)
+        .await?
+        .is_some()
+    {
+        return Ok(pesan(
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "Nilai kelas ini sudah dikunci.",
+        ));
+    }
+    let gmks = pengampu_kelas(kelas.id, &semester).await?;
+    if gmks.is_empty() || gmks.iter().any(|g| g.dikirim_pada.is_none()) {
+        return Ok(pesan(
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "Nilai hanya dapat dikunci setelah semua pengampu berstatus Terkirim.",
+        ));
+    }
+    let guru = guru_dari(&user).await?;
+    create!(crate::models::KunciNilaiKelas {
+        kelas_id: kelas.id,
+        semester: semester.clone(),
+        dikunci_oleh: guru.map(|g| g.id),
+        dikunci_pada: laravel::now(),
+    })
+    .await?;
+    create!(crate::models::AuditLog {
+        user_id: Some(user.id),
+        username: user.username.clone().unwrap_or_default(),
+        aksi: "nilai.kunci_kelas",
+        keterangan: Some(format!("kelas_id={}; semester={semester}", kelas.id)),
+    })
+    .await?;
+    Ok(pesan(StatusCode::OK, "Nilai kelas berhasil dikunci."))
 }
 
 // ---------- Rekap & peringkat ----------
