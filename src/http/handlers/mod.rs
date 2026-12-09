@@ -10,7 +10,7 @@ pub mod welcome;
 use laravel::prelude::*;
 use serde_json::{Value, json};
 
-use crate::models::{User, UserRole};
+use crate::models::{KunciNilaiKelas, User, UserRole};
 
 pub type Hasil = laravel::Result<(StatusCode, Json<Value>)>;
 
@@ -67,6 +67,35 @@ pub async fn tolak_bila_periode_ditutup() -> laravel::Result<Option<(StatusCode,
         Ok(Some(pesan(
             StatusCode::LOCKED,
             "Periode pengisian nilai sedang ditutup oleh admin.",
+        )))
+    } else {
+        Ok(None)
+    }
+}
+
+/// Kunci nilai tingkat kelas oleh wali kelas: baris di kunci_nilai_kelas
+/// untuk (kelas, semester) berarti seluruh nilai kelas itu terkunci.
+pub async fn kunci_kelas(
+    kelas_id: u64,
+    semester: &str,
+) -> laravel::Result<Option<KunciNilaiKelas>> {
+    KunciNilaiKelas::query()
+        .filter(
+            KunciNilaiKelas::kelas_id.eq(kelas_id)
+                & KunciNilaiKelas::semester.eq(semester.to_string()),
+        )
+        .first()
+        .await
+}
+
+pub async fn tolak_bila_kelas_terkunci(
+    kelas_id: u64,
+    semester: &str,
+) -> laravel::Result<Option<(StatusCode, Json<Value>)>> {
+    if kunci_kelas(kelas_id, semester).await?.is_some() {
+        Ok(Some(pesan(
+            StatusCode::LOCKED,
+            "Nilai kelas ini sudah dikunci oleh wali kelas. Minta admin membuka kuncinya bila perlu diubah.",
         )))
     } else {
         Ok(None)

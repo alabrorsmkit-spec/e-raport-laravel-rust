@@ -110,6 +110,8 @@ pub fn routes(route: &mut Router) {
         route.get("/admin/statistik", admin::statistik_index);
         route.post("/admin/guru-mapel-kelas/{id}/reopen", admin::pengampu_reopen);
         route.post("/admin/guru-mapel-kelas/{id}/validasi", admin::pengampu_validasi);
+        route.get("/admin/kunci-nilai", admin::kunci_nilai_index);
+        route.post("/admin/kelas/{id}/buka-kunci-nilai", admin::kelas_buka_kunci_nilai);
         route.get("/admin/audit-log", admin::audit_log_index);
         route.get("/admin/pengaturan", admin::pengaturan_get);
         route.put("/admin/pengaturan", admin::pengaturan_put);
@@ -119,6 +121,7 @@ pub fn routes(route: &mut Router) {
 
         route.get("/wali-kelas/kelas-saya", wali::kelas_saya);
         route.get("/wali-kelas/kelas/{id}/monitoring", wali::monitoring);
+        route.post("/wali-kelas/kelas/{id}/kunci-nilai", wali::kunci_nilai);
         route.get("/wali-kelas/kelas/{id}/rekap", wali::rekap);
         route.get("/wali-kelas/kelas/{id}/catatan/{siswa}", wali::catatan_get);
         route.put("/wali-kelas/kelas/{id}/catatan/{siswa}", wali::catatan_put);
