@@ -4,6 +4,7 @@ import RichText from '../components/RichText';
 import {
     Ikon,
     Modal,
+    PanelDatar,
     PesanGalat,
     aksiAbu,
     aksiBiru,
@@ -92,9 +93,9 @@ export function GuruBeranda({
     return (
         <div>
             <PesanGalat teks={galat} />
-            <div className="mb-4 grid gap-4 lg:grid-cols-3">
-                <div className="rounded-xl bg-white p-5 text-center shadow-sm">
-                    <div className="mx-auto mb-3 flex h-24 w-24 items-center justify-center rounded-full bg-sky-100 text-3xl font-bold text-sky-600">
+            <div className="mb-4 grid items-start gap-4 lg:grid-cols-3">
+                <div className="rounded-md border border-slate-300 bg-white p-4 text-center">
+                    <div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded bg-samping text-2xl font-bold text-white">
                         {(guru?.nama ?? '?').charAt(0)}
                     </div>
                     <div className="text-lg font-bold text-slate-800">{guru?.nama ?? '—'}</div>
@@ -104,8 +105,7 @@ export function GuruBeranda({
                         Edit Profile
                     </button>
                 </div>
-                <div className="rounded-xl bg-white p-5 shadow-sm lg:col-span-2">
-                    <h3 className="mb-2 font-semibold text-slate-700">Biodata</h3>
+                <PanelDatar judul="Biodata" className="lg:col-span-2">
                     {[
                         ['Nama Lengkap', guru?.nama],
                         ['NIK', guru?.nik],
@@ -122,30 +122,29 @@ export function GuruBeranda({
                         </div>
                     ))}
                     {beranda && (
-                        <div className="mt-3 flex flex-wrap gap-2 text-xs">
-                            <span className="rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-600">
+                        <div className="mt-3 flex flex-wrap gap-1.5 text-xs">
+                            <span className="rounded bg-slate-600 px-2 py-0.5 font-semibold text-white">
                                 {beranda.jumlah_pengampu} Pengampu
                             </span>
-                            <span className="rounded-full bg-emerald-100 px-2.5 py-1 font-medium text-emerald-700">
+                            <span className="rounded bg-emerald-600 px-2 py-0.5 font-semibold text-white">
                                 Terkirim {beranda.jumlah_terkirim}/{beranda.jumlah_pengampu}
                             </span>
-                            <span className="rounded-full bg-blue-100 px-2.5 py-1 font-medium text-blue-700">
+                            <span className="rounded bg-blue-600 px-2 py-0.5 font-semibold text-white">
                                 Tervalidasi {beranda.jumlah_tervalidasi}/{beranda.jumlah_pengampu}
                             </span>
                         </div>
                     )}
-                </div>
+                </PanelDatar>
             </div>
 
-            <div className="mb-4 rounded-xl bg-white p-5 shadow-sm">
-                <h3 className="mb-3 font-semibold text-slate-700">Kelas Anda</h3>
+            <PanelDatar judul="Kelas Anda" className="mb-4">
                 <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                         <thead>
-                            <tr className="border-b border-slate-200 bg-slate-50 text-left text-slate-600">
-                                <th className="px-3 py-2.5 text-xs font-semibold tracking-wider uppercase">Kelas</th>
-                                <th className="px-3 py-2.5 text-xs font-semibold tracking-wider uppercase">Mapel</th>
-                                <th className="px-3 py-2.5 text-xs font-semibold tracking-wider uppercase">Status Nilai</th>
+                            <tr className="border-b border-slate-200 bg-slate-100 text-left text-slate-600">
+                                <th className="px-3 py-2 text-xs font-semibold tracking-wider uppercase">Kelas</th>
+                                <th className="px-3 py-2 text-xs font-semibold tracking-wider uppercase">Mapel</th>
+                                <th className="px-3 py-2 text-xs font-semibold tracking-wider uppercase">Status Nilai</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -155,16 +154,16 @@ export function GuruBeranda({
                                     className="cursor-pointer border-b border-slate-100 last:border-0 hover:bg-slate-50"
                                     onClick={() => onBuka(k.id, `${g.mapel_nama} — Kelas ${k.kelas_label}`)}
                                 >
-                                    <td className="px-3 py-2.5 font-medium text-blue-700">Kelas {k.kelas_label}</td>
-                                    <td className="px-3 py-2.5">{g.mapel_nama}</td>
-                                    <td className="px-3 py-2.5">
+                                    <td className="px-3 py-2 font-medium text-blue-700">Kelas {k.kelas_label}</td>
+                                    <td className="px-3 py-2">{g.mapel_nama}</td>
+                                    <td className="px-3 py-2">
                                         <span
-                                            className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${
+                                            className={`inline-block rounded px-2 py-0.5 text-xs font-semibold text-white ${
                                                 k.status === 'terkirim'
-                                                    ? 'bg-emerald-100 text-emerald-700'
+                                                    ? 'bg-emerald-600'
                                                     : k.status === 'lengkap_belum_dikirim'
-                                                      ? 'bg-sky-100 text-sky-700'
-                                                      : 'bg-red-100 text-red-600'
+                                                      ? 'bg-sky-600'
+                                                      : 'bg-red-600'
                                             }`}
                                         >
                                             {k.status === 'terkirim'
@@ -174,12 +173,12 @@ export function GuruBeranda({
                                                   : 'Belum'}
                                         </span>
                                         {k.status_validasi === 'dikembalikan' && (
-                                            <span className="ml-1 inline-block rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
+                                            <span className="ml-1 inline-block rounded bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">
                                                 Dikembalikan{k.catatan_validasi ? `: ${k.catatan_validasi}` : ''}
                                             </span>
                                         )}
                                         {k.status_validasi === 'diterima' && (
-                                            <span className="ml-1 inline-block rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">
+                                            <span className="ml-1 inline-block rounded bg-blue-600 px-2 py-0.5 text-xs font-semibold text-white">
                                                 Diterima Admin
                                             </span>
                                         )}
@@ -196,8 +195,7 @@ export function GuruBeranda({
                         </tbody>
                     </table>
                 </div>
-            </div>
-
+            </PanelDatar>
         </div>
     );
 }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, formatNilai, unduh } from '../lib/api';
-import { Modal, PesanGalat, kelasInput, kelasTombol } from '../components/ui';
+import { Modal, PanelDatar, PesanGalat, kelasInput, kelasTombol } from '../components/ui';
 
 interface SiswaWali {
     siswa_id: number;
@@ -121,14 +121,13 @@ export function WaliBeranda({ onBuka }: { onBuka: (kelasId: number, label: strin
         <div className="space-y-4">
             <PesanGalat teks={galat} />
             {kelas.length === 0 && !galat && (
-                <div className={gayaKartu}>
+                <div className="rounded-md border border-slate-300 bg-white p-4">
                     <p className="text-sm text-slate-600">Anda belum tercatat sebagai wali kelas pada tahun ajaran ini.</p>
                 </div>
             )}
             {kelas.map((k) => (
                 <div key={k.id} className="grid items-start gap-4 lg:grid-cols-[300px_1fr]">
-                    <div className={gayaKartu}>
-                        <div className="mb-3 text-sm font-semibold tracking-wider text-slate-500 uppercase">Wali Kelas</div>
+                    <PanelDatar judul="Wali Kelas">
                         <dl className="space-y-2 text-sm">
                             <div className="flex justify-between gap-3">
                                 <dt className="text-slate-500">Kelas</dt>
@@ -150,28 +149,29 @@ export function WaliBeranda({ onBuka }: { onBuka: (kelasId: number, label: strin
                         <button className={`${kelasTombol} mt-4 w-full`} onClick={() => onBuka(k.id, k.label)}>
                             Kelola Kelas
                         </button>
-                    </div>
-                    <div className={gayaKartu}>
-                        <div className="mb-3 text-sm font-semibold tracking-wider text-slate-500 uppercase">Kelas Anda</div>
-                        <table className="w-full text-sm">
-                            <KepalaTabel kolom={['Kelas', 'Mapel', 'Guru', 'Status Nilai']} />
-                            <tbody>
-                                {(monitoring[k.id]?.pengampu ?? []).map((p) => (
-                                    <tr key={p.id} className="border-b border-slate-100 last:border-0">
-                                        <td className="px-3 py-2">{k.label}</td>
-                                        <td className="px-3 py-2">{p.mapel_nama ?? '-'}</td>
-                                        <td className="px-3 py-2">{p.guru_nama ?? '-'}</td>
-                                        <td className="px-3 py-2"><PillStatus terkirim={p.status === 'terkirim'} /></td>
-                                    </tr>
-                                ))}
-                                {(monitoring[k.id]?.pengampu ?? []).length === 0 && (
-                                    <tr>
-                                        <td className="px-3 py-3 text-slate-500" colSpan={4}>Belum ada pengampu pada semester ini.</td>
-                                    </tr>
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
+                    </PanelDatar>
+                    <PanelDatar judul="Kelas Anda">
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-sm">
+                                <KepalaTabel kolom={['Kelas', 'Mapel', 'Guru', 'Status Nilai']} />
+                                <tbody>
+                                    {(monitoring[k.id]?.pengampu ?? []).map((p) => (
+                                        <tr key={p.id} className="border-b border-slate-100 last:border-0">
+                                            <td className="px-3 py-2">{k.label}</td>
+                                            <td className="px-3 py-2">{p.mapel_nama ?? '-'}</td>
+                                            <td className="px-3 py-2">{p.guru_nama ?? '-'}</td>
+                                            <td className="px-3 py-2"><PillStatus terkirim={p.status === 'terkirim'} /></td>
+                                        </tr>
+                                    ))}
+                                    {(monitoring[k.id]?.pengampu ?? []).length === 0 && (
+                                        <tr>
+                                            <td className="px-3 py-3 text-slate-500" colSpan={4}>Belum ada pengampu pada semester ini.</td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    </PanelDatar>
                 </div>
             ))}
         </div>

@@ -200,7 +200,7 @@ export const aksiHijau = `${dasarAksi} bg-emerald-100 text-emerald-800 hover:bg-
 export const aksiUngu = `${dasarAksi} bg-violet-100 text-violet-800 hover:bg-violet-200`;
 export const aksiAbu = `${dasarAksi} bg-slate-200 text-slate-700 hover:bg-slate-300`;
 
-/** Kartu statistik warna-warni ala RDM: angka besar + label + ikon pudar di kanan. */
+/** Kartu statistik datar ala RDM: kartu putih berbatas tegas, ikon dalam kotak warna solid. */
 export function KartuStatistik({
     label,
     nilai,
@@ -213,13 +213,38 @@ export function KartuStatistik({
     ikon: ReactNode;
 }) {
     return (
-        <div className="flex items-center gap-4 rounded-xl bg-white px-5 py-4 shadow-sm">
-            <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full ${warna}`}>{ikon}</div>
+        <div className="flex items-center gap-3 rounded-md border border-slate-300 bg-white px-4 py-3">
+            <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded ${warna}`}>{ikon}</div>
             <div>
-                <div className="text-2xl font-bold text-slate-800">{nilai}</div>
+                <div className="text-2xl leading-tight font-bold text-slate-800">{nilai}</div>
                 <div className="text-sm text-slate-500">{label}</div>
             </div>
         </div>
+    );
+}
+
+/** Panel datar ala RDM untuk dashboard: bingkai tegas + kepala panel sederhana. */
+export function PanelDatar({
+    judul,
+    kanan,
+    children,
+    className = '',
+}: {
+    judul?: string;
+    kanan?: ReactNode;
+    children: ReactNode;
+    className?: string;
+}) {
+    return (
+        <section className={`rounded-md border border-slate-300 bg-white ${className}`}>
+            {(judul || kanan) && (
+                <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2.5">
+                    {judul ? <h3 className="text-sm font-bold text-slate-700">{judul}</h3> : <span />}
+                    {kanan}
+                </header>
+            )}
+            <div className="p-4">{children}</div>
+        </section>
     );
 }
 

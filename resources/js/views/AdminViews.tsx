@@ -5,6 +5,7 @@ import {
     Ikon,
     KartuStatistik,
     Modal,
+    PanelDatar,
     PesanGalat,
     aksiAbu,
     aksiBiru,
@@ -112,48 +113,45 @@ export function AdminBeranda({ onKeAktivitas }: { onKeAktivitas?: () => void }) 
     return (
         <div>
             <div className="mb-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
-                <KartuStatistik label="Total Guru" nilai={hitung.guru} warna="bg-sky-100 text-sky-600" ikon={<Ikon.Pengguna className="h-7 w-7" />} />
+                <KartuStatistik label="Total Guru" nilai={hitung.guru} warna="bg-blue-600 text-white" ikon={<Ikon.Pengguna className="h-6 w-6" />} />
                 <KartuStatistik
                     label="Total Siswa"
                     nilai={hitung.siswa}
-                    warna="bg-emerald-100 text-emerald-600"
-                    ikon={<Ikon.ParaPengguna className="h-7 w-7" />}
+                    warna="bg-emerald-600 text-white"
+                    ikon={<Ikon.ParaPengguna className="h-6 w-6" />}
                 />
-                <KartuStatistik label="Total Kelas" nilai={hitung.kelas} warna="bg-amber-100 text-amber-600" ikon={<Ikon.Kotak className="h-7 w-7" />} />
+                <KartuStatistik label="Total Kelas" nilai={hitung.kelas} warna="bg-amber-500 text-white" ikon={<Ikon.Kotak className="h-6 w-6" />} />
                 <KartuStatistik
                     label="Mata Pelajaran"
                     nilai={hitung.mapel}
-                    warna="bg-violet-100 text-violet-600"
-                    ikon={<Ikon.Buku className="h-7 w-7" />}
+                    warna="bg-violet-600 text-white"
+                    ikon={<Ikon.Buku className="h-6 w-6" />}
                 />
             </div>
-            <div className="mb-5 rounded-xl bg-gradient-to-r from-blue-700 via-blue-600 to-sky-500 px-5 py-4 text-white shadow">
-                <div className="mb-1 font-bold">Selamat datang di aplikasi E-Rapor SMK IT AL-ABROR</div>
-                <p className="text-sm leading-relaxed text-white/85">
-                    Aplikasi ini membantu sekolah mengelola penilaian hasil belajar dan menjadi basis data nilai rapor siswa.
-                    Rapor dapat dicetak wali kelas setelah semua mata pelajaran terkirim dan tervalidasi.
-                </p>
-            </div>
             <PesanGalat teks={galat} />
-            <div className="mb-5 grid gap-4 lg:grid-cols-3">
-                <div className="rounded-xl bg-white p-4 shadow-sm lg:col-span-2">
-                    <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="font-semibold text-slate-700">Statistik Akademik</h3>
-                        <button
-                            className={kelasTombolKedua}
-                            onClick={() => void unduh('/admin/laporan.xlsx', 'laporan-statistik.xlsx')}
-                        >
-                            Export Laporan (Excel)
-                        </button>
-                        <div className="flex items-center gap-4 text-xs text-slate-500">
-                            <span className="flex items-center gap-1.5">
-                                <span className="inline-block h-3 w-3 rounded-sm bg-sky-500" /> Jumlah Siswa
-                            </span>
-                            <span className="flex items-center gap-1.5">
-                                <span className="inline-block h-3 w-3 rounded-sm bg-amber-500" /> Rata-rata Nilai Rapor
-                            </span>
+            <div className="mb-5 grid items-start gap-4 lg:grid-cols-3">
+                <PanelDatar
+                    className="lg:col-span-2"
+                    judul="Statistik Akademik"
+                    kanan={
+                        <div className="flex flex-wrap items-center gap-4">
+                            <div className="flex items-center gap-4 text-xs text-slate-500">
+                                <span className="flex items-center gap-1.5">
+                                    <span className="inline-block h-3 w-3 rounded-sm bg-sky-500" /> Jumlah Siswa
+                                </span>
+                                <span className="flex items-center gap-1.5">
+                                    <span className="inline-block h-3 w-3 rounded-sm bg-amber-500" /> Rata-rata Nilai Rapor
+                                </span>
+                            </div>
+                            <button
+                                className={kelasTombolKedua}
+                                onClick={() => void unduh('/admin/laporan.xlsx', 'laporan-statistik.xlsx')}
+                            >
+                                Export Laporan (Excel)
+                            </button>
                         </div>
-                    </div>
+                    }
+                >
                     {statistik.length === 0 || statistik.every((s) => s.jumlah_siswa === 0 && s.rata_nilai === null) ? (
                         <p className="py-8 text-center text-sm text-slate-400">
                             Belum ada data siswa/nilai untuk digambarkan pada semester ini.
@@ -189,16 +187,17 @@ export function AdminBeranda({ onKeAktivitas }: { onKeAktivitas?: () => void }) 
                             <line x1={10} y1={195} x2={630} y2={195} className="stroke-slate-200" strokeWidth={1} />
                         </svg>
                     )}
-                </div>
-                <div className="rounded-xl bg-white p-4 shadow-sm">
-                    <div className="mb-3 flex items-center justify-between">
-                        <h3 className="font-semibold text-slate-700">Aktivitas Terbaru</h3>
-                        {onKeAktivitas && (
+                </PanelDatar>
+                <PanelDatar
+                    judul="Aktivitas Terbaru"
+                    kanan={
+                        onKeAktivitas ? (
                             <button className="text-xs font-medium text-blue-600 hover:underline" onClick={onKeAktivitas}>
                                 Lihat Semua
                             </button>
-                        )}
-                    </div>
+                        ) : undefined
+                    }
+                >
                     <ul className="space-y-3">
                         {aktivitas.map((a) => (
                             <li key={a.id} className="flex items-start gap-2.5 text-sm">
@@ -218,22 +217,19 @@ export function AdminBeranda({ onKeAktivitas }: { onKeAktivitas?: () => void }) 
                         ))}
                         {aktivitas.length === 0 && <li className="text-sm text-slate-400">Belum ada aktivitas tercatat.</li>}
                     </ul>
-                </div>
+                </PanelDatar>
             </div>
-            <div className="mt-5 rounded-xl bg-white p-4 shadow-sm">
+            <PanelDatar className="mt-5" judul="Kenaikan Kelas Massal">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <div className="font-semibold text-slate-800">Kenaikan Kelas Massal</div>
-                        <p className="text-sm text-slate-500">
-                            Pindahkan seluruh siswa ke tahun ajaran berikutnya mengikuti keputusan kenaikan/kelulusan wali
-                            kelas. Kelas tujuan dibuat otomatis dan proses ini aman dijalankan ulang.
-                        </p>
-                    </div>
+                    <p className="max-w-2xl text-sm text-slate-500">
+                        Pindahkan seluruh siswa ke tahun ajaran berikutnya mengikuti keputusan kenaikan/kelulusan wali
+                        kelas. Kelas tujuan dibuat otomatis dan proses ini aman dijalankan ulang.
+                    </p>
                     <button className={kelasTombol} onClick={() => setKenaikan(true)}>
                         Proses Kenaikan Kelas
                     </button>
                 </div>
-            </div>
+            </PanelDatar>
 
 
             {kenaikan && (
