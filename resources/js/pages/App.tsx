@@ -12,7 +12,7 @@ import {
     HalamanMaster,
 } from '../views/AdminViews';
 import ProfilView from '../views/ProfilView';
-import { GuruBeranda, GuruDataSiswa, GuruKelasSaya, GuruPengampu } from '../views/GuruViews';
+import { GuruBeranda, GuruKelasSaya, GuruPengampu } from '../views/GuruViews';
 import { WaliBeranda, WaliKelas } from '../views/WaliViews';
 
 interface TahunAjaran {
@@ -183,7 +183,6 @@ type ItemMenu = { kunci: string; label: string; ikon: ComponentType<{ className?
 const MENU_GURU: ItemMenu[] = [
     { kunci: 'dashboard', label: 'Dashboard Guru', ikon: Ikon.Beranda },
     { kunci: 'kelas-saya', label: 'Kelas Saya', ikon: Ikon.ParaPengguna },
-    { kunci: 'data-siswa', label: 'Data Siswa', ikon: Ikon.Pengguna },
 ];
 
 const MENU_PENGAMPU: { kunci: TabPengampu; label: string; ikon: ComponentType<{ className?: string }> }[] = [
@@ -220,7 +219,6 @@ export default function App() {
         () => typeof window === 'undefined' || window.innerWidth >= 1024,
     );
     const [gmkPilihan, setGmkPilihan] = useState<{ id: number; label: string } | null>(null);
-    const [kelasDataSiswa, setKelasDataSiswa] = useState<number | undefined>(undefined);
     const [kelasWaliPilihan, setKelasWaliPilihan] = useState<{ id: number; label: string } | null>(null);
     const [daftarKelasWali, setDaftarKelasWali] = useState<{ id: number; label: string }[]>([]);
     const [grupMapel, setGrupMapel] = useState<GrupMapelSidebar[]>([]);
@@ -644,16 +642,7 @@ export default function App() {
                     )}
 
                     {tampilan.area === 'guru' && tampilan.halaman === 'kelas-saya' && (
-                        <GuruKelasSaya
-                            onBuka={(gmkId, label) => bukaPengampu(gmkId, label, 'beranda')}
-                            onDataSiswa={(kelasId) => {
-                                setKelasDataSiswa(kelasId);
-                                setTampilan({ area: 'guru', halaman: 'data-siswa' });
-                            }}
-                        />
-                    )}
-                    {tampilan.area === 'guru' && tampilan.halaman === 'data-siswa' && (
-                        <GuruDataSiswa key={kelasDataSiswa ?? 'semua'} kelasIdAwal={kelasDataSiswa} />
+                        <GuruKelasSaya onBuka={(gmkId, label) => bukaPengampu(gmkId, label, 'beranda')} />
                     )}
                     {tampilan.area === 'guru' && tampilan.halaman === 'pengampu' && gmkPilihan && (
                         <GuruPengampu

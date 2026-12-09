@@ -1458,13 +1458,7 @@ interface KelasSayaGuru {
     mapel: { gmk_id: number; mapel_id: number; mapel_nama: string | null; status: string; status_validasi: string }[];
 }
 
-export function GuruKelasSaya({
-    onBuka,
-    onDataSiswa,
-}: {
-    onBuka: (gmkId: number, label: string) => void;
-    onDataSiswa: (kelasId: number) => void;
-}) {
+export function GuruKelasSaya({ onBuka }: { onBuka: (gmkId: number, label: string) => void }) {
     const [kelas, setKelas] = useState<KelasSayaGuru[]>([]);
     const [galat, setGalat] = useState<string | null>(null);
 
@@ -1483,12 +1477,7 @@ export function GuruKelasSaya({
                     <div key={k.kelas_id} className="rounded-xl bg-white p-4 shadow-sm">
                         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                             <h3 className="font-semibold text-slate-700">Kelas {k.kelas_label}</h3>
-                            <div className="flex items-center gap-2">
-                                <span className="text-sm text-slate-500">{k.jumlah_siswa} siswa</span>
-                                <button className={aksiBiru} onClick={() => onDataSiswa(k.kelas_id)}>
-                                    Data Siswa
-                                </button>
-                            </div>
+                            <span className="text-sm text-slate-500">{k.jumlah_siswa} siswa</span>
                         </div>
                         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                             {k.mapel.map((m) => (
@@ -1534,96 +1523,3 @@ export function GuruKelasSaya({
     );
 }
 
-// ---------- Halaman Data Siswa (guru) ----------
-
-interface BiodataSiswa {
-    id: number;
-    nis: string;
-    nisn: string | null;
-    nama: string;
-    jenis_kelamin: string | null;
-    tempat_lahir: string | null;
-    tanggal_lahir: string | null;
-    agama: string | null;
-    alamat: string | null;
-    telepon_ortu: string | null;
-}
-
-export function GuruDataSiswa({ kelasIdAwal }: { kelasIdAwal?: number }) {
-    const [kelas, setKelas] = useState<KelasSayaGuru[]>([]);
-    const [kelasId, setKelasId] = useState<number | ''>(kelasIdAwal ?? '');
-    const [siswa, setSiswa] = useState<BiodataSiswa[]>([]);
-    const [galat, setGalat] = useState<string | null>(null);
-
-    useEffect(() => {
-        api.get<KelasSayaGuru[]>('/guru/kelas-saya')
-            .then((k) => {
-                setKelas(k);
-                if (kelasIdAwal === undefined && k.length > 0) setKelasId(k[0].kelas_id);
-            })
-            .catch(() => undefined);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
-
-    useEffect(() => {
-        if (kelasId === '') {
-            setSiswa([]);
-            return;
-        }
-        api.get<BiodataSiswa[]>(`/guru/kelas/${kelasId}/siswa`)
-            .then(setSiswa)
-            .catch((e) => setGalat(e instanceof Error ? e.message : 'Gagal memuat data siswa.'));
-    }, [kelasId]);
-
-    return (
-        <div>
-            <h2 className="mb-4 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">Data Siswa</h2>
-            <PesanGalat teks={galat} />
-            <div className="mb-3 max-w-xs">
-                <select className={kelasInput} value={kelasId} onChange={(e) => setKelasId(e.target.value === '' ? '' : Number(e.target.value))}>
-                    <option value="">— Pilih Kelas —</option>
-                    {kelas.map((k) => (
-                        <option key={k.kelas_id} value={k.kelas_id}>
-                            Kelas {k.kelas_label}
-                        </option>
-                    ))}
-                </select>
-            </div>
-            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-                <table className="w-full text-sm">
-                    <thead>
-                        <tr className="border-b border-slate-200 bg-slate-100 text-left text-slate-600">
-                            {['NIS', 'Nama', 'JK', 'Tempat, Tanggal Lahir', 'Agama', 'Alamat', 'Telepon Ortu'].map((h) => (
-                                <th key={h} className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">
-                                    {h}
-                                </th>
-                            ))}
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {siswa.map((s) => (
-                            <tr key={s.id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 hover:bg-blue-50/60 last:border-0">
-                                <td className="px-4 py-3 whitespace-nowrap">{s.nis}</td>
-                                <td className="px-4 py-3 font-medium whitespace-nowrap">{s.nama}</td>
-                                <td className="px-4 py-3">{s.jenis_kelamin ?? '—'}</td>
-                                <td className="px-4 py-3 whitespace-nowrap">
-                                    {[s.tempat_lahir, s.tanggal_lahir].filter(Boolean).join(', ') || '—'}
-                                </td>
-                                <td className="px-4 py-3">{s.agama ?? '—'}</td>
-                                <td className="px-4 py-3">{s.alamat ?? '—'}</td>
-                                <td className="px-4 py-3 whitespace-nowrap">{s.telepon_ortu ?? '—'}</td>
-                            </tr>
-                        ))}
-                        {siswa.length === 0 && (
-                            <tr>
-                                <td colSpan={7} className="px-4 py-6 text-center text-slate-400">
-                                    {kelasId === '' ? 'Pilih kelas terlebih dahulu.' : 'Belum ada siswa di kelas ini.'}
-                                </td>
-                            </tr>
-                        )}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    );
-}
