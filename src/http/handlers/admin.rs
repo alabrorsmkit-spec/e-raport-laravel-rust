@@ -6,7 +6,7 @@ use serde_json::{Value, json};
 use crate::http::handlers::{Hasil, cek_admin, dibuat, ok, pesan, tidak_valid};
 use crate::models::{
     AuditLog, Guru, GuruMapelKelas, JadwalMengajar, Jurusan, KeputusanKenaikan, Kelas, KelasSiswa,
-    Mapel, NilaiRapor, Pengaturan, Siswa, TahunAjaran, User, UserRole,
+    KunciNilaiKelas, Mapel, NilaiRapor, Pengaturan, Siswa, TahunAjaran, User, UserRole,
 };
 
 async fn ditolak(user: &User) -> laravel::Result<Option<(StatusCode, Json<Value>)>> {
@@ -962,6 +962,87 @@ pub async fn pengampu_validasi(
         .await?;
         Ok(pesan(StatusCode::OK, "Nilai dikembalikan ke guru untuk diperbaiki."))
     }
+}
+
+pub async fn kunci_nilai_index(
+    Authenticated(user): Authenticated<User>,
+    request: Request,
+) -> Hasil {
+    wajib_admin!(&user);
+    let semester = match request.header("x-semester") {
+        Some("genap") => "genap",
+        _ => "ganjil",
+    };
+    let ta_filter: Option<u64> = request.header("x-tahun-ajaran-id").and_then(|v| v.parse().ok());
+    let mut hasil = Vec::new();
+    for kunci in KunciNilaiKelas::query()
+        .filter(KunciNilaiKelas::semester.eq(semester.to_string()))
+        .get()
+        .await?
+    {
+        let Some(kelas) = Kelas::find(kunci.kelas_id).await? else {
+            continue;
+        };
+        if let Some(ta) = ta_filter {
+            if kelas.tahun_ajaran_id != ta {
+                continue;
+            }
+        }
+        let jurusan = Jurusan::find(kelas.jurusan_id).await?;
+        let label = match jurusan {
+            Some(j) => format!("{} {}", kelas.tingkat, j.nama),
+            None => format!("{}", kelas.tingkat),
+        };
+        let oleh = match kunci.dikunci_oleh {
+            Some(gid) => Guru::find(gid).await?.map(|g| g.nama),
+            None => None,
+        };
+        hasil.push(json!({
+            "id": kunci.id,
+            "kelas_id": kelas.id,
+            "kelas_label": label,
+            "semester": kunci.semester,
+            "dikunci_oleh_nama": oleh,
+            "dikunci_pada": kunci.dikunci_pada,
+        }));
+    }
+    Ok(ok(json!(hasil)))
+}
+
+#[laravel::input]
+pub struct BukaKunciBody {
+    pub alasan: Option<String>,
+}
+
+pub async fn kelas_buka_kunci_nilai(
+    Authenticated(user): Authenticated<User>,
+    Params(id): Params<u64>,
+    request: Request,
+) -> Hasil {
+    wajib_admin!(&user);
+    let body: BukaKunciBody = request.json()?;
+    let Some(alasan) = body.alasan.clone().filter(|s| !s.trim().is_empty()) else {
+        return Ok(err_field("alasan", "Alasan membuka kunci wajib diisi."));
+    };
+    let semester = match request.header("x-semester") {
+        Some("genap") => "genap",
+        _ => "ganjil",
+    };
+    let Some(kunci) = crate::http::handlers::kunci_kelas(id, semester).await? else {
+        return Ok(pesan(
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "Nilai kelas ini tidak sedang dikunci.",
+        ));
+    };
+    kunci.delete().await?;
+    create!(AuditLog {
+        user_id: Some(user.id),
+        username: user.username.clone().unwrap_or_default(),
+        aksi: "nilai.buka_kunci_kelas",
+        keterangan: Some(format!("kelas_id={id}; semester={semester}; alasan: {alasan}")),
+    })
+    .await?;
+    Ok(pesan(StatusCode::OK, "Kunci nilai kelas dibuka dan tercatat di audit log."))
 }
 
 pub async fn audit_log_index(Authenticated(user): Authenticated<User>) -> Hasil {
