@@ -1401,19 +1401,53 @@ interface KelasBaris extends Baris {
     jumlah_siswa?: number;
 }
 
+interface KunciBaris {
+    id: number;
+    kelas_id: number;
+    kelas_label: string;
+    semester: string;
+    dikunci_oleh_nama: string | null;
+    dikunci_pada: string;
+}
+
 export function AdminPengelolaanRapor() {
     const [kelas, setKelas] = useState<KelasBaris[]>([]);
     const [monitoring, setMonitoring] = useState<Baris[]>([]);
+    const [kunciNilai, setKunciNilai] = useState<KunciBaris[]>([]);
     const [galat, setGalat] = useState<string | null>(null);
+    const [bukaKunci, setBukaKunci] = useState<KunciBaris | null>(null);
+    const [alasanBuka, setAlasanBuka] = useState('');
+
+    const muat = useCallback(async () => {
+        try {
+            const [k, m, kn] = await Promise.all([
+                api.get<KelasBaris[]>('/admin/kelas'),
+                api.get<Baris[]>('/admin/monitoring'),
+                api.get<KunciBaris[]>('/admin/kunci-nilai'),
+            ]);
+            setKelas(k);
+            setMonitoring(m);
+            setKunciNilai(kn);
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Gagal memuat data kelas.');
+        }
+    }, []);
 
     useEffect(() => {
-        Promise.all([api.get<KelasBaris[]>('/admin/kelas'), api.get<Baris[]>('/admin/monitoring')])
-            .then(([k, m]) => {
-                setKelas(k);
-                setMonitoring(m);
-            })
-            .catch((e) => setGalat(e instanceof Error ? e.message : 'Gagal memuat data kelas.'));
-    }, []);
+        void muat();
+    }, [muat]);
+
+    async function kirimBukaKunci() {
+        if (!bukaKunci) return;
+        try {
+            await api.post(`/admin/kelas/${bukaKunci.kelas_id}/buka-kunci-nilai`, { alasan: alasanBuka });
+            setBukaKunci(null);
+            setAlasanBuka('');
+            await muat();
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Gagal membuka kunci nilai.');
+        }
+    }
 
     function kesiapan(kelasId: number) {
         const terkait = monitoring.filter((m) => m.kelas_id === kelasId);
@@ -1444,6 +1478,7 @@ export function AdminPengelolaanRapor() {
                     <tbody>
                         {kelas.map((k, i) => {
                             const siap = kesiapan(k.id);
+                            const kunci = kunciNilai.find((kn) => kn.kelas_id === k.id);
                             return (
                                 <tr key={k.id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 last:border-0">
                                     <td className="px-4 py-3">{i + 1}</td>
@@ -1455,6 +1490,11 @@ export function AdminPengelolaanRapor() {
                                         {siap.total === 0
                                             ? 'Belum ada pengampu'
                                             : `${siap.terkirim}/${siap.total} terkirim · ${siap.tervalidasi}/${siap.total} tervalidasi`}
+                                        {kunci && (
+                                            <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
+                                                Nilai Terkunci
+                                            </span>
+                                        )}
                                     </td>
                                     <td className="px-4 py-3 whitespace-nowrap">
                                         <div className="flex gap-1.5">
@@ -1474,6 +1514,11 @@ export function AdminPengelolaanRapor() {
                                                 <Ikon.Berkas className="h-3.5 w-3.5" />
                                                 Rapor Massal PDF
                                             </button>
+                                            {kunci && (
+                                                <button className={aksiUbah} onClick={() => setBukaKunci(kunci)}>
+                                                    Buka Kunci Nilai
+                                                </button>
+                                            )}
                                         </div>
                                     </td>
                                 </tr>
@@ -1489,6 +1534,28 @@ export function AdminPengelolaanRapor() {
                     </tbody>
                 </table>
             </div>
+            {bukaKunci && (
+                <Modal judul="Buka Kunci Nilai" onTutup={() => setBukaKunci(null)}>
+                    <div className="space-y-3">
+                        <label className="block text-sm">
+                            <span className="mb-1 block font-medium text-slate-600">Alasan</span>
+                            <input
+                                className={kelasInput}
+                                value={alasanBuka}
+                                onChange={(e) => setAlasanBuka(e.target.value)}
+                            />
+                        </label>
+                        <div className="flex justify-end gap-2">
+                            <button className={kelasTombolKedua} onClick={() => setBukaKunci(null)}>
+                                Batal
+                            </button>
+                            <button className={kelasTombol} disabled={!alasanBuka.trim()} onClick={() => void kirimBukaKunci()}>
+                                Buka Kunci
+                            </button>
+                        </div>
+                    </div>
+                </Modal>
+            )}
         </div>
     );
 }
