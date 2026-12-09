@@ -244,7 +244,8 @@ export default function App() {
     useEffect(() => {
         if (!sesi) return;
         if (isAdmin) setTampilan({ area: 'admin', halaman: 'beranda' });
-        else setTampilan({ area: 'guru', halaman: 'dashboard' });
+        else if (isGuru) setTampilan({ area: 'guru', halaman: 'dashboard' });
+        else setTampilan({ area: 'wali', halaman: 'dashboard' });
     }, [sesi?.token]); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
@@ -255,7 +256,9 @@ export default function App() {
     }, [sesi?.token]); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
-        if (!sesi || !isGuru) return;
+        // Dilewati hanya untuk admin murni; akun wali kelas tanpa peran guru
+        // tetap butuh daftar kelas waliannya agar sidebar wali bisa tampil.
+        if (!sesi || (isAdmin && !isGuru)) return;
         api.get<{ id: number; label: string }[]>('/wali-kelas/kelas-saya')
             .then((k) => {
                 setDaftarKelasWali(k);
@@ -411,18 +414,6 @@ export default function App() {
         .map((k) => k.charAt(0).toUpperCase())
         .join('');
 
-    const areaTersedia: { kunci: 'admin' | 'guru' | 'wali'; label: string }[] = [
-        ...(isAdmin ? [{ kunci: 'admin' as const, label: 'Admin' }] : []),
-        ...(isGuru ? [{ kunci: 'guru' as const, label: 'Guru' }] : []),
-        ...(punyaKelasWali ? [{ kunci: 'wali' as const, label: 'Wali Kelas' }] : []),
-    ];
-
-    function pindahArea(kunci: 'admin' | 'guru' | 'wali') {
-        if (kunci === 'admin') setTampilan({ area: 'admin', halaman: 'beranda' });
-        else if (kunci === 'guru') setTampilan({ area: 'guru', halaman: 'dashboard' });
-        else setTampilan({ area: 'wali', halaman: 'dashboard' });
-    }
-
     return (
         <div className="flex min-h-screen bg-latar">
             {sidebarBuka && (
@@ -446,21 +437,6 @@ export default function App() {
                     Semester {sesi.konteks.semester}
                     {namaTa ? ` · ${namaTa}` : ''}
                 </div>
-                {areaTersedia.length > 1 && (
-                    <div className="mx-3 mb-3 grid grid-cols-3 gap-1 rounded-lg bg-white/10 p-1">
-                        {areaTersedia.map((a) => (
-                            <button
-                                key={a.kunci}
-                                onClick={() => pindahArea(a.kunci)}
-                                className={`rounded-md px-1 py-1.5 text-[11px] font-semibold transition-colors ${
-                                    areaAktif === a.kunci ? 'bg-blue-600 text-white shadow' : 'text-slate-300 hover:text-white'
-                                }`}
-                            >
-                                {a.label}
-                            </button>
-                        ))}
-                    </div>
-                )}
                 <nav
                     className="flex-1 space-y-1 overflow-y-auto px-3 pb-3"
                     onClick={(e) => {
