@@ -752,6 +752,40 @@ fn angka_json(v: &Value, kunci: &str) -> Option<f64> {
     v.get(kunci).and_then(|x| x.as_f64())
 }
 
+/// Header kolom mapel pada leger: kode mapel bila terisi; bila kosong,
+/// singkatan dari nama — inisial tiap kata dikapitalkan (pola yang sama
+/// seperti label kelas pendek). Nama satu kata dipakai apa adanya,
+/// dipotong 10 karakter bila lebih panjang.
+fn singkatan_mapel(m: &Value) -> String {
+    if let Some(kode) = m["mapel_kode"]
+        .as_str()
+        .map(str::trim)
+        .filter(|k| !k.is_empty())
+    {
+        return kode.to_string();
+    }
+    let nama = m["mapel_nama"].as_str().unwrap_or("-");
+    let kata: Vec<&str> = nama.split_whitespace().collect();
+    if kata.len() <= 1 {
+        return nama.chars().take(10).collect();
+    }
+    kata.iter()
+        .filter_map(|k| k.chars().next())
+        .collect::<String>()
+        .to_uppercase()
+}
+
+/// Potong header kolom mapel pada leger PDF agar lebar teks tebal 9 pt-nya
+/// tidak melebihi lebar kolomnya — mencegah header menimpa kolom sebelah.
+fn potong_header_pdf(teks: &str, lebar_kolom: f64) -> String {
+    let anggaran = (lebar_kolom - 4.0) * 0.93;
+    let mut hasil = teks.to_string();
+    while hasil.chars().count() > 1 && crate::pdf::lebar_teks(&hasil, 9.0, true) > anggaran {
+        hasil.pop();
+    }
+    hasil
+}
+
 pub async fn wali_leger_pdf(
     Authenticated(user): Authenticated<User>,
     Params(id): Params<u64>,
@@ -779,7 +813,7 @@ fn render_leger(data: &Value, semester: &str) -> Vec<u8> {
         .map(|m| {
             (
                 m["mapel_id"].as_u64().unwrap_or(0).to_string(),
-                m["mapel_nama"].as_str().unwrap_or("-").to_string(),
+                singkatan_mapel(m),
             )
         })
         .collect();
@@ -791,14 +825,14 @@ fn render_leger(data: &Value, semester: &str) -> Vec<u8> {
     let lebar_mapel = if mapel.is_empty() {
         0.0
     } else {
-        (lebar_isi - 26.0 - 150.0 - 48.0 - 38.0) / mapel.len() as f64
+        (lebar_isi - 26.0 - 170.0 - 48.0 - 38.0) / mapel.len() as f64
     };
     let mut kolom: Vec<(String, f64)> = vec![
         ("No".to_string(), 26.0),
-        ("Nama".to_string(), 150.0),
+        ("Nama".to_string(), 170.0),
     ];
     for (_, nama) in &mapel {
-        kolom.push((nama.clone(), lebar_mapel));
+        kolom.push((potong_header_pdf(nama, lebar_mapel), lebar_mapel));
     }
     kolom.push(("Rata2".to_string(), 48.0));
     kolom.push(("Rank".to_string(), 38.0));
@@ -1647,7 +1681,7 @@ pub async fn wali_leger_xlsx(
         .map(|m| {
             (
                 m["mapel_id"].as_u64().unwrap_or(0).to_string(),
-                m["mapel_nama"].as_str().unwrap_or("-").to_string(),
+                singkatan_mapel(m),
             )
         })
         .collect();

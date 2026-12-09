@@ -363,7 +363,7 @@ async fn rekap_dari_kelas(kelas: &Kelas, semester: &str) -> laravel::Result<Valu
     let mut daftar_mapel = Vec::new();
     for gmk in &gmks {
         if let Some(mapel) = Mapel::find(gmk.mapel_id).await? {
-            daftar_mapel.push(json!({ "mapel_id": mapel.id, "mapel_nama": mapel.nama }));
+            daftar_mapel.push(json!({ "mapel_id": mapel.id, "mapel_nama": mapel.nama, "mapel_kode": mapel.kode }));
         }
     }
     let baris = hitung_rekap(kelas.id, semester).await?;
