@@ -187,12 +187,28 @@ enum Sel {
 }
 
 fn buat_xlsx(lembar: &[(&str, Vec<&str>, Vec<Vec<Sel>>)]) -> laravel::Result<Vec<u8>> {
+    buat_xlsx_int(lembar, false)
+}
+
+/// Varian landscape + fit-to-page lebar (dipakai leger Excel).
+fn buat_xlsx_lanskap(lembar: &[(&str, Vec<&str>, Vec<Vec<Sel>>)]) -> laravel::Result<Vec<u8>> {
+    buat_xlsx_int(lembar, true)
+}
+
+fn buat_xlsx_int(
+    lembar: &[(&str, Vec<&str>, Vec<Vec<Sel>>)],
+    lanskap: bool,
+) -> laravel::Result<Vec<u8>> {
     let mut wb = Workbook::new();
     let tebal = Format::new().set_bold();
     for (nama, header, baris) in lembar {
         let ws = wb.add_worksheet();
         ws.set_name(*nama)
             .map_err(|e| laravel::abort_with(500, format!("Excel: {e}")))?;
+        if lanskap {
+            ws.set_landscape();
+            ws.set_print_fit_to_pages(1, 0);
+        }
         for (j, h) in header.iter().enumerate() {
             ws.write_string(0, j as u16, *h, &tebal)
                 .map_err(|e| laravel::abort_with(500, format!("Excel: {e}")))?;
@@ -741,12 +757,21 @@ fn render_leger(data: &Value, semester: &str) -> Vec<u8> {
         })
         .collect();
 
+    // Leger dicetak landscape: lebar isi = lebar A4 landscape dikurangi
+    // margin 30 pt di kedua sisi; kolom mapel dibagi rata dari sisa lebar.
+    const X_AWAL: f64 = 30.0;
+    let lebar_isi = crate::pdf::TINGGI - 2.0 * X_AWAL;
+    let lebar_mapel = if mapel.is_empty() {
+        0.0
+    } else {
+        (lebar_isi - 26.0 - 150.0 - 48.0 - 38.0) / mapel.len() as f64
+    };
     let mut kolom: Vec<(String, f64)> = vec![
         ("No".to_string(), 26.0),
-        ("Nama".to_string(), 130.0),
+        ("Nama".to_string(), 150.0),
     ];
     for (_, nama) in &mapel {
-        kolom.push((nama.clone(), 52.0));
+        kolom.push((nama.clone(), lebar_mapel));
     }
     kolom.push(("Rata2".to_string(), 48.0));
     kolom.push(("Rank".to_string(), 38.0));
@@ -771,7 +796,7 @@ fn render_leger(data: &Value, semester: &str) -> Vec<u8> {
         }
     }
 
-    let mut doc = DokumenPdf::baru();
+    let mut doc = DokumenPdf::baru_landscape();
     doc.teks_tengah(48.0, 15.0, true, "LEGER NILAI");
     doc.teks_tengah(
         66.0,
@@ -779,7 +804,7 @@ fn render_leger(data: &Value, semester: &str) -> Vec<u8> {
         false,
         &format!("Kelas {} — Semester {}", teks_json(data, "kelas_label"), semester),
     );
-    crate::pdf::tabel(&mut doc, 84.0, 30.0, &kolom_ref, &baris);
+    crate::pdf::tabel(&mut doc, 84.0, X_AWAL, &kolom_ref, &baris);
     doc.selesai()
 }
 
@@ -1630,7 +1655,7 @@ pub async fn wali_leger_xlsx(
             baris.push(b);
         }
     }
-    let bytes = buat_xlsx(&[("Leger", judul, baris)])?;
+    let bytes = buat_xlsx_lanskap(&[("Leger", judul, baris)])?;
     Ok(Download::new(format!("leger-kelas-{id}.xlsx"), bytes))
 }
 

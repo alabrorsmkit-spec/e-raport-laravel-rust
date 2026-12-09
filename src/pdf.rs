@@ -9,6 +9,8 @@ pub struct DokumenPdf {
     halaman: Vec<String>,
     kini: String,
     stempel: Vec<(usize, String)>,
+    lebar: f64,
+    tinggi: f64,
 }
 
 /// Perkiraan lebar teks Helvetica (pt) — cukup akurat untuk pembungkusan
@@ -93,7 +95,34 @@ fn lolos(teks: &str) -> String {
 
 impl DokumenPdf {
     pub fn baru() -> Self {
-        Self { halaman: Vec::new(), kini: String::new(), stempel: Vec::new() }
+        Self {
+            halaman: Vec::new(),
+            kini: String::new(),
+            stempel: Vec::new(),
+            lebar: LEBAR,
+            tinggi: TINGGI,
+        }
+    }
+
+    /// Dokumen A4 landscape (lebar/tinggi ditukar) — dipakai leger.
+    pub fn baru_landscape() -> Self {
+        Self {
+            halaman: Vec::new(),
+            kini: String::new(),
+            stempel: Vec::new(),
+            lebar: TINGGI,
+            tinggi: LEBAR,
+        }
+    }
+
+    /// Lebar halaman efektif dokumen ini (pt).
+    pub fn lebar(&self) -> f64 {
+        self.lebar
+    }
+
+    /// Tinggi halaman efektif dokumen ini (pt).
+    pub fn tinggi(&self) -> f64 {
+        self.tinggi
     }
 
     /// Indeks halaman yang sedang digambar (0-based, global dalam dokumen).
@@ -101,16 +130,16 @@ impl DokumenPdf {
         self.halaman.len()
     }
 
-    fn fragmen_teks(x: f64, y: f64, ukuran: f64, tebal: bool, isi: &str) -> String {
+    fn fragmen_teks(x: f64, y: f64, ukuran: f64, tebal: bool, isi: &str, tinggi: f64) -> String {
         let fon = if tebal { "F2" } else { "F1" };
-        let yy = TINGGI - y;
+        let yy = tinggi - y;
         format!("BT /{fon} {ukuran:.1} Tf 1 0 0 1 {x:.1} {yy:.1} Tm ({}) Tj ET\n", lolos(isi))
     }
 
     /// Teks yang ditempel belakangan ke halaman tertentu (untuk footer
     /// bernomor halaman yang baru diketahui setelah dokumen selesai digambar).
     pub fn teks_stempel(&mut self, halaman: usize, x: f64, y: f64, ukuran: f64, tebal: bool, isi: &str) {
-        let frag = Self::fragmen_teks(x, y, ukuran, tebal, isi);
+        let frag = Self::fragmen_teks(x, y, ukuran, tebal, isi, self.tinggi);
         self.stempel.push((halaman, frag));
     }
 
@@ -125,7 +154,7 @@ impl DokumenPdf {
         self.kini.push_str(&format!(
             "{tebal_garis:.1} w {:.1} {:.1} {:.1} {:.1} re S\n",
             x,
-            TINGGI - y - tinggi,
+            self.tinggi - y - tinggi,
             lebar,
             tinggi
         ));
@@ -136,7 +165,7 @@ impl DokumenPdf {
         self.kini.push_str(&format!(
             "{abu:.2} g {:.1} {:.1} {:.1} {:.1} re f 0 g\n",
             x,
-            TINGGI - y - tinggi,
+            self.tinggi - y - tinggi,
             lebar,
             tinggi
         ));
@@ -144,14 +173,14 @@ impl DokumenPdf {
 
     /// Teks pada (x, y) dari kiri atas. `tebal` memakai Helvetica-Bold.
     pub fn teks(&mut self, x: f64, y: f64, ukuran: f64, tebal: bool, isi: &str) {
-        let frag = Self::fragmen_teks(x, y, ukuran, tebal, isi);
+        let frag = Self::fragmen_teks(x, y, ukuran, tebal, isi, self.tinggi);
         self.kini.push_str(&frag);
     }
 
     /// Teks rata tengah pada lebar halaman.
     pub fn teks_tengah(&mut self, y: f64, ukuran: f64, tebal: bool, isi: &str) {
         let lebar = lebar_teks(isi, ukuran, tebal);
-        let x = ((LEBAR - lebar) / 2.0).max(20.0);
+        let x = ((self.lebar - lebar) / 2.0).max(20.0);
         self.teks(x, y, ukuran, tebal, isi);
     }
 
@@ -159,9 +188,9 @@ impl DokumenPdf {
         self.kini.push_str(&format!(
             "{tebal_garis:.1} w {:.1} {:.1} m {:.1} {:.1} l S\n",
             x1,
-            TINGGI - y1,
+            self.tinggi - y1,
             x2,
-            TINGGI - y2
+            self.tinggi - y2
         ));
     }
 
@@ -189,7 +218,9 @@ impl DokumenPdf {
             let _ = i;
             objek.push(
                 format!(
-                    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {LEBAR} {TINGGI}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents {} 0 R >>",
+                    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {} {}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents {} 0 R >>",
+                    self.lebar,
+                    self.tinggi,
                     6 + i * 2
                 )
                 .into_bytes(),
@@ -235,7 +266,7 @@ pub fn tabel(doc: &mut DokumenPdf, mut y: f64, x_awal: f64, kolom: &[(&str, f64)
     doc.garis(x_awal, y + 14.0, x, y + 14.0, 1.0);
     y += tinggi_baris;
     for b in baris {
-        if y > TINGGI - 50.0 {
+        if y > doc.tinggi() - 50.0 {
             doc.halaman_baru();
             y = 40.0;
         }
