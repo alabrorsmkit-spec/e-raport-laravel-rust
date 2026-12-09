@@ -657,6 +657,13 @@ pub async fn admin_siswa_impor(
             nama_wali: None,
             pekerjaan_wali: None,
             telepon_ortu: kosong_none(ambil(10)),
+            status_dalam_keluarga: None,
+            anak_ke: None,
+            sekolah_asal: None,
+            diterima_kelas: None,
+            diterima_tanggal: None,
+            alamat_ortu: None,
+            alamat_wali: None,
             status,
         })
         .await?;
@@ -920,180 +927,484 @@ pub async fn admin_laporan_xlsx(
     Ok(Download::new("laporan-statistik.xlsx".to_string(), bytes))
 }
 
+// ---------- Gambar cetakan ala RDM: kop surat, tabel kotak, rapor ----------
+
+const KIRI: f64 = 40.0;
+const KANAN: f64 = 555.28;
+const LEBAR_ISI: f64 = KANAN - KIRI;
+const BATAS_BAWAH: f64 = 786.0;
+
+fn garis_ganda(doc: &mut DokumenPdf, y: f64) {
+    doc.garis(KIRI, y, KANAN, y, 1.6);
+    doc.garis(KIRI, y + 3.4, KANAN, y + 3.4, 0.6);
+}
+
+/// Kop surat: nama sekolah besar di tengah, alamat kecil di bawahnya, garis
+/// ganda. Mengembalikan y (baseline) berikutnya.
+fn kop_surat(doc: &mut DokumenPdf, sekolah: &Value) -> f64 {
+    doc.teks_tengah(46.0, 15.0, true, &teks_json(sekolah, "nama").to_uppercase());
+    let alamat = teks_json(sekolah, "alamat");
+    let mut y = 63.0;
+    if alamat != "-" && !alamat.trim().is_empty() {
+        for baris in crate::pdf::bungkus(&alamat, 470.0, 9.5, false) {
+            doc.teks_tengah(y, 9.5, false, &baris);
+            y += 12.0;
+        }
+    }
+    garis_ganda(doc, y + 1.0);
+    y + 15.0
+}
+
+/// Gambar teks terbungkus baris; mengembalikan y setelah baris terakhir.
+fn teks_bungkus(
+    doc: &mut DokumenPdf,
+    x: f64,
+    mut y: f64,
+    lebar: f64,
+    ukuran: f64,
+    tebal: bool,
+    isi: &str,
+    jarak: f64,
+) -> f64 {
+    for baris in crate::pdf::bungkus(isi, lebar, ukuran, tebal) {
+        doc.teks(x, y, ukuran, tebal, &baris);
+        y += jarak;
+    }
+    y
+}
+
+/// Kotak paragraf berbatas (untuk Kokurikuler & Catatan Pendidik).
+fn kotak_teks(doc: &mut DokumenPdf, mut y: f64, isi: &str, tinggi_min: f64) -> f64 {
+    let baris = crate::pdf::bungkus(isi, LEBAR_ISI - 10.0, 9.5, false);
+    let tinggi = (baris.len() as f64 * 12.0 + 9.0).max(tinggi_min);
+    if y + tinggi > BATAS_BAWAH {
+        doc.halaman_baru();
+        y = 48.0;
+    }
+    doc.persegi(KIRI, y, LEBAR_ISI, tinggi, 0.6);
+    let mut by = y + 13.0;
+    for b in &baris {
+        doc.teks(KIRI + 5.0, by, 9.5, false, b);
+        by += 12.0;
+    }
+    y + tinggi
+}
+
+enum BarisKotak {
+    Data(Vec<String>),
+    Grup(String),
+    Total(Vec<String>),
+}
+
+fn header_tabel(doc: &mut DokumenPdf, y: f64, kolom: &[(&str, f64)], tengah: &[bool]) -> f64 {
+    let total: f64 = kolom.iter().map(|k| k.1).sum();
+    doc.persegi_isi(KIRI, y, total, 16.0, 0.92);
+    let mut x = KIRI;
+    for (i, (judul, lebar)) in kolom.iter().enumerate() {
+        doc.persegi(x, y, *lebar, 16.0, 0.6);
+        if tengah.get(i).copied().unwrap_or(false) {
+            let tx = x + (lebar - crate::pdf::lebar_teks(judul, 9.0, true)) / 2.0;
+            doc.teks(tx, y + 11.5, 9.0, true, judul);
+        } else {
+            doc.teks(x + 4.0, y + 11.5, 9.0, true, judul);
+        }
+        x += lebar;
+    }
+    y + 16.0
+}
+
+/// Tabel berbatas penuh dengan sel terbungkus; header berulang di halaman
+/// baru. `y` adalah posisi atas tabel; mengembalikan y setelah tabel.
+fn tabel_kotak(
+    doc: &mut DokumenPdf,
+    mut y: f64,
+    kolom: &[(&str, f64)],
+    tengah: &[bool],
+    baris: &[BarisKotak],
+) -> f64 {
+    let total: f64 = kolom.iter().map(|k| k.1).sum();
+    y = header_tabel(doc, y, kolom, tengah);
+    for b in baris {
+        match b {
+            BarisKotak::Grup(teks) => {
+                if y + 15.0 > BATAS_BAWAH {
+                    doc.halaman_baru();
+                    y = header_tabel(doc, 48.0, kolom, tengah);
+                }
+                doc.persegi_isi(KIRI, y, total, 15.0, 0.95);
+                doc.persegi(KIRI, y, total, 15.0, 0.6);
+                doc.teks(KIRI + 4.0, y + 10.5, 9.0, true, teks);
+                y += 15.0;
+            }
+            BarisKotak::Data(sel) | BarisKotak::Total(sel) => {
+                let tebal = matches!(b, BarisKotak::Total(_));
+                let terbungkus: Vec<Vec<String>> = sel
+                    .iter()
+                    .enumerate()
+                    .map(|(i, s)| {
+                        let lebar = kolom.get(i).map(|k| k.1).unwrap_or(60.0);
+                        crate::pdf::bungkus(s, lebar - 8.0, 9.0, tebal)
+                    })
+                    .collect();
+                let maks = terbungkus.iter().map(|v| v.len()).max().unwrap_or(1).max(1);
+                let tinggi = maks as f64 * 11.5 + 5.0;
+                if y + tinggi > BATAS_BAWAH {
+                    doc.halaman_baru();
+                    y = header_tabel(doc, 48.0, kolom, tengah);
+                }
+                let mut x = KIRI;
+                for (i, sel_baris) in terbungkus.iter().enumerate() {
+                    let lebar = kolom.get(i).map(|k| k.1).unwrap_or(60.0);
+                    doc.persegi(x, y, lebar, tinggi, 0.6);
+                    for (j, baris_teks) in sel_baris.iter().enumerate() {
+                        let baseline = y + 11.0 + j as f64 * 11.5;
+                        if tengah.get(i).copied().unwrap_or(false) {
+                            let tx = x + (lebar - crate::pdf::lebar_teks(baris_teks, 9.0, tebal)) / 2.0;
+                            doc.teks(tx, baseline, 9.0, tebal, baris_teks);
+                        } else {
+                            doc.teks(x + 4.0, baseline, 9.0, tebal, baris_teks);
+                        }
+                    }
+                    x += lebar;
+                }
+                y += tinggi;
+            }
+        }
+    }
+    y
+}
+
+fn judul_seksi(doc: &mut DokumenPdf, mut y: f64, teks: &str) -> f64 {
+    if y + 30.0 > BATAS_BAWAH {
+        doc.halaman_baru();
+        y = 48.0;
+    }
+    doc.teks(KIRI, y + 11.0, 11.0, true, teks);
+    y + 18.0
+}
+
+/// "2011-09-25" -> "25 September 2011"; format lain dikembalikan apa adanya.
+fn tanggal_id(iso: &str) -> String {
+    let bagian: Vec<&str> = iso.split('-').collect();
+    if bagian.len() == 3 {
+        const BULAN: [&str; 12] = [
+            "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus",
+            "September", "Oktober", "November", "Desember",
+        ];
+        if let Ok(m) = bagian[1].parse::<usize>() {
+            if (1..=12).contains(&m) {
+                let hari = bagian[2].trim_start_matches('0');
+                let hari = if hari.is_empty() { "0" } else { hari };
+                return format!("{hari} {} {}", BULAN[m - 1], bagian[0]);
+            }
+        }
+    }
+    iso.to_string()
+}
+
+/// "{tempat}, {tanggal}" dari pengaturan; fallback wajar bila kosong.
+fn tempat_tanggal(sekolah: &Value) -> String {
+    let tempat = teks_json(sekolah, "tempat_rapor");
+    let tanggal = teks_json(sekolah, "tanggal_rapor");
+    match (tempat == "-", tanggal == "-") {
+        (true, true) => "-".to_string(),
+        (true, false) => tanggal,
+        (false, true) => tempat,
+        (false, false) => format!("{tempat}, {tanggal}"),
+    }
+}
+
 fn gambar_rapor_pdf(doc: &mut DokumenPdf, data: &Value) {
     let sekolah = &data["sekolah"];
     let siswa = &data["siswa"];
+    let halaman_awal = doc.indeks_halaman();
 
-    doc.teks_tengah(52.0, 16.0, true, &teks_json(sekolah, "nama"));
-    doc.teks_tengah(72.0, 13.0, true, "LAPORAN HASIL BELAJAR");
-    doc.garis(40.0, 84.0, 555.0, 84.0, 1.2);
+    // ----- Halaman 1: Capaian Hasil Belajar -----
+    let mut y = kop_surat(doc, sekolah);
+    doc.teks_tengah(y + 4.0, 13.0, true, "CAPAIAN HASIL BELAJAR");
+    y += 24.0;
 
-    let mut y = 104.0;
-    let identitas = [
-        ("Nama Siswa", teks_json(siswa, "nama")),
-        ("NIS / NISN", format!("{} / {}", teks_json(siswa, "nis"), teks_json(siswa, "nisn"))),
+    let identitas_kiri: Vec<(&str, String)> = vec![
+        ("Nama", teks_json(siswa, "nama")),
+        (
+            "NIS/NISN",
+            format!("{} / {}", teks_json(siswa, "nis"), teks_json(siswa, "nisn")),
+        ),
+        ("Sekolah", teks_json(sekolah, "nama")),
+        ("Alamat", teks_json(siswa, "alamat")),
+    ];
+    let identitas_kanan: Vec<(&str, String)> = vec![
         ("Kelas", teks_json(data, "kelas_label")),
         ("Fase", teks_json(data, "fase")),
         (
-            "Tahun Ajaran / Semester",
-            format!("{} / {}", teks_json(data, "tahun_ajaran"), teks_json(data, "semester")),
+            "Semester",
+            if data["semester"].as_str() == Some("genap") { "Genap" } else { "Ganjil" }.to_string(),
         ),
+        ("Tahun Ajaran", teks_json(data, "tahun_ajaran")),
     ];
-    for (label, nilai) in identitas {
-        doc.teks(40.0, y, 10.5, true, label);
-        doc.teks(190.0, y, 10.5, false, &format!(": {nilai}"));
-        y += 16.0;
+    for i in 0..identitas_kiri.len().max(identitas_kanan.len()) {
+        let baris_kiri = identitas_kiri
+            .get(i)
+            .map(|(_, v)| crate::pdf::bungkus(v, 172.0, 10.0, false))
+            .unwrap_or_default();
+        let baris_kanan = identitas_kanan
+            .get(i)
+            .map(|(_, v)| crate::pdf::bungkus(v, 148.0, 10.0, false))
+            .unwrap_or_default();
+        let jumlah = baris_kiri.len().max(baris_kanan.len()).max(1);
+        if let Some((label, _)) = identitas_kiri.get(i) {
+            doc.teks(KIRI, y, 10.0, true, label);
+            doc.teks(108.0, y, 10.0, false, ":");
+            for (j, b) in baris_kiri.iter().enumerate() {
+                doc.teks(114.0, y + j as f64 * 12.5, 10.0, false, b);
+            }
+        }
+        if let Some((label, _)) = identitas_kanan.get(i) {
+            doc.teks(308.0, y, 10.0, true, label);
+            doc.teks(398.0, y, 10.0, false, ":");
+            for (j, b) in baris_kanan.iter().enumerate() {
+                doc.teks(404.0, y + j as f64 * 12.5, 10.0, false, b);
+            }
+        }
+        y += jumlah as f64 * 12.5 + 2.5;
     }
     y += 6.0;
 
-    let kolom: Vec<(&str, f64)> = vec![
-        ("Mata Pelajaran", 130.0),
-        ("Nilai", 46.0),
-        ("Predikat", 84.0),
-        ("Capaian Kompetensi", 255.0),
+    let kolom_nilai: Vec<(&str, f64)> = vec![
+        ("No", 28.0),
+        ("Mata Pelajaran", 150.0),
+        ("Nilai Akhir", 55.0),
+        ("Capaian Kompetensi", 282.0),
     ];
-    let mut baris: Vec<Vec<String>> = Vec::new();
+    let tengah_nilai = [true, false, true, false];
+    let mut baris_nilai: Vec<BarisKotak> = Vec::new();
+    let mut kelompok_kini = String::new();
+    let mut huruf = 0u8;
+    let mut nomor = 0usize;
+    let mut jumlah = 0.0f64;
     if let Some(daftar) = data["nilai"].as_array() {
         for n in daftar {
-            baris.push(vec![
+            let kelompok = n["kelompok"].as_str().unwrap_or("").to_string();
+            if !kelompok.is_empty() && kelompok != kelompok_kini {
+                baris_nilai.push(BarisKotak::Grup(format!(
+                    "{}. {}",
+                    (b'A' + huruf) as char,
+                    kelompok
+                )));
+                huruf += 1;
+                kelompok_kini = kelompok;
+            }
+            nomor += 1;
+            let nilai = angka_json(n, "nilai_rapor");
+            if let Some(v) = nilai {
+                jumlah += v;
+            }
+            baris_nilai.push(BarisKotak::Data(vec![
+                nomor.to_string(),
                 teks_json(n, "mapel_nama"),
-                fmt(angka_json(n, "nilai_rapor")),
-                teks_json(n, "predikat"),
+                fmt(nilai),
                 teks_json(n, "capaian_plain"),
-            ]);
+            ]));
         }
     }
-    y = crate::pdf::tabel(doc, y, 40.0, &kolom, &baris);
-    y += 10.0;
-    doc.teks(
-        40.0,
-        y,
-        10.5,
-        false,
-        &format!(
-            "Rata-rata: {}    Peringkat: {}",
-            fmt(angka_json(data, "rata_rata")),
-            data["peringkat"].as_i64().map(|p| p.to_string()).unwrap_or_else(|| "-".to_string())
-        ),
-    );
-    y += 22.0;
+    baris_nilai.push(BarisKotak::Total(vec![
+        String::new(),
+        "Jumlah".to_string(),
+        fmt(Some(jumlah)),
+        String::new(),
+    ]));
+    y = tabel_kotak(doc, y, &kolom_nilai, &tengah_nilai, &baris_nilai);
+    let _ = y;
 
-    // Ekstrakurikuler
+    // ----- Halaman 2: pelengkap + tanda tangan -----
+    doc.halaman_baru();
+    let mut y = 48.0;
+
+    y = judul_seksi(doc, y, "Ekstrakurikuler");
+    let kolom_ekskul: Vec<(&str, f64)> = vec![
+        ("Kegiatan Ekstrakurikuler", 200.0),
+        ("Nilai", 90.0),
+        ("Keterangan", 225.0),
+    ];
+    let mut baris_ekskul: Vec<BarisKotak> = Vec::new();
     if let Some(daftar) = data["ekstrakurikuler"].as_array() {
-        if !daftar.is_empty() {
-            doc.teks(40.0, y, 10.5, true, "Ekstrakurikuler");
-            y += 6.0;
-            let kolom_ekskul: Vec<(&str, f64)> = vec![
-                ("Kegiatan", 200.0),
-                ("Predikat", 100.0),
-                ("Keterangan", 215.0),
-            ];
-            let baris_ekskul: Vec<Vec<String>> = daftar
-                .iter()
-                .map(|e| {
-                    vec![
-                        teks_json(e, "kegiatan"),
-                        teks_json(e, "predikat"),
-                        teks_json(e, "keterangan"),
-                    ]
-                })
-                .collect();
-            y = crate::pdf::tabel(doc, y, 40.0, &kolom_ekskul, &baris_ekskul);
-            y += 10.0;
+        for e in daftar {
+            baris_ekskul.push(BarisKotak::Data(vec![
+                teks_json(e, "kegiatan"),
+                teks_json(e, "predikat"),
+                teks_json(e, "keterangan"),
+            ]));
         }
     }
+    if baris_ekskul.is_empty() {
+        baris_ekskul.push(BarisKotak::Data(vec![String::new(), String::new(), String::new()]));
+        baris_ekskul.push(BarisKotak::Data(vec![String::new(), String::new(), String::new()]));
+    }
+    y = tabel_kotak(doc, y, &kolom_ekskul, &[false, true, false], &baris_ekskul);
+    y += 14.0;
 
-    // Kokurikuler
     let kokurikuler = data["kokurikuler_plain"].as_str().unwrap_or("");
     if !kokurikuler.trim().is_empty() {
-        doc.teks(40.0, y, 10.5, true, "Kokurikuler");
-        y += 15.0;
-        doc.teks(40.0, y, 10.5, false, kokurikuler);
-        y += 22.0;
+        y = judul_seksi(doc, y, "Kokurikuler");
+        y = kotak_teks(doc, y, kokurikuler, 30.0);
+        y += 14.0;
     }
 
-    // Prestasi
+    y = judul_seksi(doc, y, "Prestasi");
+    let kolom_prestasi: Vec<(&str, f64)> = vec![
+        ("No", 28.0),
+        ("Jenis Prestasi", 200.0),
+        ("Keterangan", 287.0),
+    ];
+    let mut baris_prestasi: Vec<BarisKotak> = Vec::new();
     if let Some(daftar) = data["prestasi"].as_array() {
-        if !daftar.is_empty() {
-            doc.teks(40.0, y, 10.5, true, "Prestasi");
-            y += 15.0;
-            for p in daftar {
-                let tingkat = p["tingkat"].as_str().unwrap_or("");
-                let ket = p["keterangan"].as_str().unwrap_or("");
-                doc.teks(
-                    40.0,
-                    y,
-                    10.5,
-                    false,
-                    &format!("- {} {} {}", teks_json(p, "nama_prestasi"), if tingkat.is_empty() { "".into() } else { format!("({tingkat})") }, ket),
-                );
-                y += 14.0;
-            }
-            y += 8.0;
+        for (i, p) in daftar.iter().enumerate() {
+            let tingkat = p["tingkat"].as_str().unwrap_or("");
+            let jenis = if tingkat.is_empty() {
+                teks_json(p, "nama_prestasi")
+            } else {
+                format!("{} ({})", teks_json(p, "nama_prestasi"), tingkat)
+            };
+            baris_prestasi.push(BarisKotak::Data(vec![
+                format!("{}", i + 1),
+                jenis,
+                teks_json(p, "keterangan"),
+            ]));
         }
     }
-
-    // PKL
-    if let Some(pkl) = data["pkl"].as_object() {
-        doc.teks(40.0, y, 10.5, true, "Praktik Kerja Lapangan (PKL)");
-        y += 15.0;
-        doc.teks(
-            40.0,
-            y,
-            10.5,
-            false,
-            &format!(
-                "{} — Nilai: {}",
-                teks_json(&Value::Object(pkl.clone()), "nama_perusahaan"),
-                fmt(angka_json(&Value::Object(pkl.clone()), "nilai"))
-            ),
-        );
-        y += 22.0;
+    if baris_prestasi.is_empty() {
+        for i in 1..=3 {
+            baris_prestasi.push(BarisKotak::Data(vec![
+                i.to_string(),
+                String::new(),
+                String::new(),
+            ]));
+        }
     }
-
-    doc.teks(40.0, y, 10.5, true, "Catatan Wali Kelas");
-    y += 15.0;
-    doc.teks(40.0, y, 10.5, false, &teks_json(data, "catatan_wali_kelas"));
-    y += 22.0;
-    let hadir = &data["kehadiran"];
-    doc.teks(
-        40.0,
-        y,
-        10.5,
-        false,
-        &format!(
-            "Ketidakhadiran — Sakit: {} hari, Izin: {} hari, Alpa: {} hari",
-            hadir["sakit"].as_i64().unwrap_or(0),
-            hadir["izin"].as_i64().unwrap_or(0),
-            hadir["alpa"].as_i64().unwrap_or(0)
-        ),
-    );
-    y += 22.0;
-
-    // Keputusan kenaikan / kelulusan
-    if let Some(kep) = data["keputusan"].as_object() {
-        doc.teks(
-            40.0,
-            y,
-            11.0,
-            true,
-            &format!("Keputusan: {}", teks_json(&Value::Object(kep.clone()), "label")),
-        );
-        y += 20.0;
-    }
-
-    if y > 700.0 {
-        doc.halaman_baru();
-        y = 60.0;
-    }
-    y += 18.0;
-    doc.teks(360.0, y, 10.5, false, "Mengetahui,");
-    y += 15.0;
-    doc.teks(360.0, y, 10.5, false, "Kepala Sekolah");
-    y += 55.0;
-    doc.teks(360.0, y, 10.5, true, &teks_json(sekolah, "kepala_sekolah"));
+    y = tabel_kotak(doc, y, &kolom_prestasi, &[true, false, false], &baris_prestasi);
     y += 14.0;
-    doc.teks(360.0, y, 10.5, false, &format!("NIP. {}", teks_json(sekolah, "nip_kepala_sekolah")));
+
+    if let Some(pkl) = data["pkl"].as_object() {
+        let pklv = Value::Object(pkl.clone());
+        y = judul_seksi(doc, y, "Praktik Kerja Lapangan (PKL)");
+        let baris_pkl = [
+            format!("Perusahaan : {}", teks_json(&pklv, "nama_perusahaan")),
+            format!("Alamat : {}", teks_json(&pklv, "alamat")),
+            format!(
+                "Tanggal : {} s.d. {}",
+                teks_json(&pklv, "tanggal_mulai"),
+                teks_json(&pklv, "tanggal_selesai")
+            ),
+            format!("Nilai : {}", fmt(angka_json(&pklv, "nilai"))),
+            format!("Keterangan : {}", teks_json(&pklv, "keterangan")),
+        ];
+        for b in baris_pkl {
+            y = teks_bungkus(doc, KIRI, y + 11.0, LEBAR_ISI, 9.5, false, &b, 12.0) + 1.0;
+        }
+        y += 10.0;
+    }
+
+    let hadir = &data["kehadiran"];
+    let kolom_hadir: Vec<(&str, f64)> = vec![
+        ("Ketidakhadiran", 200.0),
+        ("Jumlah", 90.0),
+        ("Satuan", 225.0),
+    ];
+    let baris_hadir = vec![
+        BarisKotak::Data(vec![
+            "Sakit".to_string(),
+            hadir["sakit"].as_i64().unwrap_or(0).to_string(),
+            "Hari".to_string(),
+        ]),
+        BarisKotak::Data(vec![
+            "Izin".to_string(),
+            hadir["izin"].as_i64().unwrap_or(0).to_string(),
+            "Hari".to_string(),
+        ]),
+        BarisKotak::Data(vec![
+            "Alpa".to_string(),
+            hadir["alpa"].as_i64().unwrap_or(0).to_string(),
+            "Hari".to_string(),
+        ]),
+    ];
+    y = tabel_kotak(doc, y, &kolom_hadir, &[false, true, false], &baris_hadir);
+    y += 14.0;
+
+    y = judul_seksi(doc, y, "Catatan Pendidik");
+    let catatan = teks_json(data, "catatan_wali_kelas");
+    y = kotak_teks(doc, y, if catatan == "-" { "" } else { &catatan }, 48.0);
+    y += 14.0;
+
+    if let Some(kep) = data["keputusan"].as_object() {
+        let kepv = Value::Object(kep.clone());
+        if y + 34.0 > BATAS_BAWAH {
+            doc.halaman_baru();
+            y = 48.0;
+        }
+        doc.teks(
+            KIRI,
+            y + 11.0,
+            10.5,
+            true,
+            &format!("Keputusan: {}", teks_json(&kepv, "label")),
+        );
+        y += 16.0;
+        let ket = teks_json(&kepv, "keterangan");
+        if ket != "-" {
+            y = teks_bungkus(doc, KIRI, y + 11.0, LEBAR_ISI, 9.5, false, &ket, 12.0);
+        }
+        y += 10.0;
+    }
+
+    // Tanda tangan: Orang Tua/Wali (kiri), Kepala Sekolah (tengah), Wali Kelas (kanan).
+    if y > 616.0 {
+        doc.halaman_baru();
+        y = 48.0;
+    }
+    y += 14.0;
+    doc.teks(388.0, y, 10.5, false, &tempat_tanggal(sekolah));
+    doc.teks(388.0, y + 15.0, 10.5, false, "Wali Kelas");
+    doc.teks(KIRI, y + 15.0, 10.5, false, "Orang Tua/Wali");
+    doc.teks(200.0, y, 10.5, false, "Mengetahui,");
+    doc.teks(200.0, y + 15.0, 10.5, false, "Kepala Sekolah");
+    let y_nama = y + 80.0;
+    let nama_ortu = ["nama_wali", "nama_ayah", "nama_ibu"]
+        .iter()
+        .map(|k| teks_json(siswa, k))
+        .find(|v| v != "-")
+        .unwrap_or_else(|| "............................".to_string());
+    doc.teks(KIRI, y_nama, 10.5, true, &nama_ortu);
+    doc.teks(200.0, y_nama, 10.5, true, &teks_json(sekolah, "kepala_sekolah"));
+    doc.teks(
+        200.0,
+        y_nama + 13.0,
+        10.0,
+        false,
+        &format!("NIP. {}", teks_json(sekolah, "nip_kepala_sekolah")),
+    );
+    doc.teks(388.0, y_nama, 10.5, true, &teks_json(&data["wali_kelas"], "nama"));
+    doc.teks(
+        388.0,
+        y_nama + 13.0,
+        10.0,
+        false,
+        &format!("NIP. {}", teks_json(&data["wali_kelas"], "nip")),
+    );
+
+    // Footer setiap halaman rapor siswa ini.
+    let halaman_akhir = doc.indeks_halaman();
+    let footer_kiri = format!(
+        "{} _ {} _ {}",
+        teks_json(data, "kelas_label"),
+        teks_json(siswa, "nama").to_uppercase(),
+        teks_json(siswa, "nisn")
+    );
+    for h in halaman_awal..=halaman_akhir {
+        doc.teks_stempel(h, KIRI, 816.0, 8.0, false, &footer_kiri);
+        let label = format!("Halaman {}", h - halaman_awal + 1);
+        let x = KANAN - crate::pdf::lebar_teks(&label, 8.0, false);
+        doc.teks_stempel(h, x, 816.0, 8.0, false, &label);
+    }
 }
 
 pub async fn wali_rapor_pdf(
@@ -1440,9 +1751,7 @@ pub async fn wali_sampul_pdf(
         .await?
         .ok_or_else(|| laravel::abort_with(404, "Siswa tidak ditemukan."))?;
     let sekolah_nama = teks_json(&data0["sekolah"], "nama");
-    let kelas_label = teks_json(&data0, "kelas_label");
-    let tahun_ajaran = teks_json(&data0, "tahun_ajaran");
-    let semester_label = if semester == "genap" { "Genap" } else { "Ganjil" };
+    let sekolah_alamat = teks_json(&data0["sekolah"], "alamat");
     let mut doc = DokumenPdf::baru();
     let mut pertama = true;
     for siswa in &anggota {
@@ -1450,25 +1759,34 @@ pub async fn wali_sampul_pdf(
             doc.halaman_baru();
         }
         pertama = false;
-        doc.teks_tengah(110.0, 17.0, true, &sekolah_nama);
-        doc.teks_tengah(190.0, 24.0, true, "RAPOR");
-        doc.teks_tengah(218.0, 13.0, true, "LAPORAN HASIL BELAJAR PESERTA DIDIK");
-        doc.garis(120.0, 238.0, 475.0, 238.0, 1.0);
-        doc.teks_tengah(330.0, 11.5, false, "Nama Peserta Didik");
-        doc.teks_tengah(358.0, 16.0, true, &siswa.nama.to_uppercase());
-        doc.teks_tengah(
-            402.0,
-            11.5,
-            false,
-            &format!("NIS / NISN : {} / {}", siswa.nis, siswa.nisn.clone().unwrap_or_else(|| "-".to_string())),
-        );
-        doc.teks_tengah(428.0, 11.5, false, &format!("Kelas : {kelas_label}"));
-        doc.teks_tengah(
-            690.0,
-            11.5,
-            false,
-            &format!("Tahun Ajaran {tahun_ajaran} — Semester {semester_label}"),
-        );
+        // Kop teks nama sekolah (logo gambar tidak didukung penulis PDF tangan).
+        doc.teks_tengah(120.0, 15.0, true, &sekolah_nama.to_uppercase());
+        doc.teks_tengah(255.0, 23.0, true, "LAPORAN HASIL BELAJAR");
+        doc.teks_tengah(288.0, 18.0, true, "SEKOLAH MENENGAH KEJURUAN");
+        doc.teks_tengah(316.0, 18.0, true, "(SMK)");
+        let mut y = 440.0;
+        for (label, nilai, tebal) in [
+            ("NAMA", siswa.nama.to_uppercase(), true),
+            ("NIS", siswa.nis.clone(), false),
+            (
+                "NISN",
+                siswa.nisn.clone().unwrap_or_else(|| "-".to_string()),
+                false,
+            ),
+        ] {
+            doc.teks(185.0, y, 12.0, true, label);
+            doc.teks(248.0, y, 12.0, false, ":");
+            doc.teks(262.0, y, 12.0, tebal, &nilai);
+            y += 25.0;
+        }
+        doc.teks_tengah(648.0, 16.0, true, &sekolah_nama.to_uppercase());
+        if sekolah_alamat != "-" && !sekolah_alamat.trim().is_empty() {
+            let mut ya = 670.0;
+            for baris in crate::pdf::bungkus(&sekolah_alamat, 470.0, 10.5, false) {
+                doc.teks_tengah(ya, 10.5, false, &baris);
+                ya += 13.0;
+            }
+        }
     }
     Ok(Download::new(format!("sampul-kelas-{id}.pdf"), doc.selesai()))
 }
@@ -1487,9 +1805,13 @@ pub async fn wali_identitas_pdf(
     let data0 = crate::http::handlers::wali::susun_inti(&kelas, anggota[0].id, &semester)
         .await?
         .ok_or_else(|| laravel::abort_with(404, "Siswa tidak ditemukan."))?;
-    let sekolah_nama = teks_json(&data0["sekolah"], "nama");
+    let sekolah = data0["sekolah"].clone();
     let kelas_label = teks_json(&data0, "kelas_label");
-    let kosong = |v: &Option<String>| v.clone().unwrap_or_else(|| "-".to_string());
+    let isi = |v: &Option<String>| {
+        v.clone()
+            .filter(|s| !s.trim().is_empty())
+            .unwrap_or_else(|| "—".to_string())
+    };
     let mut doc = DokumenPdf::baru();
     let mut pertama = true;
     for siswa in &anggota {
@@ -1497,42 +1819,106 @@ pub async fn wali_identitas_pdf(
             doc.halaman_baru();
         }
         pertama = false;
-        doc.teks_tengah(52.0, 15.0, true, &sekolah_nama);
-        doc.teks_tengah(70.0, 12.5, true, "IDENTITAS PESERTA DIDIK");
-        doc.garis(40.0, 82.0, 555.0, 82.0, 1.2);
-        let ttl = format!(
-            "{}, {}",
-            kosong(&siswa.tempat_lahir),
-            siswa.tanggal_lahir.map(|t| t.to_string()).unwrap_or_else(|| "-".to_string())
-        );
+        let mut y = kop_surat(&mut doc, &sekolah);
+        doc.teks_tengah(y + 4.0, 13.0, true, "IDENTITAS PESERTA DIDIK");
+        y += 26.0;
+
+        let ttl = match (&siswa.tempat_lahir, &siswa.tanggal_lahir) {
+            (Some(t), Some(d)) => format!("{t}, {}", tanggal_id(&d.to_string())),
+            (Some(t), None) => t.clone(),
+            (None, Some(d)) => tanggal_id(&d.to_string()),
+            (None, None) => "—".to_string(),
+        };
         let jk = match siswa.jenis_kelamin.as_deref() {
             Some("L") => "Laki-laki".to_string(),
             Some("P") => "Perempuan".to_string(),
-            lain => lain.unwrap_or("-").to_string(),
+            lain => lain.unwrap_or("—").to_string(),
         };
-        let baris: Vec<(&str, String)> = vec![
-            ("Nama Peserta Didik", siswa.nama.clone()),
-            ("NIS", siswa.nis.clone()),
-            ("NISN", kosong(&siswa.nisn)),
-            ("Jenis Kelamin", jk),
-            ("Tempat, Tanggal Lahir", ttl),
-            ("Agama", kosong(&siswa.agama)),
-            ("Alamat", kosong(&siswa.alamat)),
-            ("Kelas", kelas_label.clone()),
-            ("Nama Ayah", kosong(&siswa.nama_ayah)),
-            ("Pekerjaan Ayah", kosong(&siswa.pekerjaan_ayah)),
-            ("Nama Ibu", kosong(&siswa.nama_ibu)),
-            ("Pekerjaan Ibu", kosong(&siswa.pekerjaan_ibu)),
-            ("Nama Wali", kosong(&siswa.nama_wali)),
-            ("Pekerjaan Wali", kosong(&siswa.pekerjaan_wali)),
-            ("Telepon Orang Tua/Wali", kosong(&siswa.telepon_ortu)),
+        // (label, nilai, menjorok) — nilai None berarti baris induk sub-isian.
+        let baris: Vec<(&str, Option<String>, bool)> = vec![
+            ("1. Nama Peserta Didik", Some(siswa.nama.clone()), false),
+            ("2. NIS", Some(siswa.nis.clone()), false),
+            ("3. NISN", Some(isi(&siswa.nisn)), false),
+            ("4. Tempat, Tanggal Lahir", Some(ttl), false),
+            ("5. Jenis Kelamin", Some(jk), false),
+            ("6. Agama", Some(isi(&siswa.agama)), false),
+            ("7. Status dalam Keluarga", Some(isi(&siswa.status_dalam_keluarga)), false),
+            (
+                "8. Anak ke",
+                Some(siswa.anak_ke.map(|a| a.to_string()).unwrap_or_else(|| "—".to_string())),
+                false,
+            ),
+            ("9. Alamat Peserta Didik", Some(isi(&siswa.alamat)), false),
+            ("10. Nomor Telepon/HP", Some(isi(&siswa.telepon_ortu)), false),
+            ("11. Sekolah Asal", Some(isi(&siswa.sekolah_asal)), false),
+            ("12. Diterima di sekolah ini", None, false),
+            ("a. Di kelas", Some(isi(&siswa.diterima_kelas)), true),
+            (
+                "b. Pada tanggal",
+                Some(
+                    siswa
+                        .diterima_tanggal
+                        .map(|d| tanggal_id(&d.to_string()))
+                        .unwrap_or_else(|| "—".to_string()),
+                ),
+                true,
+            ),
+            ("13. Nama Orang Tua", None, false),
+            ("a. Ayah", Some(isi(&siswa.nama_ayah)), true),
+            ("b. Ibu", Some(isi(&siswa.nama_ibu)), true),
+            ("14. Alamat Orang Tua", Some(isi(&siswa.alamat_ortu)), false),
+            ("15. Pekerjaan Orang Tua", None, false),
+            ("a. Ayah", Some(isi(&siswa.pekerjaan_ayah)), true),
+            ("b. Ibu", Some(isi(&siswa.pekerjaan_ibu)), true),
+            ("16. Nama Wali Siswa", Some(isi(&siswa.nama_wali)), false),
+            ("Pekerjaan Wali", Some(isi(&siswa.pekerjaan_wali)), true),
+            ("Alamat Wali Siswa", Some(isi(&siswa.alamat_wali)), true),
         ];
-        let mut y = 104.0;
-        for (label, nilai) in baris {
-            doc.teks(40.0, y, 10.5, true, label);
-            doc.teks(215.0, y, 10.5, false, &format!(": {nilai}"));
-            y += 17.0;
+        for (label, nilai, menjorok) in &baris {
+            let x_label = if *menjorok { 62.0 } else { KIRI };
+            doc.teks(x_label, y, 10.5, false, label);
+            doc.teks(232.0, y, 10.5, false, ":");
+            if let Some(nilai) = nilai {
+                let terbungkus = crate::pdf::bungkus(nilai, 312.0, 10.5, false);
+                for (j, b) in terbungkus.iter().enumerate() {
+                    doc.teks(242.0, y + j as f64 * 12.5, 10.5, false, b);
+                }
+                y += terbungkus.len().max(1) as f64 * 12.5 + 3.5;
+            } else {
+                y += 16.0;
+            }
         }
+
+        // Tanda tangan kepala sekolah (kanan bawah) + kotak foto 3x4.
+        doc.teks(318.0, 640.0, 10.5, false, &tempat_tanggal(&sekolah));
+        doc.teks(318.0, 655.0, 10.5, false, "Kepala Sekolah");
+        doc.teks(318.0, 716.0, 10.5, true, &teks_json(&sekolah, "kepala_sekolah"));
+        doc.teks(
+            318.0,
+            730.0,
+            10.0,
+            false,
+            &format!("NIP. {}", teks_json(&sekolah, "nip_kepala_sekolah")),
+        );
+        doc.persegi(462.0, 648.0, 82.0, 110.0, 0.8);
+        let label_foto = "Foto 3x4";
+        let x_foto = 462.0 + (82.0 - crate::pdf::lebar_teks(label_foto, 9.0, false)) / 2.0;
+        doc.teks(x_foto, 706.0, 9.0, false, label_foto);
+
+        // Footer: kiri "{kelas}_{NAMA}_{NISN}", kanan "Halaman".
+        doc.teks(
+            KIRI,
+            816.0,
+            8.0,
+            false,
+            &format!(
+                "{} _ {} _ {}",
+                kelas_label,
+                siswa.nama.to_uppercase(),
+                siswa.nisn.clone().unwrap_or_else(|| "-".to_string())
+            ),
+        );
+        doc.teks_kanan(KANAN, 816.0, 8.0, false, "Halaman");
     }
     Ok(Download::new(format!("identitas-kelas-{id}.pdf"), doc.selesai()))
 }

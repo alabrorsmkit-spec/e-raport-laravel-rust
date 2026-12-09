@@ -387,6 +387,13 @@ pub struct SiswaBody {
     pub nama_wali: Option<String>,
     pub pekerjaan_wali: Option<String>,
     pub telepon_ortu: Option<String>,
+    pub status_dalam_keluarga: Option<String>,
+    pub anak_ke: Option<i64>,
+    pub sekolah_asal: Option<String>,
+    pub diterima_kelas: Option<String>,
+    pub diterima_tanggal: Option<laravel::time::civil::Date>,
+    pub alamat_ortu: Option<String>,
+    pub alamat_wali: Option<String>,
     pub status: Option<String>,
 }
 
@@ -435,6 +442,13 @@ pub async fn siswa_store(
         nama_wali: body.nama_wali.clone(),
         pekerjaan_wali: body.pekerjaan_wali.clone(),
         telepon_ortu: body.telepon_ortu.clone(),
+        status_dalam_keluarga: body.status_dalam_keluarga.clone(),
+        anak_ke: body.anak_ke,
+        sekolah_asal: body.sekolah_asal.clone(),
+        diterima_kelas: body.diterima_kelas.clone(),
+        diterima_tanggal: body.diterima_tanggal,
+        alamat_ortu: body.alamat_ortu.clone(),
+        alamat_wali: body.alamat_wali.clone(),
         status,
     })
     .await?;
@@ -470,6 +484,13 @@ pub async fn siswa_update(
         nama_wali: body.nama_wali.clone().or_else(|| siswa.nama_wali.clone()),
         pekerjaan_wali: body.pekerjaan_wali.clone().or_else(|| siswa.pekerjaan_wali.clone()),
         telepon_ortu: body.telepon_ortu.clone().or_else(|| siswa.telepon_ortu.clone()),
+        status_dalam_keluarga: body.status_dalam_keluarga.clone().or_else(|| siswa.status_dalam_keluarga.clone()),
+        anak_ke: body.anak_ke.or(siswa.anak_ke),
+        sekolah_asal: body.sekolah_asal.clone().or_else(|| siswa.sekolah_asal.clone()),
+        diterima_kelas: body.diterima_kelas.clone().or_else(|| siswa.diterima_kelas.clone()),
+        diterima_tanggal: body.diterima_tanggal.or(siswa.diterima_tanggal),
+        alamat_ortu: body.alamat_ortu.clone().or_else(|| siswa.alamat_ortu.clone()),
+        alamat_wali: body.alamat_wali.clone().or_else(|| siswa.alamat_wali.clone()),
         status: body.status.clone().unwrap_or_else(|| siswa.status.clone()),
     })
     .await?;

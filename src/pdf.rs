@@ -2,12 +2,74 @@
 //! PDF (reguler & tebal), teks dan garis — cukup untuk rapor, leger, dan
 //! daftar nilai. Koordinat memakai titik (pt) dari KIRI ATAS halaman.
 
-const LEBAR: f64 = 595.28; // A4
-const TINGGI: f64 = 841.89;
+pub const LEBAR: f64 = 595.28; // A4
+pub const TINGGI: f64 = 841.89;
 
 pub struct DokumenPdf {
     halaman: Vec<String>,
     kini: String,
+    stempel: Vec<(usize, String)>,
+}
+
+/// Perkiraan lebar teks Helvetica (pt) — cukup akurat untuk pembungkusan
+/// baris dan perataan tengah/kanan pada ukuran rapor.
+pub fn lebar_teks(isi: &str, ukuran: f64, tebal: bool) -> f64 {
+    let mut faktor = 0.0;
+    for c in isi.chars() {
+        faktor += match c {
+            ' ' | '.' | ',' | ':' | ';' | '\'' | '!' | '|' => 0.28,
+            'i' | 'l' | 'j' => 0.26,
+            'f' | 't' => 0.33,
+            'm' | 'w' => 0.83,
+            'M' | 'W' => 0.92,
+            'A'..='Z' => 0.66,
+            '0'..='9' => 0.56,
+            '-' => 0.36,
+            '(' | ')' => 0.36,
+            _ => 0.50,
+        };
+    }
+    faktor * ukuran * if tebal { 1.04 } else { 1.0 }
+}
+
+/// Bungkus teks menjadi baris-baris yang muat pada lebar (pt) tertentu.
+/// Lebar efektif dikurangi 7% sebagai margin aman: perkiraan lebar huruf
+/// cenderung sedikit lebih sempit daripada lebar Helvetica sebenarnya.
+pub fn bungkus(teks: &str, lebar: f64, ukuran: f64, tebal: bool) -> Vec<String> {
+    let lebar = lebar * 0.93;
+    let mut baris: Vec<String> = Vec::new();
+    for paragraf in teks.split('\n') {
+        let mut kini = String::new();
+        for kata in paragraf.split_whitespace() {
+            // Kata yang lebih panjang dari satu baris penuh: potong paksa.
+            let mut sisa = kata;
+            while lebar_teks(sisa, ukuran, tebal) > lebar && sisa.chars().count() > 1 {
+                let mut ambil = 1usize;
+                while ambil < sisa.chars().count()
+                    && lebar_teks(&sisa.chars().take(ambil + 1).collect::<String>(), ukuran, tebal) <= lebar
+                {
+                    ambil += 1;
+                }
+                if !kini.is_empty() {
+                    baris.push(std::mem::take(&mut kini));
+                }
+                baris.push(sisa.chars().take(ambil).collect());
+                sisa = &sisa[sisa.char_indices().nth(ambil).map(|(i, _)| i).unwrap_or(sisa.len())..];
+            }
+            let calon = if kini.is_empty() { sisa.to_string() } else { format!("{kini} {sisa}") };
+            if lebar_teks(&calon, ukuran, tebal) <= lebar || kini.is_empty() {
+                kini = calon;
+            } else {
+                baris.push(std::mem::take(&mut kini));
+                kini = sisa.to_string();
+            }
+        }
+        baris.push(kini);
+    }
+    if baris.is_empty() {
+        baris.push(String::new());
+    }
+    baris
 }
 
 fn lolos(teks: &str) -> String {
@@ -31,23 +93,64 @@ fn lolos(teks: &str) -> String {
 
 impl DokumenPdf {
     pub fn baru() -> Self {
-        Self { halaman: Vec::new(), kini: String::new() }
+        Self { halaman: Vec::new(), kini: String::new(), stempel: Vec::new() }
+    }
+
+    /// Indeks halaman yang sedang digambar (0-based, global dalam dokumen).
+    pub fn indeks_halaman(&self) -> usize {
+        self.halaman.len()
+    }
+
+    fn fragmen_teks(x: f64, y: f64, ukuran: f64, tebal: bool, isi: &str) -> String {
+        let fon = if tebal { "F2" } else { "F1" };
+        let yy = TINGGI - y;
+        format!("BT /{fon} {ukuran:.1} Tf 1 0 0 1 {x:.1} {yy:.1} Tm ({}) Tj ET\n", lolos(isi))
+    }
+
+    /// Teks yang ditempel belakangan ke halaman tertentu (untuk footer
+    /// bernomor halaman yang baru diketahui setelah dokumen selesai digambar).
+    pub fn teks_stempel(&mut self, halaman: usize, x: f64, y: f64, ukuran: f64, tebal: bool, isi: &str) {
+        let frag = Self::fragmen_teks(x, y, ukuran, tebal, isi);
+        self.stempel.push((halaman, frag));
+    }
+
+    /// Teks rata kanan: ujung kanan teks tepat di x.
+    pub fn teks_kanan(&mut self, x: f64, y: f64, ukuran: f64, tebal: bool, isi: &str) {
+        let mulai = x - lebar_teks(isi, ukuran, tebal);
+        self.teks(mulai.max(0.0), y, ukuran, tebal, isi);
+    }
+
+    /// Kotak kosong (garis tepi saja).
+    pub fn persegi(&mut self, x: f64, y: f64, lebar: f64, tinggi: f64, tebal_garis: f64) {
+        self.kini.push_str(&format!(
+            "{tebal_garis:.1} w {:.1} {:.1} {:.1} {:.1} re S\n",
+            x,
+            TINGGI - y - tinggi,
+            lebar,
+            tinggi
+        ));
+    }
+
+    /// Kotak berisi abu-abu (0.0 hitam .. 1.0 putih) untuk latar header tabel.
+    pub fn persegi_isi(&mut self, x: f64, y: f64, lebar: f64, tinggi: f64, abu: f64) {
+        self.kini.push_str(&format!(
+            "{abu:.2} g {:.1} {:.1} {:.1} {:.1} re f 0 g\n",
+            x,
+            TINGGI - y - tinggi,
+            lebar,
+            tinggi
+        ));
     }
 
     /// Teks pada (x, y) dari kiri atas. `tebal` memakai Helvetica-Bold.
     pub fn teks(&mut self, x: f64, y: f64, ukuran: f64, tebal: bool, isi: &str) {
-        let fon = if tebal { "F2" } else { "F1" };
-        let yy = TINGGI - y;
-        self.kini.push_str(&format!(
-            "BT /{fon} {ukuran:.1} Tf 1 0 0 1 {x:.1} {yy:.1} Tm ({}) Tj ET\n",
-            lolos(isi)
-        ));
+        let frag = Self::fragmen_teks(x, y, ukuran, tebal, isi);
+        self.kini.push_str(&frag);
     }
 
     /// Teks rata tengah pada lebar halaman.
     pub fn teks_tengah(&mut self, y: f64, ukuran: f64, tebal: bool, isi: &str) {
-        // Perkiraan lebar Helvetica: ~0.52 * ukuran per karakter.
-        let lebar = isi.chars().count() as f64 * ukuran * 0.52;
+        let lebar = lebar_teks(isi, ukuran, tebal);
         let x = ((LEBAR - lebar) / 2.0).max(20.0);
         self.teks(x, y, ukuran, tebal, isi);
     }
@@ -69,6 +172,12 @@ impl DokumenPdf {
 
     pub fn selesai(mut self) -> Vec<u8> {
         self.halaman_baru();
+        let stempel = std::mem::take(&mut self.stempel);
+        for (halaman, frag) in stempel {
+            if let Some(isi) = self.halaman.get_mut(halaman) {
+                isi.push_str(&frag);
+            }
+        }
         let mut objek: Vec<Vec<u8>> = Vec::new();
         // 1: katalog, 2: pages, 3: Helvetica, 4: Helvetica-Bold
         objek.push(b"<< /Type /Catalog /Pages 2 0 R >>".to_vec());

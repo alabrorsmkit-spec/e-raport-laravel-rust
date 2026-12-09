@@ -766,6 +766,10 @@ pub async fn susun_inti(
         .first()
         .await?;
 
+    let wali_guru = match kelas.wali_kelas_id {
+        Some(gid) => Guru::find(gid).await?,
+        None => None,
+    };
     Ok(Some(json!({
         "sekolah": {
             "nama": pengaturan("nama_sekolah").await?.unwrap_or_else(|| "SMK IT AL-ABROR".to_string()),
@@ -774,12 +778,22 @@ pub async fn susun_inti(
             "alamat": pengaturan("alamat_sekolah").await?,
             "kepala_sekolah": pengaturan("nama_kepala_sekolah").await?,
             "nip_kepala_sekolah": pengaturan("nip_kepala_sekolah").await?,
+            "tempat_rapor": pengaturan("tempat_rapor").await?,
+            "tanggal_rapor": pengaturan("tanggal_rapor").await?,
         },
         "siswa": {
             "id": siswa.id,
             "nama": siswa.nama,
             "nis": siswa.nis,
             "nisn": siswa.nisn,
+            "alamat": siswa.alamat,
+            "nama_ayah": siswa.nama_ayah,
+            "nama_ibu": siswa.nama_ibu,
+            "nama_wali": siswa.nama_wali,
+        },
+        "wali_kelas": {
+            "nama": wali_guru.as_ref().map(|g| g.nama.clone()),
+            "nip": wali_guru.as_ref().and_then(|g| g.nip.clone()),
         },
         "kelas_label": label_kelas(&kelas).await?,
         "fase": if kelas.tingkat == 10 { "E" } else { "F" },

@@ -20,6 +20,13 @@ pub struct Siswa {
     pub nama_wali: Option<String>,
     pub pekerjaan_wali: Option<String>,
     pub telepon_ortu: Option<String>,
+    pub status_dalam_keluarga: Option<String>,
+    pub anak_ke: Option<i64>,
+    pub sekolah_asal: Option<String>,
+    pub diterima_kelas: Option<String>,
+    pub diterima_tanggal: Option<Date>,
+    pub alamat_ortu: Option<String>,
+    pub alamat_wali: Option<String>,
     #[default]
     pub status: String,
     pub created_at: Timestamp,
