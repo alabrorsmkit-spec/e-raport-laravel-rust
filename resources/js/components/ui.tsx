@@ -377,6 +377,18 @@ export interface KolomTabel<T> {
     isi: (baris: T) => ReactNode;
 }
 
+/** Alat yang diberikan ke aksiBaris agar aksi khusus (aktifkan, alih status
+ *  akun, dsb.) dapat menyinkronkan tabel setempat dari hasil aksinya —
+ *  tanpa memuat ulang seluruh daftar. muatUlang tetap tersedia sebagai
+ *  jalan terakhir. */
+export interface AlatBaris<T> {
+    muatUlang: () => void;
+    /** Gabungkan sebagian field ke baris ber-id tertentu. */
+    perbarui: (id: number, ubah: Partial<T>) => void;
+    /** Ubah seluruh daftar baris sekaligus (mis. satu baris aktif → lainnya nonaktif). */
+    gantiSemua: (ubah: (lama: T[]) => T[]) => void;
+}
+
 export function CrudPage<T extends { id: number }>({
     judul,
     muat,
@@ -386,6 +398,7 @@ export function CrudPage<T extends { id: number }>({
     hapus,
     aksiBaris,
     muatUlangSinyal,
+    tambalan,
 }: {
     judul: string;
     muat: () => Promise<T[]>;
@@ -393,14 +406,18 @@ export function CrudPage<T extends { id: number }>({
     kolomForm: KolomForm[];
     simpan: (id: number | null, data: Record<string, unknown>) => Promise<unknown>;
     hapus?: (id: number) => Promise<unknown>;
-    aksiBaris?: (baris: T, muatUlang: () => void) => ReactNode;
+    aksiBaris?: (baris: T, alat: AlatBaris<T>) => ReactNode;
     muatUlangSinyal?: number;
+    /** Tambalan baris dari luar komponen (mis. hasil simpan modal Anggota
+     *  mengubah jumlah_siswa kelas): digabungkan ke baris ber-id sama. */
+    tambalan?: { id: number; data: Record<string, unknown> } | null;
 }) {
     const [baris, setBaris] = useState<T[]>([]);
     const [galat, setGalat] = useState<string | null>(null);
     const [form, setForm] = useState<{ id: number | null; data: Record<string, string> } | null>(null);
     const [detail, setDetail] = useState<T | null>(null);
     const [sibuk, setSibuk] = useState(false);
+    const [sibukHapus, setSibukHapus] = useState<number | null>(null);
     const { tanya, elemen } = usePopupKonfirmasi();
 
     const muatUlang = useCallback(async () => {
@@ -414,6 +431,13 @@ export function CrudPage<T extends { id: number }>({
     useEffect(() => {
         void muatUlang();
     }, [muatUlang, muatUlangSinyal]);
+
+    useEffect(() => {
+        if (!tambalan) return;
+        setBaris((lama) =>
+            lama.map((b) => (b.id === tambalan.id ? { ...b, ...(tambalan.data as Partial<T>) } : b)),
+        );
+    }, [tambalan]);
 
     function kolomAktif(untukUbah: boolean): KolomForm[] {
         return kolomForm.filter((k) => !(k.hanyaTambah && untukUbah));
@@ -455,9 +479,21 @@ export function CrudPage<T extends { id: number }>({
                     data[k.kunci] = mentah;
                 }
             }
-            await simpan(form.id, data);
+            const hasil = await simpan(form.id, data);
+            const idForm = form.id;
             setForm(null);
-            await muatUlang();
+            // Sinkron seketika dari record yang dikembalikan server; muat ulang
+            // penuh hanya bila endpoint tidak mengembalikan record-nya.
+            if (hasil && typeof hasil === 'object' && 'id' in (hasil as Record<string, unknown>)) {
+                const rekaman = hasil as T;
+                setBaris((lama) =>
+                    idForm
+                        ? lama.map((b) => (b.id === idForm ? { ...b, ...rekaman } : b))
+                        : [...lama, rekaman],
+                );
+            } else {
+                await muatUlang();
+            }
         } catch (e) {
             setGalat(e instanceof Error ? e.message : 'Gagal menyimpan.');
         } finally {
@@ -498,12 +534,15 @@ export function CrudPage<T extends { id: number }>({
     }
 
     async function lakukanHapus(b: T) {
-        if (!hapus) return;
+        if (!hapus || sibukHapus !== null) return;
+        setSibukHapus(b.id);
         try {
             await hapus(b.id);
-            await muatUlang();
+            setBaris((lama) => lama.filter((x) => x.id !== b.id));
         } catch (e) {
             setGalat(e instanceof Error ? e.message : 'Gagal menghapus.');
+        } finally {
+            setSibukHapus(null);
         }
     }
 
@@ -551,9 +590,20 @@ export function CrudPage<T extends { id: number }>({
                                             <Ikon.Pensil className="h-3.5 w-3.5" />
                                             Ubah
                                         </button>
-                                        {aksiBaris?.(b, () => void muatUlang())}
+                                        {aksiBaris?.(b, {
+                                            muatUlang: () => void muatUlang(),
+                                            perbarui: (id, ubah) =>
+                                                setBaris((lama) =>
+                                                    lama.map((x) => (x.id === id ? { ...x, ...ubah } : x)),
+                                                ),
+                                            gantiSemua: (ubah) => setBaris((lama) => ubah(lama)),
+                                        })}
                                         {hapus && (
-                                            <button className={aksiHapus} onClick={() => void hapusBaris(b)}>
+                                            <button
+                                                className={aksiHapus}
+                                                disabled={sibukHapus === b.id}
+                                                onClick={() => void hapusBaris(b)}
+                                            >
                                                 <Ikon.Sampah className="h-3.5 w-3.5" />
                                                 Hapus
                                             </button>

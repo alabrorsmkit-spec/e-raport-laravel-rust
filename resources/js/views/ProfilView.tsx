@@ -38,24 +38,39 @@ export default function ProfilView() {
             .catch((e) => setGalat(e instanceof Error ? e.message : 'Gagal memuat profil.'));
     }, []);
 
+    const [menyimpan, setMenyimpan] = useState(false);
+
     async function simpanProfil() {
+        if (menyimpan) return;
+        setMenyimpan(true);
         setGalat(null);
         setInfo(null);
         try {
-            await api.put('/auth/profil', { name: nama, email });
+            const segar = await api.put<{ id: number; name: string; username: string | null; email: string }>(
+                '/auth/profil',
+                { name: nama, email },
+            );
+            // Profil setempat langsung memakai data terbaru dari respons server.
+            setProfil((lama) => (lama ? { ...lama, name: segar.name, email: segar.email } : lama));
+            setNama(segar.name);
+            setEmail(segar.email);
             setInfo('Profil tersimpan. Nama baru tampil setelah Anda masuk kembali.');
         } catch (e) {
             setGalat(e instanceof Error ? e.message : 'Gagal menyimpan profil.');
+        } finally {
+            setMenyimpan(false);
         }
     }
 
     async function gantiSandi() {
+        if (menyimpan) return;
         setGalat(null);
         setInfo(null);
         if (sandiBaru !== sandiUlang) {
             setGalat('Kata sandi baru dan ulangi kata sandi tidak sama.');
             return;
         }
+        setMenyimpan(true);
         try {
             await api.put('/auth/password', { sandi_lama: sandiLama, sandi_baru: sandiBaru });
             setInfo('Kata sandi berhasil diubah. Sesi lain telah dicabut.');
@@ -64,6 +79,8 @@ export default function ProfilView() {
             setSandiUlang('');
         } catch (e) {
             setGalat(e instanceof Error ? e.message : 'Gagal mengubah kata sandi.');
+        } finally {
+            setMenyimpan(false);
         }
     }
 
@@ -106,9 +123,10 @@ export default function ProfilView() {
                 </label>
                 <button
                     className={kelasTombol}
+                    disabled={menyimpan}
                     onClick={() => tanya('Simpan Data', 'Simpan profil ini?', 'Simpan', () => void simpanProfil())}
                 >
-                    Simpan Profil
+                    {menyimpan ? 'Menyimpan…' : 'Simpan Profil'}
                 </button>
                 </div>
             </PanelDatar>
@@ -129,9 +147,10 @@ export default function ProfilView() {
                 </label>
                 <button
                     className={kelasTombol}
+                    disabled={menyimpan}
                     onClick={() => tanya('Simpan Data', 'Ganti kata sandi sekarang?', 'Simpan', () => void gantiSandi())}
                 >
-                    Ganti Kata Sandi
+                    {menyimpan ? 'Menyimpan…' : 'Ganti Kata Sandi'}
                 </button>
                 </div>
             </PanelDatar>

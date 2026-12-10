@@ -98,7 +98,11 @@ export function AdminBeranda({ onKeAktivitas }: { onKeAktivitas?: () => void }) 
             .catch(() => undefined);
     }, []);
 
+    const [prosesKenaikanBerjalan, setProsesKenaikanBerjalan] = useState(false);
+
     async function prosesKenaikan() {
+        if (prosesKenaikanBerjalan) return;
+        setProsesKenaikanBerjalan(true);
         try {
             const h = await api.post<{ kelas_dibuat: number; siswa_dipindah: number; siswa_lulus: number }>(
                 '/admin/kenaikan-kelas',
@@ -109,6 +113,8 @@ export function AdminBeranda({ onKeAktivitas }: { onKeAktivitas?: () => void }) 
             );
         } catch (e) {
             setGalat(e instanceof Error ? e.message : 'Proses kenaikan kelas gagal.');
+        } finally {
+            setProsesKenaikanBerjalan(false);
         }
     }
 
@@ -268,10 +274,10 @@ export function AdminBeranda({ onKeAktivitas }: { onKeAktivitas?: () => void }) 
                             </button>
                             <button
                                 className={kelasTombol}
-                                disabled={!taAsal || !taTujuan || taAsal === taTujuan}
+                                disabled={!taAsal || !taTujuan || taAsal === taTujuan || prosesKenaikanBerjalan}
                                 onClick={() => void prosesKenaikan()}
                             >
-                                Jalankan Proses
+                                {prosesKenaikanBerjalan ? 'Memproses…' : 'Jalankan Proses'}
                             </button>
                         </div>
                     </div>
@@ -286,6 +292,9 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
     const [anggota, setAnggota] = useState<Baris | null>(null);
     const [resetGuru, setResetGuru] = useState<Baris | null>(null);
     const [sinyalSiswa, setSinyalSiswa] = useState(0);
+    const [sibukAktifkan, setSibukAktifkan] = useState<number | null>(null);
+    const [sibukAkun, setSibukAkun] = useState<number | null>(null);
+    const [tambalanKelas, setTambalanKelas] = useState<{ id: number; data: Record<string, unknown> } | null>(null);
     const berkasImporSiswa = useRef<HTMLInputElement>(null);
 
     async function imporSiswa(file: File) {
@@ -346,22 +355,29 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                     },
                 ]}
                 kolomForm={[{ kunci: 'nama', label: 'Nama (mis. 2026/2027)', wajib: true }]}
-                simpan={async (id, data) => {
-                    if (id) {
-                        // endpoint admin khusus tahun ajaran
-                        await api.put(`/admin/tahun-ajaran/${id}`, data);
-                    } else {
-                        await api.post('/admin/tahun-ajaran', data);
-                    }
-                }}
+                simpan={async (id, data) =>
+                    // endpoint admin khusus tahun ajaran
+                    id ? api.put(`/admin/tahun-ajaran/${id}`, data) : api.post('/admin/tahun-ajaran', data)
+                }
                 hapus={async (id) => api.del(`/admin/tahun-ajaran/${id}`)}
-                aksiBaris={(b, muatUlang) =>
+                aksiBaris={(b, alat) =>
                     !b.is_active ? (
                         <button
                             className={aksiHijau}
+                            disabled={sibukAktifkan === b.id}
                             onClick={async () => {
-                                await api.put(`/admin/tahun-ajaran/${b.id}/aktifkan`, {});
-                                muatUlang();
+                                setSibukAktifkan(b.id);
+                                try {
+                                    const segar = await api.put<Baris>(`/admin/tahun-ajaran/${b.id}/aktifkan`, {});
+                                    // Server menonaktifkan tahun ajaran lain: cerminkan setempat.
+                                    alat.gantiSemua((lama) =>
+                                        lama.map((x) =>
+                                            x.id === b.id ? { ...x, ...segar } : { ...x, is_active: false },
+                                        ),
+                                    );
+                                } finally {
+                                    setSibukAktifkan(null);
+                                }
                             }}
                         >
                             <Ikon.Centang className="h-3.5 w-3.5" />
@@ -465,7 +481,7 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                 ]}
                 simpan={async (id, data) => (id ? api.put(`/admin/guru/${id}`, data) : api.post('/admin/guru', data))}
                 hapus={async (id) => api.del(`/admin/guru/${id}`)}
-                aksiBaris={(b, muatUlang) => (
+                aksiBaris={(b, alat) => (
                     <>
                         <button className={aksiAbu} onClick={() => setResetGuru(b)}>
                             <Ikon.PutarUlang className="h-3.5 w-3.5" />
@@ -474,9 +490,15 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                         {b.akun_aktif !== null && b.akun_aktif !== undefined && (
                             <button
                                 className={b.akun_aktif ? aksiUbah : aksiHijau}
+                                disabled={sibukAkun === b.id}
                                 onClick={async () => {
-                                    await api.post(`/admin/guru/${b.id}/status-akun`, { aktif: !b.akun_aktif });
-                                    muatUlang();
+                                    setSibukAkun(b.id);
+                                    try {
+                                        await api.post(`/admin/guru/${b.id}/status-akun`, { aktif: !b.akun_aktif });
+                                        alat.perbarui(b.id, { akun_aktif: !b.akun_aktif });
+                                    } finally {
+                                        setSibukAkun(null);
+                                    }
                                 }}
                             >
                                 <Ikon.Perisai className="h-3.5 w-3.5" />
@@ -601,6 +623,7 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
             <>
                 <CrudPage<Baris>
                     judul="Data Kelas"
+                    tambalan={tambalanKelas}
                     muat={() => api.get<Baris[]>('/admin/kelas')}
                     kolom={[
                         { label: 'Kelas', isi: (b) => `${String(b.tingkat)} ${String(b.jurusan_nama ?? '')}` },
@@ -618,7 +641,15 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                         </button>
                     )}
                 />
-                {anggota && <ModalAnggota kelas={anggota} onTutup={() => setAnggota(null)} />}
+                {anggota && (
+                    <ModalAnggota
+                        kelas={anggota}
+                        onTutup={() => setAnggota(null)}
+                        onTersimpan={(jumlah) =>
+                            setTambalanKelas({ id: anggota.id, data: { jumlah_siswa: jumlah } })
+                        }
+                    />
+                )}
             </>
         );
     }
@@ -704,10 +735,19 @@ function ModalResetSandiGuru({ guru, onTutup }: { guru: Baris; onTutup: () => vo
     );
 }
 
-function ModalAnggota({ kelas, onTutup }: { kelas: Baris; onTutup: () => void }) {
+function ModalAnggota({
+    kelas,
+    onTutup,
+    onTersimpan,
+}: {
+    kelas: Baris;
+    onTutup: () => void;
+    onTersimpan?: (jumlah: number) => void;
+}) {
     const [semua, setSemua] = useState<Baris[]>([]);
     const [terpilih, setTerpilih] = useState<Set<number>>(new Set());
     const [galat, setGalat] = useState<string | null>(null);
+    const [menyimpan, setMenyimpan] = useState(false);
     const { tanya, elemen } = usePopupKonfirmasi();
 
     useEffect(() => {
@@ -726,11 +766,17 @@ function ModalAnggota({ kelas, onTutup }: { kelas: Baris; onTutup: () => void })
     }, [kelas.id]);
 
     async function simpan() {
+        if (menyimpan) return;
+        setMenyimpan(true);
         try {
             await api.put(`/admin/kelas/${kelas.id}/siswa`, { siswa_ids: [...terpilih] });
+            // Jumlah anggota pasti = banyaknya siswa terpilih (server menyelaraskan
+            // persis daftar ini): tambal baris kelas tanpa memuat ulang tabel.
+            onTersimpan?.(terpilih.size);
             onTutup();
         } catch (e) {
             setGalat(e instanceof Error ? e.message : 'Gagal menyimpan anggota.');
+            setMenyimpan(false);
         }
     }
 
@@ -763,9 +809,10 @@ function ModalAnggota({ kelas, onTutup }: { kelas: Baris; onTutup: () => void })
                 </button>
                 <button
                     className={kelasTombol}
+                    disabled={menyimpan}
                     onClick={() => tanya('Simpan Data', 'Simpan anggota kelas ini?', 'Simpan', () => void simpan())}
                 >
-                    Simpan Anggota
+                    {menyimpan ? 'Menyimpan…' : 'Simpan Anggota'}
                 </button>
             </div>
             {elemen}
@@ -778,6 +825,7 @@ export function AdminPengaturan() {
     const { tanya, elemen } = usePopupKonfirmasi();
     const [galat, setGalat] = useState<string | null>(null);
     const [info, setInfo] = useState<string | null>(null);
+    const [menyimpan, setMenyimpan] = useState(false);
 
     useEffect(() => {
         api.get<Record<string, string | null>>('/admin/pengaturan')
@@ -790,11 +838,16 @@ export function AdminPengaturan() {
     }, []);
 
     async function simpan() {
+        if (menyimpan) return;
+        setMenyimpan(true);
+        setGalat(null);
         try {
             await api.put('/admin/pengaturan', data);
             setInfo('Pengaturan tersimpan.');
         } catch (e) {
             setGalat(e instanceof Error ? e.message : 'Gagal menyimpan.');
+        } finally {
+            setMenyimpan(false);
         }
     }
 
@@ -864,9 +917,10 @@ export function AdminPengaturan() {
                 </label>
                 <button
                     className={kelasTombol}
+                    disabled={menyimpan}
                     onClick={() => tanya('Simpan Data', 'Simpan pengaturan ini?', 'Simpan', () => void simpan())}
                 >
-                    Simpan Pengaturan
+                    {menyimpan ? 'Menyimpan…' : 'Simpan Pengaturan'}
                 </button>
             </div>
             {elemen}
@@ -932,6 +986,7 @@ export function AdminAkun() {
     const [galat, setGalat] = useState<string | null>(null);
     const [form, setForm] = useState({ name: '', username: '', sandi: '' });
     const [detail, setDetail] = useState<AkunAdmin | null>(null);
+    const [sibukTambah, setSibukTambah] = useState(false);
     const { tanya, elemen } = usePopupKonfirmasi();
 
     const muat = useCallback(async () => {
@@ -947,12 +1002,16 @@ export function AdminAkun() {
     }, [muat]);
 
     async function tambah() {
+        if (sibukTambah) return;
+        setSibukTambah(true);
         try {
-            await api.post('/admin/akun-admin', form);
+            const baru = await api.post<AkunAdmin>('/admin/akun-admin', form);
             setForm({ name: '', username: '', sandi: '' });
-            await muat();
+            setDaftar((lama) => [...lama, baru]);
         } catch (e) {
             setGalat(e instanceof Error ? e.message : 'Gagal menambah akun admin.');
+        } finally {
+            setSibukTambah(false);
         }
     }
 
@@ -969,8 +1028,8 @@ export function AdminAkun() {
 
     async function alihAktif(a: AkunAdmin) {
         try {
-            await api.put(`/admin/akun-admin/${a.id}`, { is_active: !a.is_active });
-            await muat();
+            const segar = await api.put<AkunAdmin>(`/admin/akun-admin/${a.id}`, { is_active: !a.is_active });
+            setDaftar((lama) => lama.map((x) => (x.id === a.id ? { ...x, ...segar } : x)));
         } catch (e) {
             setGalat(e instanceof Error ? e.message : 'Gagal mengubah status akun.');
         }
@@ -983,7 +1042,7 @@ export function AdminAkun() {
     async function lakukanHapus(a: AkunAdmin) {
         try {
             await api.del(`/admin/akun-admin/${a.id}`);
-            await muat();
+            setDaftar((lama) => lama.filter((x) => x.id !== a.id));
         } catch (e) {
             setGalat(e instanceof Error ? e.message : 'Gagal menghapus akun admin.');
         }
@@ -1013,9 +1072,10 @@ export function AdminAkun() {
                 />
                 <button
                     className={kelasTombol}
+                    disabled={sibukTambah}
                     onClick={() => tanya('Simpan Data', 'Tambah akun admin ini?', 'Simpan', () => void tambah())}
                 >
-                    + Tambah Admin
+                    {sibukTambah ? 'Menyimpan…' : '+ Tambah Admin'}
                 </button>
             </div>
             <div className="overflow-x-auto rounded-md border border-slate-300 bg-white">
@@ -1180,6 +1240,7 @@ export function AdminPengaturanPenilaian() {
     const [data, setData] = useState<Record<string, string>>({});
     const [galat, setGalat] = useState<string | null>(null);
     const [info, setInfo] = useState<string | null>(null);
+    const [menyimpan, setMenyimpan] = useState(false);
     const { tanya, elemen } = usePopupKonfirmasi();
 
     useEffect(() => {
@@ -1193,6 +1254,9 @@ export function AdminPengaturanPenilaian() {
     }, []);
 
     async function simpan() {
+        if (menyimpan) return;
+        setMenyimpan(true);
+        setGalat(null);
         try {
             await api.put('/admin/pengaturan', {
                 bobot_default_sumatif: data.bobot_default_sumatif || '1',
@@ -1204,6 +1268,8 @@ export function AdminPengaturanPenilaian() {
             setInfo('Pengaturan penilaian tersimpan.');
         } catch (e) {
             setGalat(e instanceof Error ? e.message : 'Gagal menyimpan.');
+        } finally {
+            setMenyimpan(false);
         }
     }
 
@@ -1285,9 +1351,10 @@ export function AdminPengaturanPenilaian() {
                 ))}
                 <button
                     className={kelasTombol}
+                    disabled={menyimpan}
                     onClick={() => tanya('Simpan Data', 'Simpan pengaturan penilaian ini?', 'Simpan', () => void simpan())}
                 >
-                    Simpan Pengaturan Penilaian
+                    {menyimpan ? 'Menyimpan…' : 'Simpan Pengaturan Penilaian'}
                 </button>
             </div>
             {elemen}
@@ -1321,6 +1388,7 @@ export function AdminPengelolaanRapor() {
     const [galat, setGalat] = useState<string | null>(null);
     const [bukaKunci, setBukaKunci] = useState<KunciBaris | null>(null);
     const [alasanBuka, setAlasanBuka] = useState('');
+    const [proses, setProses] = useState(false);
 
     const muat = useCallback(async () => {
         try {
@@ -1342,14 +1410,19 @@ export function AdminPengelolaanRapor() {
     }, [muat]);
 
     async function kirimBukaKunci() {
-        if (!bukaKunci) return;
+        if (!bukaKunci || proses) return;
+        setProses(true);
         try {
             await api.post(`/admin/kelas/${bukaKunci.kelas_id}/buka-kunci-nilai`, { alasan: alasanBuka });
+            const kelasId = bukaKunci.kelas_id;
             setBukaKunci(null);
             setAlasanBuka('');
-            await muat();
+            // Kunci kelas itu terhapus di server: cerminkan setempat.
+            setKunciNilai((lama) => lama.filter((kn) => kn.kelas_id !== kelasId));
         } catch (e) {
             setGalat(e instanceof Error ? e.message : 'Gagal membuka kunci nilai.');
+        } finally {
+            setProses(false);
         }
     }
 
@@ -1367,29 +1440,66 @@ export function AdminPengelolaanRapor() {
     const [alasanReopen, setAlasanReopen] = useState('');
 
     async function kirimValidasi() {
-        if (!validasi) return;
+        if (!validasi || proses) return;
+        setProses(true);
         try {
-            await api.post(`/admin/guru-mapel-kelas/${validasi.baris.id}/validasi`, {
-                keputusan: validasi.keputusan,
+            const { baris, keputusan } = validasi;
+            await api.post(`/admin/guru-mapel-kelas/${baris.id}/validasi`, {
+                keputusan,
                 catatan: catatanValidasi || null,
             });
             setValidasi(null);
             setCatatanValidasi('');
-            await muat();
+            // Cerminkan perubahan status persis seperti logika server:
+            // terima → status_validasi diterima; kembalikan → nilai terbuka lagi.
+            setMonitoring((lama) =>
+                lama.map((m) =>
+                    m.id === baris.id
+                        ? keputusan === 'terima'
+                            ? { ...m, status_validasi: 'diterima', catatan_validasi: catatanValidasi || null }
+                            : {
+                                  ...m,
+                                  status: 'belum_upload',
+                                  dikirim_pada: null,
+                                  status_validasi: 'dikembalikan',
+                                  catatan_validasi: catatanValidasi || null,
+                              }
+                        : m,
+                ),
+            );
         } catch (e) {
             setGalat(e instanceof Error ? e.message : 'Gagal memvalidasi.');
+        } finally {
+            setProses(false);
         }
     }
 
     async function kirimReopen() {
-        if (!reopen) return;
+        if (!reopen || proses) return;
+        setProses(true);
         try {
-            await api.post(`/admin/guru-mapel-kelas/${reopen.id}/reopen`, { alasan: alasanReopen });
+            const target = reopen;
+            await api.post(`/admin/guru-mapel-kelas/${target.id}/reopen`, { alasan: alasanReopen });
             setReopen(null);
             setAlasanReopen('');
-            await muat();
+            setMonitoring((lama) =>
+                lama.map((m) =>
+                    m.id === target.id
+                        ? {
+                              ...m,
+                              status: 'belum_upload',
+                              dikirim_pada: null,
+                              status_validasi: 'menunggu',
+                              catatan_validasi: null,
+                              divalidasi_pada: null,
+                          }
+                        : m,
+                ),
+            );
         } catch (e) {
             setGalat(e instanceof Error ? e.message : 'Gagal membuka kembali.');
+        } finally {
+            setProses(false);
         }
     }
 
@@ -1570,8 +1680,12 @@ export function AdminPengelolaanRapor() {
                             <button className={kelasTombolKedua} onClick={() => setBukaKunci(null)}>
                                 Batal
                             </button>
-                            <button className={kelasTombol} disabled={!alasanBuka.trim()} onClick={() => void kirimBukaKunci()}>
-                                Buka Kunci
+                            <button
+                                className={kelasTombol}
+                                disabled={!alasanBuka.trim() || proses}
+                                onClick={() => void kirimBukaKunci()}
+                            >
+                                {proses ? 'Memproses…' : 'Buka Kunci'}
                             </button>
                         </div>
                     </div>
@@ -1605,10 +1719,10 @@ export function AdminPengelolaanRapor() {
                         </button>
                         <button
                             className={kelasTombol}
-                            disabled={validasi.keputusan === 'kembalikan' && !catatanValidasi.trim()}
+                            disabled={(validasi.keputusan === 'kembalikan' && !catatanValidasi.trim()) || proses}
                             onClick={() => void kirimValidasi()}
                         >
-                            {validasi.keputusan === 'terima' ? 'Terima Nilai' : 'Kembalikan Nilai'}
+                            {proses ? 'Memproses…' : validasi.keputusan === 'terima' ? 'Terima Nilai' : 'Kembalikan Nilai'}
                         </button>
                     </div>
                 </Modal>
@@ -1632,8 +1746,12 @@ export function AdminPengelolaanRapor() {
                         <button className={kelasTombolKedua} onClick={() => setReopen(null)}>
                             Batal
                         </button>
-                        <button className={kelasTombol} disabled={!alasanReopen.trim()} onClick={() => void kirimReopen()}>
-                            Buka Kembali
+                        <button
+                            className={kelasTombol}
+                            disabled={!alasanReopen.trim() || proses}
+                            onClick={() => void kirimReopen()}
+                        >
+                            {proses ? 'Memproses…' : 'Buka Kembali'}
                         </button>
                     </div>
                 </Modal>

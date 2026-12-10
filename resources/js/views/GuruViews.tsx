@@ -748,29 +748,49 @@ function TabBobot({
     const total = (parseInt(sumatif) || 0) + (parseInt(sas) || 0);
     const persen = (v: string) => (total > 0 ? Math.round(((parseInt(v) || 0) / total) * 1000) / 10 : 0);
 
+    const [menyimpan, setMenyimpan] = useState(false);
+
     async function simpanBobot() {
+        if (menyimpan) return;
+        setMenyimpan(true);
         try {
-            await api.put(`/guru/guru-mapel-kelas/${gmkId}/bobot`, {
+            // Respons PUT adalah bobot terbaru: sinkronkan state langsung darinya.
+            const b = await api.put<BobotNilai>(`/guru/guru-mapel-kelas/${gmkId}/bobot`, {
                 bobot_sumatif: parseInt(sumatif) || 0,
                 bobot_sas: parseInt(sas) || 0,
                 jam_per_minggu: jam === '' ? undefined : parseInt(jam) || 0,
             });
-            await muat();
+            setBobot(b);
+            setSumatif(String(b.bobot_sumatif));
+            setSas(String(b.bobot_sas));
+            setJam(b.jam_per_minggu === null ? '' : String(b.jam_per_minggu));
         } catch (e) {
             setGalat(e instanceof Error ? e.message : 'Gagal menyimpan bobot.');
+        } finally {
+            setMenyimpan(false);
         }
     }
 
     async function simpanPredikat() {
+        if (menyimpan) return;
+        setMenyimpan(true);
         try {
-            await api.put(`/guru/guru-mapel-kelas/${gmkId}/predikat`, {
-                sangat_baik: parseFloat(sb),
-                baik: parseFloat(bk),
-                cukup: parseFloat(ck),
-            });
-            await muat();
+            const p = await api.put<{ sangat_baik: number; baik: number; cukup: number }>(
+                `/guru/guru-mapel-kelas/${gmkId}/predikat`,
+                {
+                    sangat_baik: parseFloat(sb),
+                    baik: parseFloat(bk),
+                    cukup: parseFloat(ck),
+                },
+            );
+            setAmbang(p);
+            setSb(String(p.sangat_baik));
+            setBk(String(p.baik));
+            setCk(String(p.cukup));
         } catch (e) {
             setGalat(e instanceof Error ? e.message : 'Gagal menyimpan predikat.');
+        } finally {
+            setMenyimpan(false);
         }
     }
 
@@ -834,9 +854,10 @@ function TabBobot({
                     <div className="mt-4 text-right">
                         <button
                             className={kelasTombol}
+                            disabled={menyimpan}
                             onClick={() => tanya('Simpan Data', 'Simpan bobot penilaian ini?', 'Simpan', () => void simpanBobot())}
                         >
-                            Simpan
+                            {menyimpan ? 'Menyimpan…' : 'Simpan'}
                         </button>
                     </div>
                 )}
@@ -870,9 +891,10 @@ function TabBobot({
                     <div className="mt-4 text-right">
                         <button
                             className={kelasTombol}
+                            disabled={menyimpan}
                             onClick={() => tanya('Simpan Data', 'Simpan predikat nilai rapor ini?', 'Simpan', () => void simpanPredikat())}
                         >
-                            Simpan Predikat
+                            {menyimpan ? 'Menyimpan…' : 'Simpan Predikat'}
                         </button>
                     </div>
                 )}
@@ -946,7 +968,10 @@ function TabAbsensi({ gmkId, setGalat }: { gmkId: number; setGalat: (s: string |
         void muatRekap();
     }, [muatRekap]);
 
+    const [menyimpan, setMenyimpan] = useState(false);
+
     async function simpan() {
+        if (menyimpan) return;
         const kiriman = baris
             .filter((b) => pilihan[b.siswa_id])
             .map((b) => ({ siswa_id: b.siswa_id, status: pilihan[b.siswa_id] }));
@@ -954,13 +979,41 @@ function TabAbsensi({ gmkId, setGalat }: { gmkId: number; setGalat: (s: string |
             setGalat('Pilih status kehadiran minimal untuk satu siswa.');
             return;
         }
+        setMenyimpan(true);
         try {
             await api.put(`/guru/guru-mapel-kelas/${gmkId}/absensi/${tanggal}`, { baris: kiriman });
             setInfo('Absensi tersimpan.');
-            await muat();
-            await muatRekap();
+            // Server menyimpan persis status yang dikirim: cerminkan setempat —
+            // baris harian dari kiriman, rekap bulanan dihitung ulang dari selisih
+            // status lama → baru (bila bulan rekap sama dengan bulan tanggal ini).
+            const statusLama = new Map(baris.map((b) => [b.siswa_id, b.status]));
+            setBaris((lama) =>
+                lama.map((b) => {
+                    const k = kiriman.find((x) => x.siswa_id === b.siswa_id);
+                    return k ? { ...b, status: k.status } : b;
+                }),
+            );
+            if (tanggal.slice(0, 7) === bulan) {
+                setRekap((lama) =>
+                    lama.map((r) => {
+                        const k = kiriman.find((x) => x.siswa_id === r.siswa_id);
+                        if (!k) return r;
+                        const hasil = { ...r };
+                        const lamaStatus = statusLama.get(r.siswa_id);
+                        if (lamaStatus && lamaStatus !== k.status) {
+                            hasil[lamaStatus as 'hadir' | 'izin' | 'sakit' | 'alpa'] -= 1;
+                        }
+                        if (lamaStatus !== k.status) {
+                            hasil[k.status as 'hadir' | 'izin' | 'sakit' | 'alpa'] += 1;
+                        }
+                        return hasil;
+                    }),
+                );
+            }
         } catch (e) {
             setGalat(e instanceof Error ? e.message : 'Gagal menyimpan absensi.');
+        } finally {
+            setMenyimpan(false);
         }
     }
 
@@ -1025,9 +1078,10 @@ function TabAbsensi({ gmkId, setGalat }: { gmkId: number; setGalat: (s: string |
                 <div className="mt-3 text-right">
                     <button
                         className={kelasTombol}
+                        disabled={menyimpan}
                         onClick={() => tanya('Simpan Data', 'Simpan absensi ini?', 'Simpan', () => void simpan())}
                     >
-                        Simpan Absensi
+                        {menyimpan ? 'Menyimpan…' : 'Simpan Absensi'}
                     </button>
                 </div>
             </PanelDatar>
@@ -1150,8 +1204,9 @@ function TabPenilaian({
     async function lakukanKirim() {
         try {
             await api.post(`/guru/guru-mapel-kelas/${gmkId}/kirim`, {});
+            // Baris penilaian tidak berubah oleh pengiriman; status terkirim
+            // disegarkan induk (mengunci UI) — tak perlu memuat ulang daftar.
             onTerkirim();
-            await muat();
         } catch (e) {
             setGalat(e instanceof Error ? e.message : 'Gagal mengirim nilai.');
         }
@@ -1160,11 +1215,27 @@ function TabPenilaian({
     async function simpanCapaian() {
         if (!editCapaian) return;
         try {
-            await api.put(`/guru/guru-mapel-kelas/${gmkId}/capaian/${editCapaian.siswa_id}`, {
+            const segar = await api.put<{
+                siswa_id: number;
+                capaian_html: string | null;
+                capaian_plain: string | null;
+                capaian_manual: boolean;
+            }>(`/guru/guru-mapel-kelas/${gmkId}/capaian/${editCapaian.siswa_id}`, {
                 capaian_html: htmlCapaian,
             });
+            setSiswa((lama) =>
+                lama.map((x) =>
+                    x.siswa_id === segar.siswa_id
+                        ? {
+                              ...x,
+                              capaian_html: segar.capaian_html,
+                              capaian_plain: segar.capaian_plain,
+                              capaian_manual: segar.capaian_manual,
+                          }
+                        : x,
+                ),
+            );
             setEditCapaian(null);
-            await muat();
         } catch (e) {
             setGalat(e instanceof Error ? e.message : 'Gagal menyimpan capaian.');
         }
@@ -1172,8 +1243,24 @@ function TabPenilaian({
 
     async function regenerasi(s: SiswaPenilaian) {
         try {
-            await api.post(`/guru/guru-mapel-kelas/${gmkId}/capaian/regenerasi`, { siswa_id: s.siswa_id });
-            await muat();
+            const segar = await api.post<{
+                siswa_id: number;
+                capaian_html: string | null;
+                capaian_plain: string | null;
+                capaian_manual: boolean;
+            }>(`/guru/guru-mapel-kelas/${gmkId}/capaian/regenerasi`, { siswa_id: s.siswa_id });
+            setSiswa((lama) =>
+                lama.map((x) =>
+                    x.siswa_id === segar.siswa_id
+                        ? {
+                              ...x,
+                              capaian_html: segar.capaian_html,
+                              capaian_plain: segar.capaian_plain,
+                              capaian_manual: segar.capaian_manual,
+                          }
+                        : x,
+                ),
+            );
         } catch (e) {
             setGalat(e instanceof Error ? e.message : 'Gagal membuat ulang capaian.');
         }
@@ -1367,7 +1454,9 @@ function FormNilaiTp({
     nilaiAwal: Record<number, string>;
     setGalat: (s: string | null) => void;
     onBatal: () => void;
-    onSelesai: () => void;
+    /** Dipanggil dengan TP hasil simpan (dari respons server) dan peta nilai
+     *  tampil per siswa, agar induk menyinkronkan matriks setempat. */
+    onSelesai: (tp: BarisTpBaru, nilai: Record<number, string>) => void;
 }) {
     const [judul, setJudul] = useState(tp?.judul ?? '');
     const [ringkasan, setRingkasan] = useState(tp?.ringkasan_plain ?? '');
@@ -1396,14 +1485,16 @@ function FormNilaiTp({
                 ringkasan_html: ringkasan.trim() === '' ? undefined : `<p>${ringkasan.trim()}</p>`,
                 batas_ketercapaian: parseFloat(batas) || 75,
             };
-            let tpId = tp?.id;
+            // Kedua endpoint TP mengembalikan TP terbaru; nilai sumatif disimpan
+            // server persis seperti yang dikirim, jadi induk cukup menambal
+            // matriks dari data ini — tanpa memuat ulang daftar TP & nilai.
+            let tpHasil: BarisTpBaru;
             if (tp) {
-                await api.put(`/guru/guru-mapel-kelas/${gmkId}/tp/${tp.id}`, kirimTp);
+                tpHasil = await api.put<BarisTpBaru>(`/guru/guru-mapel-kelas/${gmkId}/tp/${tp.id}`, kirimTp);
             } else {
-                const baru = await api.post<BarisTpBaru>(`/guru/guru-mapel-kelas/${gmkId}/tp`, kirimTp);
-                tpId = baru.id;
+                tpHasil = await api.post<BarisTpBaru>(`/guru/guru-mapel-kelas/${gmkId}/tp`, kirimTp);
             }
-            await api.put(`/guru/guru-mapel-kelas/${gmkId}/sumatif/${tpId}`, {
+            await api.put(`/guru/guru-mapel-kelas/${gmkId}/sumatif/${tpHasil.id}`, {
                 baris: siswa.map((s) => {
                     const v = isian[s.siswa_id];
                     return {
@@ -1412,7 +1503,12 @@ function FormNilaiTp({
                     };
                 }),
             });
-            onSelesai();
+            const nilaiTampil: Record<number, string> = {};
+            for (const s of siswa) {
+                const v = isian[s.siswa_id];
+                nilaiTampil[s.siswa_id] = v === '' || v === undefined ? '' : String(parseFloat(v));
+            }
+            onSelesai(tpHasil, nilaiTampil);
         } catch (e) {
             setGalat(e instanceof Error ? e.message : 'Gagal menyimpan TP dan nilai sumatif.');
         } finally {
@@ -1602,13 +1698,16 @@ function TampilanSumatif({
             setTps(d);
             const baru: Record<number, Record<number, string>> = {};
             let roster: BarisNilaiTp[] = [];
-            for (const t of d) {
-                const r = await api.get<{ siswa: BarisNilaiTp[] }>(`/guru/guru-mapel-kelas/${gmkId}/sumatif/${t.id}`);
+            // Nilai per TP dimuat paralel (sebelumnya satu per satu berurutan).
+            const hasil = await Promise.all(
+                d.map((t) => api.get<{ siswa: BarisNilaiTp[] }>(`/guru/guru-mapel-kelas/${gmkId}/sumatif/${t.id}`)),
+            );
+            hasil.forEach((r, i) => {
                 if (roster.length === 0) roster = r.siswa;
-                baru[t.id] = Object.fromEntries(
+                baru[d[i].id] = Object.fromEntries(
                     r.siswa.map((s) => [s.siswa_id, s.nilai === null ? '' : String(s.nilai)]),
                 );
-            }
+            });
             if (roster.length === 0) {
                 // Belum ada TP: daftar siswa diambil dari endpoint SAS (roster kelas yang sama).
                 const r = await api.get<{ siswa: BarisNilaiTp[] }>(`/guru/guru-mapel-kelas/${gmkId}/sas`);
@@ -1632,7 +1731,13 @@ function TampilanSumatif({
     async function lakukanHapusTp(tp: BarisTpBaru) {
         try {
             await api.del(`/guru/guru-mapel-kelas/${gmkId}/tp/${tp.id}`);
-            await muatSemua();
+            // Server menghapus TP tanpa menomori ulang TP lain: hapus setempat.
+            setTps((lama) => lama.filter((t) => t.id !== tp.id));
+            setIsian((lama) => {
+                const salinan = { ...lama };
+                delete salinan[tp.id];
+                return salinan;
+            });
         } catch (e) {
             setGalat(e instanceof Error ? e.message : 'Gagal menghapus TP.');
         }
@@ -1785,9 +1890,16 @@ function TampilanSumatif({
                         nilaiAwal={formTp.tp ? (isian[formTp.tp.id] ?? {}) : {}}
                         setGalat={setGalat}
                         onBatal={() => setFormTp(null)}
-                        onSelesai={() => {
+                        onSelesai={(tpBaru, nilai) => {
                             setFormTp(null);
-                            void muatSemua();
+                            // Matriks ditambal dari hasil simpan; di belakang modal
+                            // data sudah baru begitu modal tertutup.
+                            setTps((lama) =>
+                                lama.some((t) => t.id === tpBaru.id)
+                                    ? lama.map((t) => (t.id === tpBaru.id ? tpBaru : t))
+                                    : [...lama, tpBaru],
+                            );
+                            setIsian((lama) => ({ ...lama, [tpBaru.id]: nilai }));
                         }}
                     />
                 </Modal>
@@ -1832,7 +1944,11 @@ function TampilanSas({
         void muat();
     }, [muat]);
 
+    const [menyimpan, setMenyimpan] = useState(false);
+
     async function simpan() {
+        if (menyimpan) return;
+        setMenyimpan(true);
         try {
             await api.put(`/guru/guru-mapel-kelas/${gmkId}/sas`, {
                 baris: baris.map((s) => ({
@@ -1843,9 +1959,20 @@ function TampilanSas({
                             : parseFloat(isian[s.siswa_id]),
                 })),
             });
-            await muat();
+            // Server menyimpan persis nilai yang dikirim: cerminkan ke baris setempat.
+            setBaris((lama) =>
+                lama.map((s) => ({
+                    ...s,
+                    nilai:
+                        isian[s.siswa_id] === '' || isian[s.siswa_id] === undefined
+                            ? null
+                            : parseFloat(isian[s.siswa_id]),
+                })),
+            );
         } catch (e) {
             setGalat(e instanceof Error ? e.message : 'Gagal menyimpan nilai SAS.');
+        } finally {
+            setMenyimpan(false);
         }
     }
 
@@ -1942,9 +2069,10 @@ function TampilanSas({
                 <div className="mt-4 text-right">
                     <button
                         className={kelasTombol}
+                        disabled={menyimpan}
                         onClick={() => tanya('Simpan Data', 'Simpan nilai SAS ini?', 'Simpan', () => void simpan())}
                     >
-                        Simpan Nilai SAS
+                        {menyimpan ? 'Menyimpan…' : 'Simpan Nilai SAS'}
                     </button>
                 </div>
             )}

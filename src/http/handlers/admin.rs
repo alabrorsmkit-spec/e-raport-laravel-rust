@@ -229,26 +229,33 @@ pub struct GuruBody {
     pub status_kepegawaian: Option<String>,
 }
 
+/// Bentuk baris guru yang sama untuk index, store, dan update — termasuk
+/// status akun — agar frontend dapat menyinkronkan state dari respons
+/// simpan tanpa memuat ulang seluruh daftar.
+async fn guru_json(g: &Guru) -> laravel::Result<Value> {
+    let akun_aktif = match g.user_id {
+        Some(uid) => User::find(uid).await?.map(|u| u.is_active),
+        None => None,
+    };
+    Ok(json!({
+        "id": g.id,
+        "user_id": g.user_id,
+        "nama": g.nama,
+        "nik": g.nik,
+        "nip": g.nip,
+        "telepon": g.telepon,
+        "status_kepegawaian": g.status_kepegawaian,
+        "akun_aktif": akun_aktif,
+        "created_at": g.created_at,
+        "updated_at": g.updated_at,
+    }))
+}
+
 pub async fn guru_index(Authenticated(user): Authenticated<User>) -> Hasil {
     wajib_admin!(&user);
     let mut hasil = Vec::new();
     for g in Guru::query().order_by(Guru::id.asc()).get().await? {
-        let akun_aktif = match g.user_id {
-            Some(uid) => User::find(uid).await?.map(|u| u.is_active),
-            None => None,
-        };
-        hasil.push(json!({
-            "id": g.id,
-            "user_id": g.user_id,
-            "nama": g.nama,
-            "nik": g.nik,
-            "nip": g.nip,
-            "telepon": g.telepon,
-            "status_kepegawaian": g.status_kepegawaian,
-            "akun_aktif": akun_aktif,
-            "created_at": g.created_at,
-            "updated_at": g.updated_at,
-        }));
+        hasil.push(guru_json(&g).await?);
     }
     Ok(ok(json!(hasil)))
 }
@@ -310,7 +317,7 @@ pub async fn guru_store(
         status_kepegawaian: body.status_kepegawaian.clone(),
     })
     .await?;
-    Ok(dibuat(json!(row)))
+    Ok(dibuat(guru_json(&row).await?))
 }
 
 pub async fn guru_update(
@@ -340,7 +347,8 @@ pub async fn guru_update(
             .or_else(|| guru.status_kepegawaian.clone()),
     })
     .await?;
-    Ok(ok(json!(Guru::find(id).await?)))
+    let segar = Guru::find_or_fail(id).await?;
+    Ok(ok(guru_json(&segar).await?))
 }
 
 #[laravel::input]

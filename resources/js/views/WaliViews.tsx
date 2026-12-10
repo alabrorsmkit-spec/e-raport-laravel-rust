@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, formatNilai, unduh } from '../lib/api';
 import { Modal, PanelDatar, PesanGalat, kelasInput, kelasTombol, labelKelasPendek, usePopupKonfirmasi } from '../components/ui';
 
@@ -254,6 +254,7 @@ function TabDataSiswaWali({ kelasId }: { kelasId: number }) {
 
 function TabAbsenWali({ kelasId }: { kelasId: number }) {
     const [baris, setBaris] = useState<BarisKehadiran[]>([]);
+    const [awal, setAwal] = useState<Record<number, { sakit: number; izin: number; alpa: number }>>({});
     const [info, setInfo] = useState<Record<number, SiswaWali>>({});
     const [galat, setGalat] = useState<string | null>(null);
     const [sukses, setSukses] = useState<string | null>(null);
@@ -262,7 +263,12 @@ function TabAbsenWali({ kelasId }: { kelasId: number }) {
 
     useEffect(() => {
         api.get<{ siswa: BarisKehadiran[] }>(`/wali-kelas/kelas/${kelasId}/kehadiran`)
-            .then((d) => setBaris(d.siswa))
+            .then((d) => {
+                setBaris(d.siswa);
+                setAwal(
+                    Object.fromEntries(d.siswa.map((s) => [s.siswa_id, { sakit: s.sakit, izin: s.izin, alpa: s.alpa }])),
+                );
+            })
             .catch((e) => setGalat(e instanceof Error ? e.message : 'Gagal memuat absensi.'));
         api.get<{ siswa: SiswaWali[] }>(`/wali-kelas/kelas/${kelasId}/siswa`)
             .then((d) => setInfo(Object.fromEntries(d.siswa.map((s) => [s.siswa_id, s]))))
@@ -276,20 +282,40 @@ function TabAbsenWali({ kelasId }: { kelasId: number }) {
         setMenyimpan(true);
         setGalat(null);
         setSukses(null);
-        try {
-            for (const b of baris) {
-                await api.put(`/wali-kelas/kelas/${kelasId}/kehadiran/${b.siswa_id}`, {
+        // Hanya baris yang berubah yang dikirim, dan semuanya paralel —
+        // sebelumnya seluruh kelas dikirim satu per satu secara berurutan.
+        const berubah = baris.filter((b) => {
+            const a = awal[b.siswa_id];
+            return !a || a.sakit !== b.sakit || a.izin !== b.izin || a.alpa !== b.alpa;
+        });
+        const hasil = await Promise.allSettled(
+            berubah.map((b) =>
+                api.put(`/wali-kelas/kelas/${kelasId}/kehadiran/${b.siswa_id}`, {
                     sakit: b.sakit,
                     izin: b.izin,
                     alpa: b.alpa,
-                });
-            }
-            setSukses('Absensi tersimpan.');
-        } catch (e) {
-            setGalat(e instanceof Error ? e.message : 'Gagal menyimpan absensi.');
-        } finally {
-            setMenyimpan(false);
+                }),
+            ),
+        );
+        const terkirim: BarisKehadiran[] = [];
+        let gagal = 0;
+        hasil.forEach((r, i) => {
+            if (r.status === 'fulfilled') terkirim.push(berubah[i]);
+            else gagal += 1;
+        });
+        if (terkirim.length > 0) {
+            setAwal((lama) => {
+                const salinan = { ...lama };
+                for (const b of terkirim) salinan[b.siswa_id] = { sakit: b.sakit, izin: b.izin, alpa: b.alpa };
+                return salinan;
+            });
         }
+        if (gagal > 0) {
+            setGalat(`${gagal} dari ${berubah.length} baris gagal disimpan. Klik Simpan lagi untuk mengulang yang gagal.`);
+        } else {
+            setSukses(berubah.length > 0 ? 'Absensi tersimpan.' : 'Tidak ada perubahan untuk disimpan.');
+        }
+        setMenyimpan(false);
     };
 
     return (
@@ -346,6 +372,7 @@ function TabAbsenWali({ kelasId }: { kelasId: number }) {
 function TabCatatanWali({ kelasId }: { kelasId: number }) {
     const [baris, setBaris] = useState<BarisCatatan[]>([]);
     const [edit, setEdit] = useState<Record<number, string>>({});
+    const [awal, setAwal] = useState<Record<number, string>>({});
     const [galat, setGalat] = useState<string | null>(null);
     const [sukses, setSukses] = useState<string | null>(null);
     const [menyimpan, setMenyimpan] = useState(false);
@@ -355,7 +382,9 @@ function TabCatatanWali({ kelasId }: { kelasId: number }) {
         api.get<{ siswa: BarisCatatan[] }>(`/wali-kelas/kelas/${kelasId}/catatan`)
             .then((d) => {
                 setBaris(d.siswa);
-                setEdit(Object.fromEntries(d.siswa.map((s) => [s.siswa_id, s.catatan_plain ?? ''])));
+                const peta = Object.fromEntries(d.siswa.map((s) => [s.siswa_id, s.catatan_plain ?? '']));
+                setEdit(peta);
+                setAwal(peta);
             })
             .catch((e) => setGalat(e instanceof Error ? e.message : 'Gagal memuat catatan.'));
     }, [kelasId]);
@@ -364,18 +393,42 @@ function TabCatatanWali({ kelasId }: { kelasId: number }) {
         setMenyimpan(true);
         setGalat(null);
         setSukses(null);
-        try {
-            for (const b of baris) {
-                await api.put(`/wali-kelas/kelas/${kelasId}/catatan/${b.siswa_id}`, {
+        // Hanya catatan yang berubah yang dikirim, dan semuanya paralel —
+        // sebelumnya seluruh kelas dikirim satu per satu secara berurutan.
+        const berubah = baris.filter((b) => (edit[b.siswa_id] ?? '') !== (awal[b.siswa_id] ?? ''));
+        const hasil = await Promise.allSettled(
+            berubah.map((b) =>
+                api.put(`/wali-kelas/kelas/${kelasId}/catatan/${b.siswa_id}`, {
                     catatan_html: edit[b.siswa_id] ?? '',
-                });
-            }
-            setSukses('Catatan tersimpan.');
-        } catch (e) {
-            setGalat(e instanceof Error ? e.message : 'Gagal menyimpan catatan.');
-        } finally {
-            setMenyimpan(false);
+                }),
+            ),
+        );
+        const terkirim: BarisCatatan[] = [];
+        let gagal = 0;
+        hasil.forEach((r, i) => {
+            if (r.status === 'fulfilled') terkirim.push(berubah[i]);
+            else gagal += 1;
+        });
+        if (terkirim.length > 0) {
+            setAwal((lama) => {
+                const salinan = { ...lama };
+                for (const b of terkirim) salinan[b.siswa_id] = edit[b.siswa_id] ?? '';
+                return salinan;
+            });
+            setBaris((lama) =>
+                lama.map((b) =>
+                    terkirim.some((t) => t.siswa_id === b.siswa_id)
+                        ? { ...b, catatan_plain: edit[b.siswa_id] ?? '' }
+                        : b,
+                ),
+            );
         }
+        if (gagal > 0) {
+            setGalat(`${gagal} dari ${berubah.length} baris gagal disimpan. Klik Simpan lagi untuk mengulang yang gagal.`);
+        } else {
+            setSukses(berubah.length > 0 ? 'Catatan tersimpan.' : 'Tidak ada perubahan untuk disimpan.');
+        }
+        setMenyimpan(false);
     };
 
     return (
@@ -438,6 +491,7 @@ function TabPrestasiWali({ kelasId }: { kelasId: number }) {
     const [fTingkat, setFTingkat] = useState('Sekolah');
     const [fKeterangan, setFKeterangan] = useState('');
     const [menyimpan, setMenyimpan] = useState(false);
+    const idSementara = useRef(-1);
     const { tanya, elemen } = usePopupKonfirmasi();
 
     const muat = () => {
@@ -458,19 +512,29 @@ function TabPrestasiWali({ kelasId }: { kelasId: number }) {
         setGalat(null);
         try {
             const target = baris.find((b) => b.siswa_id === fSiswa);
+            const baru: ItemPrestasi = {
+                // Id asli dibuat server; id sementara negatif hanya untuk kunci
+                // tampilan — payload ke server tidak memakai id sama sekali.
+                id: idSementara.current--,
+                nama_prestasi: fNama.trim(),
+                tingkat: fTingkat,
+                keterangan: fKeterangan.trim() || null,
+            };
             const items = [
                 ...(target?.items ?? []).map((it) => ({
                     nama_prestasi: it.nama_prestasi,
                     tingkat: it.tingkat,
                     keterangan: it.keterangan,
                 })),
-                { nama_prestasi: fNama.trim(), tingkat: fTingkat, keterangan: fKeterangan.trim() || null },
+                { nama_prestasi: baru.nama_prestasi, tingkat: baru.tingkat, keterangan: baru.keterangan },
             ];
             await kirimItems(fSiswa, items);
+            setBaris((lama) =>
+                lama.map((b) => (b.siswa_id === fSiswa ? { ...b, items: [...b.items, baru] } : b)),
+            );
             setModal(false);
             setFNama('');
             setFKeterangan('');
-            muat();
         } catch (e) {
             setGalat(e instanceof Error ? e.message : 'Gagal menyimpan prestasi.');
         } finally {
@@ -485,7 +549,9 @@ function TabPrestasiWali({ kelasId }: { kelasId: number }) {
                 .filter((_, i) => i !== idx)
                 .map((it) => ({ nama_prestasi: it.nama_prestasi, tingkat: it.tingkat, keterangan: it.keterangan }));
             await kirimItems(b.siswa_id, items);
-            muat();
+            setBaris((lama) =>
+                lama.map((x) => (x.siswa_id === b.siswa_id ? { ...x, items: x.items.filter((_, i) => i !== idx) } : x)),
+            );
         } catch (e) {
             setGalat(e instanceof Error ? e.message : 'Gagal menghapus prestasi.');
         }
@@ -624,7 +690,10 @@ function TabStatusNilai({ kelasId }: { kelasId: number }) {
         try {
             await api.post(`/wali-kelas/kelas/${kelasId}/kunci-nilai`);
             setKonfirmasiKunci(false);
-            muat();
+            // Status terkunci langsung tercermin tanpa memuat ulang monitoring.
+            setMon((lama) =>
+                lama ? { ...lama, nilai_terkunci: true, dikunci_pada: new Date().toISOString() } : lama,
+            );
         } catch (e) {
             setGalat(e instanceof Error ? e.message : 'Gagal mengunci nilai.');
             setKonfirmasiKunci(false);
@@ -733,6 +802,7 @@ function TabStatusNilai({ kelasId }: { kelasId: number }) {
 function TabKokurikulerWali({ kelasId }: { kelasId: number }) {
     const [baris, setBaris] = useState<BarisKokurikuler[]>([]);
     const [edit, setEdit] = useState<Record<number, string>>({});
+    const [awal, setAwal] = useState<Record<number, string>>({});
     const [galat, setGalat] = useState<string | null>(null);
     const [sukses, setSukses] = useState<string | null>(null);
     const [menyimpan, setMenyimpan] = useState(false);
@@ -742,7 +812,9 @@ function TabKokurikulerWali({ kelasId }: { kelasId: number }) {
         api.get<{ siswa: BarisKokurikuler[] }>(`/wali-kelas/kelas/${kelasId}/kokurikuler`)
             .then((d) => {
                 setBaris(d.siswa);
-                setEdit(Object.fromEntries(d.siswa.map((s) => [s.siswa_id, s.deskripsi_plain ?? ''])));
+                const peta = Object.fromEntries(d.siswa.map((s) => [s.siswa_id, s.deskripsi_plain ?? '']));
+                setEdit(peta);
+                setAwal(peta);
             })
             .catch((e) => setGalat(e instanceof Error ? e.message : 'Gagal memuat kokurikuler.'));
     }, [kelasId]);
@@ -751,18 +823,42 @@ function TabKokurikulerWali({ kelasId }: { kelasId: number }) {
         setMenyimpan(true);
         setGalat(null);
         setSukses(null);
-        try {
-            for (const b of baris) {
-                await api.put(`/wali-kelas/kelas/${kelasId}/kokurikuler/${b.siswa_id}`, {
+        // Hanya deskripsi yang berubah yang dikirim, dan semuanya paralel —
+        // sebelumnya seluruh kelas dikirim satu per satu secara berurutan.
+        const berubah = baris.filter((b) => (edit[b.siswa_id] ?? '') !== (awal[b.siswa_id] ?? ''));
+        const hasil = await Promise.allSettled(
+            berubah.map((b) =>
+                api.put(`/wali-kelas/kelas/${kelasId}/kokurikuler/${b.siswa_id}`, {
                     deskripsi_html: edit[b.siswa_id] ?? '',
-                });
-            }
-            setSukses('Kokurikuler tersimpan.');
-        } catch (e) {
-            setGalat(e instanceof Error ? e.message : 'Gagal menyimpan kokurikuler.');
-        } finally {
-            setMenyimpan(false);
+                }),
+            ),
+        );
+        const terkirim: BarisKokurikuler[] = [];
+        let gagal = 0;
+        hasil.forEach((r, i) => {
+            if (r.status === 'fulfilled') terkirim.push(berubah[i]);
+            else gagal += 1;
+        });
+        if (terkirim.length > 0) {
+            setAwal((lama) => {
+                const salinan = { ...lama };
+                for (const b of terkirim) salinan[b.siswa_id] = edit[b.siswa_id] ?? '';
+                return salinan;
+            });
+            setBaris((lama) =>
+                lama.map((b) =>
+                    terkirim.some((t) => t.siswa_id === b.siswa_id)
+                        ? { ...b, deskripsi_plain: edit[b.siswa_id] ?? '' }
+                        : b,
+                ),
+            );
         }
+        if (gagal > 0) {
+            setGalat(`${gagal} dari ${berubah.length} baris gagal disimpan. Klik Simpan lagi untuk mengulang yang gagal.`);
+        } else {
+            setSukses(berubah.length > 0 ? 'Kokurikuler tersimpan.' : 'Tidak ada perubahan untuk disimpan.');
+        }
+        setMenyimpan(false);
     };
 
     return (

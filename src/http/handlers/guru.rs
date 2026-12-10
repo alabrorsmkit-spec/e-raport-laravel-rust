@@ -1082,7 +1082,15 @@ pub async fn capaian_regenerasi(
         capaian_manual: false,
     })
     .await?;
-    Ok(pesan(StatusCode::OK, "Capaian dibuat ulang dari nilai."))
+    // Kembalikan capaian terbaru (bentuk yang sama dengan capaian_put) agar
+    // frontend dapat langsung memperbarui baris siswa tanpa memuat ulang.
+    let segar = NilaiRapor::find_or_fail(row.id).await?;
+    Ok(ok(json!({
+        "siswa_id": segar.siswa_id,
+        "capaian_html": segar.capaian_html,
+        "capaian_plain": segar.capaian_plain,
+        "capaian_manual": segar.capaian_manual,
+    })))
 }
 
 pub async fn kirim(Authenticated(user): Authenticated<User>, Params(id): Params<u64>) -> Hasil {
@@ -1358,7 +1366,10 @@ pub async fn tp_update(
         batas_ketercapaian: batas_baru,
     })
     .await?;
-    Ok(pesan(StatusCode::OK, "Tujuan pembelajaran diperbarui."))
+    // Kembalikan TP terbaru (sama seperti tp_store) agar frontend dapat
+    // langsung menyinkronkan state tanpa memuat ulang daftar TP & nilai.
+    let segar = TpLingkupMateri::find_or_fail(tp_id).await?;
+    Ok(ok(tp_json(&segar)))
 }
 
 pub async fn tp_destroy(
