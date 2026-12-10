@@ -308,6 +308,7 @@ export default function App() {
     const tombolMenu = (m: (typeof MENU_ADMIN)[number]) => (
         <button
             key={m.kunci}
+            data-nav="1"
             className={menuAktif(tampilan.area === 'admin' && tampilan.halaman === m.kunci)}
             onClick={() => setTampilan({ area: 'admin', halaman: m.kunci })}
         >
@@ -339,6 +340,7 @@ export default function App() {
     const tombolGuru = (m: ItemMenu) => (
         <button
             key={m.kunci}
+            data-nav="1"
             className={menuAktif(tampilan.area === 'guru' && tampilan.halaman === m.kunci)}
             onClick={() => setTampilan({ area: 'guru', halaman: m.kunci })}
         >
@@ -350,6 +352,7 @@ export default function App() {
     const tombolWali = (m: ItemMenu) => (
         <button
             key={m.kunci}
+            data-nav="1"
             className={menuAktif(tampilan.area === 'wali' && tampilan.halaman === m.kunci)}
             onClick={() => setTampilan({ area: 'wali', halaman: m.kunci })}
         >
@@ -385,8 +388,12 @@ export default function App() {
     // Guru yang juga wali kelas memakai sidebar guru yang memuat seksi Wali
     // Kelas sekaligus (ala RDM); sidebar wali tersendiri hanya untuk akun
     // non-guru.
-    const sidebarGuru = areaAktif === 'guru' || (areaAktif === 'wali' && isGuru);
-    const sidebarWali = areaAktif === 'wali' && !isGuru;
+    // Halaman Profil memakai sidebar peran pemiliknya agar menu (dan jalan
+    // kembali ke dashboard) tetap tampil, bukan sidebar kosong.
+    const sidebarAdmin = areaAktif === 'admin' || (areaAktif === 'profil' && isAdmin);
+    const sidebarGuru =
+        areaAktif === 'guru' || (areaAktif === 'wali' && isGuru) || (areaAktif === 'profil' && !isAdmin && isGuru);
+    const sidebarWali = (areaAktif === 'wali' && !isGuru) || (areaAktif === 'profil' && !isAdmin && !isGuru);
     const waliExpand = waliTerbuka || tampilan.area === 'wali';
 
     const judulHalaman =
@@ -432,10 +439,11 @@ export default function App() {
                 <nav
                     className="flex-1 space-y-1 overflow-y-auto px-3 pb-3"
                     onClick={(e) => {
-                        if (window.innerWidth < 1024 && (e.target as HTMLElement).closest('button')) setSidebarBuka(false);
+                        if (window.innerWidth < 1024 && (e.target as HTMLElement).closest('[data-nav]'))
+                            setSidebarBuka(false);
                     }}
                 >
-                    {areaAktif === 'admin' && (
+                    {sidebarAdmin && (
                         <>
                             <div className="px-3 pt-2 pb-1 text-[11px] font-semibold tracking-widest text-slate-400">
                                 ADMIN
@@ -477,6 +485,7 @@ export default function App() {
                                             g.kelas.map((k) => (
                                                 <button
                                                     key={k.id}
+                                                    data-nav="1"
                                                     className={menuAktif(
                                                         gmkPilihan?.id === k.id &&
                                                             tampilan.area === 'guru' &&
@@ -530,10 +539,9 @@ export default function App() {
                             {blokMenuWali}
                         </>
                     )}
-                    {areaAktif === 'profil' && <div />}
                 </nav>
                 <div className="border-t border-white/10 px-4 py-3">
-                    {areaAktif === 'admin' ? (
+                    {sidebarAdmin ? (
                         <>
                             <div className="flex items-center gap-3">
                                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white">
@@ -607,7 +615,27 @@ export default function App() {
                     {tampilan.area === 'admin' && tampilan.halaman === 'akun-admin' && <AdminAkun />}
                     {tampilan.area === 'admin' && tampilan.halaman === 'aktivitas' && <AdminAktivitas />}
                     {tampilan.area === 'admin' && tampilan.halaman === 'audit-log' && <AdminAudit />}
-                    {tampilan.area === 'profil' && <ProfilView />}
+                    {tampilan.area === 'profil' && (
+                        <ProfilView
+                            onNamaBerubah={(nama) =>
+                                setSesi((lama) => {
+                                    if (!lama) return lama;
+                                    const segar = { ...lama, user: { ...lama.user, name: nama } };
+                                    simpanSesi(segar);
+                                    return segar;
+                                })
+                            }
+                            onKembali={() =>
+                                setTampilan(
+                                    isAdmin
+                                        ? { area: 'admin', halaman: 'beranda' }
+                                        : isGuru
+                                          ? { area: 'guru', halaman: 'dashboard' }
+                                          : { area: 'wali', halaman: 'dashboard' },
+                                )
+                            }
+                        />
+                    )}
                     {tampilan.area === 'admin' &&
                         ['tahun-ajaran', 'jurusan', 'mapel', 'guru', 'siswa', 'kelas', 'pengampu'].includes(
                             tampilan.halaman,
@@ -629,6 +657,11 @@ export default function App() {
                                 setTampilan({ area: 'wali', halaman: 'data-siswa' });
                             }}
                         />
+                    )}
+                    {tampilan.area === 'wali' && tampilan.halaman !== 'dashboard' && !kelasWaliPilihan && (
+                        <div className="rounded-md border border-slate-300 bg-white p-4 text-sm text-slate-600">
+                            Belum ada kelas wali untuk akun ini.
+                        </div>
                     )}
                     {tampilan.area === 'wali' && tampilan.halaman !== 'dashboard' && kelasWaliPilihan && (
                         <WaliKelas

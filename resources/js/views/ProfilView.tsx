@@ -1,6 +1,14 @@
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
-import { InputSandi, PanelDatar, PesanGalat, kelasInput, kelasTombol, usePopupKonfirmasi } from '../components/ui';
+import {
+    InputSandi,
+    PanelDatar,
+    PesanGalat,
+    kelasInput,
+    kelasTombol,
+    kelasTombolKedua,
+    usePopupKonfirmasi,
+} from '../components/ui';
 
 interface Profil {
     id: number;
@@ -17,7 +25,13 @@ interface Profil {
     } | null;
 }
 
-export default function ProfilView() {
+export default function ProfilView({
+    onKembali,
+    onNamaBerubah,
+}: {
+    onKembali?: () => void;
+    onNamaBerubah?: (nama: string) => void;
+}) {
     const [profil, setProfil] = useState<Profil | null>(null);
     const [nama, setNama] = useState('');
     const [email, setEmail] = useState('');
@@ -54,7 +68,8 @@ export default function ProfilView() {
             setProfil((lama) => (lama ? { ...lama, name: segar.name, email: segar.email } : lama));
             setNama(segar.name);
             setEmail(segar.email);
-            setInfo('Profil tersimpan. Nama baru tampil setelah Anda masuk kembali.');
+            onNamaBerubah?.(segar.name);
+            setInfo('Profil tersimpan.');
         } catch (e) {
             setGalat(e instanceof Error ? e.message : 'Gagal menyimpan profil.');
         } finally {
@@ -86,6 +101,11 @@ export default function ProfilView() {
 
     return (
         <div className="max-w-xl">
+            {onKembali && (
+                <button className={`${kelasTombolKedua} mb-4`} onClick={onKembali}>
+                    ← Kembali
+                </button>
+            )}
             <h2 className="mb-4 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">Profil Saya</h2>
             <PesanGalat teks={galat} />
             {info && <div className="mb-3 rounded-md border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm text-emerald-700">{info}</div>}
