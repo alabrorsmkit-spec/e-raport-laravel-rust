@@ -107,7 +107,10 @@ unduhcek "Semua Nilai" "$B/wali-kelas/kelas/$KID/nilai-massal.pdf" "%PDF"
 unduhcek "Semua Rapor" "$B/wali-kelas/kelas/$KID/rapor-massal.pdf" "%PDF"
 MON=$(curl -s $B/wali-kelas/kelas/$KID/monitoring -H "$G" -H "$H1" -H "$H2")
 cek "rapor tidak terkunci lagi" "False" "$(echo "$MON" | ambil "d['data']['rapor_cetak_terkunci']")"
+cek "monitoring penerbitan dibuka" "True" "$(echo "$MON" | ambil "d['data']['penerbitan_dibuka']")"
 curl -s -X PUT $B/admin/pengaturan -H "$J" -H "$A" -d '{"penerbitan_dibuka":""}' > /dev/null
+MON=$(curl -s $B/wali-kelas/kelas/$KID/monitoring -H "$G" -H "$H1" -H "$H2")
+cek "monitoring penerbitan ditutup lagi" "False" "$(echo "$MON" | ambil "d['data']['penerbitan_dibuka']")"
 
 echo ""
 echo "HASIL: $LULUS lulus, $GAGAL gagal"

@@ -826,6 +826,7 @@ export function AdminPengaturan() {
     const [galat, setGalat] = useState<string | null>(null);
     const [info, setInfo] = useState<string | null>(null);
     const [menyimpan, setMenyimpan] = useState(false);
+    const [dimuat, setDimuat] = useState(false);
 
     useEffect(() => {
         api.get<Record<string, string | null>>('/admin/pengaturan')
@@ -833,16 +834,22 @@ export function AdminPengaturan() {
                 const bersih: Record<string, string> = {};
                 for (const [k, v] of Object.entries(p)) bersih[k] = v ?? '';
                 setData(bersih);
+                setDimuat(true);
             })
             .catch((e) => setGalat(e instanceof Error ? e.message : 'Gagal memuat pengaturan.'));
     }, []);
 
     async function simpan() {
-        if (menyimpan) return;
+        if (menyimpan || !dimuat) return;
         setMenyimpan(true);
         setGalat(null);
         try {
-            await api.put('/admin/pengaturan', data);
+            // Sinkronkan formulir dari respons server agar yang tampil persis
+            // yang tersimpan (mis. status penerbitan rapor).
+            const p = await api.put<Record<string, string | null>>('/admin/pengaturan', data);
+            const bersih: Record<string, string> = {};
+            for (const [k, v] of Object.entries(p)) bersih[k] = v ?? '';
+            setData(bersih);
             setInfo('Pengaturan tersimpan.');
         } catch (e) {
             setGalat(e instanceof Error ? e.message : 'Gagal menyimpan.');
@@ -917,7 +924,7 @@ export function AdminPengaturan() {
                 </label>
                 <button
                     className={kelasTombol}
-                    disabled={menyimpan}
+                    disabled={menyimpan || !dimuat}
                     onClick={() => tanya('Simpan Data', 'Simpan pengaturan ini?', 'Simpan', () => void simpan())}
                 >
                     {menyimpan ? 'Menyimpan…' : 'Simpan Pengaturan'}

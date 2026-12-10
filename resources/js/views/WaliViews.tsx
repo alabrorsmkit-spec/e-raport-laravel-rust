@@ -91,6 +91,22 @@ function PillValidasi({ status }: { status: string }) {
     return <span className="rounded bg-slate-500 px-2.5 py-0.5 text-xs font-semibold text-white">Belum</span>;
 }
 
+// Status penerbitan/validasi bisa berubah dari sesi admin selagi halaman wali
+// terbuka; muat ulang saat jendela/tab kembali fokus agar tidak basi.
+function useSegarSaatFokus(muat: () => void) {
+    useEffect(() => {
+        const segarkan = () => {
+            if (document.visibilityState === 'visible') muat();
+        };
+        window.addEventListener('focus', segarkan);
+        document.addEventListener('visibilitychange', segarkan);
+        return () => {
+            window.removeEventListener('focus', segarkan);
+            document.removeEventListener('visibilitychange', segarkan);
+        };
+    }, [muat]);
+}
+
 // ---------- Dashboard wali kelas ala RDM ----------
 
 export function WaliBeranda({ onBuka }: { onBuka: (kelasId: number, label: string) => void }) {
@@ -98,7 +114,7 @@ export function WaliBeranda({ onBuka }: { onBuka: (kelasId: number, label: strin
     const [monitoring, setMonitoring] = useState<Record<number, Monitoring | null>>({});
     const [galat, setGalat] = useState<string | null>(null);
 
-    useEffect(() => {
+    const muat = useCallback(() => {
         api.get<KelasSaya[]>('/wali-kelas/kelas-saya')
             .then(async (daftar) => {
                 setKelas(daftar);
@@ -114,6 +130,9 @@ export function WaliBeranda({ onBuka }: { onBuka: (kelasId: number, label: strin
             })
             .catch((e) => setGalat(e instanceof Error ? e.message : 'Gagal memuat kelas.'));
     }, []);
+
+    useEffect(muat, [muat]);
+    useSegarSaatFokus(muat);
 
     return (
         <div className="space-y-4">
@@ -683,6 +702,7 @@ function TabStatusNilai({ kelasId }: { kelasId: number }) {
     useEffect(() => {
         muat();
     }, [muat]);
+    useSegarSaatFokus(muat);
 
     const kunciNilai = async () => {
         setMengunci(true);
@@ -920,14 +940,19 @@ function TabRaporSiswa({ kelasId }: { kelasId: number }) {
     const [rapor, setRapor] = useState<Rapor | null>(null);
     const [rekapPilih, setRekapPilih] = useState<{ rekap: Rekap; baris: BarisRekap } | null>(null);
 
-    useEffect(() => {
-        api.get<{ siswa: SiswaWali[] }>(`/wali-kelas/kelas/${kelasId}/siswa`)
-            .then((d) => setSiswa(d.siswa))
-            .catch((e) => setGalat(e instanceof Error ? e.message : 'Gagal memuat data siswa.'));
+    const muatMon = useCallback(() => {
         api.get<Monitoring>(`/wali-kelas/kelas/${kelasId}/monitoring`)
             .then(setMon)
             .catch(() => undefined);
     }, [kelasId]);
+
+    useEffect(() => {
+        api.get<{ siswa: SiswaWali[] }>(`/wali-kelas/kelas/${kelasId}/siswa`)
+            .then((d) => setSiswa(d.siswa))
+            .catch((e) => setGalat(e instanceof Error ? e.message : 'Gagal memuat data siswa.'));
+        muatMon();
+    }, [kelasId, muatMon]);
+    useSegarSaatFokus(muatMon);
 
     const terkunci = mon?.rapor_cetak_terkunci ?? true;
 
