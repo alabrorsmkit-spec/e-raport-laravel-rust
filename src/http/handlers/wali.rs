@@ -149,6 +149,14 @@ async fn pengaturan(key: &str) -> laravel::Result<Option<String>> {
     Ok(row.and_then(|r| r.value))
 }
 
+/// Pengaturan angka (mis. ambang predikat); kosong/tidak terbaca -> bawaan.
+async fn pengaturan_angka(key: &str, bawaan: f64) -> laravel::Result<f64> {
+    Ok(pengaturan(key)
+        .await?
+        .and_then(|v| v.trim().replace(',', ".").parse::<f64>().ok())
+        .unwrap_or(bawaan))
+}
+
 // ---------- Kelas saya & monitoring ----------
 
 pub async fn kelas_saya(Authenticated(user): Authenticated<User>, request: Request) -> Hasil {
@@ -770,6 +778,10 @@ pub async fn susun_inti(
         Some(gid) => Guru::find(gid).await?,
         None => None,
     };
+    // Ambang predikat satuan pendidikan; KKM = ambang "Cukup".
+    let ambang_sangat_baik = pengaturan_angka("predikat_default_sangat_baik", 90.0).await?;
+    let ambang_baik = pengaturan_angka("predikat_default_baik", 80.0).await?;
+    let ambang_cukup = pengaturan_angka("predikat_default_cukup", 70.0).await?;
     Ok(Some(json!({
         "sekolah": {
             "nama": pengaturan("nama_sekolah").await?.unwrap_or_else(|| "SMK IT AL-ABROR".to_string()),
@@ -799,6 +811,12 @@ pub async fn susun_inti(
         "fase": if kelas.tingkat == 10 { "E" } else { "F" },
         "tahun_ajaran": ta.map(|t| t.nama),
         "semester": semester,
+        "kkm": ambang_cukup,
+        "predikat_ambang": {
+            "sangat_baik": ambang_sangat_baik,
+            "baik": ambang_baik,
+            "cukup": ambang_cukup,
+        },
         "nilai": daftar_nilai,
         "rata_rata": milik.and_then(|b| b.rata),
         "peringkat": milik.and_then(|b| b.peringkat),

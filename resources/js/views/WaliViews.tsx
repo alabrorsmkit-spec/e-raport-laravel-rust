@@ -796,7 +796,7 @@ function TabStatusNilai({ kelasId }: { kelasId: number }) {
                 <>
                     {mon.rapor_cetak_terkunci ? (
                         <div className="mb-4 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-700">
-                            Rapor terkunci: nilai belum lengkap, belum divalidasi, atau penerbitan belum dibuka.
+                            {teksRaporTerkunci(mon)}
                         </div>
                     ) : (
                         <div className="mb-4 rounded-md border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
@@ -1037,9 +1037,9 @@ function TabRaporSiswa({ kelasId }: { kelasId: number }) {
                     Legger Excel
                 </button>
             </div>
-            {terkunci && (
+            {terkunci && mon && (
                 <div className="mb-4 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-700">
-                    Aktif setelah nilai lengkap, tervalidasi, dan penerbitan dibuka.
+                    {teksRaporTerkunci(mon)}
                 </div>
             )}
             <table className="w-full text-sm">
@@ -1113,6 +1113,17 @@ function TabRaporSiswa({ kelasId }: { kelasId: number }) {
         </PanelDatar>
     );
 }
+/** Banner kunci cetak: sebut hanya syarat yang benar-benar belum terpenuhi. */
+function teksRaporTerkunci(mon: Monitoring): string {
+    const alasan: string[] = [];
+    if (mon.total_mapel === 0 || mon.mapel_terkirim < mon.total_mapel) alasan.push('nilai belum lengkap');
+    if (mon.mapel_tervalidasi < mon.total_mapel) alasan.push('belum divalidasi');
+    if (!mon.penerbitan_dibuka) alasan.push('penerbitan belum dibuka');
+    const gabung =
+        alasan.length > 1 ? `${alasan.slice(0, -1).join(', ')} dan ${alasan[alasan.length - 1]}` : alasan[0];
+    return `Rapor terkunci: ${gabung}.`;
+}
+
 interface KelasSaya {
     id: number;
     label: string;
