@@ -173,5 +173,68 @@ curl -s -X POST $B/admin/guru/$G2ID/reset-password -H "$J" -H "$A" -d '{}' > /de
 KODELN3=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/auth/login -H "$J" -d '{"username":"3201234567890022","password":"3201234567890022","tahun_ajaran_id":1,"semester":"ganjil"}')
 cek "login pakai NIK setelah reset body {} (200)" "200" "$KODELN3"
 
+echo "-- template Sumatif & SAS ala RDM (unduh, ubah, impor bolak-balik) --"
+MID3=$(curl -s -X POST $B/admin/mapel -H "$J" -H "$A" -d '{"nama":"Mapel Uji Template","kelompok":"Umum","urutan_rapor":94}' | ambil "d['data']['id']")
+GMK3=$(curl -s -X POST $B/admin/pengampu -H "$J" -H "$A" -d "{\"guru_id\":$GID,\"mapel_id\":$MID3,\"kelas_id\":$KID,\"semester\":\"ganjil\"}" | ambil "d['data']['id']")
+KODETS=$(curl -s -o /tmp/template-sumatif-uji.xlsx -w "%{http_code}" $B/guru/guru-mapel-kelas/$GMK3/template-sumatif -H "$G")
+cek "unduh template sumatif (200)" "200" "$KODETS"
+ISI_TS=$(python3 -c "
+import openpyxl
+wb = openpyxl.load_workbook('/tmp/template-sumatif-uji.xlsx')
+ws = wb['SUM 1']
+print(len(wb.sheetnames), wb.sheetnames[0], wb.sheetnames[-1], ws['A1'].value, tuple(c.value for c in ws[6]))
+")
+cek "template sumatif 15 lembar SUM + header benar" "15 SUM 1 SUM 15 Template Nilai Sumatif ('No', 'NIS', 'NISN', 'Nama', 'Nilai')" "$ISI_TS"
+python3 -c "
+import openpyxl
+wb = openpyxl.load_workbook('/tmp/template-sumatif-uji.xlsx')
+ws = wb['SUM 1']
+ws['B2'] = 'TP Impor Satu'; ws['B3'] = 'Materi impor satu'; ws['C5'] = 78
+nilai = {'9201': 90, '9202': 80, '9203': 70}
+for r in range(7, 10): ws.cell(row=r, column=5, value=nilai[str(ws.cell(row=r, column=2).value)])
+ws2 = wb['SUM 2']
+ws2['C5'] = 80
+nilai2 = {'9201': 85, '9202': 75, '9203': 65}
+for r in range(7, 10): ws2.cell(row=r, column=5, value=nilai2[str(ws2.cell(row=r, column=2).value)])
+wb.save('/tmp/template-sumatif-uji.xlsx')
+"
+IMP3=$(curl -s -X POST $B/guru/guru-mapel-kelas/$GMK3/impor-sumatif -H "$G" -F "file=@/tmp/template-sumatif-uji.xlsx")
+cek "impor sumatif membuat 2 TP baru" "2" "$(echo "$IMP3" | ambil "d['data']['tp_baru']")"
+TP3=$(curl -s $B/guru/guru-mapel-kelas/$GMK3/tp -H "$G")
+cek "TP impor judul+materi+KKTP tersimpan" "TP Impor Satu|Materi impor satu|78.0" "$(echo "$TP3" | ambil "d['data'][0]['judul']+'|'+d['data'][0]['ringkasan_plain']+'|'+str(d['data'][0]['batas_ketercapaian'])")"
+cek "TP kedua judul bawaan SUM 2" "SUM 2" "$(echo "$TP3" | ambil "d['data'][1]['judul']")"
+NILAI3=$(curl -s $B/guru/guru-mapel-kelas/$GMK3/penilaian -H "$G")
+cek "rerata sumatif S1 dari impor 87.5" "87.5" "$(echo "$NILAI3" | ambil "next(s for s in d['data']['siswa'] if s['nama']=='Siswa RDM Satu')['rerata_sumatif']")"
+curl -s -o /tmp/template-sumatif-uji2.xlsx $B/guru/guru-mapel-kelas/$GMK3/template-sumatif -H "$G"
+ISI_TS2=$(python3 -c "
+import openpyxl
+wb = openpyxl.load_workbook('/tmp/template-sumatif-uji2.xlsx')
+ws = wb['SUM 1']
+baris_s1 = next(r for r in range(7, 10) if str(ws.cell(row=r, column=2).value) == '9201')
+print(wb.sheetnames, ws['B2'].value, ws['C5'].value, ws.cell(row=baris_s1, column=5).value)
+ws.cell(row=baris_s1, column=5, value=100)
+wb.save('/tmp/template-sumatif-uji2.xlsx')
+")
+cek "template sumatif kini 2 lembar terisi nilai" "['SUM 1', 'SUM 2'] TP Impor Satu 78 90" "$ISI_TS2"
+IMP4=$(curl -s -X POST $B/guru/guru-mapel-kelas/$GMK3/impor-sumatif -H "$G" -F "file=@/tmp/template-sumatif-uji2.xlsx")
+cek "impor ulang sumatif tanpa TP baru" "0" "$(echo "$IMP4" | ambil "d['data']['tp_baru']")"
+NILAI4=$(curl -s $B/guru/guru-mapel-kelas/$GMK3/penilaian -H "$G")
+cek "rerata sumatif S1 berubah 92.5" "92.5" "$(echo "$NILAI4" | ambil "next(s for s in d['data']['siswa'] if s['nama']=='Siswa RDM Satu')['rerata_sumatif']")"
+KODETA=$(curl -s -o /tmp/template-sas-uji.xlsx -w "%{http_code}" $B/guru/guru-mapel-kelas/$GMK3/template-sas -H "$G")
+cek "unduh template SAS (200)" "200" "$KODETA"
+ISI_TA=$(python3 -c "
+import openpyxl
+wb = openpyxl.load_workbook('/tmp/template-sas-uji.xlsx')
+ws = wb['SAS']
+print(wb.sheetnames, ws['A1'].value, tuple(c.value for c in ws[6]))
+nilai = {'9201': 95, '9202': 85, '9203': 75}
+for r in range(7, 10): ws.cell(row=r, column=5, value=nilai[str(ws.cell(row=r, column=2).value)])
+wb.save('/tmp/template-sas-uji.xlsx')
+")
+cek "template SAS 1 lembar + header benar" "['SAS'] Template SAS ('No', 'NIS', 'NISN', 'Nama', 'Nilai')" "$ISI_TA"
+curl -s -X POST $B/guru/guru-mapel-kelas/$GMK3/impor-sas -H "$G" -F "file=@/tmp/template-sas-uji.xlsx" > /dev/null
+NILAI5=$(curl -s $B/guru/guru-mapel-kelas/$GMK3/penilaian -H "$G")
+cek "SAS S1 dari impor 95" "95.0" "$(echo "$NILAI5" | ambil "next(s for s in d['data']['siswa'] if s['nama']=='Siswa RDM Satu')['sas']")"
+
 echo ""
 echo "HASIL UJI RDM: $LULUS LULUS, $GAGAL GAGAL"

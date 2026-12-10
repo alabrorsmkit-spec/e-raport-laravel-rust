@@ -103,6 +103,10 @@ pub fn routes(route: &mut Router) {
         route.post("/guru/guru-mapel-kelas/{id}/kirim", guru::kirim);
         route.get("/guru/guru-mapel-kelas/{id}/template-nilai", ekspor::guru_template);
         route.post("/guru/guru-mapel-kelas/{id}/impor-nilai", ekspor::guru_impor);
+        route.get("/guru/guru-mapel-kelas/{id}/template-sumatif", ekspor::guru_template_sumatif);
+        route.post("/guru/guru-mapel-kelas/{id}/impor-sumatif", ekspor::guru_impor_sumatif);
+        route.get("/guru/guru-mapel-kelas/{id}/template-sas", ekspor::guru_template_sas);
+        route.post("/guru/guru-mapel-kelas/{id}/impor-sas", ekspor::guru_impor_sas);
         route.get("/guru/guru-mapel-kelas/{id}/ekspor-nilai", ekspor::guru_ekspor);
         route.get("/guru/guru-mapel-kelas/{id}/daftar-nilai.pdf", ekspor::guru_daftar_nilai_pdf);
         route.get("/guru/guru-mapel-kelas/{id}/siswa.xlsx", ekspor::guru_siswa_xlsx);

@@ -458,6 +458,516 @@ pub async fn guru_impor(
     Ok(ok(json!({ "terisi": terisi, "kesalahan": kesalahan })))
 }
 
+// ---------- Guru: template & impor per panel (Sumatif per TP, SAS) ----------
+// Format mengikuti template RDM yang dikirim pengguna: judul, Nama,
+// Kelas/Mapel, Materi, KKTP (sumatif), lalu tabel No | NIS | NISN | Nama |
+// Nilai. Tanpa kolom ID Siswa token; kunci pencocokan impor adalah NIS.
+
+async fn gerbang_impor(
+    gmk: &GuruMapelKelas,
+) -> laravel::Result<Option<(StatusCode, laravel::http::Json<Value>)>> {
+    if gmk.dikirim_pada.is_some() {
+        return Ok(Some(pesan(
+            StatusCode::LOCKED,
+            "Nilai sudah dikirim dan terkunci.",
+        )));
+    }
+    if let Some(tolak) =
+        crate::http::handlers::tolak_bila_kelas_terkunci(gmk.kelas_id, &gmk.semester).await?
+    {
+        return Ok(Some(tolak));
+    }
+    if let Some(tolak) = crate::http::handlers::tolak_bila_periode_ditutup().await? {
+        return Ok(Some(tolak));
+    }
+    Ok(None)
+}
+
+async fn kelas_mapel_label(gmk: &GuruMapelKelas) -> laravel::Result<String> {
+    let mapel = Mapel::find(gmk.mapel_id).await?;
+    Ok(format!(
+        "{}/{}",
+        label_kelas(gmk.kelas_id).await?,
+        mapel.map(|m| m.nama).unwrap_or_default()
+    ))
+}
+
+fn galat_excel(e: rust_xlsxwriter::XlsxError) -> laravel::Error {
+    laravel::abort_with(500, format!("Excel: {e}"))
+}
+
+/// Satu lembar template: baris 1 judul, baris 2 Nama + Kelas/Mapel,
+/// baris 3 Materi, baris 5 KKTP (bila ada), baris 6 header tabel,
+/// baris 7+ siswa. (rust_xlsxwriter 0.9 belum punya merge; teks panjang
+/// dibiarkan meluber ke sel kosong sebelahnya seperti tampilan contoh.)
+fn tulis_lembar_template(
+    ws: &mut rust_xlsxwriter::Worksheet,
+    judul: &str,
+    nama: &str,
+    kelas_mapel: &str,
+    materi: Option<&str>,
+    kktp: Option<Option<f64>>,
+    siswa: &[Siswa],
+    nilai: &[Option<f64>],
+) -> laravel::Result<()> {
+    let tebal = Format::new().set_bold();
+    let biasa = Format::default();
+    for (kolom, lebar) in [(0u16, 10.0), (1, 22.0), (2, 16.0), (3, 34.0), (4, 10.0)] {
+        ws.set_column_width(kolom, lebar).map_err(galat_excel)?;
+    }
+    ws.write_string(0, 0, judul, &tebal).map_err(galat_excel)?;
+    ws.write_string(1, 0, "Nama", &biasa).map_err(galat_excel)?;
+    ws.write_string(1, 1, nama, &biasa).map_err(galat_excel)?;
+    ws.write_string(1, 3, "Kelas/Mapel:", &biasa)
+        .map_err(galat_excel)?;
+    ws.write_string(1, 4, kelas_mapel, &biasa)
+        .map_err(galat_excel)?;
+    ws.write_string(2, 0, "Materi", &biasa).map_err(galat_excel)?;
+    if let Some(m) = materi.filter(|m| !m.trim().is_empty()) {
+        ws.write_string(2, 1, m, &biasa).map_err(galat_excel)?;
+    }
+    if let Some(k) = kktp {
+        ws.write_string(4, 0, "KKTP", &biasa).map_err(galat_excel)?;
+        if let Some(k) = k {
+            ws.write_number(4, 2, k, &biasa).map_err(galat_excel)?;
+        }
+    }
+    for (j, h) in ["No", "NIS", "NISN", "Nama", "Nilai"].iter().enumerate() {
+        ws.write_string(5, j as u16, *h, &tebal)
+            .map_err(galat_excel)?;
+    }
+    for (i, s) in siswa.iter().enumerate() {
+        let r = (i + 6) as u32;
+        ws.write_number(r, 0, (i + 1) as f64, &biasa)
+            .map_err(galat_excel)?;
+        ws.write_string(r, 1, &s.nis, &biasa).map_err(galat_excel)?;
+        if let Some(nisn) = s.nisn.as_deref().filter(|x| !x.is_empty()) {
+            ws.write_string(r, 2, nisn, &biasa).map_err(galat_excel)?;
+        }
+        ws.write_string(r, 3, &s.nama, &biasa).map_err(galat_excel)?;
+        if let Some(n) = nilai.get(i).copied().flatten() {
+            ws.write_number(r, 4, n, &biasa).map_err(galat_excel)?;
+        }
+    }
+    Ok(())
+}
+
+pub async fn guru_template_sumatif(
+    Authenticated(user): Authenticated<User>,
+    Params(id): Params<u64>,
+) -> laravel::Result<Download> {
+    let Some(gmk) = milik_guru(&user, id).await? else {
+        return Err(laravel::abort_with(404, "Pengampu tidak ditemukan."));
+    };
+    let siswa = siswa_kelas(gmk.kelas_id).await?;
+    let tps = daftar_tp(gmk.id).await?;
+    let kelas_mapel = kelas_mapel_label(&gmk).await?;
+    let mut wb = Workbook::new();
+    if tps.is_empty() {
+        // Belum ada TP: 15 lembar kosong seperti contoh, siap diisi guru.
+        let kosong: Vec<Option<f64>> = vec![None; siswa.len()];
+        for n in 1..=15 {
+            let ws = wb.add_worksheet();
+            ws.set_name(&format!("SUM {n}")).map_err(galat_excel)?;
+            tulis_lembar_template(
+                ws,
+                "Template Nilai Sumatif",
+                &format!("SUM {n}"),
+                &kelas_mapel,
+                None,
+                Some(None),
+                &siswa,
+                &kosong,
+            )?;
+        }
+    } else {
+        for tp in &tps {
+            let ws = wb.add_worksheet();
+            ws.set_name(&format!("SUM {}", tp.urutan))
+                .map_err(galat_excel)?;
+            let mut nilai = Vec::new();
+            for s in &siswa {
+                nilai.push(sumatif_dari(gmk.id, s.id, tp.id).await?);
+            }
+            tulis_lembar_template(
+                ws,
+                "Template Nilai Sumatif",
+                &tp.judul,
+                &kelas_mapel,
+                tp.ringkasan_plain.as_deref(),
+                Some(Some(tp.batas_ketercapaian)),
+                &siswa,
+                &nilai,
+            )?;
+        }
+    }
+    let bytes = wb.save_to_buffer().map_err(galat_excel)?;
+    Ok(Download::new(format!("template-sumatif-{id}.xlsx"), bytes))
+}
+
+pub async fn guru_template_sas(
+    Authenticated(user): Authenticated<User>,
+    Params(id): Params<u64>,
+) -> laravel::Result<Download> {
+    let Some(gmk) = milik_guru(&user, id).await? else {
+        return Err(laravel::abort_with(404, "Pengampu tidak ditemukan."));
+    };
+    let siswa = siswa_kelas(gmk.kelas_id).await?;
+    let kelas_mapel = kelas_mapel_label(&gmk).await?;
+    let mut nilai = Vec::new();
+    for s in &siswa {
+        nilai.push(sas_dari(gmk.id, s.id).await?);
+    }
+    let mut wb = Workbook::new();
+    let ws = wb.add_worksheet();
+    ws.set_name("SAS").map_err(galat_excel)?;
+    tulis_lembar_template(
+        ws,
+        "Template SAS",
+        "SAS",
+        &kelas_mapel,
+        None,
+        None,
+        &siswa,
+        &nilai,
+    )?;
+    let bytes = wb.save_to_buffer().map_err(galat_excel)?;
+    Ok(Download::new(format!("template-sas-{id}.xlsx"), bytes))
+}
+
+struct LembarTemplate {
+    nama: String,
+    materi: String,
+    kktp: Option<f64>,
+    /// (NIS, nilai) per baris siswa; nilai kosong = tidak ada nilai.
+    baris: Vec<(String, Option<f64>)>,
+}
+
+/// Baca satu lembar template: cari baris header (memuat NIS dan Nilai),
+/// petakan kolom dari nama header-nya (kolom ID Siswa token RDM diabaikan),
+/// dan ambil Nama/Materi/KKTP dari baris-baris di atas header.
+fn baca_lembar_template(semua: &[Vec<Data>]) -> Option<LembarTemplate> {
+    let mut header: Option<(usize, usize, usize)> = None; // (baris, kolom NIS, kolom Nilai)
+    for (i, baris) in semua.iter().enumerate().take(12) {
+        let teks: Vec<String> = baris.iter().map(|c| sel_teks(c).to_lowercase()).collect();
+        if let (Some(nis), Some(nilai)) = (
+            teks.iter().position(|t| t == "nis"),
+            teks.iter().position(|t| t == "nilai"),
+        ) {
+            header = Some((i, nis, nilai));
+            break;
+        }
+    }
+    let (baris_header, kolom_nis, kolom_nilai) = header?;
+    let mut nama = String::new();
+    let mut materi = String::new();
+    let mut kktp = None;
+    for baris in semua.iter().take(baris_header) {
+        for (j, sel) in baris.iter().enumerate() {
+            match sel_teks(sel).as_str() {
+                "Nama" if nama.is_empty() => {
+                    nama = baris.get(j + 1).map(sel_teks).unwrap_or_default();
+                }
+                "Materi" if materi.is_empty() => {
+                    materi = baris.get(j + 1).map(sel_teks).unwrap_or_default();
+                }
+                "KKTP" => {
+                    kktp = baris.iter().skip(j + 1).find_map(sel_angka);
+                }
+                _ => {}
+            }
+        }
+    }
+    let mut hasil = Vec::new();
+    for baris in semua.iter().skip(baris_header + 1) {
+        let nis = baris.get(kolom_nis).map(sel_teks).unwrap_or_default();
+        if nis.is_empty() {
+            continue;
+        }
+        hasil.push((nis, baris.get(kolom_nilai).and_then(sel_angka)));
+    }
+    Some(LembarTemplate {
+        nama,
+        materi,
+        kktp,
+        baris: hasil,
+    })
+}
+
+async fn simpan_nilai_sumatif(
+    gmk_id: u64,
+    siswa_id: u64,
+    tp_id: u64,
+    nilai: Option<f64>,
+) -> laravel::Result<()> {
+    let ada = NilaiSumatif::query()
+        .filter(
+            NilaiSumatif::guru_mapel_kelas_id.eq(gmk_id)
+                & NilaiSumatif::siswa_id.eq(siswa_id)
+                & NilaiSumatif::tp_id.eq(tp_id),
+        )
+        .first()
+        .await?;
+    match (ada, nilai) {
+        (Some(mut row), Some(n)) => {
+            update!(row { nilai: n }).await?;
+        }
+        (Some(row), None) => {
+            row.delete().await?;
+        }
+        (None, Some(n)) => {
+            create!(NilaiSumatif {
+                guru_mapel_kelas_id: gmk_id,
+                siswa_id,
+                tp_id,
+                nilai: n,
+            })
+            .await?;
+        }
+        (None, None) => {}
+    }
+    Ok(())
+}
+
+async fn simpan_nilai_sas(gmk_id: u64, siswa_id: u64, nilai: Option<f64>) -> laravel::Result<()> {
+    let ada = NilaiSas::query()
+        .filter(NilaiSas::guru_mapel_kelas_id.eq(gmk_id) & NilaiSas::siswa_id.eq(siswa_id))
+        .first()
+        .await?;
+    match (ada, nilai) {
+        (Some(mut row), Some(n)) => {
+            update!(row { nilai: n }).await?;
+        }
+        (Some(row), None) => {
+            row.delete().await?;
+        }
+        (None, Some(n)) => {
+            create!(NilaiSas {
+                guru_mapel_kelas_id: gmk_id,
+                siswa_id,
+                nilai: n,
+            })
+            .await?;
+        }
+        (None, None) => {}
+    }
+    Ok(())
+}
+
+fn html_dari_plain(teks: &str) -> String {
+    teks.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('\n', "<br>")
+}
+
+pub async fn guru_impor_sumatif(
+    Authenticated(user): Authenticated<User>,
+    Params(id): Params<u64>,
+    Valid(form): Valid<ImporForm>,
+) -> Hasil {
+    let Some(gmk) = milik_guru(&user, id).await? else {
+        return Ok(pesan(StatusCode::NOT_FOUND, "Pengampu tidak ditemukan."));
+    };
+    if let Some(tolak) = gerbang_impor(&gmk).await? {
+        return Ok(tolak);
+    }
+    let bytes = form.file.bytes().await?;
+    let mut buku = match buka_buku(bytes) {
+        Ok(b) => b,
+        Err(_) => {
+            return Ok(pesan(
+                StatusCode::UNPROCESSABLE_ENTITY,
+                "Berkas tidak dapat dibaca sebagai Excel.",
+            ));
+        }
+    };
+    let siswa = siswa_kelas(gmk.kelas_id).await?;
+    // Lembar SUM n diurutkan menurut n; lembar lain diabaikan.
+    let mut lembar: Vec<(i64, String)> = buku
+        .sheet_names()
+        .into_iter()
+        .filter_map(|nama| {
+            let n: i64 = nama
+                .trim()
+                .to_uppercase()
+                .strip_prefix("SUM")?
+                .trim()
+                .parse()
+                .ok()?;
+            Some((n, nama))
+        })
+        .collect();
+    lembar.sort();
+    if lembar.is_empty() {
+        return Ok(pesan(
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "Lembar 'SUM 1' dan seterusnya tidak ditemukan di berkas.",
+        ));
+    }
+    let mut terisi = 0usize;
+    let mut tp_baru = 0usize;
+    let mut kesalahan: Vec<String> = Vec::new();
+    for (urutan, nama_lembar) in lembar {
+        let Ok(range) = buku.worksheet_range(&nama_lembar) else {
+            continue;
+        };
+        let semua: Vec<Vec<Data>> = range.rows().map(|r| r.to_vec()).collect();
+        let Some(isi) = baca_lembar_template(&semua) else {
+            kesalahan.push(format!("Lembar {nama_lembar}: header NIS/Nilai tidak ditemukan."));
+            continue;
+        };
+        let ada_nilai = isi.baris.iter().any(|(_, v)| v.is_some());
+        let nama_bawaan = format!("SUM {urutan}");
+        let nama_terisi = !isi.nama.trim().is_empty() && isi.nama.trim() != nama_bawaan;
+        // Lembar kosong (tanpa nilai dan tanpa isian Nama/Materi/KKTP) dilewati.
+        if !ada_nilai && !nama_terisi && isi.materi.trim().is_empty() && isi.kktp.is_none() {
+            continue;
+        }
+        if let Some(k) = isi.kktp {
+            if !(0.0..=100.0).contains(&k) {
+                kesalahan.push(format!("Lembar {nama_lembar}: KKTP di luar 0-100."));
+                continue;
+            }
+        }
+        let judul = if isi.nama.trim().is_empty() {
+            nama_bawaan.clone()
+        } else {
+            isi.nama.trim().to_string()
+        };
+        let mut tps = daftar_tp(gmk.id).await?;
+        let tp_id = match tps.iter_mut().find(|t| t.urutan == urutan) {
+            Some(tp) => {
+                let ringkasan_html = if isi.materi.trim().is_empty() {
+                    tp.ringkasan_html.clone()
+                } else {
+                    Some(html_dari_plain(isi.materi.trim()))
+                };
+                let ringkasan_plain = if isi.materi.trim().is_empty() {
+                    tp.ringkasan_plain.clone()
+                } else {
+                    Some(isi.materi.trim().to_string())
+                };
+                let batas = isi.kktp.unwrap_or(tp.batas_ketercapaian);
+                update!(tp {
+                    judul: judul.clone(),
+                    ringkasan_html,
+                    ringkasan_plain,
+                    batas_ketercapaian: batas,
+                })
+                .await?;
+                tp.id
+            }
+            None => {
+                let row = create!(crate::models::TpLingkupMateri {
+                    guru_mapel_kelas_id: gmk.id,
+                    urutan,
+                    judul: judul.clone(),
+                    ringkasan_html: if isi.materi.trim().is_empty() {
+                        None
+                    } else {
+                        Some(html_dari_plain(isi.materi.trim()))
+                    },
+                    ringkasan_plain: if isi.materi.trim().is_empty() {
+                        None
+                    } else {
+                        Some(isi.materi.trim().to_string())
+                    },
+                    batas_ketercapaian: isi.kktp.unwrap_or(75.0),
+                })
+                .await?;
+                tp_baru += 1;
+                row.id
+            }
+        };
+        for (nis, nilai) in &isi.baris {
+            let Some(s) = siswa.iter().find(|s| &s.nis == nis) else {
+                kesalahan.push(format!("Lembar {nama_lembar}: NIS {nis} tidak dikenal."));
+                continue;
+            };
+            if let Some(x) = nilai {
+                if !(0.0..=100.0).contains(x) {
+                    kesalahan.push(format!(
+                        "Lembar {nama_lembar}: nilai NIS {nis} di luar 0-100."
+                    ));
+                    continue;
+                }
+            }
+            simpan_nilai_sumatif(gmk.id, s.id, tp_id, *nilai).await?;
+            terisi += 1;
+        }
+    }
+    Ok(ok(json!({ "terisi": terisi, "tp_baru": tp_baru, "kesalahan": kesalahan })))
+}
+
+pub async fn guru_impor_sas(
+    Authenticated(user): Authenticated<User>,
+    Params(id): Params<u64>,
+    Valid(form): Valid<ImporForm>,
+) -> Hasil {
+    let Some(gmk) = milik_guru(&user, id).await? else {
+        return Ok(pesan(StatusCode::NOT_FOUND, "Pengampu tidak ditemukan."));
+    };
+    if let Some(tolak) = gerbang_impor(&gmk).await? {
+        return Ok(tolak);
+    }
+    let bytes = form.file.bytes().await?;
+    let mut buku = match buka_buku(bytes) {
+        Ok(b) => b,
+        Err(_) => {
+            return Ok(pesan(
+                StatusCode::UNPROCESSABLE_ENTITY,
+                "Berkas tidak dapat dibaca sebagai Excel.",
+            ));
+        }
+    };
+    let nama_lembar = buku
+        .sheet_names()
+        .into_iter()
+        .find(|n| n.trim().to_uppercase().starts_with("SAS"))
+        .or_else(|| buku.sheet_names().into_iter().next());
+    let Some(nama_lembar) = nama_lembar else {
+        return Ok(pesan(
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "Lembar SAS tidak ditemukan di berkas.",
+        ));
+    };
+    let range = match buku.worksheet_range(&nama_lembar) {
+        Ok(r) => r,
+        Err(_) => {
+            return Ok(pesan(
+                StatusCode::UNPROCESSABLE_ENTITY,
+                "Lembar SAS tidak dapat dibaca.",
+            ));
+        }
+    };
+    let semua: Vec<Vec<Data>> = range.rows().map(|r| r.to_vec()).collect();
+    let Some(isi) = baca_lembar_template(&semua) else {
+        return Ok(pesan(
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "Header NIS/Nilai tidak ditemukan di berkas.",
+        ));
+    };
+    let siswa = siswa_kelas(gmk.kelas_id).await?;
+    let mut terisi = 0usize;
+    let mut kesalahan: Vec<String> = Vec::new();
+    for (nis, nilai) in &isi.baris {
+        let Some(s) = siswa.iter().find(|s| &s.nis == nis) else {
+            kesalahan.push(format!("NIS {nis} tidak dikenal."));
+            continue;
+        };
+        if let Some(x) = nilai {
+            if !(0.0..=100.0).contains(x) {
+                kesalahan.push(format!("Nilai NIS {nis} di luar 0-100."));
+                continue;
+            }
+        }
+        simpan_nilai_sas(gmk.id, s.id, *nilai).await?;
+        terisi += 1;
+    }
+    Ok(ok(json!({ "terisi": terisi, "kesalahan": kesalahan })))
+}
+
 pub async fn guru_ekspor(
     Authenticated(user): Authenticated<User>,
     Params(id): Params<u64>,

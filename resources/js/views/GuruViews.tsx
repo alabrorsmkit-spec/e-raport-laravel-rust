@@ -67,15 +67,17 @@ function PanelNilai({
     );
 }
 
-/** Tombol Upload + modal alur impor Excel nilai pengampu (endpoint impor-nilai yang
- * sudah ada; berkasnya memuat kolom per TP dan SAS). Di dalam modal yang sama guru
- * mengunduh template dan nilai saat ini dalam format Excel. */
+/** Tombol Upload + modal alur impor Excel per panel: Sumatif memakai template
+ * lembar SUM per TP, SAS memakai template lembar SAS (format RDM). Di dalam
+ * modal yang sama guru mengunduh template panelnya dan nilai saat ini. */
 function AlurImporNilai({
     gmkId,
+    jenis,
     setGalat,
     onSelesai,
 }: {
     gmkId: number;
+    jenis: 'sumatif' | 'sas';
     setGalat: (s: string | null) => void;
     onSelesai: () => void;
 }) {
@@ -85,7 +87,7 @@ function AlurImporNilai({
     async function lakukanUnggah(file: File) {
         try {
             const hasil = await unggah<{ terisi: number; kesalahan: string[] }>(
-                `/guru/guru-mapel-kelas/${gmkId}/impor-nilai`,
+                `/guru/guru-mapel-kelas/${gmkId}/impor-${jenis}`,
                 file,
             );
             setGalat(
@@ -113,15 +115,21 @@ function AlurImporNilai({
                 Upload
             </button>
             {terbuka && (
-                <Modal judul="Impor Nilai Excel" onTutup={() => setTerbuka(false)}>
+                <Modal
+                    judul={jenis === 'sumatif' ? 'Impor Sumatif Excel' : 'Impor SAS Excel'}
+                    onTutup={() => setTerbuka(false)}
+                >
                     <div className="flex flex-col gap-2">
                         <button
                             className={kelasTombolKedua}
                             onClick={() =>
-                                unduhAman(`/guru/guru-mapel-kelas/${gmkId}/template-nilai`, 'template-nilai.xlsx')
+                                unduhAman(
+                                    `/guru/guru-mapel-kelas/${gmkId}/template-${jenis}`,
+                                    `template-${jenis}.xlsx`,
+                                )
                             }
                         >
-                            Unduh Template Excel
+                            {jenis === 'sumatif' ? 'Unduh Template Sumatif' : 'Unduh Template SAS'}
                         </button>
                         <button
                             className={kelasTombolKedua}
@@ -1582,7 +1590,12 @@ function TampilanSumatif({
                         </button>
                     )}
                     {!terkirim && (
-                        <AlurImporNilai gmkId={gmkId} setGalat={setGalat} onSelesai={() => void muatSemua()} />
+                        <AlurImporNilai
+                            gmkId={gmkId}
+                            jenis="sumatif"
+                            setGalat={setGalat}
+                            onSelesai={() => void muatSemua()}
+                        />
                     )}
                     <button className={tombolExport} onClick={eksporPdf}>
                         Export
@@ -1825,7 +1838,7 @@ function TampilanSas({
             onExport={eksporPdf}
             extra={
                 !terkirim ? (
-                    <AlurImporNilai gmkId={gmkId} setGalat={setGalat} onSelesai={() => void muat()} />
+                    <AlurImporNilai gmkId={gmkId} jenis="sas" setGalat={setGalat} onSelesai={() => void muat()} />
                 ) : undefined
             }
         >
