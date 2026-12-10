@@ -365,13 +365,12 @@ export function GuruBeranda({
     );
 }
 
-const TAB = ['beranda', 'bobot', 'penilaian', 'absensi'] as const;
+const TAB = ['beranda', 'bobot', 'penilaian'] as const;
 type Tab = (typeof TAB)[number];
 const LABEL_TAB: Record<Tab, string> = {
     beranda: 'Beranda',
     bobot: 'Bobot',
     penilaian: 'Penilaian',
-    absensi: 'Absensi',
 };
 
 export function GuruPengampu({ gmkId, label }: { gmkId: number; label: string }) {
@@ -423,7 +422,6 @@ export function GuruPengampu({ gmkId, label }: { gmkId: number; label: string })
                     subjudul={label.replace(' — Kelas ', ' ')}
                 />
             )}
-            {tab === 'absensi' && <TabAbsensi gmkId={gmkId} setGalat={setGalat} />}
         </div>
     );
 }
@@ -451,7 +449,7 @@ function TabBerandaPengampu({ gmkId, setGalat }: { gmkId: number; setGalat: (s: 
     const [namaGuru, setNamaGuru] = useState<string | null>(null);
     const [siswa, setSiswa] = useState<SiswaMapel[]>([]);
     const [cari, setCari] = useState('');
-    const [perHalaman, setPerHalaman] = useState(50);
+    const [perHalaman, setPerHalaman] = useState(10);
     const [halaman, setHalaman] = useState(1);
     const [tersalin, setTersalin] = useState(false);
 
@@ -745,8 +743,17 @@ function TabBobot({
         void muat();
     }, [muat]);
 
-    const total = (parseInt(sumatif) || 0) + (parseInt(sas) || 0);
-    const persen = (v: string) => (total > 0 ? Math.round(((parseInt(v) || 0) / total) * 1000) / 10 : 0);
+    // Persen label dihitung langsung dari nilai input yang sedang diketik
+    // (hidup, tanpa menunggu simpan), dengan rumus yang sama seperti backend
+    // (bobot_json & hitung Nilai Rapor di handlers/guru.rs):
+    // persen = nilai / (Sumatif + SAS) * 100; total 0 -> 0%.
+    // Bila SAS = 0 dan Sumatif > 0, Sumatif tampil 100% karena Nilai Rapor
+    // menjadi Rerata Sumatif saja.
+    const nSumatif = parseInt(sumatif) || 0;
+    const nSas = parseInt(sas) || 0;
+    const totalBobot = nSumatif + nSas;
+    const persenSumatif = totalBobot > 0 ? Math.round((nSumatif / totalBobot) * 1000) / 10 : 0;
+    const persenSas = totalBobot > 0 ? Math.round((nSas / totalBobot) * 1000) / 10 : 0;
 
     const [menyimpan, setMenyimpan] = useState(false);
 
@@ -830,7 +837,7 @@ function TabBobot({
                                     onChange={(e) => setSumatif(e.target.value)}
                                 />
                                 <div className="mt-1 text-sm text-slate-500">
-                                    Bobot: <b>{persen(sumatif)}%</b>
+                                    Bobot: <b>{persenSumatif}%</b>
                                 </div>
                             </div>
                             <div>
@@ -844,7 +851,7 @@ function TabBobot({
                                     onChange={(e) => setSas(e.target.value)}
                                 />
                                 <div className="mt-1 text-sm text-slate-500">
-                                    Bobot: <b>{persen(sas)}%</b>
+                                    Bobot: <b>{persenSas}%</b>
                                 </div>
                             </div>
                         </div>
@@ -898,243 +905,6 @@ function TabBobot({
                         </button>
                     </div>
                 )}
-            </PanelDatar>
-            {elemen}
-        </div>
-    );
-}
-
-interface BarisAbsensi {
-    siswa_id: number;
-    nama: string;
-    nis: string;
-    status: string | null;
-}
-
-interface BarisRekapAbsensi {
-    siswa_id: number;
-    nama: string;
-    hadir: number;
-    izin: number;
-    sakit: number;
-    alpa: number;
-}
-
-const STATUS_ABSENSI = [
-    ['hadir', 'Hadir', 'bg-emerald-600 text-white border-emerald-600'],
-    ['izin', 'Izin', 'bg-sky-600 text-white border-sky-600'],
-    ['sakit', 'Sakit', 'bg-amber-500 text-white border-amber-500'],
-    ['alpa', 'Alpa', 'bg-red-600 text-white border-red-600'],
-] as const;
-
-function TabAbsensi({ gmkId, setGalat }: { gmkId: number; setGalat: (s: string | null) => void }) {
-    const hariIni = new Date().toISOString().slice(0, 10);
-    const [tanggal, setTanggal] = useState(hariIni);
-    const [bulan, setBulan] = useState(hariIni.slice(0, 7));
-    const [baris, setBaris] = useState<BarisAbsensi[]>([]);
-    const [pilihan, setPilihan] = useState<Record<number, string>>({});
-    const [rekap, setRekap] = useState<BarisRekapAbsensi[]>([]);
-    const [info, setInfo] = useState<string | null>(null);
-    const { tanya, elemen } = usePopupKonfirmasi();
-
-    const muat = useCallback(async () => {
-        try {
-            const d = await api.get<{ siswa: BarisAbsensi[] }>(`/guru/guru-mapel-kelas/${gmkId}/absensi/${tanggal}`);
-            setBaris(d.siswa);
-            const awal: Record<number, string> = {};
-            for (const b of d.siswa) if (b.status) awal[b.siswa_id] = b.status;
-            setPilihan(awal);
-        } catch (e) {
-            setGalat(e instanceof Error ? e.message : 'Gagal memuat absensi.');
-        }
-    }, [gmkId, tanggal, setGalat]);
-
-    const muatRekap = useCallback(async () => {
-        try {
-            const d = await api.get<{ siswa: BarisRekapAbsensi[] }>(
-                `/guru/guru-mapel-kelas/${gmkId}/absensi-rekap/${bulan}`,
-            );
-            setRekap(d.siswa);
-        } catch {
-            setRekap([]);
-        }
-    }, [gmkId, bulan]);
-
-    useEffect(() => {
-        void muat();
-    }, [muat]);
-
-    useEffect(() => {
-        void muatRekap();
-    }, [muatRekap]);
-
-    const [menyimpan, setMenyimpan] = useState(false);
-
-    async function simpan() {
-        if (menyimpan) return;
-        const kiriman = baris
-            .filter((b) => pilihan[b.siswa_id])
-            .map((b) => ({ siswa_id: b.siswa_id, status: pilihan[b.siswa_id] }));
-        if (kiriman.length === 0) {
-            setGalat('Pilih status kehadiran minimal untuk satu siswa.');
-            return;
-        }
-        setMenyimpan(true);
-        try {
-            await api.put(`/guru/guru-mapel-kelas/${gmkId}/absensi/${tanggal}`, { baris: kiriman });
-            setInfo('Absensi tersimpan.');
-            // Server menyimpan persis status yang dikirim: cerminkan setempat —
-            // baris harian dari kiriman, rekap bulanan dihitung ulang dari selisih
-            // status lama → baru (bila bulan rekap sama dengan bulan tanggal ini).
-            const statusLama = new Map(baris.map((b) => [b.siswa_id, b.status]));
-            setBaris((lama) =>
-                lama.map((b) => {
-                    const k = kiriman.find((x) => x.siswa_id === b.siswa_id);
-                    return k ? { ...b, status: k.status } : b;
-                }),
-            );
-            if (tanggal.slice(0, 7) === bulan) {
-                setRekap((lama) =>
-                    lama.map((r) => {
-                        const k = kiriman.find((x) => x.siswa_id === r.siswa_id);
-                        if (!k) return r;
-                        const hasil = { ...r };
-                        const lamaStatus = statusLama.get(r.siswa_id);
-                        if (lamaStatus && lamaStatus !== k.status) {
-                            hasil[lamaStatus as 'hadir' | 'izin' | 'sakit' | 'alpa'] -= 1;
-                        }
-                        if (lamaStatus !== k.status) {
-                            hasil[k.status as 'hadir' | 'izin' | 'sakit' | 'alpa'] += 1;
-                        }
-                        return hasil;
-                    }),
-                );
-            }
-        } catch (e) {
-            setGalat(e instanceof Error ? e.message : 'Gagal menyimpan absensi.');
-        } finally {
-            setMenyimpan(false);
-        }
-    }
-
-    return (
-        <div>
-            {info && (
-                <div className="mb-3 rounded border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm text-emerald-700">
-                    {info}
-                </div>
-            )}
-            <PanelDatar
-                judul="Absensi Harian"
-                kanan={
-                    <label className="flex items-center gap-2 text-sm text-slate-600">
-                        Tanggal
-                        <input
-                            type="date"
-                            className="rounded border border-slate-300 px-2 py-1.5 text-sm focus:border-blue-500 focus:outline-none"
-                            value={tanggal}
-                            onChange={(e) => setTanggal(e.target.value)}
-                        />
-                    </label>
-                }
-            >
-                <div className="overflow-x-auto">
-                    <table className="w-full text-sm">
-                        <thead>
-                            <tr className="border-b border-slate-200 bg-slate-100">
-                                <th className={thDatar}>Siswa</th>
-                                <th className={thDatar}>Kehadiran</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {baris.map((b) => (
-                                <tr
-                                    key={b.siswa_id}
-                                    className="border-b border-slate-100 odd:bg-white even:bg-slate-50 last:border-0"
-                                >
-                                    <td className="px-3 py-2 whitespace-nowrap">{b.nama}</td>
-                                    <td className="px-3 py-2">
-                                        <div className="flex flex-wrap gap-1.5">
-                                            {STATUS_ABSENSI.map(([nilai, label, aktif]) => (
-                                                <button
-                                                    key={nilai}
-                                                    onClick={() => setPilihan({ ...pilihan, [b.siswa_id]: nilai })}
-                                                    className={`rounded-md border px-3 py-1 text-xs font-medium ${
-                                                        pilihan[b.siswa_id] === nilai
-                                                            ? aktif
-                                                            : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-100'
-                                                    }`}
-                                                >
-                                                    {label}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-                <div className="mt-3 text-right">
-                    <button
-                        className={kelasTombol}
-                        disabled={menyimpan}
-                        onClick={() => tanya('Simpan Data', 'Simpan absensi ini?', 'Simpan', () => void simpan())}
-                    >
-                        {menyimpan ? 'Menyimpan…' : 'Simpan Absensi'}
-                    </button>
-                </div>
-            </PanelDatar>
-
-            <PanelDatar
-                judul="Rekap Absensi Bulanan"
-                className="mt-4"
-                kanan={
-                    <label className="flex items-center gap-2 text-sm text-slate-600">
-                        Bulan
-                        <input
-                            type="month"
-                            className="rounded border border-slate-300 px-2 py-1.5 text-sm focus:border-blue-500 focus:outline-none"
-                            value={bulan}
-                            onChange={(e) => setBulan(e.target.value)}
-                        />
-                    </label>
-                }
-            >
-                <div className="max-w-2xl overflow-x-auto">
-                    <table className="w-full text-sm">
-                        <thead>
-                            <tr className="border-b border-slate-200 bg-slate-100">
-                                <th className={thDatar}>Siswa</th>
-                                <th className={thDatar}>Hadir</th>
-                                <th className={thDatar}>Izin</th>
-                                <th className={thDatar}>Sakit</th>
-                                <th className={thDatar}>Alpa</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {rekap.map((r) => (
-                                <tr
-                                    key={r.siswa_id}
-                                    className="border-b border-slate-100 odd:bg-white even:bg-slate-50 last:border-0"
-                                >
-                                    <td className="px-3 py-2">{r.nama}</td>
-                                    <td className="px-3 py-2">{r.hadir}</td>
-                                    <td className="px-3 py-2">{r.izin}</td>
-                                    <td className="px-3 py-2">{r.sakit}</td>
-                                    <td className="px-3 py-2">{r.alpa}</td>
-                                </tr>
-                            ))}
-                            {rekap.length === 0 && (
-                                <tr>
-                                    <td className="px-3 py-2 text-slate-400" colSpan={5}>
-                                        Belum ada data absensi pada bulan ini.
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
-                </div>
             </PanelDatar>
             {elemen}
         </div>
