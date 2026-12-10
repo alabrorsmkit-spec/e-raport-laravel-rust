@@ -15,6 +15,7 @@ import {
     kelasTombolMerah,
     labelKelasPendek,
     usePopupKonfirmasi,
+    useSegarSaatFokus,
 } from '../components/ui';
 
 /** Tombol Export amber solid ala RDM (halaman Penilaian pengampu). */
@@ -113,10 +114,7 @@ function AlurImporNilai({
             </button>
             {terbuka && (
                 <Modal judul="Impor Nilai Excel" onTutup={() => setTerbuka(false)}>
-                    <p className="text-sm text-slate-600">
-                        Unduh template Excel, isi nilai pada kolom TP dan SAS, lalu unggah kembali berkasnya.
-                    </p>
-                    <div className="mt-4 flex flex-col gap-2">
+                    <div className="flex flex-col gap-2">
                         <button
                             className={kelasTombolKedua}
                             onClick={() =>
@@ -238,17 +236,21 @@ export function GuruBeranda({
     const [beranda, setBeranda] = useState<BerandaGuru | null>(null);
     const [galat, setGalat] = useState<string | null>(null);
 
-    useEffect(() => {
+    const muat = useCallback(() => {
         api.get<BerandaGuru>('/guru/beranda')
             .then(setBeranda)
             .catch(() => undefined);
-    }, []);
-
-    useEffect(() => {
         api.get<GrupKelas[]>('/guru/kelas-anda')
             .then(setGrup)
             .catch((e) => setGalat(e instanceof Error ? e.message : 'Gagal memuat kelas.'));
     }, []);
+
+    useEffect(() => {
+        muat();
+    }, [muat]);
+
+    // Biodata + status Terkirim Kelas Anda disegarkan saat tab kembali fokus.
+    useSegarSaatFokus(muat);
 
     const guru = beranda?.guru;
     const barisKelas = grup.flatMap((g) => g.kelas.map((k) => ({ grup: g, kelas: k })));
@@ -353,7 +355,7 @@ export function GuruBeranda({
                             {barisKelas.length === 0 && (
                                 <tr>
                                     <td colSpan={3} className="px-3 py-4 text-center text-slate-400">
-                                        Belum ada pengampu pada konteks ini.
+                                        Belum ada pengampu.
                                     </td>
                                 </tr>
                             )}
@@ -392,6 +394,14 @@ export function GuruPengampu({ gmkId, label }: { gmkId: number; label: string })
     useEffect(() => {
         void muatStatus();
     }, [muatStatus]);
+
+    // Status Terkirim/terkunci bisa berubah dari luar (admin membuka kunci
+    // atau mengembalikan nilai): segarkan saat tab kembali fokus. Hanya
+    // status yang disegarkan, isian di tab tidak disentuh.
+    const segarkanStatus = useCallback(() => {
+        void muatStatus();
+    }, [muatStatus]);
+    useSegarSaatFokus(segarkanStatus);
 
     return (
         <div>
@@ -453,7 +463,7 @@ function TabBerandaPengampu({ gmkId, setGalat }: { gmkId: number; setGalat: (s: 
     const [halaman, setHalaman] = useState(1);
     const [tersalin, setTersalin] = useState(false);
 
-    useEffect(() => {
+    const muat = useCallback(() => {
         (async () => {
             try {
                 const grup = await api.get<GrupKelas[]>('/guru/kelas-anda');
@@ -480,9 +490,6 @@ function TabBerandaPengampu({ gmkId, setGalat }: { gmkId: number; setGalat: (s: 
                 setGalat(e instanceof Error ? e.message : 'Gagal memuat rincian kelas.');
             }
         })();
-    }, [gmkId, setGalat]);
-
-    useEffect(() => {
         api.get<{ id: number; nama: string }[]>('/tahun-ajaran')
             .then((d) => {
                 const id = ambilSesi()?.konteks.tahun_ajaran_id;
@@ -492,7 +499,15 @@ function TabBerandaPengampu({ gmkId, setGalat }: { gmkId: number; setGalat: (s: 
         api.get<BerandaGuru>('/guru/beranda')
             .then((b) => setNamaGuru(b.guru.nama))
             .catch(() => undefined);
-    }, []);
+    }, [gmkId, setGalat]);
+
+    useEffect(() => {
+        muat();
+    }, [muat]);
+
+    // Info kelas + daftar siswa mapel disegarkan saat tab kembali fokus
+    // (kotak Search/halaman tidak direset).
+    useSegarSaatFokus(muat);
 
     useEffect(() => {
         setHalaman(1);
@@ -714,7 +729,7 @@ function TabBobot({
     const [sumatif, setSumatif] = useState('1');
     const [sas, setSas] = useState('1');
     const [jam, setJam] = useState('');
-    const [, setAmbang] = useState<{ sangat_baik: number; baik: number; cukup: number } | null>(null);
+    const [ambang, setAmbang] = useState<{ sangat_baik: number; baik: number; cukup: number } | null>(null);
     const [sb, setSb] = useState('90');
     const [bk, setBk] = useState('80');
     const [ck, setCk] = useState('70');
@@ -756,6 +771,23 @@ function TabBobot({
     const persenSas = totalBobot > 0 ? Math.round((nSas / totalBobot) * 1000) / 10 : 0;
 
     const [menyimpan, setMenyimpan] = useState(false);
+
+    // Segarkan saat tab kembali fokus HANYA bila tidak ada ketikan belum
+    // tersimpan: isian dibandingkan dengan snapshot terakhir tersimpan
+    // (bobot + ambang predikat). Bila kotor, penyegaran dilewati agar
+    // ketikan guru tidak tertimpa.
+    const segarkan = useCallback(() => {
+        if (menyimpan || !bobot || !ambang) return;
+        const bersih =
+            sumatif === String(bobot.bobot_sumatif) &&
+            sas === String(bobot.bobot_sas) &&
+            jam === (bobot.jam_per_minggu === null ? '' : String(bobot.jam_per_minggu)) &&
+            sb === String(ambang.sangat_baik) &&
+            bk === String(ambang.baik) &&
+            ck === String(ambang.cukup);
+        if (bersih) void muat();
+    }, [menyimpan, bobot, ambang, sumatif, sas, jam, sb, bk, ck, muat]);
+    useSegarSaatFokus(segarkan);
 
     async function simpanBobot() {
         if (menyimpan) return;
@@ -823,7 +855,7 @@ function TabBobot({
                     </div>
                     <div className="p-4">
                         <p className="mb-4 rounded border border-slate-200 bg-slate-100 px-3 py-2 text-sm text-slate-600">
-                            Tanpa SAS, isi bobot SAS = 0 — Nilai Rapor menjadi Rerata Sumatif saja.
+                            Tanpa SAS: bobot SAS = 0.
                         </p>
                         <div className="grid gap-4 sm:grid-cols-2">
                             <div>
@@ -871,7 +903,6 @@ function TabBobot({
             </PanelDatar>
 
             <PanelDatar judul="Predikat Nilai Rapor">
-                <p className="mb-4 text-sm text-slate-500">Ambang bawah Nilai Rapor untuk tiap predikat.</p>
                 <div className="grid gap-4 sm:grid-cols-3">
                     {(
                         [
@@ -961,6 +992,14 @@ function TabPenilaian({
     useEffect(() => {
         void muat();
     }, [muat]);
+
+    // Daftar nilai utama hanya tampilan: segarkan saat tab kembali fokus,
+    // kecuali sedang di tampilan Sumatif/SAS atau modal Capaian terbuka
+    // (isian tidak boleh tertimpa).
+    const segarkan = useCallback(() => {
+        if (tampilan === 'utama' && !editCapaian) void muat();
+    }, [tampilan, editCapaian, muat]);
+    useSegarSaatFokus(segarkan);
 
     function kirim() {
         tanya(
@@ -1296,9 +1335,7 @@ function FormNilaiTp({
                             type="number"
                             className={`${kelasInput} w-28`}
                             value={urutanTampil}
-                            placeholder="Contoh:1"
                             readOnly
-                            title="Nomor urut TP ditentukan otomatis mengikuti urutan TP yang ada"
                         />
                     </div>
                     <div>
@@ -1321,7 +1358,7 @@ function FormNilaiTp({
                             rows={4}
                             value={ringkasan}
                             onChange={(e) => setRingkasan(e.target.value)}
-                            placeholder="Poin penting dari TP/Lingkup Materi, diawali kata kerja operasional"
+                            placeholder="Poin penting TP/Lingkup Materi"
                         />
                     </div>
                 </div>
@@ -1493,6 +1530,13 @@ function TampilanSumatif({
     useEffect(() => {
         void muatSemua();
     }, [muatSemua]);
+
+    // Matriks hanya tampilan (isian ada di modal FormNilaiTp): segarkan
+    // saat tab kembali fokus, kecuali modal TP sedang terbuka.
+    const segarkan = useCallback(() => {
+        if (!formTp) void muatSemua();
+    }, [formTp, muatSemua]);
+    useSegarSaatFokus(segarkan);
 
     function hapusTp(tp: BarisTpBaru) {
         tanya('Hapus TP', `Hapus TP ${tp.urutan} beserta nilai sumatifnya?`, 'Hapus', () => void lakukanHapusTp(tp));
@@ -1715,6 +1759,19 @@ function TampilanSas({
     }, [muat]);
 
     const [menyimpan, setMenyimpan] = useState(false);
+
+    // Segarkan saat tab kembali fokus HANYA bila tidak ada ketikan belum
+    // tersimpan: isian dibandingkan dengan nilai tersimpan di baris.
+    // Bila kotor, penyegaran dilewati agar ketikan guru tidak tertimpa
+    // (kotak Search dan isian massal tidak disentuh muat()).
+    const segarkan = useCallback(() => {
+        if (menyimpan) return;
+        const bersih = baris.every(
+            (s) => (isian[s.siswa_id] ?? '') === (s.nilai === null ? '' : String(s.nilai)),
+        );
+        if (bersih) void muat();
+    }, [menyimpan, baris, isian, muat]);
+    useSegarSaatFokus(segarkan);
 
     async function simpan() {
         if (menyimpan) return;

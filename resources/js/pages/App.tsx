@@ -1,6 +1,6 @@
-import { useEffect, useState, type ComponentType } from 'react';
+import { useCallback, useEffect, useState, type ComponentType } from 'react';
 import { api, ambilSesi, simpanSesi, type Sesi } from '../lib/api';
-import { Ikon, InputSandi, PesanGalat, kelasInput, labelKelasPendek, usePopupKonfirmasi } from '../components/ui';
+import { Ikon, InputSandi, PesanGalat, kelasInput, labelKelasPendek, usePopupKonfirmasi, useSegarSaatFokus } from '../components/ui';
 import {
     AdminAktivitas,
     AdminAkun,
@@ -137,7 +137,6 @@ function Login({ onMasuk }: { onMasuk: (sesi: Sesi) => void }) {
                             {sibuk ? 'Memproses…' : 'Masuk'}
                         </button>
                     </div>
-                    <p className="mt-4 text-center text-xs text-slate-400">Aplikasi Rapor Digital · SMK IT AL-ABROR</p>
                 </div>
             </div>
         </div>
@@ -232,24 +231,40 @@ export default function App() {
         else setTampilan({ area: 'wali', halaman: 'dashboard' });
     }, [sesi?.token]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    useEffect(() => {
+    const muatGrupMapel = useCallback(() => {
         if (!sesi || !isGuru) return;
+        // Gagal muat ulang mempertahankan sidebar lama, bukan mengosongkannya.
         api.get<GrupMapelSidebar[]>('/guru/kelas-anda')
             .then(setGrupMapel)
-            .catch(() => setGrupMapel([]));
-    }, [sesi?.token]); // eslint-disable-line react-hooks/exhaustive-deps
+            .catch(() => undefined);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [sesi?.token, isGuru]);
 
-    useEffect(() => {
+    useEffect(muatGrupMapel, [muatGrupMapel]);
+    useSegarSaatFokus(muatGrupMapel);
+
+    const muatKelasWali = useCallback(() => {
         // Dilewati hanya untuk admin murni; akun wali kelas tanpa peran guru
         // tetap butuh daftar kelas waliannya agar sidebar wali bisa tampil.
         if (!sesi || (isAdmin && !isGuru)) return;
         api.get<{ id: number; label: string }[]>('/wali-kelas/kelas-saya')
             .then((k) => {
                 setDaftarKelasWali(k);
-                if (k.length > 0) setKelasWaliPilihan((lama) => lama ?? { id: k[0].id, label: k[0].label });
+                // Pilihan dipertahankan selama kelasnya masih diampu wali ini.
+                setKelasWaliPilihan((lama) =>
+                    lama && k.some((x) => x.id === lama.id)
+                        ? lama
+                        : k.length > 0
+                          ? { id: k[0].id, label: k[0].label }
+                          : null,
+                );
             })
-            .catch(() => setDaftarKelasWali([]));
-    }, [sesi?.token]); // eslint-disable-line react-hooks/exhaustive-deps
+            .catch(() => undefined);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [sesi?.token, isAdmin, isGuru]);
+
+    useEffect(muatKelasWali, [muatKelasWali]);
+    useSegarSaatFokus(muatKelasWali);
 
     useEffect(() => {
         if (!sesi) return;
@@ -385,15 +400,6 @@ export default function App() {
                 ? (MENU_WALI.find((m) => m.kunci === tampilan.halaman)?.label ?? 'Wali Kelas')
                 : 'Profil & Keamanan Akun';
 
-    const areaLabel =
-        tampilan.area === 'admin'
-            ? 'Admin'
-            : tampilan.area === 'wali'
-              ? 'Wali Kelas'
-              : tampilan.area === 'profil'
-                ? 'Pengguna'
-                : 'Guru';
-
     const inisial = sesi.user.name
         .split(' ')
         .slice(0, 2)
@@ -492,7 +498,7 @@ export default function App() {
                                 );
                             })}
                             {grupMapel.length === 0 && (
-                                <p className="px-3 text-xs text-slate-400">Belum ada mapel yang diampu pada konteks ini.</p>
+                                <p className="px-3 text-xs text-slate-400">Belum ada mapel.</p>
                             )}
                             {punyaKelasWali && (
                                 <>
@@ -577,12 +583,7 @@ export default function App() {
                         >
                             <Ikon.Menu className="h-5 w-5" />
                         </button>
-                        <div>
-                            <div className="text-base font-bold text-slate-800">{judulHalaman}</div>
-                            <div className="text-xs text-slate-400">
-                                Home / {areaLabel} / {judulHalaman}
-                            </div>
-                        </div>
+                        <div className="text-base font-bold text-slate-800">{judulHalaman}</div>
                     </div>
                     <div className="flex items-center gap-3">
                         <div className="text-right leading-tight">

@@ -71,6 +71,24 @@ export function usePopupKonfirmasi() {
     return { tanya, elemen };
 }
 
+/** Data tampilan bisa berubah dari sesi/peran lain selagi halaman terbuka;
+ *  muat ulang saat jendela/tab kembali fokus agar tidak basi. Pemanggil
+ *  yang punya isian formulir wajib menjaga sendiri agar tidak menimpa
+ *  ketikan pengguna (mis. lewati bila ada perubahan belum tersimpan). */
+export function useSegarSaatFokus(muat: () => void) {
+    useEffect(() => {
+        const segarkan = () => {
+            if (document.visibilityState === 'visible') muat();
+        };
+        window.addEventListener('focus', segarkan);
+        document.addEventListener('visibilitychange', segarkan);
+        return () => {
+            window.removeEventListener('focus', segarkan);
+            document.removeEventListener('visibilitychange', segarkan);
+        };
+    }, [muat]);
+}
+
 export const kelasInput =
     'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none';
 export const kelasTombol =
@@ -431,6 +449,13 @@ export function CrudPage<T extends { id: number }>({
     useEffect(() => {
         void muatUlang();
     }, [muatUlang, muatUlangSinyal]);
+
+    // Segarkan daftar saat tab kembali fokus, kecuali modal form/detail
+    // sedang terbuka (isian pengguna tidak boleh tertimpa).
+    const segarkanDaftar = useCallback(() => {
+        if (!form && !detail) void muatUlang();
+    }, [form, detail, muatUlang]);
+    useSegarSaatFokus(segarkanDaftar);
 
     useEffect(() => {
         if (!tambalan) return;

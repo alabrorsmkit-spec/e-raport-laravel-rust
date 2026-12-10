@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, formatNilai, unduh } from '../lib/api';
-import { Modal, PanelDatar, PesanGalat, kelasInput, kelasTombol, labelKelasPendek, usePopupKonfirmasi } from '../components/ui';
+import { Modal, PanelDatar, PesanGalat, kelasInput, kelasTombol, labelKelasPendek, usePopupKonfirmasi, useSegarSaatFokus } from '../components/ui';
 
 interface SiswaWali {
     siswa_id: number;
@@ -91,22 +91,6 @@ function PillValidasi({ status }: { status: string }) {
     return <span className="rounded bg-slate-500 px-2.5 py-0.5 text-xs font-semibold text-white">Belum</span>;
 }
 
-// Status penerbitan/validasi bisa berubah dari sesi admin selagi halaman wali
-// terbuka; muat ulang saat jendela/tab kembali fokus agar tidak basi.
-function useSegarSaatFokus(muat: () => void) {
-    useEffect(() => {
-        const segarkan = () => {
-            if (document.visibilityState === 'visible') muat();
-        };
-        window.addEventListener('focus', segarkan);
-        document.addEventListener('visibilitychange', segarkan);
-        return () => {
-            window.removeEventListener('focus', segarkan);
-            document.removeEventListener('visibilitychange', segarkan);
-        };
-    }, [muat]);
-}
-
 // ---------- Dashboard wali kelas ala RDM ----------
 
 export function WaliBeranda({ onBuka }: { onBuka: (kelasId: number, label: string) => void }) {
@@ -182,7 +166,7 @@ export function WaliBeranda({ onBuka }: { onBuka: (kelasId: number, label: strin
                                     ))}
                                     {(monitoring[k.id]?.pengampu ?? []).length === 0 && (
                                         <tr>
-                                            <td className="px-3 py-3 text-slate-500" colSpan={4}>Belum ada pengampu pada semester ini.</td>
+                                            <td className="px-3 py-3 text-slate-500" colSpan={4}>Belum ada pengampu.</td>
                                         </tr>
                                     )}
                                 </tbody>
@@ -223,11 +207,14 @@ function TabDataSiswaWali({ kelasId }: { kelasId: number }) {
     const [cari, setCari] = useState('');
     const [galat, setGalat] = useState<string | null>(null);
 
-    useEffect(() => {
+    const muat = useCallback(() => {
         api.get<{ siswa: SiswaWali[] }>(`/wali-kelas/kelas/${kelasId}/siswa`)
             .then((d) => setBaris(d.siswa))
             .catch((e) => setGalat(e instanceof Error ? e.message : 'Gagal memuat data siswa.'));
     }, [kelasId]);
+
+    useEffect(muat, [muat]);
+    useSegarSaatFokus(muat);
 
     const tampil = baris.filter(
         (s) => s.nama.toLowerCase().includes(cari.toLowerCase()) || (s.nisn ?? '').includes(cari),
@@ -280,7 +267,17 @@ function TabAbsenWali({ kelasId }: { kelasId: number }) {
     const [menyimpan, setMenyimpan] = useState(false);
     const { tanya, elemen } = usePopupKonfirmasi();
 
-    useEffect(() => {
+    // Penyegaran fokus dilewati bila ada ketikan belum tersimpan.
+    const kotorRef = useRef(false);
+    kotorRef.current =
+        menyimpan ||
+        baris.some((b) => {
+            const a = awal[b.siswa_id];
+            return !a || a.sakit !== b.sakit || a.izin !== b.izin || a.alpa !== b.alpa;
+        });
+
+    const muat = useCallback(() => {
+        if (kotorRef.current) return;
         api.get<{ siswa: BarisKehadiran[] }>(`/wali-kelas/kelas/${kelasId}/kehadiran`)
             .then((d) => {
                 setBaris(d.siswa);
@@ -293,6 +290,9 @@ function TabAbsenWali({ kelasId }: { kelasId: number }) {
             .then((d) => setInfo(Object.fromEntries(d.siswa.map((s) => [s.siswa_id, s]))))
             .catch(() => undefined);
     }, [kelasId]);
+
+    useEffect(muat, [muat]);
+    useSegarSaatFokus(muat);
 
     const ubah = (id: number, kolom: 'sakit' | 'izin' | 'alpa', nilai: number) =>
         setBaris((lama) => lama.map((b) => (b.siswa_id === id ? { ...b, [kolom]: nilai } : b)));
@@ -397,7 +397,11 @@ function TabCatatanWali({ kelasId }: { kelasId: number }) {
     const [menyimpan, setMenyimpan] = useState(false);
     const { tanya, elemen } = usePopupKonfirmasi();
 
-    useEffect(() => {
+    const kotorRef = useRef(false);
+    kotorRef.current = menyimpan || baris.some((b) => (edit[b.siswa_id] ?? '') !== (awal[b.siswa_id] ?? ''));
+
+    const muat = useCallback(() => {
+        if (kotorRef.current) return;
         api.get<{ siswa: BarisCatatan[] }>(`/wali-kelas/kelas/${kelasId}/catatan`)
             .then((d) => {
                 setBaris(d.siswa);
@@ -407,6 +411,9 @@ function TabCatatanWali({ kelasId }: { kelasId: number }) {
             })
             .catch((e) => setGalat(e instanceof Error ? e.message : 'Gagal memuat catatan.'));
     }, [kelasId]);
+
+    useEffect(muat, [muat]);
+    useSegarSaatFokus(muat);
 
     const simpan = async () => {
         setMenyimpan(true);
@@ -480,8 +487,7 @@ function TabCatatanWali({ kelasId }: { kelasId: number }) {
                                     rows={3}
                                     value={edit[b.siswa_id] ?? ''}
                                     onChange={(e) => setEdit((lama) => ({ ...lama, [b.siswa_id]: e.target.value }))}
-                                    placeholder="Tulis catatan untuk siswa ini…"
-                                />
+                                    />
                             </td>
                         </tr>
                     ))}
@@ -513,13 +519,18 @@ function TabPrestasiWali({ kelasId }: { kelasId: number }) {
     const idSementara = useRef(-1);
     const { tanya, elemen } = usePopupKonfirmasi();
 
-    const muat = () => {
+    const modalRef = useRef(false);
+    modalRef.current = modal;
+
+    const muat = useCallback(() => {
+        if (modalRef.current) return;
         api.get<{ siswa: BarisPrestasi[] }>(`/wali-kelas/kelas/${kelasId}/prestasi`)
             .then((d) => setBaris(d.siswa))
             .catch((e) => setGalat(e instanceof Error ? e.message : 'Gagal memuat prestasi.'));
-    };
+    }, [kelasId]);
 
-    useEffect(muat, [kelasId]);
+    useEffect(muat, [muat]);
+    useSegarSaatFokus(muat);
 
     const kirimItems = async (siswaId: number, items: { nama_prestasi: string; tingkat: string | null; keterangan: string | null }[]) => {
         await api.put(`/wali-kelas/kelas/${kelasId}/prestasi/${siswaId}`, { items });
@@ -651,7 +662,7 @@ function TabPrestasiWali({ kelasId }: { kelasId: number }) {
                         </label>
                         <label className="block text-sm">
                             <span className="mb-1 block font-medium text-slate-600">Nama Prestasi</span>
-                            <input className={kelasInput} value={fNama} onChange={(e) => setFNama(e.target.value)} placeholder="mis. Juara 1 Lomba Tahfidz" />
+                            <input className={kelasInput} value={fNama} onChange={(e) => setFNama(e.target.value)} />
                         </label>
                         <label className="block text-sm">
                             <span className="mb-1 block font-medium text-slate-600">Tingkat</span>
@@ -789,7 +800,7 @@ function TabStatusNilai({ kelasId }: { kelasId: number }) {
                         </div>
                     ) : (
                         <div className="mb-4 rounded-md border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
-                            Rapor siap dicetak di menu Rapor Siswa.
+                            Rapor siap dicetak.
                         </div>
                     )}
                     <table className="w-full text-sm">
@@ -805,7 +816,7 @@ function TabStatusNilai({ kelasId }: { kelasId: number }) {
                             ))}
                             {mon.pengampu.length === 0 && (
                                 <tr>
-                                    <td className="px-3 py-3 text-slate-500" colSpan={4}>Belum ada pengampu pada semester ini.</td>
+                                    <td className="px-3 py-3 text-slate-500" colSpan={4}>Belum ada pengampu.</td>
                                 </tr>
                             )}
                         </tbody>
@@ -828,7 +839,11 @@ function TabKokurikulerWali({ kelasId }: { kelasId: number }) {
     const [menyimpan, setMenyimpan] = useState(false);
     const { tanya, elemen } = usePopupKonfirmasi();
 
-    useEffect(() => {
+    const kotorRef = useRef(false);
+    kotorRef.current = menyimpan || baris.some((b) => (edit[b.siswa_id] ?? '') !== (awal[b.siswa_id] ?? ''));
+
+    const muat = useCallback(() => {
+        if (kotorRef.current) return;
         api.get<{ siswa: BarisKokurikuler[] }>(`/wali-kelas/kelas/${kelasId}/kokurikuler`)
             .then((d) => {
                 setBaris(d.siswa);
@@ -838,6 +853,9 @@ function TabKokurikulerWali({ kelasId }: { kelasId: number }) {
             })
             .catch((e) => setGalat(e instanceof Error ? e.message : 'Gagal memuat kokurikuler.'));
     }, [kelasId]);
+
+    useEffect(muat, [muat]);
+    useSegarSaatFokus(muat);
 
     const simpan = async () => {
         setMenyimpan(true);
@@ -911,8 +929,7 @@ function TabKokurikulerWali({ kelasId }: { kelasId: number }) {
                                     rows={3}
                                     value={edit[b.siswa_id] ?? ''}
                                     onChange={(e) => setEdit((lama) => ({ ...lama, [b.siswa_id]: e.target.value }))}
-                                    placeholder="Tulis deskripsi capaian kokurikuler siswa ini…"
-                                />
+                                    />
                             </td>
                         </tr>
                     ))}
@@ -1022,7 +1039,7 @@ function TabRaporSiswa({ kelasId }: { kelasId: number }) {
             </div>
             {terkunci && (
                 <div className="mb-4 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-700">
-                    Semua Rapor & Semua Nilai aktif setelah nilai lengkap, tervalidasi, dan penerbitan dibuka.
+                    Aktif setelah nilai lengkap, tervalidasi, dan penerbitan dibuka.
                 </div>
             )}
             <table className="w-full text-sm">

@@ -17,6 +17,7 @@ import {
     kelasTombol,
     kelasTombolKedua,
     usePopupKonfirmasi,
+    useSegarSaatFokus,
     type KolomForm,
 } from '../components/ui';
 
@@ -82,21 +83,31 @@ export function AdminBeranda({ onKeAktivitas }: { onKeAktivitas?: () => void }) 
         }
     }, []);
 
-    useEffect(() => {
-        void muat();
-    }, [muat]);
-
     const [kenaikan, setKenaikan] = useState(false);
     const [daftarTa, setDaftarTa] = useState<Baris[]>([]);
     const [taAsal, setTaAsal] = useState('');
     const [taTujuan, setTaTujuan] = useState('');
     const [hasilKenaikan, setHasilKenaikan] = useState<string | null>(null);
 
-    useEffect(() => {
-        api.get<Baris[]>('/tahun-ajaran')
-            .then(setDaftarTa)
-            .catch(() => undefined);
+    const muatTa = useCallback(async () => {
+        try {
+            setDaftarTa(await api.get<Baris[]>('/tahun-ajaran'));
+        } catch {
+            // pilihan tahun ajaran bersifat pelengkap; abaikan bila gagal
+        }
     }, []);
+
+    useEffect(() => {
+        void muat();
+        void muatTa();
+    }, [muat, muatTa]);
+
+    // Hanya data tampilan + daftar pilihan TA; pilihan asal/tujuan pengguna tidak disentuh.
+    const segarBeranda = useCallback(() => {
+        void muat();
+        void muatTa();
+    }, [muat, muatTa]);
+    useSegarSaatFokus(segarBeranda);
 
     const [prosesKenaikanBerjalan, setProsesKenaikanBerjalan] = useState(false);
 
@@ -162,7 +173,7 @@ export function AdminBeranda({ onKeAktivitas }: { onKeAktivitas?: () => void }) 
                 >
                     {statistik.length === 0 || statistik.every((s) => s.jumlah_siswa === 0 && s.rata_nilai === null) ? (
                         <p className="py-8 text-center text-sm text-slate-400">
-                            Belum ada data siswa/nilai untuk digambarkan pada semester ini.
+                            Belum ada data.
                         </p>
                     ) : (
                         <svg viewBox="0 0 640 230" className="w-full" role="img" aria-label="Grafik statistik per kelas">
@@ -228,11 +239,7 @@ export function AdminBeranda({ onKeAktivitas }: { onKeAktivitas?: () => void }) 
                 </PanelDatar>
             </div>
             <PanelDatar className="mt-5" judul="Kenaikan Kelas Massal">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <p className="max-w-2xl text-sm text-slate-500">
-                        Pindahkan seluruh siswa ke tahun ajaran berikutnya mengikuti keputusan kenaikan/kelulusan wali
-                        kelas. Kelas tujuan dibuat otomatis dan proses ini aman dijalankan ulang.
-                    </p>
+                <div className="flex justify-end">
                     <button className={kelasTombol} onClick={() => setKenaikan(true)}>
                         Proses Kenaikan Kelas
                     </button>
@@ -310,32 +317,36 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
         }
     }
 
+    const muatOpsi = useCallback(async () => {
+        const [ta, jurusan, guru, mapel, kelas, pengampu] = await Promise.all([
+            api.get<Baris[]>('/tahun-ajaran').catch(() => []),
+            api.get<Baris[]>('/admin/jurusan').catch(() => []),
+            api.get<Baris[]>('/admin/guru').catch(() => []),
+            api.get<Baris[]>('/admin/mapel').catch(() => []),
+            api.get<Baris[]>('/admin/kelas').catch(() => []),
+            api.get<Baris[]>('/admin/pengampu').catch(() => []),
+        ]);
+        setOpsi({
+            ta: ta.map((t) => ({ nilai: t.id, label: String(t.nama) })),
+            jurusan: jurusan.map((j) => ({ nilai: j.id, label: String(j.nama) })),
+            guru: guru.map((g) => ({ nilai: g.id, label: String(g.nama) })),
+            mapel: mapel.map((m) => ({ nilai: m.id, label: String(m.nama) })),
+            kelas: kelas.map((k) => ({
+                nilai: k.id,
+                label: `${String(k.tingkat)} ${String(k.jurusan_nama ?? '')}`,
+            })),
+            pengampu: pengampu.map((p) => ({
+                nilai: p.id,
+                label: `${String(p.guru_nama ?? '-')} — ${String(p.mapel_nama ?? '-')} — Kelas ${String(p.kelas_label ?? '-')} (${String(p.semester)})`,
+            })),
+        });
+    }, []);
+
     useEffect(() => {
-        (async () => {
-            const [ta, jurusan, guru, mapel, kelas, pengampu] = await Promise.all([
-                api.get<Baris[]>('/tahun-ajaran').catch(() => []),
-                api.get<Baris[]>('/admin/jurusan').catch(() => []),
-                api.get<Baris[]>('/admin/guru').catch(() => []),
-                api.get<Baris[]>('/admin/mapel').catch(() => []),
-                api.get<Baris[]>('/admin/kelas').catch(() => []),
-                api.get<Baris[]>('/admin/pengampu').catch(() => []),
-            ]);
-            setOpsi({
-                ta: ta.map((t) => ({ nilai: t.id, label: String(t.nama) })),
-                jurusan: jurusan.map((j) => ({ nilai: j.id, label: String(j.nama) })),
-                guru: guru.map((g) => ({ nilai: g.id, label: String(g.nama) })),
-                mapel: mapel.map((m) => ({ nilai: m.id, label: String(m.nama) })),
-                kelas: kelas.map((k) => ({
-                    nilai: k.id,
-                    label: `${String(k.tingkat)} ${String(k.jurusan_nama ?? '')}`,
-                })),
-                pengampu: pengampu.map((p) => ({
-                    nilai: p.id,
-                    label: `${String(p.guru_nama ?? '-')} — ${String(p.mapel_nama ?? '-')} — Kelas ${String(p.kelas_label ?? '-')} (${String(p.semester)})`,
-                })),
-            });
-        })();
-    }, [halaman]);
+        void muatOpsi();
+    }, [muatOpsi, halaman]);
+
+    useSegarSaatFokus(muatOpsi);
 
     if (halaman === 'tahun-ajaran') {
         return (
@@ -937,11 +948,20 @@ export function AdminPengaturan() {
 
 export function AdminAudit() {
     const [baris, setBaris] = useState<Baris[]>([]);
-    useEffect(() => {
-        api.get<Baris[]>('/admin/audit-log')
-            .then(setBaris)
-            .catch(() => setBaris([]));
+    const muat = useCallback(async () => {
+        try {
+            setBaris(await api.get<Baris[]>('/admin/audit-log'));
+        } catch {
+            // abaikan: daftar lama tetap tampil bila penyegaran gagal
+        }
     }, []);
+
+    useEffect(() => {
+        void muat();
+    }, [muat]);
+
+    useSegarSaatFokus(muat);
+
     return (
         <div>
             <h2 className="mb-4 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">Audit Log</h2>
@@ -1007,6 +1027,8 @@ export function AdminAkun() {
     useEffect(() => {
         void muat();
     }, [muat]);
+
+    useSegarSaatFokus(muat);
 
     async function tambah() {
         if (sibukTambah) return;
@@ -1180,11 +1202,19 @@ export function AdminAktivitas() {
     const [daftar, setDaftar] = useState<Aktivitas[]>([]);
     const [galat, setGalat] = useState<string | null>(null);
 
-    useEffect(() => {
-        api.get<Aktivitas[]>('/admin/aktivitas')
-            .then(setDaftar)
-            .catch((e) => setGalat(e instanceof Error ? e.message : 'Gagal memuat aktivitas.'));
+    const muat = useCallback(async () => {
+        try {
+            setDaftar(await api.get<Aktivitas[]>('/admin/aktivitas'));
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Gagal memuat aktivitas.');
+        }
     }, []);
+
+    useEffect(() => {
+        void muat();
+    }, [muat]);
+
+    useSegarSaatFokus(muat);
 
     const labelAksi: Record<string, string> = {
         login: 'Masuk',
@@ -1281,20 +1311,15 @@ export function AdminPengaturanPenilaian() {
     }
 
     const komponen: [string, string, string][] = [
-        ['Sumatif', 'Rerata nilai sumatif per TP (Tujuan Pembelajaran)', 'bobot_default_sumatif'],
-        ['SAS', 'Nilai Sumatif Akhir Semester; isi 0 bila sekolah tidak menyelenggarakan SAS', 'bobot_default_sas'],
-        ['Keterampilan', 'Praktik, proyek, dan unjuk kerja (diisi guru per siswa)', ''],
-        ['Sikap', 'Predikat sikap per siswa: Sangat Baik / Baik / Cukup / Kurang', ''],
+        ['Sumatif', 'Rerata sumatif per TP', 'bobot_default_sumatif'],
+        ['SAS', 'Sumatif Akhir Semester; 0 = tanpa SAS', 'bobot_default_sas'],
+        ['Keterampilan', 'Praktik, proyek, unjuk kerja', ''],
+        ['Sikap', 'Sangat Baik / Baik / Cukup / Kurang', ''],
     ];
 
     return (
         <div className="max-w-3xl">
-            <h2 className="mb-1 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">Pengaturan Penilaian</h2>
-            <p className="mb-4 text-sm text-slate-500">
-                Model penilaian yang dipakai semua guru (ala RDM). Bobot bawaan di bawah berlaku untuk pengampu yang
-                baru dibuat; guru tetap dapat menyesuaikan bobot di kelasnya masing-masing. Nilai Rapor = gabungan
-                Rerata Sumatif (per TP) dan SAS sesuai bobot; bobot SAS 0 berarti Nilai Rapor = Rerata Sumatif.
-            </p>
+            <h2 className="mb-4 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">Pengaturan Penilaian</h2>
             <PesanGalat teks={galat} />
             {info && <div className="mb-3 rounded-md border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm text-emerald-700">{info}</div>}
             <div className="mb-4 overflow-x-auto rounded-md border border-slate-300 bg-white">
@@ -1446,6 +1471,13 @@ export function AdminPengelolaanRapor() {
     const [reopen, setReopen] = useState<Baris | null>(null);
     const [alasanReopen, setAlasanReopen] = useState('');
 
+    // Jangan segarkan saat modal buka kunci/validasi/reopen terbuka agar
+    // alasan/catatan yang sedang diketik tidak tertimpa.
+    const segarPengelolaan = useCallback(() => {
+        if (!bukaKunci && !validasi && !reopen) void muat();
+    }, [muat, bukaKunci, validasi, reopen]);
+    useSegarSaatFokus(segarPengelolaan);
+
     async function kirimValidasi() {
         if (!validasi || proses) return;
         setProses(true);
@@ -1512,11 +1544,7 @@ export function AdminPengelolaanRapor() {
 
     return (
         <div>
-            <h2 className="mb-1 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">Pengelolaan Rapor</h2>
-            <p className="mb-4 text-sm text-slate-500">
-                Unduh leger nilai dan rapor massal per kelas langsung dari admin, tanpa menunggu wali kelas. Kesiapan
-                mengikuti status pengiriman dan validasi nilai pada semester yang sedang aktif.
-            </p>
+            <h2 className="mb-4 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">Pengelolaan Rapor</h2>
             <PesanGalat teks={galat} />
             <div className="overflow-x-auto rounded-md border border-slate-300 bg-white">
                 <table className="w-full text-sm">
