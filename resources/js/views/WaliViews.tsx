@@ -603,7 +603,7 @@ function TabPrestasiWali({ kelasId }: { kelasId: number }) {
                             <td className="px-3 py-2 font-medium">{b.nama}</td>
                             <td className="px-3 py-2">{b.jenis_kelamin ?? '-'}</td>
                             <td className="px-3 py-2">
-                                {b.items.length === 0 && <span className="text-slate-400">—</span>}
+                                {b.items.length === 0 && <span className="text-slate-500">—</span>}
                                 <ul className="space-y-1">
                                     {b.items.map((it, idx) => (
                                         <li key={it.id} className="flex items-start justify-between gap-2">

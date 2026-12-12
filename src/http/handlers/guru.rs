@@ -6,7 +6,8 @@ use serde_json::{Value, json};
 use crate::http::handlers::{Hasil, dibuat, ok, pesan, tidak_valid};
 use crate::models::{
     Absensi, AuditLog, Guru, GuruMapelKelas, JadwalMengajar, Jurusan, Kelas, KelasSiswa, Mapel,
-    MateriPembelajaran, NilaiRapor, NilaiSas, NilaiSumatif, Siswa, TpLingkupMateri, User,
+    MateriPembelajaran, NilaiRapor, NilaiSas, NilaiSumatif, Siswa, TahunAjaran, TpLingkupMateri,
+    User,
 };
 
 // ---------- Pembantu ----------
@@ -998,8 +999,37 @@ pub async fn penilaian_get(
         crate::http::handlers::kunci_kelas(gmk.kelas_id, &gmk.semester)
             .await?
             .is_some();
+    // Rincian kelas untuk tab Beranda pengampu, langsung dari pengampu ini
+    // supaya tidak bergantung pada daftar kelas-anda.
+    let kelas = Kelas::find(gmk.kelas_id).await?;
+    let mapel = Mapel::find(gmk.mapel_id).await?;
+    let (kelas_label, kurikulum, wali_kelas_nama, tahun_ajaran_nama) = match &kelas {
+        Some(k) => {
+            let label = match Jurusan::find(k.jurusan_id).await? {
+                Some(j) => format!("{} {}", k.tingkat, j.nama),
+                None => format!("{}", k.tingkat),
+            };
+            let wali = match k.wali_kelas_id {
+                Some(wid) => Guru::find(wid).await?.map(|g| g.nama),
+                None => None,
+            };
+            let ta = TahunAjaran::find(k.tahun_ajaran_id).await?.map(|t| t.nama);
+            (Some(label), k.kurikulum.clone(), wali, ta)
+        }
+        None => (None, None, None, None),
+    };
     Ok(ok(json!({
         "pengampu": gmk_json(&gmk),
+        "info": {
+            "mapel_nama": mapel.map(|m| m.nama),
+            "kelas_id": gmk.kelas_id,
+            "kelas_label": kelas_label,
+            "jumlah_siswa": daftar.len(),
+            "wali_kelas_nama": wali_kelas_nama,
+            "kurikulum": kurikulum,
+            "tahun_ajaran_nama": tahun_ajaran_nama,
+            "semester": gmk.semester,
+        },
         "kelas_terkunci": kelas_terkunci,
         "bobot": bobot_json(&gmk),
         "predikat_ambang": predikat_json(&gmk),

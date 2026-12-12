@@ -14,14 +14,14 @@ export function Modal({
 }) {
     return (
         <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-2 sm:p-4">
-            <div className={`w-full ${lebar} my-4 rounded-md border border-slate-300 bg-white shadow-lg sm:my-8`}>
-                <div className="flex items-center justify-between rounded-t-md border-b border-slate-200 bg-slate-50 px-4 py-3 sm:px-5">
+            <div className={`flex max-h-[calc(100dvh-1rem)] w-full ${lebar} my-2 flex-col rounded-md border border-slate-300 bg-white shadow-lg sm:my-8 sm:max-h-[calc(100dvh-4rem)]`}>
+                <div className="flex shrink-0 items-center justify-between gap-3 rounded-t-md border-b border-slate-200 bg-slate-50 px-4 py-2.5 sm:px-5">
                     <h3 className="font-semibold text-slate-800">{judul}</h3>
-                    <button onClick={onTutup} className="-m-2 p-2 text-slate-400 hover:text-slate-600" aria-label="Tutup">
+                    <button onClick={onTutup} className="-mr-2 grid h-10 w-10 shrink-0 place-items-center rounded-md text-slate-500 hover:bg-slate-200 hover:text-slate-700" aria-label="Tutup">
                         ✕
                     </button>
                 </div>
-                <div className="overflow-x-auto px-4 py-4 sm:px-5">{children}</div>
+                <div className="min-h-0 overflow-x-auto overflow-y-auto px-4 py-4 sm:px-5">{children}</div>
             </div>
         </div>
     );
@@ -29,7 +29,7 @@ export function Modal({
 
 export function PesanGalat({ teks }: { teks: string | null }) {
     if (!teks) return null;
-    return <div className="mb-3 rounded-md border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-700">{teks}</div>;
+    return <div className="mb-3 rounded-md border border-red-300 bg-red-50 px-4 py-2.5 text-sm text-red-700" role="alert">{teks}</div>;
 }
 
 export interface MintaKonfirmasi {
@@ -109,15 +109,15 @@ export function useSegarSaatFokus(muat: () => void) {
 }
 
 export const kelasInput =
-    'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none';
+    'min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm transition-colors placeholder:text-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none disabled:bg-slate-50 disabled:text-slate-500';
 export const kelasTombol =
-    'inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 disabled:opacity-50';
+    'inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-blue-700 active:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50';
 export const kelasTombolHijau =
-    'inline-flex items-center justify-center gap-1.5 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-green-700 disabled:opacity-50';
+    'inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-green-700 active:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50';
 export const kelasTombolMerah =
-    'inline-flex items-center justify-center gap-1.5 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-red-700 disabled:opacity-50';
+    'inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-red-700 active:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50';
 export const kelasTombolKedua =
-    'inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 shadow-sm hover:bg-slate-50';
+    'inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 active:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50';
 
 /** Ikon garis sederhana (gaya feather) untuk menu & kartu. */
 function buatIkon(jalur: ReactNode) {
@@ -420,6 +420,13 @@ export const Ikon = {
             <path d="m4.9 4.9 14.2 14.2" />
         </>,
     ),
+    Cadangan: buatIkon(
+        <>
+            <ellipse cx="12" cy="5" rx="9" ry="3" />
+            <path d="M3 5v14a9 3 0 0 0 18 0V5" />
+            <path d="M3 12a9 3 0 0 0 18 0" />
+        </>,
+    ),
     MataTertutup: buatIkon(
         <>
             <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
@@ -467,7 +474,7 @@ export function InputSandi({
                 type="button"
                 tabIndex={-1}
                 onClick={() => setTampil((t) => !t)}
-                className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600"
+                className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-lg text-slate-500 hover:text-slate-700"
                 aria-label={tampil ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
                 title={tampil ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
             >
@@ -479,7 +486,7 @@ export function InputSandi({
 
 /** Tombol aksi kecil berwarna di dalam tabel — target klik besar, ada ikon. */
 const dasarAksi =
-    'inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-1 text-xs font-semibold shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40';
+    'inline-flex min-h-9 items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-semibold shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-8';
 export const aksiUbah = `${dasarAksi} bg-amber-500 text-white hover:bg-amber-600`;
 export const aksiHapus = `${dasarAksi} bg-red-600 text-white hover:bg-red-700`;
 export const aksiBiru = `${dasarAksi} bg-blue-600 text-white hover:bg-blue-700`;
@@ -578,7 +585,7 @@ export function MenuAksi({ items }: { items: ItemMenuAksi[] }) {
                     aria-label="Aksi"
                     aria-haspopup="menu"
                     aria-expanded={buka}
-                    className="flex h-10 w-10 items-center justify-center rounded-md border border-slate-300 bg-white text-xl leading-none font-bold text-slate-600 shadow-sm"
+                    className="flex h-10 w-10 items-center justify-center rounded-md border border-slate-300 bg-white text-xl leading-none font-bold text-slate-600 shadow-sm hover:bg-slate-50 active:bg-slate-100"
                     onClick={alih}
                 >
                     ⋮
@@ -628,10 +635,10 @@ export function KartuStatistik({
     ikon: ReactNode;
 }) {
     return (
-        <div className="flex items-center gap-3 rounded-md border border-slate-300 bg-white px-4 py-3">
+        <div className="flex h-full items-center gap-3 rounded-md border border-slate-300 bg-white px-4 py-3">
             <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded ${warna}`}>{ikon}</div>
-            <div>
-                <div className="text-2xl leading-tight font-bold text-slate-800">{nilai}</div>
+            <div className="min-w-0">
+                <div className="truncate text-2xl leading-tight font-bold text-slate-800">{nilai}</div>
                 <div className="text-sm text-slate-500">{label}</div>
             </div>
         </div>
@@ -653,7 +660,7 @@ export function PanelDatar({
     return (
         <section className={`rounded-md border border-slate-300 bg-white ${className}`}>
             {(judul || kanan) && (
-                <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2.5 sm:px-4">
+                <header className="flex min-h-11 flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2 sm:px-4">
                     {judul ? <h3 className="text-sm font-bold text-slate-700">{judul}</h3> : <span />}
                     {kanan}
                 </header>
@@ -876,11 +883,11 @@ export function CrudPage<T extends { id: number }>({
                 </button>
             </div>
             <PesanGalat teks={galat} />
-            <div className="overflow-x-auto rounded-md border border-slate-300 bg-white">
+            <div className="max-h-[72vh] overflow-auto rounded-md border border-slate-300 bg-white">
                 <table className="w-full text-sm">
                     <thead>
                         <tr className="border-b border-slate-200 bg-slate-100 text-left text-slate-600">
-                            <th className="w-14 px-4 py-3 text-xs font-semibold tracking-wider uppercase">No</th>
+                            <th className="w-14 px-4 py-3 text-center text-xs font-semibold tracking-wider uppercase">No</th>
                             {kolom.map((k) => (
                                 <th key={k.label} className="px-4 py-3 text-xs font-semibold tracking-wider uppercase">
                                     {k.label}
@@ -895,7 +902,7 @@ export function CrudPage<T extends { id: number }>({
                                 key={b.id}
                                 className="border-b border-slate-100 odd:bg-white even:bg-slate-50 hover:bg-slate-100 last:border-0"
                             >
-                                <td className="px-4 py-3 text-slate-400">{i + 1}</td>
+                                <td className="px-4 py-3 text-center text-slate-500 tabular-nums">{i + 1}</td>
                                 {kolom.map((k) => (
                                     <td key={k.label} className="px-4 py-3 text-slate-700">
                                         {k.isi(b)}
@@ -942,7 +949,7 @@ export function CrudPage<T extends { id: number }>({
                         ))}
                         {baris.length === 0 && (
                             <tr>
-                                <td colSpan={kolom.length + 2} className="px-4 py-6 text-center text-slate-400">
+                                <td colSpan={kolom.length + 2} className="px-4 py-8 text-center text-slate-500">
                                     Belum ada data.
                                 </td>
                             </tr>
@@ -952,11 +959,11 @@ export function CrudPage<T extends { id: number }>({
             </div>
 
             {form && (
-                <Modal judul={form.id ? `Ubah ${judul}` : `Tambah ${judul}`} onTutup={() => setForm(null)}>
-                    <div className="space-y-3">
+                <Modal judul={form.id ? `Ubah ${judul}` : `Tambah ${judul}`} onTutup={() => setForm(null)} lebar="max-w-2xl">
+                    <div className="grid gap-3 sm:grid-cols-2">
                         {kolomAktif(form.id !== null).map((k) => (
-                            <label key={k.kunci} className="block">
-                                <span className="mb-1 block text-sm font-medium text-slate-600">
+                            <label key={k.kunci} className={`block ${k.tipe === 'textarea' ? 'sm:col-span-2' : ''}`}>
+                                <span className="mb-1 block text-sm font-medium text-slate-700">
                                     {k.label}
                                     {k.wajib ? ' *' : ''}
                                 </span>
@@ -996,7 +1003,7 @@ export function CrudPage<T extends { id: number }>({
                                 )}
                             </label>
                         ))}
-                        <div className="flex justify-end gap-2 pt-2">
+                        <div className="flex flex-wrap justify-end gap-2 pt-2 sm:col-span-2">
                             <button className={kelasTombolKedua} onClick={() => setForm(null)}>
                                 <Ikon.Batal className="h-4 w-4 shrink-0" /> Batal
                             </button>
@@ -1010,10 +1017,10 @@ export function CrudPage<T extends { id: number }>({
 
             {detail && (
                 <Modal judul={`Detail ${judul}`} onTutup={() => setDetail(null)}>
-                    <dl>
+                    <dl className="grid gap-x-6 sm:grid-cols-2">
                         {daftarDetail(detail).map((d) => (
                             <div key={d.label} className="flex gap-3 border-b border-slate-100 py-2 last:border-0">
-                                <dt className="w-40 shrink-0 text-sm font-medium text-slate-500">{d.label}</dt>
+                                <dt className="w-32 shrink-0 text-sm font-medium text-slate-500">{d.label}</dt>
                                 <dd className="text-sm text-slate-800">{d.nilai}</dd>
                             </div>
                         ))}

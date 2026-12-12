@@ -109,7 +109,7 @@ export default function ProfilView({
             )}
             <h2 className="mb-4 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">Profil Saya</h2>
             <PesanGalat teks={galat} />
-            {info && <div className="mb-3 rounded-md border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm text-emerald-700">{info}</div>}
+            {info && <div className="mb-3 rounded-md border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-700">{info}</div>}
             <div className="grid items-start gap-6 lg:grid-cols-2">
             <PanelDatar>
                 <div className="space-y-3">
@@ -136,11 +136,11 @@ export default function ProfilView({
                     )}
                 </div>
                 <label className="block">
-                    <span className="mb-1 block text-sm font-medium text-slate-600">Nama</span>
+                    <span className="mb-1 block text-sm font-medium text-slate-700">Nama</span>
                     <input className={kelasInput} value={nama} onChange={(e) => setNama(e.target.value)} />
                 </label>
                 <label className="block">
-                    <span className="mb-1 block text-sm font-medium text-slate-600">Email</span>
+                    <span className="mb-1 block text-sm font-medium text-slate-700">Email</span>
                     <input className={kelasInput} value={email} onChange={(e) => setEmail(e.target.value)} />
                 </label>
                 <button
@@ -156,15 +156,15 @@ export default function ProfilView({
             <PanelDatar judul="Ganti Kata Sandi">
                 <div className="space-y-3">
                 <label className="block">
-                    <span className="mb-1 block text-sm font-medium text-slate-600">Kata Sandi Lama</span>
+                    <span className="mb-1 block text-sm font-medium text-slate-700">Kata Sandi Lama</span>
                     <InputSandi value={sandiLama} onChange={(e) => setSandiLama(e.target.value)} />
                 </label>
                 <label className="block">
-                    <span className="mb-1 block text-sm font-medium text-slate-600">Kata Sandi Baru (min. 6 karakter)</span>
+                    <span className="mb-1 block text-sm font-medium text-slate-700">Kata Sandi Baru (min. 6 karakter)</span>
                     <InputSandi value={sandiBaru} onChange={(e) => setSandiBaru(e.target.value)} />
                 </label>
                 <label className="block">
-                    <span className="mb-1 block text-sm font-medium text-slate-600">Ulangi Kata Sandi Baru</span>
+                    <span className="mb-1 block text-sm font-medium text-slate-700">Ulangi Kata Sandi Baru</span>
                     <InputSandi value={sandiUlang} onChange={(e) => setSandiUlang(e.target.value)} />
                 </label>
                 <button

@@ -20,11 +20,11 @@ import {
 
 /** Tombol Export amber solid ala RDM (halaman Penilaian pengampu). */
 const tombolExport =
-    'inline-flex items-center justify-center gap-1.5 rounded-lg bg-amber-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-amber-600 disabled:opacity-50';
+    'inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-amber-500 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-amber-600 active:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-50';
 
 /** Input nilai latar abu-abu ala RDM. */
 const inputNilai =
-    'w-full rounded border border-slate-300 bg-slate-200 px-2 py-1.5 text-sm focus:border-blue-500 focus:bg-white focus:outline-none disabled:opacity-60';
+    'min-h-10 w-full rounded border border-slate-300 bg-slate-200 px-2 py-1.5 text-sm focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60';
 
 const thDatar = 'px-3 py-2.5 text-left text-xs font-semibold tracking-wider text-slate-600 uppercase';
 const thDatarTengah = 'px-3 py-2.5 text-center text-xs font-semibold tracking-wider text-slate-600 uppercase';
@@ -169,7 +169,7 @@ function KotakCari({ nilai, onUbah }: { nilai: string; onUbah: (v: string) => vo
         <div className="mb-3 flex items-center justify-end gap-2">
             <span className="text-sm text-slate-600">Search:</span>
             <input
-                className="w-56 rounded border border-slate-300 px-2 py-1.5 text-sm focus:border-blue-500 focus:outline-none"
+                className="min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none sm:w-56"
                 value={nilai}
                 onChange={(e) => onUbah(e.target.value)}
             />
@@ -269,7 +269,7 @@ export function GuruBeranda({
                         {(guru?.nama ?? '?').charAt(0)}
                     </div>
                     <div className="text-lg font-bold text-slate-800">{guru?.nama ?? '—'}</div>
-                    <div className="text-sm text-slate-400">Guru</div>
+                    <div className="text-sm text-slate-500">Guru</div>
                     <div className="text-sm text-slate-500">{guru?.nik ?? ''}</div>
                     <button className={`${kelasTombol} mt-4`} onClick={() => onProfil?.()}>
                         <Ikon.Pensil className="h-4 w-4 shrink-0" /> Edit Profile
@@ -346,7 +346,7 @@ export function GuruBeranda({
                             ))}
                             {barisKelas.length === 0 && (
                                 <tr>
-                                    <td colSpan={3} className="px-3 py-4 text-center text-slate-400">
+                                    <td colSpan={3} className="px-3 py-4 text-center text-slate-500">
                                         Belum ada pengampu.
                                     </td>
                                 </tr>
@@ -412,7 +412,7 @@ export function GuruPengampu({ gmkId, label }: { gmkId: number; label: string })
                     <button
                         key={t}
                         onClick={() => setTab(t)}
-                        className={`inline-flex items-center gap-1.5 rounded-t-lg px-3 py-2 text-sm ${
+                        className={`inline-flex min-h-11 items-center gap-1.5 rounded-t-lg px-3.5 py-2 text-sm transition-colors ${
                             tab === t
                                 ? 'bg-white font-medium text-blue-700 shadow-sm'
                                 : 'text-slate-500 hover:text-slate-700'
@@ -456,6 +456,7 @@ function TabBerandaPengampu({ gmkId, setGalat }: { gmkId: number; setGalat: (s: 
         jumlah_siswa: number;
         wali_kelas_nama: string | null;
         kurikulum: string | null;
+        tahun_ajaran_nama?: string | null;
         semester: string;
     } | null>(null);
     const [namaTa, setNamaTa] = useState<string | null>(null);
@@ -469,13 +470,38 @@ function TabBerandaPengampu({ gmkId, setGalat }: { gmkId: number; setGalat: (s: 
     const muat = useCallback(() => {
         (async () => {
             try {
+                const p = await api.get<{
+                    pengampu: { semester: string; kelas_id: number };
+                    info?: {
+                        mapel_nama: string | null;
+                        kelas_id: number;
+                        kelas_label: string | null;
+                        jumlah_siswa: number;
+                        wali_kelas_nama: string | null;
+                        kurikulum: string | null;
+                        tahun_ajaran_nama: string | null;
+                        semester: string;
+                    };
+                }>(`/guru/guru-mapel-kelas/${gmkId}/penilaian`);
+                if (p.info) {
+                    setInfo({
+                        mapel_nama: p.info.mapel_nama ?? '',
+                        kelas_label: p.info.kelas_label ?? '',
+                        jumlah_siswa: p.info.jumlah_siswa,
+                        wali_kelas_nama: p.info.wali_kelas_nama,
+                        kurikulum: p.info.kurikulum,
+                        tahun_ajaran_nama: p.info.tahun_ajaran_nama,
+                        semester: p.info.semester,
+                    });
+                    if (p.info.tahun_ajaran_nama) setNamaTa(p.info.tahun_ajaran_nama);
+                    const daftar = await api.get<SiswaMapel[]>(`/guru/kelas/${p.info.kelas_id}/siswa`);
+                    setSiswa(daftar);
+                    return;
+                }
                 const grup = await api.get<GrupKelas[]>('/guru/kelas-anda');
                 for (const g of grup) {
                     const k = g.kelas.find((x) => x.id === gmkId);
                     if (k) {
-                        const p = await api.get<{ pengampu: { semester: string } }>(
-                            `/guru/guru-mapel-kelas/${gmkId}/penilaian`,
-                        );
                         setInfo({
                             mapel_nama: g.mapel_nama,
                             kelas_label: k.kelas_label,
@@ -576,13 +602,13 @@ function TabBerandaPengampu({ gmkId, setGalat }: { gmkId: number; setGalat: (s: 
     const rincian: [string, string | undefined][] = [
         ['Mata Pelajaran', info?.mapel_nama],
         ['Jumlah Siswa', info ? String(info.jumlah_siswa) : undefined],
-        ['Tahun Ajaran', namaTa ?? undefined],
+        ['Tahun Ajaran', info?.tahun_ajaran_nama ?? namaTa ?? undefined],
         ['Semester', info?.semester ? info.semester.charAt(0).toUpperCase() + info.semester.slice(1) : undefined],
     ];
     if (info?.kurikulum) rincian.push(['Kurikulum', info.kurikulum]);
 
     const tombolDt =
-        'inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50';
+        'inline-flex min-h-9 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 active:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50';
 
     return (
         <div>
@@ -594,9 +620,9 @@ function TabBerandaPengampu({ gmkId, setGalat }: { gmkId: number; setGalat: (s: 
                     <div className="text-xl font-bold text-slate-800">Kelas {info?.kelas_label ?? '—'}</div>
                     <div className="text-sm text-slate-500">{info?.mapel_nama ?? ''}</div>
                     <div className="mt-3 border-t border-slate-100 pt-3">
-                        <div className="text-xs text-slate-400">Wali Kelas</div>
+                        <div className="text-xs text-slate-500">Wali Kelas</div>
                         <div className="font-semibold text-slate-700">{info?.wali_kelas_nama ?? '—'}</div>
-                        <div className="mt-2 text-xs text-slate-400">Pengampu</div>
+                        <div className="mt-2 text-xs text-slate-500">Pengampu</div>
                         <div className="font-semibold text-slate-700">{namaGuru ?? '—'}</div>
                     </div>
                 </section>
@@ -646,7 +672,7 @@ function TabBerandaPengampu({ gmkId, setGalat }: { gmkId: number; setGalat: (s: 
                     <span className="ml-auto flex items-center gap-2">
                         <span className="text-sm text-slate-600">Search:</span>
                         <input
-                            className="w-48 rounded border border-slate-300 px-2 py-1.5 text-sm focus:border-blue-500 focus:outline-none"
+                            className="min-h-10 w-40 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none sm:w-48"
                             value={cari}
                             onChange={(e) => setCari(e.target.value)}
                         />
@@ -676,7 +702,7 @@ function TabBerandaPengampu({ gmkId, setGalat }: { gmkId: number; setGalat: (s: 
                             ))}
                             {tampil.length === 0 && (
                                 <tr>
-                                    <td colSpan={4} className="px-3 py-4 text-center text-slate-400">
+                                    <td colSpan={4} className="px-3 py-4 text-center text-slate-500">
                                         Tidak ada siswa.
                                     </td>
                                 </tr>
@@ -836,7 +862,7 @@ function TabBobot({
         }
     }
 
-    if (!bobot) return <p className="text-sm text-slate-400">Memuat…</p>;
+    if (!bobot) return <p className="text-sm text-slate-500">Memuat…</p>;
 
     return (
         <div className="space-y-4">
@@ -862,7 +888,7 @@ function TabBobot({
                         </p>
                         <div className="grid gap-4 sm:grid-cols-2">
                             <div>
-                                <label className="mb-1 block text-sm text-slate-600">Sumatif</label>
+                                <label className="mb-1 block text-sm font-medium text-slate-700">Sumatif</label>
                                 <input
                                     type="number"
                                     min={0}
@@ -876,7 +902,7 @@ function TabBobot({
                                 </div>
                             </div>
                             <div>
-                                <label className="mb-1 block text-sm text-slate-600">SAS</label>
+                                <label className="mb-1 block text-sm font-medium text-slate-700">SAS</label>
                                 <input
                                     type="number"
                                     min={0}
@@ -915,7 +941,7 @@ function TabBobot({
                         ] as const
                     ).map(([label, nilai, set]) => (
                         <div key={label}>
-                            <label className="mb-1 block text-sm text-slate-600">{label}</label>
+                            <label className="mb-1 block text-sm font-medium text-slate-700">{label}</label>
                             <input
                                 type="number"
                                 min={0}
@@ -1359,7 +1385,7 @@ function FormNilaiTp({
             <div className="mb-4 grid gap-4 md:grid-cols-2">
                 <div className="space-y-3">
                     <div>
-                        <label className="mb-1 block text-sm font-medium text-slate-600">TP/LM Ke</label>
+                        <label className="mb-1 block text-sm font-medium text-slate-700">TP/LM Ke</label>
                         <input
                             type="number"
                             className={`${kelasInput} w-28`}
@@ -1368,7 +1394,7 @@ function FormNilaiTp({
                         />
                     </div>
                     <div>
-                        <label className="mb-1 block text-sm font-medium text-slate-600">
+                        <label className="mb-1 block text-sm font-medium text-slate-700">
                             Tujuan Pembelajaran / Lingkup Materi
                         </label>
                         <input
@@ -1379,7 +1405,7 @@ function FormNilaiTp({
                         />
                     </div>
                     <div>
-                        <label className="mb-1 block text-sm font-medium text-slate-600">
+                        <label className="mb-1 block text-sm font-medium text-slate-700">
                             Ringkasan TP/Lingkup Materi
                         </label>
                         <textarea
@@ -1393,7 +1419,7 @@ function FormNilaiTp({
                 </div>
                 <div className="space-y-3">
                     <div>
-                        <label className="mb-1 block text-sm font-medium text-slate-600">
+                        <label className="mb-1 block text-sm font-medium text-slate-700">
                             Nilai Batas Ketercapaian
                         </label>
                         <input
@@ -1407,7 +1433,7 @@ function FormNilaiTp({
                         />
                     </div>
                     <div>
-                        <span className="mb-1 block text-sm font-medium text-slate-600">Interval</span>
+                        <span className="mb-1 block text-sm font-medium text-slate-700">Interval</span>
                         <ul className="divide-y divide-slate-100 rounded-md border border-slate-200 text-sm">
                             {interval.map((b) => (
                                 <li key={b.label} className="flex items-center justify-between px-3 py-1.5">
@@ -1436,7 +1462,7 @@ function FormNilaiTp({
                                         type="number"
                                         min={0}
                                         max={100}
-                                        className="w-20 rounded border border-slate-300 bg-white px-2 py-1 text-sm normal-case focus:border-blue-500 focus:outline-none"
+                                        className="min-h-9 w-20 rounded border border-slate-300 bg-white px-2 py-1 text-sm normal-case focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none"
                                         value={massal}
                                         placeholder="00"
                                         title="Isi nilai yang sama ke semua siswa"
@@ -1482,7 +1508,7 @@ function FormNilaiTp({
                         })}
                         {tampil.length === 0 && (
                             <tr>
-                                <td colSpan={5} className="px-3 py-4 text-center text-slate-400">
+                                <td colSpan={5} className="px-3 py-4 text-center text-slate-500">
                                     Tidak ada siswa.
                                 </td>
                             </tr>
@@ -1714,7 +1740,7 @@ function TampilanSumatif({
                                 <tr>
                                     <td
                                         colSpan={4 + Math.max(tps.length, 1)}
-                                        className="px-3 py-4 text-center text-slate-400"
+                                        className="px-3 py-4 text-center text-slate-500"
                                     >
                                         Tidak ada siswa.
                                     </td>
@@ -1879,7 +1905,7 @@ function TampilanSas({
                                         type="number"
                                         min={0}
                                         max={100}
-                                        className="w-20 rounded border border-slate-300 bg-white px-2 py-1 text-sm normal-case focus:border-blue-500 focus:outline-none disabled:opacity-60"
+                                        className="min-h-9 w-20 rounded border border-slate-300 bg-white px-2 py-1 text-sm normal-case focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
                                         value={massal}
                                         disabled={terkirim}
                                         placeholder="00"
@@ -1918,7 +1944,7 @@ function TampilanSas({
                         ))}
                         {tampil.length === 0 && (
                             <tr>
-                                <td colSpan={5} className="px-3 py-4 text-center text-slate-400">
+                                <td colSpan={5} className="px-3 py-4 text-center text-slate-500">
                                     Tidak ada siswa.
                                 </td>
                             </tr>

@@ -128,7 +128,7 @@ export function AdminBeranda({ onKeAktivitas }: { onKeAktivitas?: () => void }) 
 
     return (
         <div>
-            <div className="mb-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <div className="mb-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
                 <KartuStatistik label="Total Guru" nilai={hitung.guru} warna="bg-blue-600 text-white" ikon={<Ikon.Pengguna className="h-6 w-6" />} />
                 <KartuStatistik
                     label="Total Siswa"
@@ -169,7 +169,7 @@ export function AdminBeranda({ onKeAktivitas }: { onKeAktivitas?: () => void }) 
                     }
                 >
                     {statistik.length === 0 || statistik.every((s) => s.jumlah_siswa === 0 && s.rata_nilai === null) ? (
-                        <p className="py-8 text-center text-sm text-slate-400">
+                        <p className="py-8 text-center text-sm text-slate-500">
                             Belum ada data.
                         </p>
                     ) : (
@@ -227,11 +227,11 @@ export function AdminBeranda({ onKeAktivitas }: { onKeAktivitas?: () => void }) 
                                     <span className="text-slate-500">
                                         {a.aksi === 'login' ? 'masuk ke aplikasi' : a.aksi === 'login_gagal' ? 'gagal masuk' : 'keluar dari aplikasi'}
                                     </span>
-                                    <span className="block text-xs text-slate-400">{waktuRelatif(a.created_at)}</span>
+                                    <span className="block text-xs text-slate-500">{waktuRelatif(a.created_at)}</span>
                                 </span>
                             </li>
                         ))}
-                        {aktivitas.length === 0 && <li className="text-sm text-slate-400">Belum ada aktivitas tercatat.</li>}
+                        {aktivitas.length === 0 && <li className="text-sm text-slate-500">Belum ada aktivitas tercatat.</li>}
                     </ul>
                 </PanelDatar>
             </div>
@@ -248,7 +248,7 @@ export function AdminBeranda({ onKeAktivitas }: { onKeAktivitas?: () => void }) 
                 <Modal judul="Kenaikan Kelas Massal" onTutup={() => setKenaikan(false)}>
                     <div className="space-y-3">
                         <label className="block">
-                            <span className="mb-1 block text-sm font-medium text-slate-600">Tahun Ajaran Asal</span>
+                            <span className="mb-1 block text-sm font-medium text-slate-700">Tahun Ajaran Asal</span>
                             <select className={kelasInput} value={taAsal} onChange={(e) => setTaAsal(e.target.value)}>
                                 <option value="">— Pilih —</option>
                                 {daftarTa.map((t) => (
@@ -259,7 +259,7 @@ export function AdminBeranda({ onKeAktivitas }: { onKeAktivitas?: () => void }) 
                             </select>
                         </label>
                         <label className="block">
-                            <span className="mb-1 block text-sm font-medium text-slate-600">Tahun Ajaran Tujuan</span>
+                            <span className="mb-1 block text-sm font-medium text-slate-700">Tahun Ajaran Tujuan</span>
                             <select className={kelasInput} value={taTujuan} onChange={(e) => setTaTujuan(e.target.value)}>
                                 <option value="">— Pilih —</option>
                                 {daftarTa.map((t) => (
@@ -270,7 +270,7 @@ export function AdminBeranda({ onKeAktivitas }: { onKeAktivitas?: () => void }) 
                             </select>
                         </label>
                         {hasilKenaikan && (
-                            <div className="rounded-md border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm text-emerald-700">{hasilKenaikan}</div>
+                            <div className="rounded-md border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-700">{hasilKenaikan}</div>
                         )}
                         <div className="flex justify-end gap-2">
                             <button className={kelasTombolKedua} onClick={() => setKenaikan(false)}>
@@ -358,7 +358,7 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                             b.is_active ? (
                                 <span className="rounded bg-emerald-600 px-2 py-0.5 text-xs font-medium text-white">Aktif</span>
                             ) : (
-                                <span className="text-slate-400">-</span>
+                                <span className="text-slate-500">-</span>
                             ),
                     },
                 ]}
@@ -461,7 +461,7 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                         label: 'Akun',
                         isi: (b) =>
                             b.akun_aktif === null || b.akun_aktif === undefined ? (
-                                <span className="text-slate-400">Tanpa akun</span>
+                                <span className="text-slate-500">Tanpa akun</span>
                             ) : b.akun_aktif ? (
                                 <span className="rounded bg-emerald-600 px-2 py-0.5 text-xs font-semibold text-white">Aktif</span>
                             ) : (
@@ -813,11 +813,11 @@ function ModalAnggota({
                             }}
                         />
                         <span className="text-sm text-slate-700">
-                            {String(s.nama)} <span className="text-slate-400">({String(s.nis)})</span>
+                            {String(s.nama)} <span className="text-slate-500">({String(s.nis)})</span>
                         </span>
                     </label>
                 ))}
-                {semua.length === 0 && <p className="text-sm text-slate-400">Belum ada data siswa.</p>}
+                {semua.length === 0 && <p className="text-sm text-slate-500">Belum ada data siswa.</p>}
             </div>
             <div className="flex justify-end gap-2">
                 <button className={kelasTombolKedua} onClick={onTutup}>
@@ -843,41 +843,6 @@ export function AdminPengaturan() {
     const [info, setInfo] = useState<string | null>(null);
     const [menyimpan, setMenyimpan] = useState(false);
     const [dimuat, setDimuat] = useState(false);
-    const [sibukBackup, setSibukBackup] = useState(false);
-    const [berkasPulihkan, setBerkasPulihkan] = useState<File | null>(null);
-
-    async function unduhBackup() {
-        if (sibukBackup) return;
-        setSibukBackup(true);
-        setGalat(null);
-        try {
-            const kini = new Date();
-            const pad = (n: number) => String(n).padStart(2, '0');
-            const nama = `backup-e-rapor-${kini.getFullYear()}${pad(kini.getMonth() + 1)}${pad(kini.getDate())}-${pad(kini.getHours())}${pad(kini.getMinutes())}.json`;
-            await unduh('/admin/backup', nama);
-            setInfo('Backup terunduh.');
-        } catch (e) {
-            setGalat(e instanceof Error ? e.message : 'Gagal mengunduh backup.');
-        } finally {
-            setSibukBackup(false);
-        }
-    }
-
-    async function pulihkanBackup() {
-        if (sibukBackup || !berkasPulihkan) return;
-        setSibukBackup(true);
-        setGalat(null);
-        try {
-            const hasil = await unggah<{ total_baris: number; pesan: string }>('/admin/backup/pulihkan', berkasPulihkan);
-            setBerkasPulihkan(null);
-            setInfo(`${hasil.pesan} (${hasil.total_baris} baris dipulihkan.)`);
-        } catch (e) {
-            setGalat(e instanceof Error ? e.message : 'Gagal memulihkan backup.');
-        } finally {
-            setSibukBackup(false);
-        }
-    }
-
     useEffect(() => {
         api.get<Record<string, string | null>>('/admin/pengaturan')
             .then((p) => {
@@ -925,11 +890,11 @@ export function AdminPengaturan() {
         <div>
             <h2 className="mb-4 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">Pengaturan Sekolah</h2>
             <PesanGalat teks={galat} />
-            {info && <div className="mb-3 rounded-md border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm text-emerald-700">{info}</div>}
+            {info && <div className="mb-3 rounded-md border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-700">{info}</div>}
             <div className="grid gap-3 rounded-md border border-slate-300 bg-white p-5 lg:grid-cols-2">
                 {Object.keys(label).map((k) => (
                     <label key={k} className="block">
-                        <span className="mb-1 block text-sm font-medium text-slate-600">{label[k]}</span>
+                        <span className="mb-1 block text-sm font-medium text-slate-700">{label[k]}</span>
                         <input
                             type={k.startsWith('periode_') ? 'date' : 'text'}
                             className={kelasInput}
@@ -939,7 +904,7 @@ export function AdminPengaturan() {
                     </label>
                 ))}
                 <label className="block">
-                    <span className="mb-1 block text-sm font-medium text-slate-600">Logo Sekolah</span>
+                    <span className="mb-1 block text-sm font-medium text-slate-700">Logo Sekolah</span>
                     {data.logo_sekolah ? (
                         <div className="mb-2 flex items-center gap-3">
                             <img src={data.logo_sekolah} alt="Logo sekolah" className="h-16 w-16 rounded-lg border border-slate-200 object-contain" />
@@ -962,7 +927,7 @@ export function AdminPengaturan() {
                     />
                 </label>
                 <label className="block">
-                    <span className="mb-1 block text-sm font-medium text-slate-600">Penerbitan Rapor (izin cetak untuk wali kelas)</span>
+                    <span className="mb-1 block text-sm font-medium text-slate-700">Penerbitan Rapor (izin cetak untuk wali kelas)</span>
                     <select
                         className={kelasInput}
                         value={data.penerbitan_dibuka === '1' ? '1' : '0'}
@@ -980,37 +945,97 @@ export function AdminPengaturan() {
                     <Ikon.Simpan className="h-4 w-4 shrink-0" /> {menyimpan ? 'Menyimpan…' : 'Simpan Pengaturan'}
                 </button>
             </div>
-            <div className="mt-4 space-y-3 rounded-md border border-slate-300 bg-white p-5">
-                <h3 className="font-semibold text-slate-700">Backup Data</h3>
-                <p className="text-sm text-slate-500">Berkas backup berisi data penting, simpan di tempat aman.</p>
-                <div className="flex flex-wrap gap-2">
+            {elemen}
+        </div>
+    );
+}
+
+export function AdminBackup() {
+    const { tanya, elemen } = usePopupKonfirmasi();
+    const [galat, setGalat] = useState<string | null>(null);
+    const [info, setInfo] = useState<string | null>(null);
+    const [sibukBackup, setSibukBackup] = useState(false);
+    const [berkasPulihkan, setBerkasPulihkan] = useState<File | null>(null);
+
+    async function unduhBackup() {
+        if (sibukBackup) return;
+        setSibukBackup(true);
+        setGalat(null);
+        setInfo(null);
+        try {
+            const kini = new Date();
+            const pad = (n: number) => String(n).padStart(2, '0');
+            const nama = `backup-e-rapor-${kini.getFullYear()}${pad(kini.getMonth() + 1)}${pad(kini.getDate())}-${pad(kini.getHours())}${pad(kini.getMinutes())}.json`;
+            await unduh('/admin/backup', nama);
+            setInfo('Backup terunduh.');
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Gagal mengunduh backup.');
+        } finally {
+            setSibukBackup(false);
+        }
+    }
+
+    async function pulihkanBackup() {
+        if (sibukBackup || !berkasPulihkan) return;
+        setSibukBackup(true);
+        setGalat(null);
+        setInfo(null);
+        try {
+            const hasil = await unggah<{ total_baris: number; pesan: string }>('/admin/backup/pulihkan', berkasPulihkan);
+            setBerkasPulihkan(null);
+            setInfo(`${hasil.pesan} (${hasil.total_baris} baris dipulihkan.)`);
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Gagal memulihkan backup.');
+        } finally {
+            setSibukBackup(false);
+        }
+    }
+
+    return (
+        <div>
+            <h2 className="mb-4 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">Backup Data</h2>
+            <PesanGalat teks={galat} />
+            {info && (
+                <div className="mb-3 rounded-md border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-700">
+                    {info}
+                </div>
+            )}
+            <p className="mb-4 rounded-md border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm text-amber-800">
+                Berkas backup berisi data penting, simpan di tempat aman.
+            </p>
+            <div className="grid items-start gap-4 lg:grid-cols-2">
+                <PanelDatar judul="Unduh Backup">
                     <button className={kelasTombol} disabled={sibukBackup} onClick={() => void unduhBackup()}>
                         <Ikon.Unduh className="h-4 w-4 shrink-0" /> {sibukBackup ? 'Memproses…' : 'Backup Data'}
                     </button>
-                </div>
-                <label className="block">
-                    <span className="mb-1 block text-sm font-medium text-slate-600">Berkas Backup</span>
-                    <input
-                        type="file"
-                        accept=".json,application/json"
-                        className={kelasInput}
-                        onChange={(e) => setBerkasPulihkan(e.target.files?.[0] ?? null)}
-                    />
-                </label>
-                <button
-                    className={kelasTombolMerah}
-                    disabled={sibukBackup || !berkasPulihkan}
-                    onClick={() =>
-                        tanya(
-                            'Pulihkan Backup',
-                            'Seluruh data saat ini akan diganti dengan isi berkas backup. Lanjutkan?',
-                            'Pulihkan',
-                            () => void pulihkanBackup(),
-                        )
-                    }
-                >
-                    <Ikon.Unggah className="h-4 w-4 shrink-0" /> Pulihkan Backup
-                </button>
+                </PanelDatar>
+                <PanelDatar judul="Pulihkan Backup">
+                    <div className="space-y-3">
+                        <label className="block">
+                            <span className="mb-1 block text-sm font-medium text-slate-700">Berkas Backup</span>
+                            <input
+                                type="file"
+                                accept=".json,application/json"
+                                className={kelasInput}
+                                onChange={(e) => setBerkasPulihkan(e.target.files?.[0] ?? null)}
+                            />
+                        </label>
+                        <button
+                            className={kelasTombolMerah}
+                            disabled={sibukBackup || !berkasPulihkan}
+                            onClick={() =>
+                                tanya(
+                                    'Pulihkan Backup',
+                                    'Seluruh data saat ini akan diganti dengan isi berkas backup. Lanjutkan?',
+                                    'Pulihkan',
+                                    () => void pulihkanBackup(),
+                                )
+                            }
+                        >
+                            <Ikon.Unggah className="h-4 w-4 shrink-0" /> Pulihkan Backup
+                        </button>
+                    </div>
+                </PanelDatar>
             </div>
             {elemen}
         </div>
@@ -1059,7 +1084,7 @@ export function AdminAudit() {
                         ))}
                         {baris.length === 0 && (
                             <tr>
-                                <td colSpan={4} className="px-4 py-6 text-center text-slate-400">
+                                <td colSpan={4} className="px-4 py-6 text-center text-slate-500">
                                     Belum ada catatan audit.
                                 </td>
                             </tr>
@@ -1192,7 +1217,7 @@ export function AdminAkun() {
                     <tbody>
                         {daftar.map((a, i) => (
                             <tr key={a.id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 hover:bg-slate-100 last:border-0">
-                                <td className="px-4 py-3 text-slate-400">{i + 1}</td>
+                                <td className="px-4 py-3 text-slate-500">{i + 1}</td>
                                 <td className="px-4 py-3">{a.name}</td>
                                 <td className="px-4 py-3">{a.username ?? '-'}</td>
                                 <td className="px-4 py-3">
@@ -1240,7 +1265,7 @@ export function AdminAkun() {
                         ))}
                         {daftar.length === 0 && (
                             <tr>
-                                <td colSpan={5} className="px-4 py-6 text-center text-slate-400">
+                                <td colSpan={5} className="px-4 py-6 text-center text-slate-500">
                                     Belum ada akun admin.
                                 </td>
                             </tr>
@@ -1325,7 +1350,7 @@ export function AdminAktivitas() {
                     <tbody>
                         {daftar.map((a, i) => (
                             <tr key={a.id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 hover:bg-slate-100 last:border-0">
-                                <td className="px-4 py-3 text-slate-400">{i + 1}</td>
+                                <td className="px-4 py-3 text-slate-500">{i + 1}</td>
                                 <td className="px-4 py-3 whitespace-nowrap">{new Date(a.created_at).toLocaleString('id-ID')}</td>
                                 <td className="px-4 py-3">{a.username}</td>
                                 <td className="px-4 py-3">
@@ -1344,7 +1369,7 @@ export function AdminAktivitas() {
                         ))}
                         {daftar.length === 0 && (
                             <tr>
-                                <td colSpan={5} className="px-4 py-6 text-center text-slate-400">
+                                <td colSpan={5} className="px-4 py-6 text-center text-slate-500">
                                     Belum ada aktivitas tercatat.
                                 </td>
                             </tr>
@@ -1439,7 +1464,7 @@ export function AdminPengaturanPenilaian() {
         <div>
             <h2 className="mb-4 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">Pengaturan Penilaian</h2>
             <PesanGalat teks={galat} />
-            {info && <div className="mb-3 rounded-md border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm text-emerald-700">{info}</div>}
+            {info && <div className="mb-3 rounded-md border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-700">{info}</div>}
             <div className="mb-4 overflow-x-auto rounded-md border border-slate-300 bg-white">
                 <table className="w-full text-sm">
                     <thead>
@@ -1460,13 +1485,13 @@ export function AdminPengaturanPenilaian() {
                                         <input
                                             type="number"
                                             min={0}
-                                            className="w-20 rounded-md border border-slate-300 px-2 py-1.5 text-center shadow-sm focus:border-blue-500 focus:outline-none"
+                                            className="min-h-10 w-20 rounded-md border border-slate-300 bg-white px-2 py-1.5 text-center shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none"
                                             value={data[kunci] ?? ''}
                                             placeholder="1"
                                             onChange={(e) => setData({ ...data, [kunci]: e.target.value })}
                                         />
                                     ) : (
-                                        <span className="text-slate-400">—</span>
+                                        <span className="text-slate-500">—</span>
                                     )}
                                 </td>
                                 <td className="px-4 py-3">
@@ -1489,7 +1514,7 @@ export function AdminPengaturanPenilaian() {
                     ] as const
                 ).map(([kunci, label]) => (
                     <label key={kunci} className="block">
-                        <span className="mb-1 block text-sm text-slate-600">{label}</span>
+                        <span className="mb-1 block text-sm font-medium text-slate-700">{label}</span>
                         <input
                             type="number"
                             className={kelasInput}
@@ -1499,7 +1524,7 @@ export function AdminPengaturanPenilaian() {
                         />
                     </label>
                 ))}
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-3 gap-2 sm:gap-3">
                     {(
                         [
                             ['predikat_default_cukup_10', 'KKM Kelas 10'],
@@ -1508,7 +1533,7 @@ export function AdminPengaturanPenilaian() {
                         ] as const
                     ).map(([kunci, label]) => (
                         <label key={kunci} className="block">
-                            <span className="mb-1 block text-sm text-slate-600">{label}</span>
+                            <span className="mb-1 block text-sm font-medium text-slate-700">{label}</span>
                             <input
                                 type="number"
                                 className={kelasInput}
@@ -1710,7 +1735,7 @@ export function AdminPengelolaanRapor() {
                                         <tr className="border-b border-slate-100 bg-slate-50/70">
                                             <td colSpan={5} className="px-4 py-3">
                                                 {pengampuKelas.length === 0 ? (
-                                                    <span className="text-slate-400">Belum ada pengampu di kelas ini.</span>
+                                                    <span className="text-slate-500">Belum ada pengampu di kelas ini.</span>
                                                 ) : (
                                                     <table className="w-full text-sm">
                                                         <tbody>
@@ -1737,7 +1762,7 @@ export function AdminPengelolaanRapor() {
                         })}
                         {kelas.length === 0 && (
                             <tr>
-                                <td className="px-4 py-3 text-slate-400" colSpan={5}>
+                                <td className="px-4 py-3 text-slate-500" colSpan={5}>
                                     Belum ada kelas.
                                 </td>
                             </tr>

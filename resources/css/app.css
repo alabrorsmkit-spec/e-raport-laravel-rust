@@ -24,3 +24,58 @@
 body {
     overflow-x: clip;
 }
+
+/* Kenyamanan bersama: kursor, fokus keyboard terlihat, target sentuh. */
+button:not(:disabled),
+a[href],
+select:not(:disabled),
+input[type='checkbox']:not(:disabled),
+input[type='radio']:not(:disabled),
+input[type='file']:not(:disabled) {
+    cursor: pointer;
+}
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled {
+    cursor: not-allowed;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+}
+input:not([type='checkbox']):not([type='radio']),
+select {
+    min-height: 2.5rem;
+}
+textarea {
+    line-height: 1.5;
+}
+/* Kepala tabel tetap terlihat saat wadahnya digeser vertikal. */
+thead th {
+    background-color: inherit;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+@layer base {
+    table {
+        font-variant-numeric: tabular-nums;
+    }
+    tbody tr:nth-child(even) {
+        background-color: #f8fafc;
+    }
+    tbody tr:hover {
+        background-color: #f1f5f9;
+    }
+    td,
+    th {
+        vertical-align: middle;
+    }
+}

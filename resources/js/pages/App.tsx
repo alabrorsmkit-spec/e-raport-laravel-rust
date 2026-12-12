@@ -5,6 +5,7 @@ import {
     AdminAktivitas,
     AdminAkun,
     AdminAudit,
+    AdminBackup,
     AdminBeranda,
     AdminPengaturan,
     AdminPengaturanPenilaian,
@@ -100,11 +101,11 @@ function Login({ onMasuk }: { onMasuk: (sesi: Sesi) => void }) {
                     <PesanGalat teks={galat} />
                     <div className="space-y-3">
                         <label className="block">
-                            <span className="mb-1 block text-sm font-medium text-slate-600">Username / NIK</span>
+                            <span className="mb-1 block text-sm font-medium text-slate-700">Username / NIK</span>
                             <input className={kelasInput} value={username} onChange={(e) => setUsername(e.target.value)} />
                         </label>
                         <label className="block">
-                            <span className="mb-1 block text-sm font-medium text-slate-600">Kata Sandi</span>
+                            <span className="mb-1 block text-sm font-medium text-slate-700">Kata Sandi</span>
                             <InputSandi
                                 value={sandi}
                                 onChange={(e) => setSandi(e.target.value)}
@@ -112,7 +113,7 @@ function Login({ onMasuk }: { onMasuk: (sesi: Sesi) => void }) {
                             />
                         </label>
                         <label className="block">
-                            <span className="mb-1 block text-sm font-medium text-slate-600">Tahun Ajaran</span>
+                            <span className="mb-1 block text-sm font-medium text-slate-700">Tahun Ajaran</span>
                             <select className={kelasInput} value={taId} onChange={(e) => setTaId(e.target.value)}>
                                 {daftarTa.map((t) => (
                                     <option key={t.id} value={t.id}>
@@ -123,14 +124,14 @@ function Login({ onMasuk }: { onMasuk: (sesi: Sesi) => void }) {
                             </select>
                         </label>
                         <label className="block">
-                            <span className="mb-1 block text-sm font-medium text-slate-600">Semester</span>
+                            <span className="mb-1 block text-sm font-medium text-slate-700">Semester</span>
                             <select className={kelasInput} value={semester} onChange={(e) => setSemester(e.target.value)}>
                                 <option value="ganjil">Ganjil</option>
                                 <option value="genap">Genap</option>
                             </select>
                         </label>
                         <button
-                            className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-hijau-rdm px-4 py-2.5 text-sm font-semibold text-white shadow hover:bg-hijau-rdm-gelap disabled:opacity-50"
+                            className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-hijau-rdm px-4 py-2.5 text-sm font-semibold text-white shadow transition-colors hover:bg-hijau-rdm-gelap active:bg-hijau-rdm-gelap disabled:cursor-not-allowed disabled:opacity-50"
                             disabled={sibuk}
                             onClick={() => void masuk()}
                         >
@@ -154,6 +155,7 @@ const MENU_ADMIN: { kunci: string; label: string; ikon: ComponentType<{ classNam
     { kunci: 'pengelolaan-rapor', label: 'Pengelolaan Rapor', ikon: Ikon.Printer },
     { kunci: 'pengaturan-penilaian', label: 'Pengaturan Penilaian', ikon: Ikon.Papan },
     { kunci: 'pengaturan', label: 'Pengaturan Sekolah', ikon: Ikon.Pengaturan },
+    { kunci: 'backup-data', label: 'Backup Data', ikon: Ikon.Cadangan },
     { kunci: 'akun-admin', label: 'Akun Admin', ikon: Ikon.Perisai },
     { kunci: 'aktivitas', label: 'Aktivitas Login', ikon: Ikon.Daftar },
     { kunci: 'audit-log', label: 'Audit Log', ikon: Ikon.Daftar },
@@ -169,7 +171,7 @@ const GRUP_ADMIN: { label: string; ikon: ComponentType<{ className?: string }>; 
     {
         label: 'Pengaturan',
         ikon: Ikon.Pengaturan,
-        kunci: ['pengaturan-penilaian', 'pengaturan', 'akun-admin', 'aktivitas', 'audit-log'],
+        kunci: ['pengaturan-penilaian', 'pengaturan', 'backup-data', 'akun-admin', 'aktivitas', 'audit-log'],
     },
 ];
 
@@ -304,7 +306,7 @@ export default function App() {
     const areaAktif = tampilan.area;
 
     const menuAktif = (cocok: boolean) =>
-        `flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm transition-colors ${
+        `flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm transition-colors focus-visible:outline-white ${
             cocok ? 'bg-blue-600 font-medium text-white shadow' : 'text-slate-300 hover:bg-white/10 hover:text-white'
         }`;
 
@@ -326,7 +328,7 @@ export default function App() {
         return (
             <div key={g.label}>
                 <button
-                    className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
+                    className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm text-slate-200 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-white"
                     onClick={() => setGrupTerbuka(terbuka ? '' : g.label)}
                 >
                     <g.ikon className="h-5 w-5 shrink-0" />
@@ -368,7 +370,7 @@ export default function App() {
 
     const pemilihKelasWali = daftarKelasWali.length > 1 && (
         <select
-            className="mb-2 w-full rounded-md border border-white/15 bg-white/10 px-2 py-1.5 text-sm text-white"
+            className="mb-2 min-h-10 w-full rounded-md border border-white/15 bg-white/10 px-2 py-1.5 text-sm text-white focus-visible:outline-white"
             value={kelasWaliPilihan?.id ?? ''}
             onChange={(e) => {
                 const k = daftarKelasWali.find((x) => x.id === Number(e.target.value));
@@ -524,7 +526,7 @@ export default function App() {
                 >
                     {sidebarAdmin && (
                         <>
-                            <div className="px-3 pt-2 pb-1 text-[11px] font-semibold tracking-widest text-slate-400">
+                            <div className="px-3 pt-2 pb-1 text-[11px] font-semibold tracking-widest text-slate-300">
                                 ADMIN
                             </div>
                             {MENU_ADMIN.filter((m) => m.kunci === 'beranda').map(tombolMenu)}
@@ -535,11 +537,11 @@ export default function App() {
                     )}
                     {sidebarGuru && (
                         <>
-                            <div className="px-3 pt-2 pb-1 text-[11px] font-semibold tracking-widest text-slate-400">
+                            <div className="px-3 pt-2 pb-1 text-[11px] font-semibold tracking-widest text-slate-300">
                                 GURU
                             </div>
                             {MENU_GURU.map(tombolGuru)}
-                            <div className="px-3 pt-3 pb-1 text-[11px] font-semibold tracking-widest text-slate-400">
+                            <div className="px-3 pt-3 pb-1 text-[11px] font-semibold tracking-widest text-slate-300">
                                 MAPEL SAYA
                             </div>
                             {grupMapel.map((g) => {
@@ -547,7 +549,7 @@ export default function App() {
                                 return (
                                     <div key={g.mapel_id}>
                                         <button
-                                            className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium text-slate-200 transition-colors hover:bg-white/10"
+                                            className="flex min-h-11 w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium text-slate-100 transition-colors hover:bg-white/10 focus-visible:outline-white"
                                             onClick={() =>
                                                 setMapelTerbuka((lama) =>
                                                     terbuka ? lama.filter((x) => x !== g.mapel_id) : [...lama, g.mapel_id],
@@ -587,15 +589,15 @@ export default function App() {
                                 );
                             })}
                             {grupMapel.length === 0 && (
-                                <p className="px-3 text-xs text-slate-400">Belum ada mapel.</p>
+                                <p className="px-3 py-1 text-xs text-slate-300">Belum ada mapel.</p>
                             )}
                             {punyaKelasWali && (
                                 <>
-                                    <div className="px-3 pt-3 pb-1 text-[11px] font-semibold tracking-widest text-slate-400">
+                                    <div className="px-3 pt-3 pb-1 text-[11px] font-semibold tracking-widest text-slate-300">
                                         TUGAS TAMBAHAN
                                     </div>
                                     <button
-                                        className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
+                                        className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm text-slate-200 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-white"
                                         onClick={() => setWaliTerbuka(!waliExpand)}
                                     >
                                         <Ikon.Pengguna className="h-5 w-5 shrink-0" />
@@ -613,7 +615,7 @@ export default function App() {
                     )}
                     {sidebarWali && (
                         <>
-                            <div className="px-3 pt-2 pb-1 text-[11px] font-semibold tracking-widest text-slate-400">
+                            <div className="px-3 pt-2 pb-1 text-[11px] font-semibold tracking-widest text-slate-300">
                                 WALI KELAS
                             </div>
                             {blokMenuWali}
@@ -629,12 +631,12 @@ export default function App() {
                                 </div>
                                 <div className="min-w-0">
                                     <div className="truncate text-sm font-medium text-white">{sesi.user.name}</div>
-                                    <div className="text-xs text-slate-400 capitalize">{sesi.roles.join(', ')}</div>
+                                    <div className="text-xs text-slate-300 capitalize">{sesi.roles.join(', ')}</div>
                                 </div>
                             </div>
-                            <div className="mt-3 text-[11px] font-semibold tracking-widest text-slate-400">AKUN</div>
+                            <div className="mt-3 text-[11px] font-semibold tracking-widest text-slate-300">AKUN</div>
                             <button
-                                className="mt-2 flex items-center gap-2 text-sm text-slate-300 transition-colors hover:text-white"
+                                className="mt-1 flex min-h-10 w-full items-center gap-2 rounded-md px-2 text-left text-sm text-slate-200 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-white"
                                 onClick={() => {
                                     setTampilan({ area: 'profil' });
                                     if (window.innerWidth < 1024) setSidebarBuka(false);
@@ -644,7 +646,7 @@ export default function App() {
                                 Profil & Ganti Sandi
                             </button>
                             <button
-                                className="mt-2 flex items-center gap-2 text-sm text-slate-300 transition-colors hover:text-white"
+                                className="mt-1 flex min-h-10 w-full items-center gap-2 rounded-md px-2 text-left text-sm text-slate-200 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-white"
                                 onClick={() => tanya('Keluar', 'Keluar dari aplikasi?', 'Keluar', () => void keluar())}
                             >
                                 <Ikon.Keluar className="h-4 w-4" />
@@ -653,7 +655,7 @@ export default function App() {
                         </>
                     ) : (
                         <button
-                            className="flex w-full items-center gap-3 rounded-md px-2 py-2 text-left text-sm text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
+                            className="flex min-h-11 w-full items-center gap-3 rounded-md px-2 py-2 text-left text-sm text-slate-200 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-white"
                             onClick={() => tanya('Keluar', 'Keluar dari aplikasi?', 'Keluar', () => void keluar())}
                         >
                             <Ikon.Keluar className="h-5 w-5 shrink-0" />
@@ -668,7 +670,7 @@ export default function App() {
                 <header className="sticky top-0 z-40 flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-3 shadow-sm sm:px-6">
                     <div className="flex min-w-0 items-center gap-3">
                         <button
-                            className="hidden shrink-0 rounded-md border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50 lg:block"
+                            className="hidden h-10 w-10 shrink-0 place-items-center rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50 lg:grid"
                             onClick={() => setSidebarBuka(!sidebarBuka)}
                             title={sidebarBuka ? 'Sembunyikan menu' : 'Tampilkan menu'}
                         >
@@ -679,18 +681,19 @@ export default function App() {
                     <div className="flex items-center gap-3">
                         <div className="hidden text-right leading-tight sm:block">
                             <div className="text-sm font-semibold text-slate-800">{sesi.user.name}</div>
-                            <div className="text-[11px] text-slate-400 capitalize">{sesi.roles.join(', ')}</div>
+                            <div className="text-[11px] text-slate-500 capitalize">{sesi.roles.join(', ')}</div>
                         </div>
                         <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white">
                             {inisial}
                         </div>
                     </div>
                 </header>
-                <main className="min-w-0 flex-1 p-3 pb-24 sm:p-6 sm:pb-24 lg:pb-6">
+                <main className="min-w-0 flex-1 p-3 pb-24 sm:p-5 sm:pb-24 lg:p-6">
                     {tampilan.area === 'admin' && tampilan.halaman === 'beranda' && (
                         <AdminBeranda onKeAktivitas={() => setTampilan({ area: 'admin', halaman: 'aktivitas' })} />
                     )}
                     {tampilan.area === 'admin' && tampilan.halaman === 'pengaturan' && <AdminPengaturan />}
+                    {tampilan.area === 'admin' && tampilan.halaman === 'backup-data' && <AdminBackup />}
                     {tampilan.area === 'admin' && tampilan.halaman === 'pengelolaan-rapor' && <AdminPengelolaanRapor />}
                     {tampilan.area === 'admin' && tampilan.halaman === 'pengaturan-penilaian' && (
                         <AdminPengaturanPenilaian />
