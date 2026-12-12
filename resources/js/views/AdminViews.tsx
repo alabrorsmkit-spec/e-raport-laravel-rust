@@ -922,11 +922,11 @@ export function AdminPengaturan() {
     };
 
     return (
-        <div className="max-w-xl">
+        <div>
             <h2 className="mb-4 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">Pengaturan Sekolah</h2>
             <PesanGalat teks={galat} />
             {info && <div className="mb-3 rounded-md border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm text-emerald-700">{info}</div>}
-            <div className="space-y-3 rounded-md border border-slate-300 bg-white p-5">
+            <div className="grid gap-3 rounded-md border border-slate-300 bg-white p-5 lg:grid-cols-2">
                 {Object.keys(label).map((k) => (
                     <label key={k} className="block">
                         <span className="mb-1 block text-sm font-medium text-slate-600">{label[k]}</span>
@@ -1436,7 +1436,7 @@ export function AdminPengaturanPenilaian() {
     ];
 
     return (
-        <div className="max-w-3xl">
+        <div>
             <h2 className="mb-4 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">Pengaturan Penilaian</h2>
             <PesanGalat teks={galat} />
             {info && <div className="mb-3 rounded-md border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm text-emerald-700">{info}</div>}

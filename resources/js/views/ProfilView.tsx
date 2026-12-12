@@ -101,7 +101,7 @@ export default function ProfilView({
     }
 
     return (
-        <div className="max-w-xl">
+        <div>
             {onKembali && (
                 <button className={`${kelasTombolKedua} mb-4`} onClick={onKembali}>
                     <Ikon.Kembali className="h-4 w-4 shrink-0" /> Kembali
@@ -110,16 +110,17 @@ export default function ProfilView({
             <h2 className="mb-4 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">Profil Saya</h2>
             <PesanGalat teks={galat} />
             {info && <div className="mb-3 rounded-md border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm text-emerald-700">{info}</div>}
+            <div className="grid items-start gap-6 lg:grid-cols-2">
             <PanelDatar>
                 <div className="space-y-3">
                 <div className="grid grid-cols-2 gap-3 text-sm">
                     <div>
                         <div className="text-slate-500">Username</div>
-                        <div className="font-medium text-slate-800">{profil?.username ?? '-'}</div>
+                        <div className="font-medium text-slate-800">{profil?.username ?? profil?.guru?.nik ?? '-'}</div>
                     </div>
                     <div>
                         <div className="text-slate-500">Peran</div>
-                        <div className="font-medium text-slate-800 capitalize">{profil?.roles.join(', ') || '-'}</div>
+                        <div className="font-medium text-slate-800 capitalize">{profil?.roles.join(', ') || (profil?.guru ? 'guru' : '-')}</div>
                     </div>
                     {profil?.guru && (
                         <>
@@ -152,7 +153,7 @@ export default function ProfilView({
                 </div>
             </PanelDatar>
 
-            <PanelDatar judul="Ganti Kata Sandi" className="mt-6">
+            <PanelDatar judul="Ganti Kata Sandi">
                 <div className="space-y-3">
                 <label className="block">
                     <span className="mb-1 block text-sm font-medium text-slate-600">Kata Sandi Lama</span>
@@ -175,6 +176,7 @@ export default function ProfilView({
                 </button>
                 </div>
             </PanelDatar>
+            </div>
             {elemen}
         </div>
     );
