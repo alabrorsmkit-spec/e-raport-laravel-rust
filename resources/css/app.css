@@ -11,4 +11,16 @@
         'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
     --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+
+    /* Palet mockup E-Rapor SMK: sidebar navy, aksen biru terang, latar terang */
+    --color-samping: #1b3a5c;
+    --color-samping-gelap: #12283f;
+    --color-hijau-rdm: #2563eb;
+    --color-hijau-rdm-gelap: #1d4ed8;
+    --color-latar: #edf1f6;
+}
+
+/* HP: halaman tidak boleh melebar; tabel lebar digeser di wadahnya. */
+body {
+    overflow-x: clip;
 }

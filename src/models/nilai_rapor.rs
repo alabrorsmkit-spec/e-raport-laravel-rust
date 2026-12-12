@@ -6,6 +6,8 @@ pub struct NilaiRapor {
     pub id: u64,
     pub guru_mapel_kelas_id: u64,
     pub siswa_id: u64,
+    pub pengetahuan: Option<f64>,
+    pub keterampilan: Option<f64>,
     pub rerata_sumatif: Option<f64>,
     pub nilai_sas_snapshot: Option<f64>,
     pub nilai_rapor: Option<f64>,

@@ -17,6 +17,7 @@ export SERVER_PORT="${PORT:-8000}"
 export SERVER_HOST="${SERVER_HOST:-0.0.0.0}"
 
 ./e-raport-laravel-rust migrate --force
-./e-raport-laravel-rust db:seed || echo "db:seed dilewati (kemungkinan data sudah ada)"
+# --force wajib: tanpa itu db:seed batal di mode production (meminta konfirmasi).
+./e-raport-laravel-rust db:seed --force || echo "db:seed dilewati (kemungkinan data sudah ada)"
 
 exec ./e-raport-laravel-rust
