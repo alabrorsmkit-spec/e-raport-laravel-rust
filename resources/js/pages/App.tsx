@@ -130,11 +130,11 @@ function Login({ onMasuk }: { onMasuk: (sesi: Sesi) => void }) {
                             </select>
                         </label>
                         <button
-                            className="w-full rounded-lg bg-hijau-rdm px-4 py-2.5 text-sm font-semibold text-white shadow hover:bg-hijau-rdm-gelap disabled:opacity-50"
+                            className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-hijau-rdm px-4 py-2.5 text-sm font-semibold text-white shadow hover:bg-hijau-rdm-gelap disabled:opacity-50"
                             disabled={sibuk}
                             onClick={() => void masuk()}
                         >
-                            {sibuk ? 'Memproses…' : 'Masuk'}
+                            <Ikon.Masuk className="h-4 w-4 shrink-0" /> {sibuk ? 'Memproses…' : 'Masuk'}
                         </button>
                     </div>
                 </div>
@@ -500,7 +500,8 @@ export default function App() {
                                                         bukaPengampu(k.id, `${g.mapel_nama} — Kelas ${k.kelas_label}`)
                                                     }
                                                 >
-                                                    <span className="ml-7 flex-1">{labelKelasPendek(k.kelas_label)}</span>
+                                                    <Ikon.ParaPengguna className="ml-7 h-4 w-4 shrink-0" />
+                                                    <span className="flex-1">{labelKelasPendek(k.kelas_label)}</span>
                                                     {k.status === 'terkirim' && (
                                                         <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">
                                                             <Ikon.Centang className="h-3 w-3" />

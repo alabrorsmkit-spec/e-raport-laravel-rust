@@ -162,7 +162,7 @@ export function AdminBeranda({ onKeAktivitas }: { onKeAktivitas?: () => void }) 
                                 className={kelasTombolKedua}
                                 onClick={() => void unduh('/admin/laporan.xlsx', 'laporan-statistik.xlsx')}
                             >
-                                Export Laporan (Excel)
+                                <Ikon.Unduh className="h-4 w-4 shrink-0" /> Export Laporan (Excel)
                             </button>
                         </div>
                     }
@@ -207,8 +207,8 @@ export function AdminBeranda({ onKeAktivitas }: { onKeAktivitas?: () => void }) 
                     judul="Aktivitas Terbaru"
                     kanan={
                         onKeAktivitas ? (
-                            <button className="text-xs font-medium text-blue-600 hover:underline" onClick={onKeAktivitas}>
-                                Lihat Semua
+                            <button className="inline-flex items-center gap-0.5 text-xs font-medium text-blue-600 hover:underline" onClick={onKeAktivitas}>
+                                <Ikon.PanahKanan className="h-4 w-4 shrink-0" /> Lihat Semua
                             </button>
                         ) : undefined
                     }
@@ -237,7 +237,7 @@ export function AdminBeranda({ onKeAktivitas }: { onKeAktivitas?: () => void }) 
             <PanelDatar className="mt-5" judul="Kenaikan Kelas Massal">
                 <div className="flex justify-end">
                     <button className={kelasTombol} onClick={() => setKenaikan(true)}>
-                        Proses Kenaikan Kelas
+                        <Ikon.Naik className="h-4 w-4 shrink-0" /> Proses Kenaikan Kelas
                     </button>
                 </div>
             </PanelDatar>
@@ -273,14 +273,14 @@ export function AdminBeranda({ onKeAktivitas }: { onKeAktivitas?: () => void }) 
                         )}
                         <div className="flex justify-end gap-2">
                             <button className={kelasTombolKedua} onClick={() => setKenaikan(false)}>
-                                Tutup
+                                <Ikon.Tutup className="h-4 w-4 shrink-0" /> Tutup
                             </button>
                             <button
                                 className={kelasTombol}
                                 disabled={!taAsal || !taTujuan || taAsal === taTujuan || prosesKenaikanBerjalan}
                                 onClick={() => void prosesKenaikan()}
                             >
-                                {prosesKenaikanBerjalan ? 'Memproses…' : 'Jalankan Proses'}
+                                <Ikon.Putar className="h-4 w-4 shrink-0" /> {prosesKenaikanBerjalan ? 'Memproses…' : 'Jalankan Proses'}
                             </button>
                         </div>
                     </div>
@@ -372,7 +372,7 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                         ? [
                               {
                                   label: 'Aktifkan',
-                                  ikon: <Ikon.Centang className="h-3.5 w-3.5" />,
+                                  ikon: <Ikon.Terapkan className="h-3.5 w-3.5" />,
                                   warna: 'hijau' as const,
                                   disabled: sibukAktifkan === b.id,
                                   onClick: async () => {
@@ -492,7 +492,7 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                 aksiBaris={(b, alat) => [
                     {
                         label: 'Reset Sandi',
-                        ikon: <Ikon.PutarUlang className="h-3.5 w-3.5" />,
+                        ikon: <Ikon.KunciSandi className="h-3.5 w-3.5" />,
                         warna: 'abu' as const,
                         onClick: () => setResetGuru(b),
                     },
@@ -500,7 +500,11 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                         ? [
                               {
                                   label: b.akun_aktif ? 'Nonaktifkan' : 'Aktifkan',
-                                  ikon: <Ikon.Perisai className="h-3.5 w-3.5" />,
+                                  ikon: b.akun_aktif ? (
+                                      <Ikon.Larangan className="h-3.5 w-3.5" />
+                                  ) : (
+                                      <Ikon.Terapkan className="h-3.5 w-3.5" />
+                                  ),
                                   warna: (b.akun_aktif ? 'kuning' : 'hijau') as 'kuning' | 'hijau',
                                   disabled: sibukAkun === b.id,
                                   onClick: async () => {
@@ -527,10 +531,10 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
             <>
                 <div className="mb-3 flex flex-wrap gap-2">
                     <button className={kelasTombolKedua} onClick={() => void unduh('/admin/siswa/template', 'template-siswa.xlsx')}>
-                        Template Excel
+                        <Ikon.Berkas className="h-4 w-4 shrink-0" /> Template Excel
                     </button>
                     <button className={kelasTombolKedua} onClick={() => berkasImporSiswa.current?.click()}>
-                        Impor Siswa
+                        <Ikon.Unggah className="h-4 w-4 shrink-0" /> Impor Siswa
                     </button>
                     <input
                         ref={berkasImporSiswa}
@@ -544,7 +548,7 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                         }}
                     />
                     <button className={kelasTombolKedua} onClick={() => void unduh('/admin/siswa/ekspor', 'data-siswa.xlsx')}>
-                        Ekspor Siswa
+                        <Ikon.Unduh className="h-4 w-4 shrink-0" /> Ekspor Siswa
                     </button>
                 </div>
                 <CrudPage<Baris>
@@ -736,10 +740,10 @@ function ModalResetSandiGuru({ guru, onTutup }: { guru: Baris; onTutup: () => vo
             <p className="mb-4 text-xs text-slate-500">Kosongkan bila sandi ingin diatur ke NIK guru ini.</p>
             <div className="flex justify-end gap-2">
                 <button className={kelasTombolKedua} onClick={onTutup} disabled={proses}>
-                    Batal
+                    <Ikon.Batal className="h-4 w-4 shrink-0" /> Batal
                 </button>
                 <button className={kelasTombol} onClick={() => void kirim()} disabled={proses}>
-                    Reset Sandi
+                    <Ikon.KunciSandi className="h-4 w-4 shrink-0" /> Reset Sandi
                 </button>
             </div>
         </Modal>
@@ -816,14 +820,14 @@ function ModalAnggota({
             </div>
             <div className="flex justify-end gap-2">
                 <button className={kelasTombolKedua} onClick={onTutup}>
-                    Batal
+                    <Ikon.Batal className="h-4 w-4 shrink-0" /> Batal
                 </button>
                 <button
                     className={kelasTombol}
                     disabled={menyimpan}
                     onClick={() => tanya('Simpan Data', 'Simpan anggota kelas ini?', 'Simpan', () => void simpan())}
                 >
-                    {menyimpan ? 'Menyimpan…' : 'Simpan Anggota'}
+                    <Ikon.ParaPengguna className="h-4 w-4 shrink-0" /> {menyimpan ? 'Menyimpan…' : 'Simpan Anggota'}
                 </button>
             </div>
             {elemen}
@@ -905,7 +909,7 @@ export function AdminPengaturan() {
                         <div className="mb-2 flex items-center gap-3">
                             <img src={data.logo_sekolah} alt="Logo sekolah" className="h-16 w-16 rounded-lg border border-slate-200 object-contain" />
                             <button className={kelasTombolKedua} onClick={() => setData({ ...data, logo_sekolah: '' })}>
-                                Hapus Logo
+                                <Ikon.Sampah className="h-4 w-4 shrink-0" /> Hapus Logo
                             </button>
                         </div>
                     ) : null}
@@ -938,7 +942,7 @@ export function AdminPengaturan() {
                     disabled={menyimpan || !dimuat}
                     onClick={() => tanya('Simpan Data', 'Simpan pengaturan ini?', 'Simpan', () => void simpan())}
                 >
-                    {menyimpan ? 'Menyimpan…' : 'Simpan Pengaturan'}
+                    <Ikon.Simpan className="h-4 w-4 shrink-0" /> {menyimpan ? 'Menyimpan…' : 'Simpan Pengaturan'}
                 </button>
             </div>
             {elemen}
@@ -1104,7 +1108,7 @@ export function AdminAkun() {
                     disabled={sibukTambah}
                     onClick={() => tanya('Simpan Data', 'Tambah akun admin ini?', 'Simpan', () => void tambah())}
                 >
-                    {sibukTambah ? 'Menyimpan…' : '+ Tambah Admin'}
+                    <Ikon.Tambah className="h-4 w-4 shrink-0" /> {sibukTambah ? 'Menyimpan…' : 'Tambah Admin'}
                 </button>
             </div>
             <div className="overflow-x-auto rounded-md border border-slate-300 bg-white">
@@ -1142,13 +1146,17 @@ export function AdminAkun() {
                                             },
                                             {
                                                 label: 'Reset Sandi',
-                                                ikon: <Ikon.PutarUlang className="h-3.5 w-3.5" />,
+                                                ikon: <Ikon.KunciSandi className="h-3.5 w-3.5" />,
                                                 warna: 'abu',
                                                 onClick: () => void resetSandi(a),
                                             },
                                             {
                                                 label: a.is_active ? 'Nonaktifkan' : 'Aktifkan',
-                                                ikon: <Ikon.Perisai className="h-3.5 w-3.5" />,
+                                                ikon: a.is_active ? (
+                                                    <Ikon.Larangan className="h-3.5 w-3.5" />
+                                                ) : (
+                                                    <Ikon.Terapkan className="h-3.5 w-3.5" />
+                                                ),
                                                 warna: 'kuning',
                                                 onClick: () => void alihAktif(a),
                                             },
@@ -1190,7 +1198,7 @@ export function AdminAkun() {
                     </dl>
                     <div className="flex justify-end pt-3">
                         <button className={kelasTombolKedua} onClick={() => setDetail(null)}>
-                            Tutup
+                            <Ikon.Tutup className="h-4 w-4 shrink-0" /> Tutup
                         </button>
                     </div>
                 </Modal>
@@ -1450,7 +1458,7 @@ export function AdminPengaturanPenilaian() {
                         disabled={menyimpan}
                         onClick={() => tanya('Simpan Data', 'Simpan pengaturan penilaian ini?', 'Simpan', () => void simpan())}
                     >
-                        {menyimpan ? 'Menyimpan…' : 'Simpan Pengaturan Penilaian'}
+                        <Ikon.Simpan className="h-4 w-4 shrink-0" /> {menyimpan ? 'Menyimpan…' : 'Simpan Pengaturan Penilaian'}
                     </button>
                     <button
                         className={kelasTombol}
@@ -1464,7 +1472,7 @@ export function AdminPengaturanPenilaian() {
                             )
                         }
                     >
-                        Terapkan KKM ke Semua Pengampu
+                        <Ikon.Terapkan className="h-4 w-4 shrink-0" /> Terapkan KKM ke Semua Pengampu
                     </button>
                 </div>
             </div>
@@ -1596,20 +1604,20 @@ export function AdminPengelolaanRapor() {
                                                 items={[
                                                     {
                                                         label: 'Detail',
-                                                        ikon: <Ikon.Centang className="h-3.5 w-3.5" />,
+                                                        ikon: <Ikon.Mata className="h-3.5 w-3.5" />,
                                                         warna: 'abu',
                                                         onClick: () => setDetailKelasId(detailBuka ? null : k.id),
                                                     },
                                                     {
                                                         label: 'Leger PDF',
-                                                        ikon: <Ikon.Printer className="h-3.5 w-3.5" />,
+                                                        ikon: <Ikon.Tabel className="h-3.5 w-3.5" />,
                                                         warna: 'biru',
                                                         onClick: () =>
                                                             void unduh(`/admin/kelas/${k.id}/leger.pdf`, 'leger.pdf'),
                                                     },
                                                     {
                                                         label: 'Rapor Massal PDF',
-                                                        ikon: <Ikon.Berkas className="h-3.5 w-3.5" />,
+                                                        ikon: <Ikon.Buku className="h-3.5 w-3.5" />,
                                                         warna: 'hijau',
                                                         onClick: () =>
                                                             void unduh(
@@ -1621,6 +1629,7 @@ export function AdminPengelolaanRapor() {
                                                         ? [
                                                               {
                                                                   label: 'Buka Kunci Nilai',
+                                                                  ikon: <Ikon.BukaKunci className="h-3.5 w-3.5" />,
                                                                   warna: 'kuning' as const,
                                                                   onClick: () => setBukaKunci(kunci),
                                                               },
@@ -1682,14 +1691,14 @@ export function AdminPengelolaanRapor() {
                         </label>
                         <div className="flex justify-end gap-2">
                             <button className={kelasTombolKedua} onClick={() => setBukaKunci(null)}>
-                                Batal
+                                <Ikon.Batal className="h-4 w-4 shrink-0" /> Batal
                             </button>
                             <button
                                 className={kelasTombol}
                                 disabled={!alasanBuka.trim() || proses}
                                 onClick={() => void kirimBukaKunci()}
                             >
-                                {proses ? 'Memproses…' : 'Buka Kunci'}
+                                <Ikon.BukaKunci className="h-4 w-4 shrink-0" /> {proses ? 'Memproses…' : 'Buka Kunci'}
                             </button>
                         </div>
                     </div>

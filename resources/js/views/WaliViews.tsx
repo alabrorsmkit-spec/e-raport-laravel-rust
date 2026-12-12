@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, formatNilai, unduh } from '../lib/api';
-import { MenuAksi, Modal, PanelDatar, PesanGalat, kelasInput, kelasTombol, labelKelasPendek, usePopupKonfirmasi, useSegarSaatFokus } from '../components/ui';
+import { Ikon, MenuAksi, Modal, PanelDatar, PesanGalat, kelasInput, kelasTombol, labelKelasPendek, usePopupKonfirmasi, useSegarSaatFokus } from '../components/ui';
 
 interface SiswaWali {
     siswa_id: number;
@@ -138,7 +138,7 @@ export function WaliBeranda({ onBuka }: { onBuka: (kelasId: number, label: strin
                             </div>
                         </dl>
                         <button className={`${kelasTombol} mt-4 w-full`} onClick={() => onBuka(k.id, k.label)}>
-                            Kelola Kelas
+                            <Ikon.Pengaturan className="h-4 w-4 shrink-0" /> Kelola Kelas
                         </button>
                     </PanelDatar>
                     <PanelDatar judul="Kelas Anda">
@@ -336,7 +336,7 @@ function TabAbsenWali({ kelasId }: { kelasId: number }) {
                     onClick={() => tanya('Simpan Data', 'Simpan data absen siswa ini?', 'Simpan', () => void simpan())}
                     disabled={menyimpan}
                 >
-                    {menyimpan ? 'Menyimpan…' : 'Simpan'}
+                    <Ikon.Simpan className="h-4 w-4 shrink-0" /> {menyimpan ? 'Menyimpan…' : 'Simpan'}
                 </button>
             }
         >
@@ -456,7 +456,7 @@ function TabCatatanWali({ kelasId }: { kelasId: number }) {
                     onClick={() => tanya('Simpan Data', 'Simpan catatan wali kelas ini?', 'Simpan', () => void simpan())}
                     disabled={menyimpan}
                 >
-                    {menyimpan ? 'Menyimpan…' : 'Simpan'}
+                    <Ikon.Simpan className="h-4 w-4 shrink-0" /> {menyimpan ? 'Menyimpan…' : 'Simpan'}
                 </button>
             }
         >
@@ -588,7 +588,7 @@ function TabPrestasiWali({ kelasId }: { kelasId: number }) {
                         setModal(true);
                     }}
                 >
-                    + Tambah
+                    <Ikon.Tambah className="h-4 w-4 shrink-0" /> Tambah
                 </button>
             }
         >
@@ -667,15 +667,15 @@ function TabPrestasiWali({ kelasId }: { kelasId: number }) {
                             <input className={kelasInput} value={fKeterangan} onChange={(e) => setFKeterangan(e.target.value)} />
                         </label>
                         <div className="flex justify-end gap-2 pt-1">
-                            <button className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50" onClick={() => setModal(false)}>
-                                Tutup
+                            <button className="inline-flex items-center justify-center gap-1.5 rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50" onClick={() => setModal(false)}>
+                                <Ikon.Tutup className="h-4 w-4 shrink-0" /> Tutup
                             </button>
                             <button
                                 className={kelasTombol}
                                 onClick={() => tanya('Simpan Data', 'Simpan prestasi ini?', 'Simpan', () => void tambah())}
                                 disabled={menyimpan || !fNama.trim()}
                             >
-                                {menyimpan ? 'Menyimpan…' : 'Simpan'}
+                                <Ikon.Simpan className="h-4 w-4 shrink-0" /> {menyimpan ? 'Menyimpan…' : 'Simpan'}
                             </button>
                         </div>
                     </div>
@@ -753,11 +753,11 @@ function TabStatusNilai({ kelasId }: { kelasId: number }) {
                             </span>
                         ) : (
                             <button
-                                className="rounded-md bg-red-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+                                className="inline-flex items-center justify-center gap-1.5 rounded-md bg-red-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
                                 disabled={!mon.semua_terkirim}
                                 onClick={() => setKonfirmasiKunci(true)}
                             >
-                                Kunci Nilai
+                                <Ikon.Kunci className="h-4 w-4 shrink-0" /> Kunci Nilai
                             </button>
                         )
                     ) : undefined
@@ -767,17 +767,17 @@ function TabStatusNilai({ kelasId }: { kelasId: number }) {
                 <Modal judul="Kunci Nilai" onTutup={() => setKonfirmasiKunci(false)}>
                     <div className="flex justify-end gap-2">
                         <button
-                            className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
+                            className="inline-flex items-center justify-center gap-1.5 rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
                             onClick={() => setKonfirmasiKunci(false)}
                         >
-                            Batal
+                            <Ikon.Batal className="h-4 w-4 shrink-0" /> Batal
                         </button>
                         <button
-                            className="rounded-md bg-red-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+                            className="inline-flex items-center justify-center gap-1.5 rounded-md bg-red-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
                             disabled={mengunci}
                             onClick={() => void kunciNilai()}
                         >
-                            {mengunci ? 'Mengunci…' : 'Kunci Nilai'}
+                            <Ikon.Kunci className="h-4 w-4 shrink-0" /> {mengunci ? 'Mengunci…' : 'Kunci Nilai'}
                         </button>
                     </div>
                 </Modal>
@@ -897,7 +897,7 @@ function TabKokurikulerWali({ kelasId }: { kelasId: number }) {
                     onClick={() => tanya('Simpan Data', 'Simpan data kokurikuler ini?', 'Simpan', () => void simpan())}
                     disabled={menyimpan}
                 >
-                    {menyimpan ? 'Menyimpan…' : 'Simpan'}
+                    <Ikon.Simpan className="h-4 w-4 shrink-0" /> {menyimpan ? 'Menyimpan…' : 'Simpan'}
                 </button>
             }
         >
@@ -937,7 +937,7 @@ function TabKokurikulerWali({ kelasId }: { kelasId: number }) {
 // ---------- Rapor Siswa ----------
 
 const gayaTombolWarna =
-    'rounded-md px-3 py-1.5 text-sm font-medium text-white shadow-sm disabled:cursor-not-allowed disabled:opacity-50';
+    'inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium text-white shadow-sm disabled:cursor-not-allowed disabled:opacity-50';
 
 function TabRaporSiswa({ kelasId }: { kelasId: number }) {
     const [siswa, setSiswa] = useState<SiswaWali[]>([]);
@@ -992,38 +992,38 @@ function TabRaporSiswa({ kelasId }: { kelasId: number }) {
                     disabled={terkunci}
                     onClick={() => void unduh(`/wali-kelas/kelas/${kelasId}/rapor-massal.pdf`, 'semua-rapor.pdf')}
                 >
-                    Semua Rapor
+                    <Ikon.Buku className="h-4 w-4 shrink-0" /> Semua Rapor
                 </button>
                 <button
                     className={`${gayaTombolWarna} bg-sky-500 hover:bg-sky-600`}
                     disabled={terkunci}
                     onClick={() => void unduh(`/wali-kelas/kelas/${kelasId}/nilai-massal.pdf`, 'semua-nilai.pdf')}
                 >
-                    Semua Nilai
+                    <Ikon.Nilai className="h-4 w-4 shrink-0" /> Semua Nilai
                 </button>
                 <button
                     className={`${gayaTombolWarna} bg-orange-500 hover:bg-orange-600`}
                     onClick={() => void unduh(`/wali-kelas/kelas/${kelasId}/sampul.pdf`, 'sampul.pdf')}
                 >
-                    Sampul
+                    <Ikon.BukuTerbuka className="h-4 w-4 shrink-0" /> Sampul
                 </button>
                 <button
                     className={`${gayaTombolWarna} bg-slate-600 hover:bg-slate-700`}
                     onClick={() => void unduh(`/wali-kelas/kelas/${kelasId}/identitas.pdf`, 'identitas.pdf')}
                 >
-                    Identitas
+                    <Ikon.KartuId className="h-4 w-4 shrink-0" /> Identitas
                 </button>
                 <button
                     className={`${gayaTombolWarna} bg-red-600 hover:bg-red-700`}
                     onClick={() => void unduh(`/wali-kelas/kelas/${kelasId}/leger.pdf`, 'legger.pdf')}
                 >
-                    Legger PDF
+                    <Ikon.Tabel className="h-4 w-4 shrink-0" /> Legger PDF
                 </button>
                 <button
                     className={`${gayaTombolWarna} bg-emerald-600 hover:bg-emerald-700`}
                     onClick={() => void unduh(`/wali-kelas/kelas/${kelasId}/leger.xlsx`, 'legger.xlsx')}
                 >
-                    Legger Excel
+                    <Ikon.Tabel className="h-4 w-4 shrink-0" /> Legger Excel
                 </button>
             </div>
             {terkunci && mon && (
@@ -1046,11 +1046,13 @@ function TabRaporSiswa({ kelasId }: { kelasId: number }) {
                                     items={[
                                         {
                                             label: 'Nilai',
+                                            ikon: <Ikon.Nilai className="h-3.5 w-3.5" />,
                                             warna: 'merahTerang',
                                             onClick: () => void bukaNilai(s),
                                         },
                                         {
                                             label: 'Rapor',
+                                            ikon: <Ikon.Buku className="h-3.5 w-3.5" />,
                                             warna: 'langit',
                                             disabled: terkunci,
                                             onClick: () =>
@@ -1061,6 +1063,7 @@ function TabRaporSiswa({ kelasId }: { kelasId: number }) {
                                         },
                                         {
                                             label: 'Rekap',
+                                            ikon: <Ikon.Daftar className="h-3.5 w-3.5" />,
                                             warna: 'biru',
                                             onClick: () => void bukaRekap(s),
                                         },
@@ -1300,20 +1303,20 @@ function PratinjauRapor({ rapor, kelasId, onTutup }: { rapor: Rapor; kelasId: nu
                     )}
                     <div className="mt-4 flex justify-end gap-2">
                         <button
-                            className="rounded-md bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700"
+                            className="inline-flex items-center justify-center gap-1.5 rounded-md bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700"
                             onClick={() =>
                                 void unduh(`/wali-kelas/kelas/${kelasId}/rapor/${rapor.siswa.id}/pdf`, 'rapor.pdf')
                             }
                         >
-                            Unduh PDF
+                            <Ikon.Unduh className="h-4 w-4 shrink-0" /> Unduh PDF
                         </button>
                         <button
-                            className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
+                            className="inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
                             onClick={() =>
                                 void unduh(`/wali-kelas/kelas/${kelasId}/rapor/${rapor.siswa.id}/docx`, 'rapor.docx')
                             }
                         >
-                            Unduh Word
+                            <Ikon.Unduh className="h-4 w-4 shrink-0" /> Unduh Word
                         </button>
                     </div>
                 </Modal>

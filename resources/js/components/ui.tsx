@@ -40,13 +40,23 @@ export interface MintaKonfirmasi {
 }
 
 /** Popup konfirmasi bersama (modal datar): pesan satu baris + tombol Ya/Batal. */
+function ikonKonfirmasi(teksYa: string): ReactNode {
+    const kelas = 'h-4 w-4 shrink-0';
+    if (teksYa.startsWith('Simpan')) return <Ikon.Simpan className={kelas} />;
+    if (teksYa.startsWith('Hapus')) return <Ikon.Sampah className={kelas} />;
+    if (teksYa.startsWith('Keluar')) return <Ikon.Keluar className={kelas} />;
+    if (teksYa.startsWith('Kirim')) return <Ikon.Kirim className={kelas} />;
+    if (teksYa.startsWith('Terapkan')) return <Ikon.Terapkan className={kelas} />;
+    return <Ikon.Centang className={kelas} />;
+}
+
 export function PopupKonfirmasi({ minta, onTutup }: { minta: MintaKonfirmasi; onTutup: () => void }) {
     return (
         <Modal judul={minta.judul} onTutup={onTutup} lebar="max-w-sm">
             <p className="text-sm text-slate-600">{minta.pesan}</p>
             <div className="mt-4 flex justify-end gap-2">
                 <button className={kelasTombolKedua} onClick={onTutup}>
-                    Batal
+                    <Ikon.Batal className="h-4 w-4 shrink-0" /> Batal
                 </button>
                 <button
                     className={kelasTombol}
@@ -55,7 +65,7 @@ export function PopupKonfirmasi({ minta, onTutup }: { minta: MintaKonfirmasi; on
                         minta.aksi();
                     }}
                 >
-                    {minta.teksYa}
+                    {ikonKonfirmasi(minta.teksYa)} {minta.teksYa}
                 </button>
             </div>
         </Modal>
@@ -101,13 +111,13 @@ export function useSegarSaatFokus(muat: () => void) {
 export const kelasInput =
     'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none';
 export const kelasTombol =
-    'rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 disabled:opacity-50';
+    'inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 disabled:opacity-50';
 export const kelasTombolHijau =
-    'rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-green-700 disabled:opacity-50';
+    'inline-flex items-center justify-center gap-1.5 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-green-700 disabled:opacity-50';
 export const kelasTombolMerah =
-    'rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-red-700 disabled:opacity-50';
+    'inline-flex items-center justify-center gap-1.5 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-red-700 disabled:opacity-50';
 export const kelasTombolKedua =
-    'rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 shadow-sm hover:bg-slate-50';
+    'inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 shadow-sm hover:bg-slate-50';
 
 /** Ikon garis sederhana (gaya feather) untuk menu & kartu. */
 function buatIkon(jalur: ReactNode) {
@@ -259,6 +269,155 @@ export const Ikon = {
         <>
             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
             <circle cx="12" cy="12" r="3" />
+        </>,
+    ),
+    Simpan: buatIkon(
+        <>
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+            <path d="M17 21v-8H7v8" />
+            <path d="M7 3v5h8" />
+        </>,
+    ),
+    Batal: buatIkon(
+        <>
+            <circle cx="12" cy="12" r="10" />
+            <path d="m15 9-6 6" />
+            <path d="m9 9 6 6" />
+        </>,
+    ),
+    Tutup: buatIkon(
+        <>
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+        </>,
+    ),
+    Tambah: buatIkon(
+        <>
+            <path d="M12 5v14" />
+            <path d="M5 12h14" />
+        </>,
+    ),
+    Kirim: buatIkon(
+        <>
+            <path d="m22 2-7 20-4-9-9-4Z" />
+            <path d="M22 2 11 13" />
+        </>,
+    ),
+    BatalKirim: buatIkon(
+        <>
+            <path d="M9 14 4 9l5-5" />
+            <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
+        </>,
+    ),
+    Unggah: buatIkon(
+        <>
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <path d="m17 8-5-5-5 5" />
+            <path d="M12 3v12" />
+        </>,
+    ),
+    Unduh: buatIkon(
+        <>
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <path d="m7 10 5 5 5-5" />
+            <path d="M12 15V3" />
+        </>,
+    ),
+    Kembali: buatIkon(
+        <>
+            <path d="M19 12H5" />
+            <path d="m12 19-7-7 7-7" />
+        </>,
+    ),
+    Masuk: buatIkon(
+        <>
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+            <path d="m10 17 5-5-5-5" />
+            <path d="M15 12H3" />
+        </>,
+    ),
+    Kunci: buatIkon(
+        <>
+            <rect x="3" y="11" width="18" height="11" rx="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </>,
+    ),
+    BukaKunci: buatIkon(
+        <>
+            <rect x="3" y="11" width="18" height="11" rx="2" />
+            <path d="M7 11V7a5 5 0 0 1 9.9-1" />
+        </>,
+    ),
+    Terapkan: buatIkon(
+        <>
+            <circle cx="12" cy="12" r="10" />
+            <path d="m9 12 2 2 4-4" />
+        </>,
+    ),
+    KunciSandi: buatIkon(
+        <>
+            <circle cx="8" cy="16" r="5" />
+            <path d="m11.5 12.5 8-8" />
+            <path d="m16 5 3 3" />
+        </>,
+    ),
+    Salin: buatIkon(
+        <>
+            <rect x="9" y="9" width="13" height="13" rx="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+        </>,
+    ),
+    Target: buatIkon(
+        <>
+            <circle cx="12" cy="12" r="10" />
+            <circle cx="12" cy="12" r="6" />
+            <circle cx="12" cy="12" r="2" />
+        </>,
+    ),
+    Tabel: buatIkon(
+        <>
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <path d="M3 9h18" />
+            <path d="M3 15h18" />
+            <path d="M9 3v18" />
+            <path d="M15 3v18" />
+        </>,
+    ),
+    Nilai: buatIkon(
+        <>
+            <rect x="8" y="2" width="8" height="4" rx="1" />
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+            <path d="m9 14 2 2 4-4" />
+        </>,
+    ),
+    BukuTerbuka: buatIkon(
+        <>
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+        </>,
+    ),
+    KartuId: buatIkon(
+        <>
+            <rect x="2" y="5" width="20" height="14" rx="2" />
+            <circle cx="8" cy="11" r="2" />
+            <path d="M5.5 16c.5-1.2 1.4-2 2.5-2s2 .8 2.5 2" />
+            <path d="M14 10h5" />
+            <path d="M14 14h5" />
+        </>,
+    ),
+    Naik: buatIkon(
+        <>
+            <path d="m22 7-8.5 8.5-5-5L2 17" />
+            <path d="M16 7h6v6" />
+        </>,
+    ),
+    Putar: buatIkon(<path d="m6 3 14 9-14 9z" />),
+    PanahKanan: buatIkon(<path d="m9 18 6-6-6-6" />),
+    PanahKiri: buatIkon(<path d="m15 18-6-6 6-6" />),
+    Larangan: buatIkon(
+        <>
+            <circle cx="12" cy="12" r="10" />
+            <path d="m4.9 4.9 14.2 14.2" />
         </>,
     ),
     MataTertutup: buatIkon(
@@ -713,7 +872,7 @@ export function CrudPage<T extends { id: number }>({
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">{judul}</h2>
                 <button className={kelasTombol} onClick={() => bukaForm(null)}>
-                    + Tambah
+                    <Ikon.Tambah className="h-4 w-4 shrink-0" /> Tambah
                 </button>
             </div>
             <PesanGalat teks={galat} />
@@ -839,10 +998,10 @@ export function CrudPage<T extends { id: number }>({
                         ))}
                         <div className="flex justify-end gap-2 pt-2">
                             <button className={kelasTombolKedua} onClick={() => setForm(null)}>
-                                Batal
+                                <Ikon.Batal className="h-4 w-4 shrink-0" /> Batal
                             </button>
                             <button className={kelasTombol} disabled={sibuk} onClick={() => void kirimForm()}>
-                                Simpan
+                                <Ikon.Simpan className="h-4 w-4 shrink-0" /> Simpan
                             </button>
                         </div>
                     </div>
@@ -861,7 +1020,7 @@ export function CrudPage<T extends { id: number }>({
                     </dl>
                     <div className="flex justify-end pt-3">
                         <button className={kelasTombolKedua} onClick={() => setDetail(null)}>
-                            Tutup
+                            <Ikon.Tutup className="h-4 w-4 shrink-0" /> Tutup
                         </button>
                     </div>
                 </Modal>

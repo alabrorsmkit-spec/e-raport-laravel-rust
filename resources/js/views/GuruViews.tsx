@@ -20,7 +20,7 @@ import {
 
 /** Tombol Export amber solid ala RDM (halaman Penilaian pengampu). */
 const tombolExport =
-    'rounded-lg bg-amber-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-amber-600 disabled:opacity-50';
+    'inline-flex items-center justify-center gap-1.5 rounded-lg bg-amber-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-amber-600 disabled:opacity-50';
 
 /** Input nilai latar abu-abu ala RDM. */
 const inputNilai =
@@ -54,11 +54,11 @@ function PanelNilai({
                 </div>
                 <div className="flex flex-wrap gap-2">
                     <button className={kelasTombolMerah} onClick={onKembali}>
-                        ← Kembali
+                        <Ikon.Kembali className="h-4 w-4 shrink-0" /> Kembali
                     </button>
                     {extra}
                     <button className={tombolExport} onClick={onExport}>
-                        Export
+                        <Ikon.Unduh className="h-4 w-4 shrink-0" /> Export
                     </button>
                 </div>
             </header>
@@ -112,7 +112,7 @@ function AlurImporNilai({
     return (
         <>
             <button className={kelasTombolHijau} onClick={() => setTerbuka(true)}>
-                Upload
+                <Ikon.Unggah className="h-4 w-4 shrink-0" /> Upload
             </button>
             {terbuka && (
                 <Modal
@@ -129,16 +129,16 @@ function AlurImporNilai({
                                 )
                             }
                         >
-                            {jenis === 'sumatif' ? 'Unduh Template Sumatif' : 'Unduh Template SAS'}
+                            <Ikon.Berkas className="h-4 w-4 shrink-0" /> {jenis === 'sumatif' ? 'Unduh Template Sumatif' : 'Unduh Template SAS'}
                         </button>
                         <button
                             className={kelasTombolKedua}
                             onClick={() => unduhAman(`/guru/guru-mapel-kelas/${gmkId}/ekspor-nilai`, 'nilai.xlsx')}
                         >
-                            Unduh Nilai Saat Ini (Excel)
+                            <Ikon.Unduh className="h-4 w-4 shrink-0" /> Unduh Nilai Saat Ini (Excel)
                         </button>
                         <button className={kelasTombol} onClick={() => berkasRef.current?.click()}>
-                            Pilih Berkas & Unggah
+                            <Ikon.Unggah className="h-4 w-4 shrink-0" /> Pilih Berkas & Unggah
                         </button>
                         <input
                             ref={berkasRef}
@@ -154,7 +154,7 @@ function AlurImporNilai({
                     </div>
                     <div className="mt-4 text-right">
                         <button className={kelasTombolKedua} onClick={() => setTerbuka(false)}>
-                            Tutup
+                            <Ikon.Tutup className="h-4 w-4 shrink-0" /> Tutup
                         </button>
                     </div>
                 </Modal>
@@ -272,7 +272,7 @@ export function GuruBeranda({
                     <div className="text-sm text-slate-400">Guru</div>
                     <div className="text-sm text-slate-500">{guru?.nik ?? ''}</div>
                     <button className={`${kelasTombol} mt-4`} onClick={() => onProfil?.()}>
-                        Edit Profile
+                        <Ikon.Pensil className="h-4 w-4 shrink-0" /> Edit Profile
                     </button>
                 </div>
                 <PanelDatar judul="Biodata" className="lg:col-span-2">
@@ -367,6 +367,12 @@ const LABEL_TAB: Record<Tab, string> = {
     penilaian: 'Penilaian',
 };
 
+const IKON_TAB: Record<Tab, (props: { className?: string }) => ReactNode> = {
+    beranda: Ikon.Beranda,
+    bobot: Ikon.Pengaturan,
+    penilaian: Ikon.Nilai,
+};
+
 export function GuruPengampu({ gmkId, label }: { gmkId: number; label: string }) {
     const [tab, setTab] = useState<Tab>('beranda');
     const [terkirim, setTerkirim] = useState(false);
@@ -406,12 +412,13 @@ export function GuruPengampu({ gmkId, label }: { gmkId: number; label: string })
                     <button
                         key={t}
                         onClick={() => setTab(t)}
-                        className={`rounded-t-lg px-3 py-2 text-sm ${
+                        className={`inline-flex items-center gap-1.5 rounded-t-lg px-3 py-2 text-sm ${
                             tab === t
                                 ? 'bg-white font-medium text-blue-700 shadow-sm'
                                 : 'text-slate-500 hover:text-slate-700'
                         }`}
                     >
+                        {(() => { const IkonTab = IKON_TAB[t]; return <IkonTab className="h-4 w-4 shrink-0" />; })()}
                         {LABEL_TAB[t]}
                     </button>
                 ))}
@@ -611,7 +618,7 @@ function TabBerandaPengampu({ gmkId, setGalat }: { gmkId: number; setGalat: (s: 
             >
                 <div className="mb-3 flex flex-wrap items-center gap-2">
                     <button className={tombolDt} onClick={() => void salinSiswa()}>
-                        {tersalin ? 'Tersalin ✓' : 'Copy'}
+                        {tersalin ? <Ikon.Centang className="h-3.5 w-3.5 shrink-0" /> : <Ikon.Salin className="h-3.5 w-3.5 shrink-0" />} {tersalin ? 'Tersalin' : 'Copy'}
                     </button>
                     <button className={tombolDt} onClick={cetakSiswa}>
                         <Ikon.Printer className="h-3.5 w-3.5" />
@@ -688,14 +695,14 @@ function TabBerandaPengampu({ gmkId, setGalat }: { gmkId: number; setGalat: (s: 
                             disabled={halamanAman <= 1}
                             onClick={() => setHalaman(halamanAman - 1)}
                         >
-                            Sebelumnya
+                            <Ikon.PanahKiri className="h-3.5 w-3.5 shrink-0" /> Sebelumnya
                         </button>
                         <button
                             className={tombolDt}
                             disabled={halamanAman >= jumlahHalaman}
                             onClick={() => setHalaman(halamanAman + 1)}
                         >
-                            Berikutnya
+                            Berikutnya <Ikon.PanahKanan className="h-3.5 w-3.5 shrink-0" />
                         </button>
                     </span>
                 </div>
@@ -892,7 +899,7 @@ function TabBobot({
                             disabled={menyimpan}
                             onClick={() => tanya('Simpan Data', 'Simpan bobot penilaian ini?', 'Simpan', () => void simpanBobot())}
                         >
-                            {menyimpan ? 'Menyimpan…' : 'Simpan'}
+                            <Ikon.Simpan className="h-4 w-4 shrink-0" /> {menyimpan ? 'Menyimpan…' : 'Simpan'}
                         </button>
                     </div>
                 )}
@@ -928,7 +935,7 @@ function TabBobot({
                             disabled={menyimpan}
                             onClick={() => tanya('Simpan Data', 'Simpan predikat nilai rapor ini?', 'Simpan', () => void simpanPredikat())}
                         >
-                            {menyimpan ? 'Menyimpan…' : 'Simpan Predikat'}
+                            <Ikon.Simpan className="h-4 w-4 shrink-0" /> {menyimpan ? 'Menyimpan…' : 'Simpan Predikat'}
                         </button>
                     </div>
                 )}
@@ -1122,19 +1129,19 @@ function TabPenilaian({
             kanan={
                 <div className="flex flex-wrap gap-2">
                     <button className={kelasTombol} onClick={() => setTampilan('sumatif')}>
-                        Sumatif
+                        <Ikon.Target className="h-4 w-4 shrink-0" /> Sumatif
                     </button>
                     <button className={kelasTombolKedua} onClick={() => setTampilan('sas')}>
-                        SAS
+                        <Ikon.Berkas className="h-4 w-4 shrink-0" /> SAS
                     </button>
                     {!terkirim && (
                         <button className={kelasTombolHijau} onClick={() => void kirim()}>
-                            Kirim
+                            <Ikon.Kirim className="h-4 w-4 shrink-0" /> Kirim
                         </button>
                     )}
                     {bisaBatalKirim && (
                         <button className={kelasTombolKedua} onClick={() => void batalKirim()}>
-                            Batal Kirim
+                            <Ikon.BatalKirim className="h-4 w-4 shrink-0" /> Batal Kirim
                         </button>
                     )}
                 </div>
@@ -1184,7 +1191,7 @@ function TabPenilaian({
                                             items={[
                                                 {
                                                     label: 'Capaian',
-                                                    ikon: <Ikon.Berkas className="h-3.5 w-3.5" />,
+                                                    ikon: <Ikon.Target className="h-3.5 w-3.5" />,
                                                     warna: 'biru',
                                                     onClick: () => {
                                                         setEditCapaian(s);
@@ -1216,13 +1223,13 @@ function TabPenilaian({
                     <RichText value={htmlCapaian} onChange={setHtmlCapaian} />
                     <div className="mt-4 flex justify-end gap-2">
                         <button className={kelasTombolKedua} onClick={() => setEditCapaian(null)}>
-                            Batal
+                            <Ikon.Batal className="h-4 w-4 shrink-0" /> Batal
                         </button>
                         <button
                             className={kelasTombol}
                             onClick={() => tanya('Simpan Data', 'Simpan capaian kompetensi ini?', 'Simpan', () => void simpanCapaian())}
                         >
-                            Simpan Capaian
+                            <Ikon.Target className="h-4 w-4 shrink-0" /> Simpan Capaian
                         </button>
                     </div>
                 </Modal>
@@ -1486,14 +1493,14 @@ function FormNilaiTp({
 
             <div className="mt-4 flex justify-end gap-2">
                 <button className={kelasTombolKedua} onClick={onBatal} disabled={menyimpan}>
-                    Batal
+                    <Ikon.Batal className="h-4 w-4 shrink-0" /> Batal
                 </button>
                 <button
                     className={kelasTombol}
                     onClick={() => tanya('Simpan Data', 'Simpan TP dan nilai sumatif ini?', 'Simpan', () => void simpan())}
                     disabled={menyimpan}
                 >
-                    {menyimpan ? 'Menyimpan…' : 'Simpan'}
+                    <Ikon.Simpan className="h-4 w-4 shrink-0" /> {menyimpan ? 'Menyimpan…' : 'Simpan'}
                 </button>
             </div>
             {elemen}
@@ -1596,11 +1603,11 @@ function TampilanSumatif({
                 </div>
                 <div className="flex flex-wrap gap-2">
                     <button className={kelasTombolMerah} onClick={onKembali}>
-                        ← Kembali
+                        <Ikon.Kembali className="h-4 w-4 shrink-0" /> Kembali
                     </button>
                     {!terkirim && (
                         <button className={kelasTombol} onClick={() => setFormTp({ tp: null })}>
-                            + Tambah
+                            <Ikon.Tambah className="h-4 w-4 shrink-0" /> Tambah
                         </button>
                     )}
                     {!terkirim && (
@@ -1612,7 +1619,7 @@ function TampilanSumatif({
                         />
                     )}
                     <button className={tombolExport} onClick={eksporPdf}>
-                        Export
+                        <Ikon.Unduh className="h-4 w-4 shrink-0" /> Export
                     </button>
                 </div>
             </header>
@@ -1926,7 +1933,7 @@ function TampilanSas({
                         disabled={menyimpan}
                         onClick={() => tanya('Simpan Data', 'Simpan nilai SAS ini?', 'Simpan', () => void simpan())}
                     >
-                        {menyimpan ? 'Menyimpan…' : 'Simpan Nilai SAS'}
+                        <Ikon.Simpan className="h-4 w-4 shrink-0" /> {menyimpan ? 'Menyimpan…' : 'Simpan Nilai SAS'}
                     </button>
                 </div>
             )}

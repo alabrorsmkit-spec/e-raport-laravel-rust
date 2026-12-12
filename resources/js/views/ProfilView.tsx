@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import {
+    Ikon,
     InputSandi,
     PanelDatar,
     PesanGalat,
@@ -103,7 +104,7 @@ export default function ProfilView({
         <div className="max-w-xl">
             {onKembali && (
                 <button className={`${kelasTombolKedua} mb-4`} onClick={onKembali}>
-                    ← Kembali
+                    <Ikon.Kembali className="h-4 w-4 shrink-0" /> Kembali
                 </button>
             )}
             <h2 className="mb-4 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">Profil Saya</h2>
@@ -146,7 +147,7 @@ export default function ProfilView({
                     disabled={menyimpan}
                     onClick={() => tanya('Simpan Data', 'Simpan profil ini?', 'Simpan', () => void simpanProfil())}
                 >
-                    {menyimpan ? 'Menyimpan…' : 'Simpan Profil'}
+                    <Ikon.Simpan className="h-4 w-4 shrink-0" /> {menyimpan ? 'Menyimpan…' : 'Simpan Profil'}
                 </button>
                 </div>
             </PanelDatar>
@@ -170,7 +171,7 @@ export default function ProfilView({
                     disabled={menyimpan}
                     onClick={() => tanya('Simpan Data', 'Ganti kata sandi sekarang?', 'Simpan', () => void gantiSandi())}
                 >
-                    {menyimpan ? 'Menyimpan…' : 'Ganti Kata Sandi'}
+                    <Ikon.KunciSandi className="h-4 w-4 shrink-0" /> {menyimpan ? 'Menyimpan…' : 'Ganti Kata Sandi'}
                 </button>
                 </div>
             </PanelDatar>
