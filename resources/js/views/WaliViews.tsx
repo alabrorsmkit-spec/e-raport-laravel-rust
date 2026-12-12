@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, formatNilai, unduh } from '../lib/api';
-import { Modal, PanelDatar, PesanGalat, kelasInput, kelasTombol, labelKelasPendek, usePopupKonfirmasi, useSegarSaatFokus } from '../components/ui';
+import { MenuAksi, Modal, PanelDatar, PesanGalat, kelasInput, kelasTombol, labelKelasPendek, usePopupKonfirmasi, useSegarSaatFokus } from '../components/ui';
 
 interface SiswaWali {
     siswa_id: number;
@@ -79,16 +79,6 @@ function PillStatus({ terkirim }: { terkirim: boolean }) {
     ) : (
         <span className="rounded bg-red-600 px-2.5 py-0.5 text-xs font-semibold text-white">Belum</span>
     );
-}
-
-function PillValidasi({ status }: { status: string }) {
-    if (status === 'diterima')
-        return <span className="rounded bg-emerald-600 px-2.5 py-0.5 text-xs font-semibold text-white">Diterima</span>;
-    if (status === 'dikembalikan')
-        return <span className="rounded bg-red-600 px-2.5 py-0.5 text-xs font-semibold text-white">Dikembalikan</span>;
-    if (status === 'menunggu')
-        return <span className="rounded bg-amber-500 px-2.5 py-0.5 text-xs font-semibold text-white">Menunggu</span>;
-    return <span className="rounded bg-slate-500 px-2.5 py-0.5 text-xs font-semibold text-white">Belum</span>;
 }
 
 // ---------- Dashboard wali kelas ala RDM ----------
@@ -804,19 +794,18 @@ function TabStatusNilai({ kelasId }: { kelasId: number }) {
                         </div>
                     )}
                     <table className="w-full text-sm">
-                        <KepalaTabel kolom={['Mapel', 'Guru', 'Nilai', 'Validasi Admin']} />
+                        <KepalaTabel kolom={['Mapel', 'Guru', 'Nilai']} />
                         <tbody>
                             {mon.pengampu.map((p) => (
                                 <tr key={p.id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 last:border-0">
                                     <td className="px-3 py-2 font-medium">{p.mapel_nama ?? '-'}</td>
                                     <td className="px-3 py-2">{p.guru_nama ?? '-'}</td>
                                     <td className="px-3 py-2"><PillStatus terkirim={p.status === 'terkirim'} /></td>
-                                    <td className="px-3 py-2"><PillValidasi status={p.status_validasi} /></td>
                                 </tr>
                             ))}
                             {mon.pengampu.length === 0 && (
                                 <tr>
-                                    <td className="px-3 py-3 text-slate-500" colSpan={4}>Belum ada pengampu.</td>
+                                    <td className="px-3 py-3 text-slate-500" colSpan={3}>Belum ada pengampu.</td>
                                 </tr>
                             )}
                         </tbody>
@@ -1053,27 +1042,30 @@ function TabRaporSiswa({ kelasId }: { kelasId: number }) {
                             <td className="px-3 py-2">{s.jenis_kelamin ?? '-'}</td>
                             <td className="px-3 py-2">{ttlSiswa(s)}</td>
                             <td className="px-3 py-2">
-                                <div className="flex flex-wrap gap-1.5">
-                                    <button
-                                        className="rounded-md bg-red-500 px-2.5 py-1 text-xs font-medium text-white hover:bg-red-600"
-                                        onClick={() => void bukaNilai(s)}
-                                    >
-                                        Nilai
-                                    </button>
-                                    <button
-                                        className="rounded-md bg-sky-500 px-2.5 py-1 text-xs font-medium text-white hover:bg-sky-600 disabled:cursor-not-allowed disabled:opacity-50"
-                                        disabled={terkunci}
-                                        onClick={() => void unduh(`/wali-kelas/kelas/${kelasId}/rapor/${s.siswa_id}/pdf`, 'rapor.pdf')}
-                                    >
-                                        Rapor
-                                    </button>
-                                    <button
-                                        className="rounded-md bg-blue-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-blue-700"
-                                        onClick={() => void bukaRekap(s)}
-                                    >
-                                        Rekap
-                                    </button>
-                                </div>
+                                <MenuAksi
+                                    items={[
+                                        {
+                                            label: 'Nilai',
+                                            warna: 'merahTerang',
+                                            onClick: () => void bukaNilai(s),
+                                        },
+                                        {
+                                            label: 'Rapor',
+                                            warna: 'langit',
+                                            disabled: terkunci,
+                                            onClick: () =>
+                                                void unduh(
+                                                    `/wali-kelas/kelas/${kelasId}/rapor/${s.siswa_id}/pdf`,
+                                                    'rapor.pdf',
+                                                ),
+                                        },
+                                        {
+                                            label: 'Rekap',
+                                            warna: 'biru',
+                                            onClick: () => void bukaRekap(s),
+                                        },
+                                    ]}
+                                />
                             </td>
                         </tr>
                     ))}
@@ -1116,8 +1108,7 @@ function TabRaporSiswa({ kelasId }: { kelasId: number }) {
 /** Banner kunci cetak: sebut hanya syarat yang benar-benar belum terpenuhi. */
 function teksRaporTerkunci(mon: Monitoring): string {
     const alasan: string[] = [];
-    if (mon.total_mapel === 0 || mon.mapel_terkirim < mon.total_mapel) alasan.push('nilai belum lengkap');
-    if (mon.mapel_tervalidasi < mon.total_mapel) alasan.push('belum divalidasi');
+    if (!mon.nilai_terkunci) alasan.push('nilai belum dikunci wali kelas');
     if (!mon.penerbitan_dibuka) alasan.push('penerbitan belum dibuka');
     const gabung =
         alasan.length > 1 ? `${alasan.slice(0, -1).join(', ')} dan ${alasan[alasan.length - 1]}` : alasan[0];
@@ -1130,7 +1121,6 @@ interface KelasSaya {
     jumlah_siswa: number;
     total_mapel: number;
     mapel_terkirim: number;
-    mapel_tervalidasi: number;
     penerbitan_dibuka: boolean;
     rapor_cetak_terkunci: boolean;
     kehadiran_total: { sakit: number; izin: number; alpa: number };
@@ -1149,14 +1139,12 @@ interface PengampuMon {
     guru_nama: string | null;
     status: string;
     status_label: string;
-    status_validasi: string;
 }
 
 interface Monitoring {
     pengampu: PengampuMon[];
     total_mapel: number;
     mapel_terkirim: number;
-    mapel_tervalidasi: number;
     penerbitan_dibuka: boolean;
     rapor_cetak_terkunci: boolean;
     nilai_terkunci: boolean;

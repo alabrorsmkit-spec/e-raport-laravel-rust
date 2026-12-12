@@ -41,6 +41,31 @@ pub async fn nilai_pengaturan(key: &str) -> laravel::Result<Option<String>> {
     Ok(row.and_then(|r| r.value))
 }
 
+fn parse_angka(teks: &str) -> Option<f64> {
+    teks.trim().replace(',', ".").parse::<f64>().ok()
+}
+
+/// Pengaturan angka (mis. ambang predikat); kosong/tidak terbaca -> bawaan.
+pub async fn pengaturan_angka(key: &str, bawaan: f64) -> laravel::Result<f64> {
+    Ok(nilai_pengaturan(key)
+        .await?
+        .and_then(|v| parse_angka(&v))
+        .unwrap_or(bawaan))
+}
+
+/// KKM (ambang "Cukup") untuk tingkat kelas tertentu: kunci per tingkat
+/// `predikat_default_cukup_<tingkat>` bila diisi, selain itu kunci global
+/// `predikat_default_cukup`, selain itu 70.
+pub async fn kkm_tingkat(tingkat: i64) -> laravel::Result<f64> {
+    if let Some(nilai) = nilai_pengaturan(&format!("predikat_default_cukup_{tingkat}"))
+        .await?
+        .and_then(|v| parse_angka(&v))
+    {
+        return Ok(nilai);
+    }
+    pengaturan_angka("predikat_default_cukup", 70.0).await
+}
+
 /// Periode pengisian nilai ditutup bila tanggal hari ini berada di luar
 /// rentang periode_mulai..periode_selesai yang diatur admin (bila diisi).
 pub async fn periode_ditutup() -> laravel::Result<bool> {

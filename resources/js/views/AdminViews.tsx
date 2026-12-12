@@ -5,14 +5,10 @@ import {
     Ikon,
     InputSandi,
     KartuStatistik,
+    MenuAksi,
     Modal,
     PanelDatar,
     PesanGalat,
-    aksiAbu,
-    aksiBiru,
-    aksiHapus,
-    aksiHijau,
-    aksiUbah,
     kelasInput,
     kelasTombol,
     kelasTombolKedua,
@@ -372,29 +368,30 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                 }
                 hapus={async (id) => api.del(`/admin/tahun-ajaran/${id}`)}
                 aksiBaris={(b, alat) =>
-                    !b.is_active ? (
-                        <button
-                            className={aksiHijau}
-                            disabled={sibukAktifkan === b.id}
-                            onClick={async () => {
-                                setSibukAktifkan(b.id);
-                                try {
-                                    const segar = await api.put<Baris>(`/admin/tahun-ajaran/${b.id}/aktifkan`, {});
-                                    // Server menonaktifkan tahun ajaran lain: cerminkan setempat.
-                                    alat.gantiSemua((lama) =>
-                                        lama.map((x) =>
-                                            x.id === b.id ? { ...x, ...segar } : { ...x, is_active: false },
-                                        ),
-                                    );
-                                } finally {
-                                    setSibukAktifkan(null);
-                                }
-                            }}
-                        >
-                            <Ikon.Centang className="h-3.5 w-3.5" />
-                            Aktifkan
-                        </button>
-                    ) : null
+                    !b.is_active
+                        ? [
+                              {
+                                  label: 'Aktifkan',
+                                  ikon: <Ikon.Centang className="h-3.5 w-3.5" />,
+                                  warna: 'hijau' as const,
+                                  disabled: sibukAktifkan === b.id,
+                                  onClick: async () => {
+                                      setSibukAktifkan(b.id);
+                                      try {
+                                          const segar = await api.put<Baris>(`/admin/tahun-ajaran/${b.id}/aktifkan`, {});
+                                          // Server menonaktifkan tahun ajaran lain: cerminkan setempat.
+                                          alat.gantiSemua((lama) =>
+                                              lama.map((x) =>
+                                                  x.id === b.id ? { ...x, ...segar } : { ...x, is_active: false },
+                                              ),
+                                          );
+                                      } finally {
+                                          setSibukAktifkan(null);
+                                      }
+                                  },
+                              },
+                          ]
+                        : []
                 }
             />
         );
@@ -492,32 +489,33 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                 ]}
                 simpan={async (id, data) => (id ? api.put(`/admin/guru/${id}`, data) : api.post('/admin/guru', data))}
                 hapus={async (id) => api.del(`/admin/guru/${id}`)}
-                aksiBaris={(b, alat) => (
-                    <>
-                        <button className={aksiAbu} onClick={() => setResetGuru(b)}>
-                            <Ikon.PutarUlang className="h-3.5 w-3.5" />
-                            Reset Sandi
-                        </button>
-                        {b.akun_aktif !== null && b.akun_aktif !== undefined && (
-                            <button
-                                className={b.akun_aktif ? aksiUbah : aksiHijau}
-                                disabled={sibukAkun === b.id}
-                                onClick={async () => {
-                                    setSibukAkun(b.id);
-                                    try {
-                                        await api.post(`/admin/guru/${b.id}/status-akun`, { aktif: !b.akun_aktif });
-                                        alat.perbarui(b.id, { akun_aktif: !b.akun_aktif });
-                                    } finally {
-                                        setSibukAkun(null);
-                                    }
-                                }}
-                            >
-                                <Ikon.Perisai className="h-3.5 w-3.5" />
-                                {b.akun_aktif ? 'Nonaktifkan' : 'Aktifkan'}
-                            </button>
-                        )}
-                    </>
-                )}
+                aksiBaris={(b, alat) => [
+                    {
+                        label: 'Reset Sandi',
+                        ikon: <Ikon.PutarUlang className="h-3.5 w-3.5" />,
+                        warna: 'abu' as const,
+                        onClick: () => setResetGuru(b),
+                    },
+                    ...(b.akun_aktif !== null && b.akun_aktif !== undefined
+                        ? [
+                              {
+                                  label: b.akun_aktif ? 'Nonaktifkan' : 'Aktifkan',
+                                  ikon: <Ikon.Perisai className="h-3.5 w-3.5" />,
+                                  warna: (b.akun_aktif ? 'kuning' : 'hijau') as 'kuning' | 'hijau',
+                                  disabled: sibukAkun === b.id,
+                                  onClick: async () => {
+                                      setSibukAkun(b.id);
+                                      try {
+                                          await api.post(`/admin/guru/${b.id}/status-akun`, { aktif: !b.akun_aktif });
+                                          alat.perbarui(b.id, { akun_aktif: !b.akun_aktif });
+                                      } finally {
+                                          setSibukAkun(null);
+                                      }
+                                  },
+                              },
+                          ]
+                        : []),
+                ]}
             />
             {resetGuru && <ModalResetSandiGuru guru={resetGuru} onTutup={() => setResetGuru(null)} />}
             </>
@@ -645,12 +643,14 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                     kolomForm={kolomForm}
                     simpan={async (id, data) => (id ? api.put(`/admin/kelas/${id}`, data) : api.post('/admin/kelas', data))}
                     hapus={async (id) => api.del(`/admin/kelas/${id}`)}
-                    aksiBaris={(b) => (
-                        <button className={aksiBiru} onClick={() => setAnggota(b)}>
-                            <Ikon.ParaPengguna className="h-3.5 w-3.5" />
-                            Anggota
-                        </button>
-                    )}
+                    aksiBaris={(b) => [
+                        {
+                            label: 'Anggota',
+                            ikon: <Ikon.ParaPengguna className="h-3.5 w-3.5" />,
+                            warna: 'biru' as const,
+                            onClick: () => setAnggota(b),
+                        },
+                    ]}
                 />
                 {anggota && (
                     <ModalAnggota
@@ -930,7 +930,7 @@ export function AdminPengaturan() {
                         onChange={(e) => setData({ ...data, penerbitan_dibuka: e.target.value })}
                     >
                         <option value="0">Ditutup — wali kelas belum boleh mencetak rapor</option>
-                        <option value="1">Dibuka — wali kelas boleh mencetak rapor yang sudah tervalidasi</option>
+                        <option value="1">Dibuka — wali kelas boleh mencetak rapor</option>
                     </select>
                 </label>
                 <button
@@ -1132,24 +1132,34 @@ export function AdminAkun() {
                                     )}
                                 </td>
                                 <td className="px-4 py-3">
-                                    <div className="flex flex-wrap gap-1.5">
-                                        <button className={aksiBiru} onClick={() => setDetail(a)}>
-                                            <Ikon.Mata className="h-3.5 w-3.5" />
-                                            Detail
-                                        </button>
-                                        <button className={aksiAbu} onClick={() => void resetSandi(a)}>
-                                            <Ikon.PutarUlang className="h-3.5 w-3.5" />
-                                            Reset Sandi
-                                        </button>
-                                        <button className={aksiUbah} onClick={() => void alihAktif(a)}>
-                                            <Ikon.Perisai className="h-3.5 w-3.5" />
-                                            {a.is_active ? 'Nonaktifkan' : 'Aktifkan'}
-                                        </button>
-                                        <button className={aksiHapus} onClick={() => void hapus(a)}>
-                                            <Ikon.Sampah className="h-3.5 w-3.5" />
-                                            Hapus
-                                        </button>
-                                    </div>
+                                    <MenuAksi
+                                        items={[
+                                            {
+                                                label: 'Detail',
+                                                ikon: <Ikon.Mata className="h-3.5 w-3.5" />,
+                                                warna: 'biru',
+                                                onClick: () => setDetail(a),
+                                            },
+                                            {
+                                                label: 'Reset Sandi',
+                                                ikon: <Ikon.PutarUlang className="h-3.5 w-3.5" />,
+                                                warna: 'abu',
+                                                onClick: () => void resetSandi(a),
+                                            },
+                                            {
+                                                label: a.is_active ? 'Nonaktifkan' : 'Aktifkan',
+                                                ikon: <Ikon.Perisai className="h-3.5 w-3.5" />,
+                                                warna: 'kuning',
+                                                onClick: () => void alihAktif(a),
+                                            },
+                                            {
+                                                label: 'Hapus',
+                                                ikon: <Ikon.Sampah className="h-3.5 w-3.5" />,
+                                                warna: 'merah',
+                                                onClick: () => void hapus(a),
+                                            },
+                                        ]}
+                                    />
                                 </td>
                             </tr>
                         ))}
@@ -1285,13 +1295,18 @@ export function AdminPengaturanPenilaian() {
             .then((p) => {
                 const bersih: Record<string, string> = {};
                 for (const [k, v] of Object.entries(p)) bersih[k] = v ?? '';
+                // KKM per tingkat belum diisi -> tampilkan nilai fallback-nya.
+                for (const tingkat of ['10', '11', '12']) {
+                    const kunci = `predikat_default_cukup_${tingkat}`;
+                    if (!bersih[kunci]) bersih[kunci] = bersih.predikat_default_cukup || '70';
+                }
                 setData(bersih);
             })
             .catch((e) => setGalat(e instanceof Error ? e.message : 'Gagal memuat pengaturan penilaian.'));
     }, []);
 
-    async function simpan() {
-        if (menyimpan) return;
+    async function simpan(): Promise<boolean> {
+        if (menyimpan) return false;
         setMenyimpan(true);
         setGalat(null);
         try {
@@ -1301,10 +1316,38 @@ export function AdminPengaturanPenilaian() {
                 predikat_default_sangat_baik: data.predikat_default_sangat_baik || '90',
                 predikat_default_baik: data.predikat_default_baik || '80',
                 predikat_default_cukup: data.predikat_default_cukup || '70',
+                predikat_default_cukup_10: data.predikat_default_cukup_10 || '70',
+                predikat_default_cukup_11: data.predikat_default_cukup_11 || '70',
+                predikat_default_cukup_12: data.predikat_default_cukup_12 || '70',
             });
             setInfo('Pengaturan penilaian tersimpan.');
+            return true;
         } catch (e) {
             setGalat(e instanceof Error ? e.message : 'Gagal menyimpan.');
+            return false;
+        } finally {
+            setMenyimpan(false);
+        }
+    }
+
+    async function terapkanKkm() {
+        if (menyimpan) return;
+        if (!(await simpan())) return;
+        setMenyimpan(true);
+        try {
+            const hasil = await api.post<{
+                diubah_per_tingkat: Record<string, number>;
+                total_pengampu: number;
+                total_diubah: number;
+            }>('/admin/pengaturan/kkm-terapkan', {});
+            const rincian = ['10', '11', '12']
+                .map((t) => `kelas ${t}: ${hasil.diubah_per_tingkat[t] ?? 0}`)
+                .join(', ');
+            setInfo(
+                `KKM diterapkan: ${hasil.total_diubah} dari ${hasil.total_pengampu} pengampu diubah (${rincian}).`,
+            );
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Gagal menerapkan KKM.');
         } finally {
             setMenyimpan(false);
         }
@@ -1381,13 +1424,49 @@ export function AdminPengaturanPenilaian() {
                         />
                     </label>
                 ))}
-                <button
-                    className={kelasTombol}
-                    disabled={menyimpan}
-                    onClick={() => tanya('Simpan Data', 'Simpan pengaturan penilaian ini?', 'Simpan', () => void simpan())}
-                >
-                    {menyimpan ? 'Menyimpan…' : 'Simpan Pengaturan Penilaian'}
-                </button>
+                <div className="grid grid-cols-3 gap-3">
+                    {(
+                        [
+                            ['predikat_default_cukup_10', 'KKM Kelas 10'],
+                            ['predikat_default_cukup_11', 'KKM Kelas 11'],
+                            ['predikat_default_cukup_12', 'KKM Kelas 12'],
+                        ] as const
+                    ).map(([kunci, label]) => (
+                        <label key={kunci} className="block">
+                            <span className="mb-1 block text-sm text-slate-600">{label}</span>
+                            <input
+                                type="number"
+                                className={kelasInput}
+                                value={data[kunci] ?? ''}
+                                placeholder="70"
+                                onChange={(e) => setData({ ...data, [kunci]: e.target.value })}
+                            />
+                        </label>
+                    ))}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                    <button
+                        className={kelasTombol}
+                        disabled={menyimpan}
+                        onClick={() => tanya('Simpan Data', 'Simpan pengaturan penilaian ini?', 'Simpan', () => void simpan())}
+                    >
+                        {menyimpan ? 'Menyimpan…' : 'Simpan Pengaturan Penilaian'}
+                    </button>
+                    <button
+                        className={kelasTombol}
+                        disabled={menyimpan}
+                        onClick={() =>
+                            tanya(
+                                'Terapkan KKM',
+                                'Terapkan KKM per tingkat ke semua pengampu periode aktif?',
+                                'Terapkan',
+                                () => void terapkanKkm(),
+                            )
+                        }
+                    >
+                        Terapkan KKM ke Semua Pengampu
+                    </button>
+                </div>
             </div>
             {elemen}
         </div>
@@ -1461,86 +1540,17 @@ export function AdminPengelolaanRapor() {
     function kesiapan(kelasId: number) {
         const terkait = monitoring.filter((m) => m.kelas_id === kelasId);
         const terkirim = terkait.filter((m) => m.status === 'terkirim').length;
-        const tervalidasi = terkait.filter((m) => m.status_validasi === 'diterima').length;
-        return { total: terkait.length, terkirim, tervalidasi };
+        return { total: terkait.length, terkirim };
     }
 
     const [detailKelasId, setDetailKelasId] = useState<number | null>(null);
-    const [validasi, setValidasi] = useState<{ baris: Baris; keputusan: 'terima' | 'kembalikan' } | null>(null);
-    const [catatanValidasi, setCatatanValidasi] = useState('');
-    const [reopen, setReopen] = useState<Baris | null>(null);
-    const [alasanReopen, setAlasanReopen] = useState('');
 
-    // Jangan segarkan saat modal buka kunci/validasi/reopen terbuka agar
-    // alasan/catatan yang sedang diketik tidak tertimpa.
+    // Jangan segarkan saat modal buka kunci terbuka agar alasan yang
+    // sedang diketik tidak tertimpa.
     const segarPengelolaan = useCallback(() => {
-        if (!bukaKunci && !validasi && !reopen) void muat();
-    }, [muat, bukaKunci, validasi, reopen]);
+        if (!bukaKunci) void muat();
+    }, [muat, bukaKunci]);
     useSegarSaatFokus(segarPengelolaan);
-
-    async function kirimValidasi() {
-        if (!validasi || proses) return;
-        setProses(true);
-        try {
-            const { baris, keputusan } = validasi;
-            await api.post(`/admin/guru-mapel-kelas/${baris.id}/validasi`, {
-                keputusan,
-                catatan: catatanValidasi || null,
-            });
-            setValidasi(null);
-            setCatatanValidasi('');
-            // Cerminkan perubahan status persis seperti logika server:
-            // terima → status_validasi diterima; kembalikan → nilai terbuka lagi.
-            setMonitoring((lama) =>
-                lama.map((m) =>
-                    m.id === baris.id
-                        ? keputusan === 'terima'
-                            ? { ...m, status_validasi: 'diterima', catatan_validasi: catatanValidasi || null }
-                            : {
-                                  ...m,
-                                  status: 'belum_upload',
-                                  dikirim_pada: null,
-                                  status_validasi: 'dikembalikan',
-                                  catatan_validasi: catatanValidasi || null,
-                              }
-                        : m,
-                ),
-            );
-        } catch (e) {
-            setGalat(e instanceof Error ? e.message : 'Gagal memvalidasi.');
-        } finally {
-            setProses(false);
-        }
-    }
-
-    async function kirimReopen() {
-        if (!reopen || proses) return;
-        setProses(true);
-        try {
-            const target = reopen;
-            await api.post(`/admin/guru-mapel-kelas/${target.id}/reopen`, { alasan: alasanReopen });
-            setReopen(null);
-            setAlasanReopen('');
-            setMonitoring((lama) =>
-                lama.map((m) =>
-                    m.id === target.id
-                        ? {
-                              ...m,
-                              status: 'belum_upload',
-                              dikirim_pada: null,
-                              status_validasi: 'menunggu',
-                              catatan_validasi: null,
-                              divalidasi_pada: null,
-                          }
-                        : m,
-                ),
-            );
-        } catch (e) {
-            setGalat(e instanceof Error ? e.message : 'Gagal membuka kembali.');
-        } finally {
-            setProses(false);
-        }
-    }
 
     return (
         <div>
@@ -1574,7 +1584,7 @@ export function AdminPengelolaanRapor() {
                                         <td className="px-4 py-3">
                                             {siap.total === 0
                                                 ? 'Belum ada pengampu'
-                                                : `${siap.terkirim}/${siap.total} terkirim · ${siap.tervalidasi}/${siap.total} tervalidasi`}
+                                                : `${siap.terkirim}/${siap.total} terkirim`}
                                             {kunci && (
                                                 <span className="ml-2 rounded bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">
                                                     Nilai Terkunci
@@ -1582,36 +1592,42 @@ export function AdminPengelolaanRapor() {
                                             )}
                                         </td>
                                         <td className="px-4 py-3 whitespace-nowrap">
-                                            <div className="flex gap-1.5">
-                                                <button
-                                                    className={aksiAbu}
-                                                    onClick={() => setDetailKelasId(detailBuka ? null : k.id)}
-                                                >
-                                                    <Ikon.Centang className="h-3.5 w-3.5" />
-                                                    Validasi
-                                                </button>
-                                                <button
-                                                    className={aksiBiru}
-                                                    onClick={() => void unduh(`/admin/kelas/${k.id}/leger.pdf`, 'leger.pdf')}
-                                                >
-                                                    <Ikon.Printer className="h-3.5 w-3.5" />
-                                                    Leger PDF
-                                                </button>
-                                                <button
-                                                    className={aksiHijau}
-                                                    onClick={() =>
-                                                        void unduh(`/admin/kelas/${k.id}/rapor-massal.pdf`, 'rapor-massal.pdf')
-                                                    }
-                                                >
-                                                    <Ikon.Berkas className="h-3.5 w-3.5" />
-                                                    Rapor Massal PDF
-                                                </button>
-                                                {kunci && (
-                                                    <button className={aksiUbah} onClick={() => setBukaKunci(kunci)}>
-                                                        Buka Kunci Nilai
-                                                    </button>
-                                                )}
-                                            </div>
+                                            <MenuAksi
+                                                items={[
+                                                    {
+                                                        label: 'Detail',
+                                                        ikon: <Ikon.Centang className="h-3.5 w-3.5" />,
+                                                        warna: 'abu',
+                                                        onClick: () => setDetailKelasId(detailBuka ? null : k.id),
+                                                    },
+                                                    {
+                                                        label: 'Leger PDF',
+                                                        ikon: <Ikon.Printer className="h-3.5 w-3.5" />,
+                                                        warna: 'biru',
+                                                        onClick: () =>
+                                                            void unduh(`/admin/kelas/${k.id}/leger.pdf`, 'leger.pdf'),
+                                                    },
+                                                    {
+                                                        label: 'Rapor Massal PDF',
+                                                        ikon: <Ikon.Berkas className="h-3.5 w-3.5" />,
+                                                        warna: 'hijau',
+                                                        onClick: () =>
+                                                            void unduh(
+                                                                `/admin/kelas/${k.id}/rapor-massal.pdf`,
+                                                                'rapor-massal.pdf',
+                                                            ),
+                                                    },
+                                                    ...(kunci
+                                                        ? [
+                                                              {
+                                                                  label: 'Buka Kunci Nilai',
+                                                                  warna: 'kuning' as const,
+                                                                  onClick: () => setBukaKunci(kunci),
+                                                              },
+                                                          ]
+                                                        : []),
+                                                ]}
+                                            />
                                         </td>
                                     </tr>
                                     {detailBuka && (
@@ -1630,53 +1646,6 @@ export function AdminPengelolaanRapor() {
                                                                     <td className="py-2 pr-3">
                                                                         <div className="flex flex-wrap gap-1">
                                                                             <LencanaStatus status={String(b.status)} />
-                                                                            {b.status === 'terkirim' && b.status_validasi === 'menunggu' && (
-                                                                                <span className="rounded bg-amber-500 px-2 py-0.5 text-xs font-semibold text-white">
-                                                                                    Menunggu Validasi
-                                                                                </span>
-                                                                            )}
-                                                                            {b.status_validasi === 'diterima' && (
-                                                                                <span className="rounded bg-blue-600 px-2 py-0.5 text-xs font-semibold text-white">
-                                                                                    Diterima
-                                                                                </span>
-                                                                            )}
-                                                                            {b.status_validasi === 'dikembalikan' && (
-                                                                                <span className="rounded bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">
-                                                                                    Dikembalikan
-                                                                                </span>
-                                                                            )}
-                                                                        </div>
-                                                                    </td>
-                                                                    <td className="py-2 whitespace-nowrap">
-                                                                        <div className="flex flex-wrap gap-1.5">
-                                                                            {b.status === 'terkirim' && b.status_validasi === 'menunggu' && (
-                                                                                <>
-                                                                                    <button
-                                                                                        className={aksiHijau}
-                                                                                        onClick={() =>
-                                                                                            setValidasi({ baris: b, keputusan: 'terima' })
-                                                                                        }
-                                                                                    >
-                                                                                        <Ikon.Centang className="h-3.5 w-3.5" />
-                                                                                        Terima
-                                                                                    </button>
-                                                                                    <button
-                                                                                        className={aksiUbah}
-                                                                                        onClick={() =>
-                                                                                            setValidasi({ baris: b, keputusan: 'kembalikan' })
-                                                                                        }
-                                                                                    >
-                                                                                        <Ikon.PutarUlang className="h-3.5 w-3.5" />
-                                                                                        Kembalikan
-                                                                                    </button>
-                                                                                </>
-                                                                            )}
-                                                                            {b.status === 'terkirim' && b.status_validasi === 'diterima' && (
-                                                                                <button className={aksiUbah} onClick={() => setReopen(b)}>
-                                                                                    <Ikon.PutarUlang className="h-3.5 w-3.5" />
-                                                                                    Buka Kembali
-                                                                                </button>
-                                                                            )}
                                                                         </div>
                                                                     </td>
                                                                 </tr>
@@ -1723,71 +1692,6 @@ export function AdminPengelolaanRapor() {
                                 {proses ? 'Memproses…' : 'Buka Kunci'}
                             </button>
                         </div>
-                    </div>
-                </Modal>
-            )}
-            {validasi && (
-                <Modal
-                    judul={validasi.keputusan === 'terima' ? 'Terima Nilai' : 'Kembalikan Nilai ke Guru'}
-                    onTutup={() => setValidasi(null)}
-                >
-                    <p className="mb-3 text-sm text-slate-600">
-                        Nilai {String(validasi.baris.mapel_nama)} oleh {String(validasi.baris.guru_nama)}
-                        {validasi.keputusan === 'terima'
-                            ? ' akan ditandai diterima (tervalidasi).'
-                            : ' akan dibuka kembali agar guru dapat memperbaikinya.'}
-                    </p>
-                    <label className="mb-4 block">
-                        <span className="mb-1 block text-sm font-medium text-slate-600">
-                            Catatan {validasi.keputusan === 'kembalikan' ? '*' : '(opsional)'}
-                        </span>
-                        <textarea
-                            className={kelasInput}
-                            rows={3}
-                            value={catatanValidasi}
-                            onChange={(e) => setCatatanValidasi(e.target.value)}
-                        />
-                    </label>
-                    <div className="flex justify-end gap-2">
-                        <button className={kelasTombolKedua} onClick={() => setValidasi(null)}>
-                            Batal
-                        </button>
-                        <button
-                            className={kelasTombol}
-                            disabled={(validasi.keputusan === 'kembalikan' && !catatanValidasi.trim()) || proses}
-                            onClick={() => void kirimValidasi()}
-                        >
-                            {proses ? 'Memproses…' : validasi.keputusan === 'terima' ? 'Terima Nilai' : 'Kembalikan Nilai'}
-                        </button>
-                    </div>
-                </Modal>
-            )}
-            {reopen && (
-                <Modal judul="Buka Kembali Nilai" onTutup={() => setReopen(null)}>
-                    <p className="mb-3 text-sm text-slate-600">
-                        Nilai {String(reopen.mapel_nama)} oleh {String(reopen.guru_nama)} akan dibuka kembali dan tercatat di
-                        audit log.
-                    </p>
-                    <label className="mb-4 block">
-                        <span className="mb-1 block text-sm font-medium text-slate-600">Alasan *</span>
-                        <textarea
-                            className={kelasInput}
-                            rows={3}
-                            value={alasanReopen}
-                            onChange={(e) => setAlasanReopen(e.target.value)}
-                        />
-                    </label>
-                    <div className="flex justify-end gap-2">
-                        <button className={kelasTombolKedua} onClick={() => setReopen(null)}>
-                            Batal
-                        </button>
-                        <button
-                            className={kelasTombol}
-                            disabled={!alasanReopen.trim() || proses}
-                            onClick={() => void kirimReopen()}
-                        >
-                            {proses ? 'Memproses…' : 'Buka Kembali'}
-                        </button>
                     </div>
                 </Modal>
             )}

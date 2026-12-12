@@ -117,7 +117,12 @@ async fn ringkasan(kelas_id: u64, semester: &str) -> laravel::Result<(usize, usi
         .iter()
         .filter(|g| g.status_validasi == "diterima")
         .count();
-    let kunci = total == 0 || terkirim < total || tervalidasi < total || !penerbitan_dibuka().await?;
+    // Gerbang cetak: nilai sudah dikunci wali kelas (Kunci Nilai mensyaratkan
+    // semua mapel Terkirim) dan penerbitan dibuka. Tanpa validasi admin.
+    let nilai_terkunci = crate::http::handlers::kunci_kelas(kelas_id, semester)
+        .await?
+        .is_some();
+    let kunci = total == 0 || !nilai_terkunci || !penerbitan_dibuka().await?;
     Ok((total, terkirim, tervalidasi, kunci))
 }
 
@@ -778,10 +783,10 @@ pub async fn susun_inti(
         Some(gid) => Guru::find(gid).await?,
         None => None,
     };
-    // Ambang predikat satuan pendidikan; KKM = ambang "Cukup".
+    // Ambang predikat satuan pendidikan; KKM = ambang "Cukup" per tingkat kelas.
     let ambang_sangat_baik = pengaturan_angka("predikat_default_sangat_baik", 90.0).await?;
     let ambang_baik = pengaturan_angka("predikat_default_baik", 80.0).await?;
-    let ambang_cukup = pengaturan_angka("predikat_default_cukup", 70.0).await?;
+    let ambang_cukup = crate::http::handlers::kkm_tingkat(kelas.tingkat).await?;
     Ok(Some(json!({
         "sekolah": {
             "nama": pengaturan("nama_sekolah").await?.unwrap_or_else(|| "SMK IT AL-ABROR".to_string()),
@@ -872,7 +877,7 @@ pub async fn rapor(
         RaporHasil::Siap(data) => Ok(ok(data)),
         RaporHasil::Terkunci => Ok(pesan(
             StatusCode::LOCKED,
-            "Rapor belum dapat dicetak: nilai belum lengkap, belum divalidasi admin, atau penerbitan belum dibuka.",
+            "Rapor belum dapat dicetak: nilai belum dikunci wali kelas atau penerbitan belum dibuka.",
         )),
         RaporHasil::SiswaTidakAda => Ok(pesan(StatusCode::NOT_FOUND, "Siswa tidak ditemukan.")),
         RaporHasil::BukanWali => Ok(pesan(

@@ -19,3 +19,8 @@
     --color-hijau-rdm-gelap: #1d4ed8;
     --color-latar: #edf1f6;
 }
+
+/* HP: halaman tidak boleh melebar; tabel lebar digeser di wadahnya. */
+body {
+    overflow-x: clip;
+}

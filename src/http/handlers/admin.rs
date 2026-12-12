@@ -1155,7 +1155,7 @@ pub struct PengaturanBody {
     pub penerbitan_dibuka: Option<String>,
 }
 
-const KUNCI_PENGATURAN: [&str; 17] = [
+const KUNCI_PENGATURAN: [&str; 20] = [
     "nama_sekolah",
     "npsn_sekolah",
     "alamat_sekolah",
@@ -1173,6 +1173,9 @@ const KUNCI_PENGATURAN: [&str; 17] = [
     "predikat_default_sangat_baik",
     "predikat_default_baik",
     "predikat_default_cukup",
+    "predikat_default_cukup_10",
+    "predikat_default_cukup_11",
+    "predikat_default_cukup_12",
 ];
 
 pub async fn pengaturan_get(Authenticated(user): Authenticated<User>) -> Hasil {
@@ -1217,6 +1220,111 @@ pub async fn pengaturan_put(
         }
     }
     pengaturan_get(Authenticated(user)).await
+}
+
+/// Terapkan KKM per tingkat ke seluruh pengampu pada tahun ajaran + semester
+/// konteks aktif: predikat_cukup diatur ke KKM tingkat kelasnya. Ambang
+/// Baik/Sangat Baik tidak diubah kecuali urutannya jadi tidak valid
+/// (Baik harus > Cukup, Sangat Baik > Baik) — saat itu dinaikkan seperlunya.
+pub async fn kkm_terapkan(Authenticated(user): Authenticated<User>, request: Request) -> Hasil {
+    wajib_admin!(&user);
+    let ta_id: Option<u64> = request
+        .header("x-tahun-ajaran-id")
+        .and_then(|v| v.parse().ok());
+    let semester = request.header("x-semester").unwrap_or_default().to_string();
+    if ta_id.is_none() || (semester != "ganjil" && semester != "genap") {
+        return Ok(tidak_valid(json!({
+            "konteks": ["Header X-Tahun-Ajaran-Id dan X-Semester (ganjil/genap) wajib dikirim."]
+        })));
+    }
+    let ta_id = ta_id.unwrap();
+
+    let mut kkm_per_tingkat: std::collections::BTreeMap<i64, f64> = Default::default();
+    for tingkat in [10, 11, 12] {
+        kkm_per_tingkat.insert(
+            tingkat,
+            crate::http::handlers::kkm_tingkat(tingkat).await?,
+        );
+    }
+
+    let mut diubah_per_tingkat: std::collections::BTreeMap<String, i64> = Default::default();
+    let mut total_pengampu: i64 = 0;
+    let mut total_diubah: i64 = 0;
+    let mut baik_disesuaikan: i64 = 0;
+
+    for gmk in GuruMapelKelas::query()
+        .filter(GuruMapelKelas::semester.eq(semester.clone()))
+        .get()
+        .await?
+    {
+        let Some(kelas) = Kelas::find(gmk.kelas_id).await? else {
+            continue;
+        };
+        if kelas.tahun_ajaran_id != ta_id {
+            continue;
+        }
+        total_pengampu += 1;
+        let kkm = match kkm_per_tingkat.get(&kelas.tingkat) {
+            Some(n) => *n,
+            None => crate::http::handlers::kkm_tingkat(kelas.tingkat).await?,
+        };
+
+        let baik_efektif = gmk.predikat_baik.unwrap_or(80.0);
+        let baik_baru = if baik_efektif > kkm {
+            gmk.predikat_baik
+        } else {
+            Some((kkm + 1.0).min(100.0))
+        };
+        let baik_baru_efektif = baik_baru.unwrap_or(80.0);
+        let sb_efektif = gmk.predikat_sangat_baik.unwrap_or(90.0);
+        let sb_baru = if sb_efektif > baik_baru_efektif {
+            gmk.predikat_sangat_baik
+        } else {
+            Some((baik_baru_efektif + 1.0).min(100.0))
+        };
+
+        if gmk.predikat_cukup == Some(kkm)
+            && baik_baru == gmk.predikat_baik
+            && sb_baru == gmk.predikat_sangat_baik
+        {
+            continue;
+        }
+        if baik_baru != gmk.predikat_baik {
+            baik_disesuaikan += 1;
+        }
+        let mut gmk = gmk;
+        update!(gmk {
+            predikat_cukup: Some(kkm),
+            predikat_baik: baik_baru,
+            predikat_sangat_baik: sb_baru,
+        })
+        .await?;
+        total_diubah += 1;
+        *diubah_per_tingkat
+            .entry(kelas.tingkat.to_string())
+            .or_insert(0) += 1;
+    }
+
+    create!(AuditLog {
+        user_id: Some(user.id),
+        username: user.username.clone().unwrap_or_default(),
+        aksi: "kkm.terapkan",
+        keterangan: Some(format!(
+            "tahun_ajaran_id={ta_id}; semester={semester}; diubah={total_diubah} dari {total_pengampu} pengampu"
+        )),
+    })
+    .await?;
+
+    Ok(ok(json!({
+        "kkm": kkm_per_tingkat
+            .iter()
+            .map(|(t, n)| (t.to_string(), json!(n)))
+            .collect::<serde_json::Map<String, Value>>(),
+        "diubah_per_tingkat": diubah_per_tingkat,
+        "total_pengampu": total_pengampu,
+        "total_diubah": total_diubah,
+        "baik_disesuaikan": baik_disesuaikan,
+    })))
 }
 
 // ---------- Akun admin & log aktivitas ----------

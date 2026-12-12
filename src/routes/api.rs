@@ -101,6 +101,7 @@ pub fn routes(route: &mut Router) {
         route.put("/guru/guru-mapel-kelas/{id}/capaian/{siswa}", guru::capaian_put);
         route.post("/guru/guru-mapel-kelas/{id}/capaian/regenerasi", guru::capaian_regenerasi);
         route.post("/guru/guru-mapel-kelas/{id}/kirim", guru::kirim);
+        route.post("/guru/guru-mapel-kelas/{id}/batal-kirim", guru::batal_kirim);
         route.get("/guru/guru-mapel-kelas/{id}/template-nilai", ekspor::guru_template);
         route.post("/guru/guru-mapel-kelas/{id}/impor-nilai", ekspor::guru_impor);
         route.get("/guru/guru-mapel-kelas/{id}/template-sumatif", ekspor::guru_template_sumatif);
@@ -120,6 +121,7 @@ pub fn routes(route: &mut Router) {
         route.get("/admin/audit-log", admin::audit_log_index);
         route.get("/admin/pengaturan", admin::pengaturan_get);
         route.put("/admin/pengaturan", admin::pengaturan_put);
+        route.post("/admin/pengaturan/kkm-terapkan", admin::kkm_terapkan);
         route.get("/admin/kelas/{id}/leger.pdf", ekspor::admin_leger_pdf);
         route.get("/admin/kelas/{id}/rapor-massal.pdf", ekspor::admin_rapor_massal_pdf);
         route.get("/admin/laporan.xlsx", ekspor::admin_laporan_xlsx);

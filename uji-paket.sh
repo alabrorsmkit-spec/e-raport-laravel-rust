@@ -71,22 +71,16 @@ curl -s -X PUT $B/guru/guru-mapel-kelas/$GMK/sas -H "$J" -H "$G" -d "{\"baris\":
 KODEK=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/guru/guru-mapel-kelas/$GMK/kirim -H "$G")
 cek "guru kirim nilai (200)" "200" "$KODEK"
 
-echo "-- Paket B: alur validasi + penerbitan --"
+echo "-- Paket B: gerbang cetak = kunci wali + penerbitan (tanpa validasi admin) --"
 KODER=$(curl -s -o /dev/null -w "%{http_code}" $B/wali-kelas/kelas/$KID/rapor/$S1ID -H "$G" -H "$H1" -H "$H2")
-cek "rapor terkunci sebelum validasi (423)" "423" "$KODER"
-KODEV0=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/admin/guru-mapel-kelas/$GMK/validasi -H "$J" -H "$A" -d '{"keputusan":"kembalikan"}')
-cek "kembalikan tanpa catatan (422)" "422" "$KODEV0"
-curl -s -X POST $B/admin/guru-mapel-kelas/$GMK/validasi -H "$J" -H "$A" -d '{"keputusan":"kembalikan","catatan":"Perbaiki nilai UAS"}' > /dev/null
-KA=$(curl -s $B/guru/kelas-anda -H "$G" -H "$H1" -H "$H2")
-cek "status guru: dikembalikan" "dikembalikan" "$(echo "$KA" | ambil "d['data'][0]['kelas'][0]['status_validasi']")"
-KODEK2=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/guru/guru-mapel-kelas/$GMK/kirim -H "$G")
-cek "guru kirim ulang (200)" "200" "$KODEK2"
-curl -s -X POST $B/admin/guru-mapel-kelas/$GMK/validasi -H "$J" -H "$A" -d '{"keputusan":"terima"}' > /dev/null
-KODER2=$(curl -s -o /dev/null -w "%{http_code}" $B/wali-kelas/kelas/$KID/rapor/$S1ID -H "$G" -H "$H1" -H "$H2")
-cek "rapor tetap terkunci sebelum penerbitan dibuka (423)" "423" "$KODER2"
+cek "rapor terkunci sebelum kunci wali + penerbitan (423)" "423" "$KODER"
 curl -s -X PUT $B/admin/pengaturan -H "$J" -H "$A" -d '{"penerbitan_dibuka":"1"}' > /dev/null
+KODER2=$(curl -s -o /dev/null -w "%{http_code}" $B/wali-kelas/kelas/$KID/rapor/$S1ID -H "$G" -H "$H1" -H "$H2")
+cek "rapor tetap terkunci sebelum kunci wali walau penerbitan dibuka (423)" "423" "$KODER2"
+KODEKN=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/wali-kelas/kelas/$KID/kunci-nilai -H "$G" -H "$H1" -H "$H2")
+cek "wali kunci nilai (200)" "200" "$KODEKN"
 RAPOR=$(curl -s $B/wali-kelas/kelas/$KID/rapor/$S1ID -H "$G" -H "$H1" -H "$H2")
-cek "rapor terbuka setelah penerbitan (nilai 85)" "85.0" "$(echo "$RAPOR" | ambil "d['data']['nilai'][0]['nilai_rapor']")"
+cek "rapor terbuka setelah kunci wali + penerbitan, tanpa validasi (nilai 85)" "85.0" "$(echo "$RAPOR" | ambil "d['data']['nilai'][0]['nilai_rapor']")"
 
 echo "-- Paket A: pelengkap wali kelas --"
 curl -s -X PUT $B/wali-kelas/kelas/$KID/ekstrakurikuler/$S1ID -H "$J" -H "$G" -H "$H1" -H "$H2" -d '{"items":[{"kegiatan":"Pramuka","predikat":"Baik","keterangan":"Aktif"}]}' > /dev/null
@@ -123,6 +117,101 @@ cek "ganti sandi guru (200)" "200" "$KODEPW"
 GT2=$(curl -s -X POST $B/auth/login -H "$J" -d '{"username":"3201234567890002","password":"baru12345","tahun_ajaran_id":1,"semester":"ganjil"}' | ambil "d['data']['token'] if 'data' in d else ''")
 cek "login dengan sandi baru" "True" "$([ -n "$GT2" ] && echo True || echo False)"
 curl -s -X PUT $B/auth/password -H "$J" -H "Authorization: Bearer $GT2" -d '{"sandi_lama":"baru12345","sandi_baru":"3201234567890002"}' > /dev/null
+
+echo "-- KKM per tingkat + terapkan ke semua pengampu --"
+# token guru tercabut saat ganti sandi di Paket C; masuk lagi (sandi kembali ke NIK)
+GT=$(curl -s -X POST $B/auth/login -H "$J" -d '{"username":"3201234567890002","password":"3201234567890002","tahun_ajaran_id":1,"semester":"ganjil"}' | ambil "d['data']['token']")
+G="Authorization: Bearer $GT"
+RAPOR_K=$(curl -s $B/wali-kelas/kelas/$KID/rapor/$S1ID -H "$G" -H "$H1" -H "$H2")
+cek "KKM rapor fallback 70 (pengaturan kosong)" "70.0" "$(echo "$RAPOR_K" | ambil "d['data']['kkm']")"
+curl -s -X PUT $B/admin/pengaturan -H "$J" -H "$A" -d '{"predikat_default_cukup":"71"}' > /dev/null
+RAPOR_K=$(curl -s $B/wali-kelas/kelas/$KID/rapor/$S1ID -H "$G" -H "$H1" -H "$H2")
+cek "KKM rapor fallback ke global 71" "71.0" "$(echo "$RAPOR_K" | ambil "d['data']['kkm']")"
+curl -s -X PUT $B/admin/pengaturan -H "$J" -H "$A" -d '{"predikat_default_cukup_10":"70","predikat_default_cukup_11":"73","predikat_default_cukup_12":"75"}' > /dev/null
+PENG=$(curl -s $B/admin/pengaturan -H "$A")
+cek "kunci KKM kelas 11 tersimpan" "73" "$(echo "$PENG" | ambil "d['data']['predikat_default_cukup_11']")"
+RAPOR_K=$(curl -s $B/wali-kelas/kelas/$KID/rapor/$S1ID -H "$G" -H "$H1" -H "$H2")
+cek "KKM rapor kelas 10 per tingkat (70, bukan global 71)" "70.0" "$(echo "$RAPOR_K" | ambil "d['data']['kkm']")"
+cek "skala predikat rapor kelas 10 cukup 70" "70.0" "$(echo "$RAPOR_K" | ambil "d['data']['predikat_ambang']['cukup']")"
+buat_rapor_tingkat() { # tingkat nis -> "kelas_id siswa_id pengampu_id"
+  local T=$1 NIS=$2 SID K P TP
+  SID=$(curl -s -X POST $B/admin/siswa -H "$J" -H "$A" -d "{\"nama\":\"Siswa KKM $T\",\"nis\":\"$NIS\",\"jenis_kelamin\":\"L\"}" | ambil "d['data']['id']")
+  K=$(curl -s -X POST $B/admin/kelas -H "$J" -H "$A" -d "{\"tahun_ajaran_id\":1,\"jurusan_id\":$JID,\"tingkat\":$T,\"nomor_rombel\":\"UJI$T\",\"kurikulum\":\"Merdeka\",\"wali_kelas_id\":$GID}" | ambil "d['data']['id']")
+  curl -s -X PUT $B/admin/kelas/$K/siswa -H "$J" -H "$A" -d "{\"siswa_ids\":[$SID]}" > /dev/null
+  P=$(curl -s -X POST $B/admin/pengampu -H "$J" -H "$A" -d "{\"guru_id\":$GID,\"mapel_id\":$MID,\"kelas_id\":$K,\"semester\":\"ganjil\"}" | ambil "d['data']['id']")
+  curl -s -X PUT $B/guru/guru-mapel-kelas/$P/bobot -H "$J" -H "$G" -d '{"bobot_sumatif":1,"bobot_sas":1}' > /dev/null
+  TP=$(curl -s -X POST $B/guru/guru-mapel-kelas/$P/tp -H "$J" -H "$G" -d "{\"judul\":\"TP KKM $T\",\"batas_ketercapaian\":70}" | ambil "d['data']['id']")
+  curl -s -X PUT $B/guru/guru-mapel-kelas/$P/sumatif/$TP -H "$J" -H "$G" -d "{\"baris\":[{\"siswa_id\":$SID,\"nilai\":88}]}" > /dev/null
+  curl -s -X PUT $B/guru/guru-mapel-kelas/$P/sas -H "$J" -H "$G" -d "{\"baris\":[{\"siswa_id\":$SID,\"nilai\":88}]}" > /dev/null
+  curl -s -X POST $B/guru/guru-mapel-kelas/$P/kirim -H "$G" > /dev/null
+  curl -s -X POST $B/wali-kelas/kelas/$K/kunci-nilai -H "$G" -H "$H1" -H "$H2" > /dev/null
+  echo "$K $SID $P"
+}
+read K11 S11 P11 <<< "$(buat_rapor_tingkat 11 9011)"
+read K12 S12 P12 <<< "$(buat_rapor_tingkat 12 9012)"
+RAPOR_11=$(curl -s $B/wali-kelas/kelas/$K11/rapor/$S11 -H "$G" -H "$H1" -H "$H2")
+cek "KKM rapor kelas 11 = 73" "73.0" "$(echo "$RAPOR_11" | ambil "d['data']['kkm']")"
+RAPOR_12=$(curl -s $B/wali-kelas/kelas/$K12/rapor/$S12 -H "$G" -H "$H1" -H "$H2")
+cek "KKM rapor kelas 12 = 75" "75.0" "$(echo "$RAPOR_12" | ambil "d['data']['kkm']")"
+cek "skala predikat rapor kelas 12 cukup 75" "75.0" "$(echo "$RAPOR_12" | ambil "d['data']['predikat_ambang']['cukup']")"
+KODE_TG=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/admin/pengaturan/kkm-terapkan -H "$J" -H "$G" -H "$H1" -H "$H2" -d '{}')
+cek "terapkan KKM oleh guru ditolak (403)" "403" "$KODE_TG"
+KODE_TK=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/admin/pengaturan/kkm-terapkan -H "$J" -H "$A" -d '{}')
+cek "terapkan KKM tanpa konteks periode (422)" "422" "$KODE_TK"
+PGENAP=$(curl -s -X POST $B/admin/pengampu -H "$J" -H "$A" -d "{\"guru_id\":$GID,\"mapel_id\":$MID,\"kelas_id\":$KID,\"semester\":\"genap\"}" | ambil "d['data']['id']")
+curl -s -X PUT $B/guru/guru-mapel-kelas/$PGENAP/predikat -H "$J" -H "$G" -d '{"sangat_baik":90,"baik":80,"cukup":65}' > /dev/null
+TERAP=$(curl -s -X POST $B/admin/pengaturan/kkm-terapkan -H "$J" -H "$A" -H "$H1" -H "$H2" -d '{}')
+cek "terapkan KKM mengubah pengampu kelas 10/11/12" "True" "$(echo "$TERAP" | ambil "d['data']['diubah_per_tingkat'].get('10',0)>=1 and d['data']['diubah_per_tingkat'].get('11',0)>=1 and d['data']['diubah_per_tingkat'].get('12',0)>=1")"
+cek "predikat pengampu kelas 10 cukup 70" "70.0" "$(curl -s $B/guru/guru-mapel-kelas/$GMK/predikat -H "$G" | ambil "d['data']['cukup']")"
+cek "predikat pengampu kelas 11 cukup 73" "73.0" "$(curl -s $B/guru/guru-mapel-kelas/$P11/predikat -H "$G" | ambil "d['data']['cukup']")"
+cek "predikat pengampu kelas 12 cukup 75" "75.0" "$(curl -s $B/guru/guru-mapel-kelas/$P12/predikat -H "$G" | ambil "d['data']['cukup']")"
+cek "pengampu semester genap tidak diubah (tetap 65)" "65.0" "$(curl -s $B/guru/guru-mapel-kelas/$PGENAP/predikat -H "$G" | ambil "d['data']['cukup']")"
+curl -s -X PUT $B/admin/pengaturan -H "$J" -H "$A" -d '{"predikat_default_cukup_10":"85"}' > /dev/null
+TERAP2=$(curl -s -X POST $B/admin/pengaturan/kkm-terapkan -H "$J" -H "$A" -H "$H1" -H "$H2" -d '{}')
+cek "KKM 85 menaikkan ambang Baik seperlunya" "True" "$(echo "$TERAP2" | ambil "d['data']['baik_disesuaikan']>=1")"
+PRED85=$(curl -s $B/guru/guru-mapel-kelas/$GMK/predikat -H "$G")
+cek "urutan ambang valid: 90 > 86 > 85" "90.0/86.0/85.0" "$(echo "$PRED85" | ambil "str(d['data']['sangat_baik'])+'/'+str(d['data']['baik'])+'/'+str(d['data']['cukup'])")"
+curl -s -X PUT $B/admin/pengaturan -H "$J" -H "$A" -d '{"predikat_default_cukup":"70","predikat_default_cukup_10":"70"}' > /dev/null
+curl -s -X POST $B/admin/pengaturan/kkm-terapkan -H "$J" -H "$A" -H "$H1" -H "$H2" -d '{}' > /dev/null
+
+echo "-- Batal Kirim guru --"
+KODEBK0=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/guru/guru-mapel-kelas/$GMK/batal-kirim -H "$G")
+cek "batal kirim ditolak saat kelas dikunci wali (423)" "423" "$KODEBK0"
+# kelas baru tingkat 10, wali = guru uji, belum dikunci wali
+SBK=$(curl -s -X POST $B/admin/siswa -H "$J" -H "$A" -d '{"nama":"Siswa Batal Kirim","nis":"9020","jenis_kelamin":"L"}' | ambil "d['data']['id']")
+KBK=$(curl -s -X POST $B/admin/kelas -H "$J" -H "$A" -d "{\"tahun_ajaran_id\":1,\"jurusan_id\":$JID,\"tingkat\":10,\"nomor_rombel\":\"BK\",\"kurikulum\":\"Merdeka\",\"wali_kelas_id\":$GID}" | ambil "d['data']['id']")
+curl -s -X PUT $B/admin/kelas/$KBK/siswa -H "$J" -H "$A" -d "{\"siswa_ids\":[$SBK]}" > /dev/null
+PBK=$(curl -s -X POST $B/admin/pengampu -H "$J" -H "$A" -d "{\"guru_id\":$GID,\"mapel_id\":$MID,\"kelas_id\":$KBK,\"semester\":\"ganjil\"}" | ambil "d['data']['id']")
+curl -s -X PUT $B/guru/guru-mapel-kelas/$PBK/bobot -H "$J" -H "$G" -d '{"bobot_sumatif":1,"bobot_sas":1}' > /dev/null
+TPBK=$(curl -s -X POST $B/guru/guru-mapel-kelas/$PBK/tp -H "$J" -H "$G" -d '{"judul":"TP Batal Kirim","batas_ketercapaian":70}' | ambil "d['data']['id']")
+curl -s -X PUT $B/guru/guru-mapel-kelas/$PBK/sumatif/$TPBK -H "$J" -H "$G" -d "{\"baris\":[{\"siswa_id\":$SBK,\"nilai\":88}]}" > /dev/null
+curl -s -X PUT $B/guru/guru-mapel-kelas/$PBK/sas -H "$J" -H "$G" -d "{\"baris\":[{\"siswa_id\":$SBK,\"nilai\":88}]}" > /dev/null
+KODEBK1=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/guru/guru-mapel-kelas/$PBK/batal-kirim -H "$G")
+cek "batal kirim sebelum kirim ditolak (422)" "422" "$KODEBK1"
+curl -s -X POST $B/guru/guru-mapel-kelas/$PBK/kirim -H "$G" > /dev/null
+G2ID=$(curl -s -X POST $B/admin/guru -H "$J" -H "$A" -d '{"nama":"Guru Lain","nik":"3201234567890003"}' | ambil "d['data']['id']")
+GT2B=$(curl -s -X POST $B/auth/login -H "$J" -d '{"username":"3201234567890003","password":"3201234567890003","tahun_ajaran_id":1,"semester":"ganjil"}' | ambil "d['data']['token']")
+KODEBK2=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/guru/guru-mapel-kelas/$PBK/batal-kirim -H "Authorization: Bearer $GT2B")
+cek "batal kirim bukan pemilik ditolak (404)" "404" "$KODEBK2"
+KODEBK3=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/guru/guru-mapel-kelas/$PBK/batal-kirim -H "$G")
+cek "batal kirim berhasil sebelum kunci wali (200)" "200" "$KODEBK3"
+PENBK=$(curl -s $B/guru/guru-mapel-kelas/$PBK/penilaian -H "$G")
+cek "status kembali belum terkirim" "None" "$(echo "$PENBK" | ambil "d['data']['pengampu']['dikirim_pada']")"
+KODEBK4=$(curl -s -o /dev/null -w "%{http_code}" -X PUT $B/guru/guru-mapel-kelas/$PBK/sas -H "$J" -H "$G" -d "{\"baris\":[{\"siswa_id\":$SBK,\"nilai\":90}]}")
+cek "nilai bisa diedit lagi setelah batal kirim (200)" "200" "$KODEBK4"
+curl -s -X POST $B/guru/guru-mapel-kelas/$PBK/kirim -H "$G" > /dev/null
+# status_validasi apa pun tidak menahan batal kirim selama belum dikunci wali
+curl -s -X POST $B/admin/guru-mapel-kelas/$PBK/validasi -H "$J" -H "$A" -d '{"keputusan":"terima"}' > /dev/null
+KODEBK5=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/guru/guru-mapel-kelas/$PBK/batal-kirim -H "$G")
+cek "batal kirim berhasil walau status_validasi diterima (200)" "200" "$KODEBK5"
+curl -s -X POST $B/guru/guru-mapel-kelas/$PBK/kirim -H "$G" > /dev/null
+curl -s -X POST $B/wali-kelas/kelas/$KBK/kunci-nilai -H "$G" -H "$H1" -H "$H2" > /dev/null
+KODEBK6=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/guru/guru-mapel-kelas/$PBK/batal-kirim -H "$G")
+cek "batal kirim ditolak setelah kunci wali (423)" "423" "$KODEBK6"
+curl -s -X POST $B/admin/kelas/$KBK/buka-kunci-nilai -H "$J" -H "$A" -H "$H2" -d '{"alasan":"Uji batal kirim"}' > /dev/null
+KODEBK7=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/guru/guru-mapel-kelas/$PBK/batal-kirim -H "$G")
+cek "batal kirim berhasil lagi setelah admin buka kunci (200)" "200" "$KODEBK7"
+curl -s -X POST $B/guru/guru-mapel-kelas/$PBK/kirim -H "$G" > /dev/null
 
 echo "-- Paket D: kenaikan kelas massal + riwayat --"
 TA2=$(curl -s $B/tahun-ajaran | ambil "[t['id'] for t in d['data'] if t['nama']=='2027/2028'][0] if any(t['nama']=='2027/2028' for t in d['data']) else ''")

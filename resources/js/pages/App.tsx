@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type ComponentType } from 'react';
 import { api, ambilSesi, simpanSesi, type Sesi } from '../lib/api';
-import { Ikon, InputSandi, PesanGalat, kelasInput, labelKelasPendek, usePopupKonfirmasi, useSegarSaatFokus } from '../components/ui';
+import { EVENT_STATUS_PENGAMPU, Ikon, InputSandi, PesanGalat, kelasInput, labelKelasPendek, usePopupKonfirmasi, useSegarSaatFokus } from '../components/ui';
 import {
     AdminAktivitas,
     AdminAkun,
@@ -242,6 +242,11 @@ export default function App() {
 
     useEffect(muatGrupMapel, [muatGrupMapel]);
     useSegarSaatFokus(muatGrupMapel);
+    // Kirim/Batal Kirim dari halaman pengampu: ceklis sidebar langsung segar.
+    useEffect(() => {
+        window.addEventListener(EVENT_STATUS_PENGAMPU, muatGrupMapel);
+        return () => window.removeEventListener(EVENT_STATUS_PENGAMPU, muatGrupMapel);
+    }, [muatGrupMapel]);
 
     const muatKelasWali = useCallback(() => {
         // Dilewati hanya untuk admin murni; akun wali kelas tanpa peran guru
@@ -582,19 +587,19 @@ export default function App() {
                 </>
             )}
             <div className="flex min-w-0 flex-1 flex-col">
-                <header className="sticky top-0 z-40 flex items-center justify-between border-b border-slate-200 bg-white px-6 py-3 shadow-sm">
-                    <div className="flex items-center gap-3">
+                <header className="sticky top-0 z-40 flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-3 shadow-sm sm:px-6">
+                    <div className="flex min-w-0 items-center gap-3">
                         <button
-                            className="rounded-md border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50"
+                            className="shrink-0 rounded-md border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50"
                             onClick={() => setSidebarBuka(!sidebarBuka)}
                             title={sidebarBuka ? 'Sembunyikan menu' : 'Tampilkan menu'}
                         >
                             <Ikon.Menu className="h-5 w-5" />
                         </button>
-                        <div className="text-base font-bold text-slate-800">{judulHalaman}</div>
+                        <div className="truncate text-base font-bold text-slate-800">{judulHalaman}</div>
                     </div>
                     <div className="flex items-center gap-3">
-                        <div className="text-right leading-tight">
+                        <div className="hidden text-right leading-tight sm:block">
                             <div className="text-sm font-semibold text-slate-800">{sesi.user.name}</div>
                             <div className="text-[11px] text-slate-400 capitalize">{sesi.roles.join(', ')}</div>
                         </div>
@@ -603,7 +608,7 @@ export default function App() {
                         </div>
                     </div>
                 </header>
-                <main className="min-w-0 flex-1 p-6">
+                <main className="min-w-0 flex-1 p-3 sm:p-6">
                     {tampilan.area === 'admin' && tampilan.halaman === 'beranda' && (
                         <AdminBeranda onKeAktivitas={() => setTampilan({ area: 'admin', halaman: 'aktivitas' })} />
                     )}

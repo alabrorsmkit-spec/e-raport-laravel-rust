@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 
 use crate::http::handlers::{Hasil, dibuat, ok, pesan, tidak_valid};
 use crate::models::{
-    Absensi, Guru, GuruMapelKelas, JadwalMengajar, Jurusan, Kelas, KelasSiswa, Mapel,
+    Absensi, AuditLog, Guru, GuruMapelKelas, JadwalMengajar, Jurusan, Kelas, KelasSiswa, Mapel,
     MateriPembelajaran, NilaiRapor, NilaiSas, NilaiSumatif, Siswa, TpLingkupMateri, User,
 };
 
@@ -32,7 +32,7 @@ fn tolak_terkirim(gmk: &GuruMapelKelas) -> Option<(StatusCode, Json<Value>)> {
     if gmk.dikirim_pada.is_some() {
         Some(pesan(
             StatusCode::LOCKED,
-            "Nilai sudah dikirim dan terkunci. Minta admin membuka kembali bila perlu diubah.",
+            "Nilai sudah dikirim dan terkunci. Batalkan kirim bila perlu diubah.",
         ))
     } else {
         None
@@ -994,8 +994,13 @@ pub async fn penilaian_get(
             "alasan": alasan,
         }));
     }
+    let kelas_terkunci =
+        crate::http::handlers::kunci_kelas(gmk.kelas_id, &gmk.semester)
+            .await?
+            .is_some();
     Ok(ok(json!({
         "pengampu": gmk_json(&gmk),
+        "kelas_terkunci": kelas_terkunci,
         "bobot": bobot_json(&gmk),
         "predikat_ambang": predikat_json(&gmk),
         "siswa": daftar,
@@ -1131,8 +1136,43 @@ pub async fn kirim(Authenticated(user): Authenticated<User>, Params(id): Params<
     })
     .await?;
     Ok(ok(json!({
-        "message": "Nilai berhasil dikirim dan terkunci, menunggu validasi admin.",
+        "message": "Nilai berhasil dikirim dan terkunci.",
         "jumlah_siswa": siswa_list.len(),
+    })))
+}
+
+/// Guru membatalkan kirim pengampunya sendiri. Satu-satunya penahan: kelasnya
+/// sudah dikunci wali kelas; sesudah itu pembukaan kembali menjadi
+/// kewenangan admin (Buka Kunci).
+pub async fn batal_kirim(Authenticated(user): Authenticated<User>, Params(id): Params<u64>) -> Hasil {
+    let Some(mut gmk) = milik_guru(&user, id).await? else {
+        return Ok(pesan(StatusCode::NOT_FOUND, "Pengampu tidak ditemukan."));
+    };
+    if gmk.dikirim_pada.is_none() {
+        return Ok(pesan(
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "Nilai belum dikirim.",
+        ));
+    }
+    if let Some(tolak) = tolak_terkunci_kelas(&gmk).await? {
+        return Ok(tolak);
+    }
+    update!(gmk {
+        dikirim_pada: None,
+        status_validasi: "menunggu".to_string(),
+        catatan_validasi: None,
+        divalidasi_pada: None,
+    })
+    .await?;
+    create!(AuditLog {
+        user_id: Some(user.id),
+        username: user.username.clone().unwrap_or_default(),
+        aksi: "nilai.batal_kirim",
+        keterangan: Some(format!("guru_mapel_kelas_id={id}")),
+    })
+    .await?;
+    Ok(ok(json!({
+        "message": "Pengiriman nilai dibatalkan. Nilai dapat diubah kembali.",
     })))
 }
 

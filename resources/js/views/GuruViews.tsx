@@ -3,17 +3,17 @@ import { ambilSesi, api, formatNilai, unduh, unggah } from '../lib/api';
 import RichText from '../components/RichText';
 import {
     Ikon,
+    MenuAksi,
     Modal,
     PanelDatar,
     PesanGalat,
-    aksiAbu,
-    aksiBiru,
     kelasInput,
     kelasTombol,
     kelasTombolHijau,
     kelasTombolKedua,
     kelasTombolMerah,
     labelKelasPendek,
+    siarkanStatusPengampu,
     usePopupKonfirmasi,
     useSegarSaatFokus,
 } from '../components/ui';
@@ -52,7 +52,7 @@ function PanelNilai({
                     <h3 className="text-lg font-semibold text-slate-800">{judul}</h3>
                     {subjudul && <p className="text-sm text-slate-500">{subjudul}</p>}
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                     <button className={kelasTombolMerah} onClick={onKembali}>
                         ← Kembali
                     </button>
@@ -192,8 +192,6 @@ interface GrupKelas {
         kelas_label: string;
         status: string;
         status_label: string;
-        status_validasi: string;
-        catatan_validasi: string | null;
         jumlah_siswa: number;
         wali_kelas_nama: string | null;
         kurikulum: string | null;
@@ -230,7 +228,6 @@ interface BerandaGuru {
     jumlah_siswa: number;
     jumlah_pengampu: number;
     jumlah_terkirim: number;
-    jumlah_tervalidasi: number;
 }
 
 export function GuruBeranda({
@@ -302,9 +299,6 @@ export function GuruBeranda({
                             <span className="rounded bg-emerald-600 px-2 py-0.5 font-semibold text-white">
                                 Terkirim {beranda.jumlah_terkirim}/{beranda.jumlah_pengampu}
                             </span>
-                            <span className="rounded bg-blue-600 px-2 py-0.5 font-semibold text-white">
-                                Tervalidasi {beranda.jumlah_tervalidasi}/{beranda.jumlah_pengampu}
-                            </span>
                         </div>
                     )}
                 </PanelDatar>
@@ -347,16 +341,6 @@ export function GuruBeranda({
                                                   ? 'Lengkap'
                                                   : 'Belum'}
                                         </span>
-                                        {k.status_validasi === 'dikembalikan' && (
-                                            <span className="ml-1 inline-block rounded bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">
-                                                Dikembalikan{k.catatan_validasi ? `: ${k.catatan_validasi}` : ''}
-                                            </span>
-                                        )}
-                                        {k.status_validasi === 'diterima' && (
-                                            <span className="ml-1 inline-block rounded bg-blue-600 px-2 py-0.5 text-xs font-semibold text-white">
-                                                Diterima Admin
-                                            </span>
-                                        )}
                                     </td>
                                 </tr>
                             ))}
@@ -386,14 +370,17 @@ const LABEL_TAB: Record<Tab, string> = {
 export function GuruPengampu({ gmkId, label }: { gmkId: number; label: string }) {
     const [tab, setTab] = useState<Tab>('beranda');
     const [terkirim, setTerkirim] = useState(false);
+    const [bisaBatalKirim, setBisaBatalKirim] = useState(false);
     const [galat, setGalat] = useState<string | null>(null);
 
     const muatStatus = useCallback(async () => {
         try {
-            const p = await api.get<{ pengampu: { dikirim_pada: string | null } }>(
-                `/guru/guru-mapel-kelas/${gmkId}/penilaian`,
-            );
+            const p = await api.get<{
+                pengampu: { dikirim_pada: string | null };
+                kelas_terkunci: boolean;
+            }>(`/guru/guru-mapel-kelas/${gmkId}/penilaian`);
             setTerkirim(!!p.pengampu.dikirim_pada);
+            setBisaBatalKirim(!!p.pengampu.dikirim_pada && !p.kelas_terkunci);
         } catch {
             // abaikan
         }
@@ -435,6 +422,7 @@ export function GuruPengampu({ gmkId, label }: { gmkId: number; label: string })
                 <TabPenilaian
                     gmkId={gmkId}
                     terkirim={terkirim}
+                    bisaBatalKirim={bisaBatalKirim}
                     setGalat={setGalat}
                     onTerkirim={muatStatus}
                     subjudul={label.replace(' — Kelas ', ' ')}
@@ -972,12 +960,14 @@ interface BarisNilaiTp {
 function TabPenilaian({
     gmkId,
     terkirim,
+    bisaBatalKirim,
     setGalat,
     onTerkirim,
     subjudul,
 }: {
     gmkId: number;
     terkirim: boolean;
+    bisaBatalKirim: boolean;
     setGalat: (s: string | null) => void;
     onTerkirim: () => void;
     subjudul?: string;
@@ -1010,11 +1000,8 @@ function TabPenilaian({
     useSegarSaatFokus(segarkan);
 
     function kirim() {
-        tanya(
-            'Kirim Nilai',
-            'Kirim nilai? Setelah terkirim, nilai terkunci dan hanya admin yang dapat membuka kembali.',
-            'Kirim',
-            () => void lakukanKirim(),
+        tanya('Kirim Nilai', 'Kirim nilai? Setelah terkirim, nilai terkunci.', 'Kirim', () =>
+            void lakukanKirim(),
         );
     }
 
@@ -1024,8 +1011,25 @@ function TabPenilaian({
             // Baris penilaian tidak berubah oleh pengiriman; status terkirim
             // disegarkan induk (mengunci UI) — tak perlu memuat ulang daftar.
             onTerkirim();
+            siarkanStatusPengampu();
         } catch (e) {
             setGalat(e instanceof Error ? e.message : 'Gagal mengirim nilai.');
+        }
+    }
+
+    function batalKirim() {
+        tanya('Batal Kirim', 'Batalkan pengiriman nilai ini?', 'Batal Kirim', () =>
+            void lakukanBatalKirim(),
+        );
+    }
+
+    async function lakukanBatalKirim() {
+        try {
+            await api.post(`/guru/guru-mapel-kelas/${gmkId}/batal-kirim`, {});
+            onTerkirim();
+            siarkanStatusPengampu();
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Gagal membatalkan pengiriman nilai.');
         }
     }
 
@@ -1116,7 +1120,7 @@ function TabPenilaian({
         <PanelDatar
             judul="Penilaian Kurikulum Merdeka"
             kanan={
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                     <button className={kelasTombol} onClick={() => setTampilan('sumatif')}>
                         Sumatif
                     </button>
@@ -1126,6 +1130,11 @@ function TabPenilaian({
                     {!terkirim && (
                         <button className={kelasTombolHijau} onClick={() => void kirim()}>
                             Kirim
+                        </button>
+                    )}
+                    {bisaBatalKirim && (
+                        <button className={kelasTombolKedua} onClick={() => void batalKirim()}>
+                            Batal Kirim
                         </button>
                     )}
                 </div>
@@ -1171,24 +1180,29 @@ function TabPenilaian({
                                 </td>
                                 {!terkirim && (
                                     <td className="px-3 py-2.5 whitespace-nowrap">
-                                        <div className="flex gap-1.5">
-                                            <button
-                                                className={aksiBiru}
-                                                onClick={() => {
-                                                    setEditCapaian(s);
-                                                    setHtmlCapaian(s.capaian_html ?? '');
-                                                }}
-                                            >
-                                                <Ikon.Berkas className="h-3.5 w-3.5" />
-                                                Capaian
-                                            </button>
-                                            {s.capaian_manual && (
-                                                <button className={aksiAbu} onClick={() => void regenerasi(s)}>
-                                                    <Ikon.PutarUlang className="h-3.5 w-3.5" />
-                                                    Buat Ulang
-                                                </button>
-                                            )}
-                                        </div>
+                                        <MenuAksi
+                                            items={[
+                                                {
+                                                    label: 'Capaian',
+                                                    ikon: <Ikon.Berkas className="h-3.5 w-3.5" />,
+                                                    warna: 'biru',
+                                                    onClick: () => {
+                                                        setEditCapaian(s);
+                                                        setHtmlCapaian(s.capaian_html ?? '');
+                                                    },
+                                                },
+                                                ...(s.capaian_manual
+                                                    ? [
+                                                          {
+                                                              label: 'Buat Ulang',
+                                                              ikon: <Ikon.PutarUlang className="h-3.5 w-3.5" />,
+                                                              warna: 'abu' as const,
+                                                              onClick: () => void regenerasi(s),
+                                                          },
+                                                      ]
+                                                    : []),
+                                            ]}
+                                        />
                                     </td>
                                 )}
                             </tr>
@@ -1580,7 +1594,7 @@ function TampilanSumatif({
                     <h3 className="text-lg font-semibold text-slate-800">Nilai Sumatif Lingkup Materi</h3>
                     {subjudul && <p className="text-sm text-slate-500">{subjudul}</p>}
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                     <button className={kelasTombolMerah} onClick={onKembali}>
                         ← Kembali
                     </button>

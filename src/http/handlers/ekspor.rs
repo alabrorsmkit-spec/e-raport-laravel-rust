@@ -1238,7 +1238,7 @@ async fn ambil_rapor(
         RaporHasil::Siap(data) => Ok(data),
         RaporHasil::Terkunci => Err(laravel::abort_with(
             423,
-            "Rapor belum dapat dicetak: nilai belum lengkap, belum divalidasi admin, atau penerbitan belum dibuka.",
+            "Rapor belum dapat dicetak: nilai belum dikunci wali kelas atau penerbitan belum dibuka.",
         )),
         RaporHasil::SiswaTidakAda => Err(laravel::abort_with(404, "Siswa tidak ditemukan.")),
         RaporHasil::BukanWali => Err(laravel::abort_with(
@@ -1465,7 +1465,6 @@ pub async fn admin_laporan_xlsx(
                 }
                 .to_string(),
             ),
-            Sel::Teks(gmk.status_validasi.clone()),
         ]);
     }
 
@@ -1511,7 +1510,7 @@ pub async fn admin_laporan_xlsx(
     let bytes = buat_xlsx(&[
         (
             "Monitoring",
-            vec!["Guru", "Mata Pelajaran", "Kelas", "Semester", "Status", "Validasi"],
+            vec!["Guru", "Mata Pelajaran", "Kelas", "Semester", "Status"],
             baris_monitoring,
         ),
         (
@@ -2255,7 +2254,7 @@ pub async fn wali_rapor_massal_pdf(
             RaporHasil::Terkunci => {
                 return Err(laravel::abort_with(
                     423,
-                    "Rapor belum dapat dicetak: nilai belum lengkap, belum divalidasi admin, atau penerbitan belum dibuka.",
+                    "Rapor belum dapat dicetak: nilai belum dikunci wali kelas atau penerbitan belum dibuka.",
                 ));
             }
             RaporHasil::SiswaTidakAda => continue,
@@ -2457,7 +2456,7 @@ pub async fn wali_nilai_massal_pdf(
             RaporHasil::Terkunci => {
                 return Err(laravel::abort_with(
                     423,
-                    "Nilai belum dapat dicetak: nilai belum lengkap, belum divalidasi admin, atau penerbitan belum dibuka.",
+                    "Nilai belum dapat dicetak: nilai belum dikunci wali kelas atau penerbitan belum dibuka.",
                 ));
             }
             RaporHasil::SiswaTidakAda => continue,

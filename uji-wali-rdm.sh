@@ -100,9 +100,12 @@ cek "kirim nilai (200)" "200" "$KODEK"
 MON=$(curl -s $B/wali-kelas/kelas/$KID/monitoring -H "$G" -H "$H1" -H "$H2")
 cek "monitoring terkirim 1" "1" "$(echo "$MON" | ambil "d['data']['mapel_terkirim']")"
 
-echo "-- validasi admin + penerbitan, lalu Semua Nilai terbuka --"
-curl -s -X POST $B/admin/guru-mapel-kelas/$GMK/validasi -H "$J" -H "$A" -d '{"keputusan":"terima"}' > /dev/null
+echo "-- penerbitan saja belum cukup; kunci wali + penerbitan membuka cetak (tanpa validasi admin) --"
 curl -s -X PUT $B/admin/pengaturan -H "$J" -H "$A" -d '{"penerbitan_dibuka":"1"}' > /dev/null
+KODEM2=$(curl -s -o /dev/null -w "%{http_code}" $B/wali-kelas/kelas/$KID/nilai-massal.pdf -H "$G" -H "$H1" -H "$H2")
+cek "Semua Nilai tetap terkunci sebelum kunci wali (423)" "423" "$KODEM2"
+KODEKN=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/wali-kelas/kelas/$KID/kunci-nilai -H "$G" -H "$H1" -H "$H2")
+cek "wali kunci nilai (200)" "200" "$KODEKN"
 unduhcek "Semua Nilai" "$B/wali-kelas/kelas/$KID/nilai-massal.pdf" "%PDF"
 unduhcek "Semua Rapor" "$B/wali-kelas/kelas/$KID/rapor-massal.pdf" "%PDF"
 MON=$(curl -s $B/wali-kelas/kelas/$KID/monitoring -H "$G" -H "$H1" -H "$H2")

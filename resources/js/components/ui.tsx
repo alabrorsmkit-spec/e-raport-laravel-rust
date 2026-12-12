@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState, type ChangeEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 
 export function Modal({
     judul,
@@ -12,15 +13,15 @@ export function Modal({
     lebar?: string;
 }) {
     return (
-        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4">
-            <div className={`w-full ${lebar} my-8 rounded-md border border-slate-300 bg-white shadow-lg`}>
-                <div className="flex items-center justify-between rounded-t-md border-b border-slate-200 bg-slate-50 px-5 py-3">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-2 sm:p-4">
+            <div className={`w-full ${lebar} my-4 rounded-md border border-slate-300 bg-white shadow-lg sm:my-8`}>
+                <div className="flex items-center justify-between rounded-t-md border-b border-slate-200 bg-slate-50 px-4 py-3 sm:px-5">
                     <h3 className="font-semibold text-slate-800">{judul}</h3>
-                    <button onClick={onTutup} className="text-slate-400 hover:text-slate-600" aria-label="Tutup">
+                    <button onClick={onTutup} className="-m-2 p-2 text-slate-400 hover:text-slate-600" aria-label="Tutup">
                         ✕
                     </button>
                 </div>
-                <div className="px-5 py-4">{children}</div>
+                <div className="overflow-x-auto px-4 py-4 sm:px-5">{children}</div>
             </div>
         </div>
     );
@@ -75,6 +76,14 @@ export function usePopupKonfirmasi() {
  *  muat ulang saat jendela/tab kembali fokus agar tidak basi. Pemanggil
  *  yang punya isian formulir wajib menjaga sendiri agar tidak menimpa
  *  ketikan pengguna (mis. lewati bila ada perubahan belum tersimpan). */
+/** Status pengampu berubah dari halaman guru (Kirim/Batal Kirim): sidebar
+ *  menyegarkan ceklis Terkirimnya tanpa menunggu tab kembali fokus. */
+export const EVENT_STATUS_PENGAMPU = 'erapor:status-pengampu';
+
+export function siarkanStatusPengampu() {
+    window.dispatchEvent(new Event(EVENT_STATUS_PENGAMPU));
+}
+
 export function useSegarSaatFokus(muat: () => void) {
     useEffect(() => {
         const segarkan = () => {
@@ -319,6 +328,134 @@ export const aksiHijau = `${dasarAksi} bg-emerald-600 text-white hover:bg-emeral
 export const aksiUngu = `${dasarAksi} bg-violet-600 text-white hover:bg-violet-700`;
 export const aksiAbu = `${dasarAksi} bg-slate-600 text-white hover:bg-slate-700`;
 
+export type WarnaAksi = 'biru' | 'kuning' | 'merah' | 'hijau' | 'abu' | 'ungu' | 'langit' | 'merahTerang';
+
+const WARNA_AKSI: Record<WarnaAksi, { tombol: string; menu: string }> = {
+    biru: { tombol: aksiBiru, menu: 'text-blue-700' },
+    kuning: { tombol: aksiUbah, menu: 'text-amber-700' },
+    merah: { tombol: aksiHapus, menu: 'text-red-600' },
+    hijau: { tombol: aksiHijau, menu: 'text-emerald-700' },
+    abu: { tombol: aksiAbu, menu: 'text-slate-700' },
+    ungu: { tombol: aksiUngu, menu: 'text-violet-700' },
+    langit: { tombol: `${dasarAksi} bg-sky-500 text-white hover:bg-sky-600`, menu: 'text-sky-700' },
+    merahTerang: { tombol: `${dasarAksi} bg-red-500 text-white hover:bg-red-600`, menu: 'text-red-600' },
+};
+
+export interface ItemMenuAksi {
+    label: string;
+    ikon?: ReactNode;
+    warna: WarnaAksi;
+    onClick: () => void;
+    disabled?: boolean;
+}
+
+/** Aksi baris tabel: di desktop tombol-tombol berjejer seperti biasa; di HP
+ *  (<640px) satu tombol titik tiga membuka menu melayang berisi aksi yang
+ *  sama. Menu dirender lewat portal agar tidak terpotong wadah tabel yang
+ *  bisa digeser horizontal. */
+export function MenuAksi({ items }: { items: ItemMenuAksi[] }) {
+    const [buka, setBuka] = useState(false);
+    const [posisi, setPosisi] = useState<{ top: number; right: number } | null>(null);
+    const tombolRef = useRef<HTMLButtonElement>(null);
+    const menuRef = useRef<HTMLDivElement>(null);
+
+    function alih() {
+        if (buka) {
+            setBuka(false);
+            return;
+        }
+        const r = tombolRef.current?.getBoundingClientRect();
+        if (!r) return;
+        const tinggiMenu = items.length * 44 + 8;
+        const top =
+            r.bottom + 4 + tinggiMenu > window.innerHeight
+                ? Math.max(8, r.top - tinggiMenu - 4)
+                : r.bottom + 4;
+        setPosisi({ top, right: Math.max(8, window.innerWidth - r.right) });
+        setBuka(true);
+    }
+
+    useEffect(() => {
+        if (!buka) return;
+        const tutupLuar = (e: PointerEvent) => {
+            const target = e.target as Node;
+            if (!menuRef.current?.contains(target) && !tombolRef.current?.contains(target)) setBuka(false);
+        };
+        const tutupEsc = (e: globalThis.KeyboardEvent) => {
+            if (e.key === 'Escape') setBuka(false);
+        };
+        const tutupGeser = () => setBuka(false);
+        document.addEventListener('pointerdown', tutupLuar);
+        document.addEventListener('keydown', tutupEsc);
+        window.addEventListener('scroll', tutupGeser, true);
+        window.addEventListener('resize', tutupGeser);
+        return () => {
+            document.removeEventListener('pointerdown', tutupLuar);
+            document.removeEventListener('keydown', tutupEsc);
+            window.removeEventListener('scroll', tutupGeser, true);
+            window.removeEventListener('resize', tutupGeser);
+        };
+    }, [buka]);
+
+    if (items.length === 0) return null;
+    return (
+        <>
+            <div className="hidden flex-wrap items-center gap-1.5 sm:flex">
+                {items.map((item) => (
+                    <button
+                        key={item.label}
+                        className={WARNA_AKSI[item.warna].tombol}
+                        disabled={item.disabled}
+                        onClick={item.onClick}
+                    >
+                        {item.ikon}
+                        {item.label}
+                    </button>
+                ))}
+            </div>
+            <div className="sm:hidden">
+                <button
+                    ref={tombolRef}
+                    aria-label="Aksi"
+                    aria-haspopup="menu"
+                    aria-expanded={buka}
+                    className="flex h-10 w-10 items-center justify-center rounded-md border border-slate-300 bg-white text-xl leading-none font-bold text-slate-600 shadow-sm"
+                    onClick={alih}
+                >
+                    ⋮
+                </button>
+            </div>
+            {buka &&
+                posisi &&
+                createPortal(
+                    <div
+                        ref={menuRef}
+                        role="menu"
+                        className="fixed z-[60] min-w-44 rounded-md border border-slate-300 bg-white py-1 shadow-lg"
+                        style={{ top: posisi.top, right: posisi.right }}
+                    >
+                        {items.map((item) => (
+                            <button
+                                key={item.label}
+                                role="menuitem"
+                                disabled={item.disabled}
+                                className={`flex min-h-11 w-full items-center gap-2 px-3 text-left text-sm font-medium hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 ${WARNA_AKSI[item.warna].menu}`}
+                                onClick={() => {
+                                    setBuka(false);
+                                    item.onClick();
+                                }}
+                            >
+                                {item.ikon}
+                                {item.label}
+                            </button>
+                        ))}
+                    </div>,
+                    document.body,
+                )}
+        </>
+    );
+}
+
 /** Kartu statistik datar ala RDM: kartu putih berbatas tegas, ikon dalam kotak warna solid. */
 export function KartuStatistik({
     label,
@@ -357,12 +494,12 @@ export function PanelDatar({
     return (
         <section className={`rounded-md border border-slate-300 bg-white ${className}`}>
             {(judul || kanan) && (
-                <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2.5">
+                <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2.5 sm:px-4">
                     {judul ? <h3 className="text-sm font-bold text-slate-700">{judul}</h3> : <span />}
                     {kanan}
                 </header>
             )}
-            <div className="p-4">{children}</div>
+            <div className="overflow-x-auto p-3 sm:p-4">{children}</div>
         </section>
     );
 }
@@ -424,7 +561,7 @@ export function CrudPage<T extends { id: number }>({
     kolomForm: KolomForm[];
     simpan: (id: number | null, data: Record<string, unknown>) => Promise<unknown>;
     hapus?: (id: number) => Promise<unknown>;
-    aksiBaris?: (baris: T, alat: AlatBaris<T>) => ReactNode;
+    aksiBaris?: (baris: T, alat: AlatBaris<T>) => ItemMenuAksi[];
     muatUlangSinyal?: number;
     /** Tambalan baris dari luar komponen (mis. hasil simpan modal Anggota
      *  mengubah jumlah_siswa kelas): digabungkan ke baris ber-id sama. */
@@ -573,7 +710,7 @@ export function CrudPage<T extends { id: number }>({
 
     return (
         <div>
-            <div className="mb-4 flex items-center justify-between">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">{judul}</h2>
                 <button className={kelasTombol} onClick={() => bukaForm(null)}>
                     + Tambah
@@ -606,34 +743,41 @@ export function CrudPage<T extends { id: number }>({
                                     </td>
                                 ))}
                                 <td className="px-4 py-3 whitespace-nowrap">
-                                    <div className="flex flex-wrap items-center gap-1.5">
-                                        <button className={aksiBiru} onClick={() => setDetail(b)}>
-                                            <Ikon.Mata className="h-3.5 w-3.5" />
-                                            Detail
-                                        </button>
-                                        <button className={aksiUbah} onClick={() => bukaForm(b)}>
-                                            <Ikon.Pensil className="h-3.5 w-3.5" />
-                                            Ubah
-                                        </button>
-                                        {aksiBaris?.(b, {
-                                            muatUlang: () => void muatUlang(),
-                                            perbarui: (id, ubah) =>
-                                                setBaris((lama) =>
-                                                    lama.map((x) => (x.id === id ? { ...x, ...ubah } : x)),
-                                                ),
-                                            gantiSemua: (ubah) => setBaris((lama) => ubah(lama)),
-                                        })}
-                                        {hapus && (
-                                            <button
-                                                className={aksiHapus}
-                                                disabled={sibukHapus === b.id}
-                                                onClick={() => void hapusBaris(b)}
-                                            >
-                                                <Ikon.Sampah className="h-3.5 w-3.5" />
-                                                Hapus
-                                            </button>
-                                        )}
-                                    </div>
+                                    <MenuAksi
+                                        items={[
+                                            {
+                                                label: 'Detail',
+                                                ikon: <Ikon.Mata className="h-3.5 w-3.5" />,
+                                                warna: 'biru',
+                                                onClick: () => setDetail(b),
+                                            },
+                                            {
+                                                label: 'Ubah',
+                                                ikon: <Ikon.Pensil className="h-3.5 w-3.5" />,
+                                                warna: 'kuning',
+                                                onClick: () => bukaForm(b),
+                                            },
+                                            ...(aksiBaris?.(b, {
+                                                muatUlang: () => void muatUlang(),
+                                                perbarui: (id, ubah) =>
+                                                    setBaris((lama) =>
+                                                        lama.map((x) => (x.id === id ? { ...x, ...ubah } : x)),
+                                                    ),
+                                                gantiSemua: (ubah) => setBaris((lama) => ubah(lama)),
+                                            }) ?? []),
+                                            ...(hapus
+                                                ? [
+                                                      {
+                                                          label: 'Hapus',
+                                                          ikon: <Ikon.Sampah className="h-3.5 w-3.5" />,
+                                                          warna: 'merah' as const,
+                                                          disabled: sibukHapus === b.id,
+                                                          onClick: () => void hapusBaris(b),
+                                                      },
+                                                  ]
+                                                : []),
+                                        ]}
+                                    />
                                 </td>
                             </tr>
                         ))}
