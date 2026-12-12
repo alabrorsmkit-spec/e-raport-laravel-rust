@@ -227,5 +227,44 @@ G="Authorization: Bearer $GT"
 RIWAYAT=$(curl -s $B/wali-kelas/riwayat/$S1ID/1/ganjil -H "$G")
 cek "riwayat rapor TA lama terbaca" "85.0" "$(echo "$RIWAYAT" | ambil "d['data']['nilai'][0]['nilai_rapor']")"
 
+echo "-- Backup & pulihkan (admin) --"
+NAMA_SEKOLAH_AWAL=$(curl -s $B/admin/pengaturan -H "$A" | ambil "d['data']['nama_sekolah']")
+KODEB=$(curl -s -o /tmp/backup-uji.json -w "%{http_code}" $B/admin/backup -H "$A")
+cek "backup admin terunduh (200)" "200" "$KODEB"
+cek "manifest format backup" "backup-e-rapor" "$(python3 -c "import json;print(json.load(open('/tmp/backup-uji.json'))['format'])")"
+cek "manifest migrasi terakhir terisi" "True" "$(python3 -c "import json;print(bool(json.load(open('/tmp/backup-uji.json'))['migrasi_terakhir']))")"
+cek "backup memuat tabel kunci" "True" "$(python3 -c "import json;t=json.load(open('/tmp/backup-uji.json'))['tabel'];print(all(k in t for k in ['users','user_roles','guru','siswa','kelas','mapel','guru_mapel_kelas','tp_lingkup_materi','nilai_sumatif','nilai_sas','pengaturans','tahun_ajaran','kunci_nilai_kelas','audit_log']))")"
+cek "backup memuat hash kata sandi akun" "True" "$(python3 -c "import json;u=json.load(open('/tmp/backup-uji.json'))['tabel']['users'];print(len(u)>0 and all(x.get('password') for x in u))")"
+cek "jumlah baris manifest cocok isi" "True" "$(python3 -c "import json;d=json.load(open('/tmp/backup-uji.json'));print(all(d['jumlah_baris'][k]==len(v) for k,v in d['tabel'].items()))")"
+KODEBG=$(curl -s -o /dev/null -w "%{http_code}" $B/admin/backup -H "$G")
+cek "backup ditolak untuk guru (403)" "403" "$KODEBG"
+KODEPG=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/admin/backup/pulihkan -H "$G" -F "file=@/tmp/backup-uji.json")
+cek "pulihkan ditolak untuk guru (403)" "403" "$KODEPG"
+cek "audit log mencatat unduh backup" "True" "$(curl -s $B/admin/audit-log -H "$A" | ambil "any(r['aksi']=='backup.unduh' for r in d['data'])")"
+# ubah data sesudah backup: nama sekolah, siswa baru, nilai SAS
+curl -s -X PUT $B/admin/pengaturan -H "$J" -H "$A" -d '{"nama_sekolah":"SEKOLAH BERUBAH"}' > /dev/null
+curl -s -X POST $B/admin/siswa -H "$J" -H "$A" -d '{"nama":"Siswa Sesudah Backup","nis":"9099","jenis_kelamin":"L"}' > /dev/null
+curl -s -X POST $B/guru/guru-mapel-kelas/$PBK/batal-kirim -H "$G" > /dev/null
+curl -s -X PUT $B/guru/guru-mapel-kelas/$PBK/sas -H "$J" -H "$G" -d "{\"baris\":[{\"siswa_id\":$SBK,\"nilai\":41}]}" > /dev/null
+KODEPUL=$(curl -s -o /tmp/pulih-uji.json -w "%{http_code}" -X POST $B/admin/backup/pulihkan -H "$A" -F "file=@/tmp/backup-uji.json")
+cek "pulihkan backup berhasil (200)" "200" "$KODEPUL"
+cek "nama sekolah kembali seperti saat backup" "$NAMA_SEKOLAH_AWAL" "$(curl -s $B/admin/pengaturan -H "$A" | ambil "d['data']['nama_sekolah']")"
+cek "siswa sesudah backup hilang lagi" "False" "$(curl -s "$B/admin/siswa?per_page=100" -H "$A" | ambil "any(s['nis']=='9099' for s in d['data'])")"
+PENPUL=$(curl -s $B/guru/guru-mapel-kelas/$PBK/penilaian -H "$G")
+cek "nilai SAS kembali seperti saat backup" "90.0" "$(echo "$PENPUL" | ambil "next(s for s in d['data']['siswa'] if s['nama']=='Siswa Batal Kirim')['sas']")"
+cek "status terkirim kembali seperti saat backup" "True" "$(echo "$PENPUL" | ambil "d['data']['pengampu']['dikirim_pada'] is not None")"
+KODELOGIN=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/auth/login -H "$J" -d '{"username":"admin","password":"admin12345","tahun_ajaran_id":1,"semester":"ganjil"}')
+cek "akun admin bisa masuk lagi sesudah pulihkan (200)" "200" "$KODELOGIN"
+echo 'bukan json' > /tmp/backup-rusak.json
+KODERUSAK=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/admin/backup/pulihkan -H "$A" -F "file=@/tmp/backup-rusak.json")
+cek "berkas rusak ditolak (422)" "422" "$KODERUSAK"
+echo '{"format":"lain","versi_format":1,"tabel":{}}' > /tmp/backup-salah.json
+KODESALAH=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/admin/backup/pulihkan -H "$A" -F "file=@/tmp/backup-salah.json")
+cek "berkas format salah ditolak (422)" "422" "$KODESALAH"
+cek "data tidak berubah oleh berkas rusak" "$NAMA_SEKOLAH_AWAL" "$(curl -s $B/admin/pengaturan -H "$A" | ambil "d['data']['nama_sekolah']")"
+KODEBARU=$(curl -s -o /dev/null -w "%{http_code}" -X POST $B/admin/siswa -H "$J" -H "$A" -d '{"nama":"Siswa Pasca Pulih","nis":"9098","jenis_kelamin":"P"}')
+cek "tambah data sesudah pulihkan tidak bentrok id (201)" "201" "$KODEBARU"
+cek "audit log mencatat pulihkan backup" "True" "$(curl -s $B/admin/audit-log -H "$A" | ambil "any(r['aksi']=='backup.pulihkan' for r in d['data'])")"
+
 echo ""
 echo "== RINGKASAN: $LULUS lulus, $GAGAL gagal =="

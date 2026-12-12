@@ -1,5 +1,6 @@
 pub mod admin;
 pub mod app_page;
+pub mod backup;
 pub mod auth;
 pub mod ekspor;
 pub mod guru;

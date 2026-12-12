@@ -1,9 +1,10 @@
 use laravel::auth::Authenticate;
+use laravel::http::middleware::LimitUploads;
 use laravel::prelude::*;
 use serde_json::json;
 
 use crate::http::guards::ApiTokens;
-use crate::http::handlers::{admin, auth, ekspor, guru, tahun_ajaran, wali};
+use crate::http::handlers::{admin, auth, backup, ekspor, guru, tahun_ajaran, wali};
 
 pub fn routes(route: &mut Router) {
     route.get("/version", async || Json(json!({ "laravel": laravel::VERSION })));
@@ -122,6 +123,10 @@ pub fn routes(route: &mut Router) {
         route.get("/admin/pengaturan", admin::pengaturan_get);
         route.put("/admin/pengaturan", admin::pengaturan_put);
         route.post("/admin/pengaturan/kkm-terapkan", admin::kkm_terapkan);
+        route.get("/admin/backup", backup::backup_unduh);
+        route
+            .post("/admin/backup/pulihkan", backup::backup_pulihkan)
+            .middleware(LimitUploads::megabytes(64));
         route.get("/admin/kelas/{id}/leger.pdf", ekspor::admin_leger_pdf);
         route.get("/admin/kelas/{id}/rapor-massal.pdf", ekspor::admin_rapor_massal_pdf);
         route.get("/admin/laporan.xlsx", ekspor::admin_laporan_xlsx);

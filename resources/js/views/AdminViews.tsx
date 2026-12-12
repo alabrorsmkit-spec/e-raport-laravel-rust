@@ -12,6 +12,7 @@ import {
     kelasInput,
     kelasTombol,
     kelasTombolKedua,
+    kelasTombolMerah,
     usePopupKonfirmasi,
     useSegarSaatFokus,
     type KolomForm,
@@ -842,6 +843,40 @@ export function AdminPengaturan() {
     const [info, setInfo] = useState<string | null>(null);
     const [menyimpan, setMenyimpan] = useState(false);
     const [dimuat, setDimuat] = useState(false);
+    const [sibukBackup, setSibukBackup] = useState(false);
+    const [berkasPulihkan, setBerkasPulihkan] = useState<File | null>(null);
+
+    async function unduhBackup() {
+        if (sibukBackup) return;
+        setSibukBackup(true);
+        setGalat(null);
+        try {
+            const kini = new Date();
+            const pad = (n: number) => String(n).padStart(2, '0');
+            const nama = `backup-e-rapor-${kini.getFullYear()}${pad(kini.getMonth() + 1)}${pad(kini.getDate())}-${pad(kini.getHours())}${pad(kini.getMinutes())}.json`;
+            await unduh('/admin/backup', nama);
+            setInfo('Backup terunduh.');
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Gagal mengunduh backup.');
+        } finally {
+            setSibukBackup(false);
+        }
+    }
+
+    async function pulihkanBackup() {
+        if (sibukBackup || !berkasPulihkan) return;
+        setSibukBackup(true);
+        setGalat(null);
+        try {
+            const hasil = await unggah<{ total_baris: number; pesan: string }>('/admin/backup/pulihkan', berkasPulihkan);
+            setBerkasPulihkan(null);
+            setInfo(`${hasil.pesan} (${hasil.total_baris} baris dipulihkan.)`);
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Gagal memulihkan backup.');
+        } finally {
+            setSibukBackup(false);
+        }
+    }
 
     useEffect(() => {
         api.get<Record<string, string | null>>('/admin/pengaturan')
@@ -943,6 +978,38 @@ export function AdminPengaturan() {
                     onClick={() => tanya('Simpan Data', 'Simpan pengaturan ini?', 'Simpan', () => void simpan())}
                 >
                     <Ikon.Simpan className="h-4 w-4 shrink-0" /> {menyimpan ? 'Menyimpan…' : 'Simpan Pengaturan'}
+                </button>
+            </div>
+            <div className="mt-4 space-y-3 rounded-md border border-slate-300 bg-white p-5">
+                <h3 className="font-semibold text-slate-700">Backup Data</h3>
+                <p className="text-sm text-slate-500">Berkas backup berisi data penting, simpan di tempat aman.</p>
+                <div className="flex flex-wrap gap-2">
+                    <button className={kelasTombol} disabled={sibukBackup} onClick={() => void unduhBackup()}>
+                        <Ikon.Unduh className="h-4 w-4 shrink-0" /> {sibukBackup ? 'Memproses…' : 'Backup Data'}
+                    </button>
+                </div>
+                <label className="block">
+                    <span className="mb-1 block text-sm font-medium text-slate-600">Berkas Backup</span>
+                    <input
+                        type="file"
+                        accept=".json,application/json"
+                        className={kelasInput}
+                        onChange={(e) => setBerkasPulihkan(e.target.files?.[0] ?? null)}
+                    />
+                </label>
+                <button
+                    className={kelasTombolMerah}
+                    disabled={sibukBackup || !berkasPulihkan}
+                    onClick={() =>
+                        tanya(
+                            'Pulihkan Backup',
+                            'Seluruh data saat ini akan diganti dengan isi berkas backup. Lanjutkan?',
+                            'Pulihkan',
+                            () => void pulihkanBackup(),
+                        )
+                    }
+                >
+                    <Ikon.Unggah className="h-4 w-4 shrink-0" /> Pulihkan Backup
                 </button>
             </div>
             {elemen}
