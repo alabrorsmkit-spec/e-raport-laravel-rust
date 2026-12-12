@@ -1,7 +1,7 @@
 name: Deploy e-raport ke VPS
 on:
   push:
-    branches: [production]
+    branches: [main]
   workflow_dispatch:
 concurrency:
   group: deploy-eraport-vps
