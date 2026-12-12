@@ -418,12 +418,86 @@ export default function App() {
         .map((k) => k.charAt(0).toUpperCase())
         .join('');
 
+    // Bilah bawah HP: jalan pintas utama saja, menu lengkap lewat tombol Menu.
+    const jalanPintasBawah: {
+        label: string;
+        ikon: ComponentType<{ className?: string }>;
+        aktif: boolean;
+        onClick: () => void;
+    }[] = sidebarAdmin
+        ? [
+              {
+                  label: 'Beranda',
+                  ikon: Ikon.Beranda,
+                  aktif: tampilan.area === 'admin' && tampilan.halaman === 'beranda',
+                  onClick: () => {
+                      setTampilan({ area: 'admin', halaman: 'beranda' });
+                      setSidebarBuka(false);
+                  },
+              },
+              {
+                  label: 'Rapor',
+                  ikon: Ikon.Printer,
+                  aktif: tampilan.area === 'admin' && tampilan.halaman === 'pengelolaan-rapor',
+                  onClick: () => {
+                      setTampilan({ area: 'admin', halaman: 'pengelolaan-rapor' });
+                      setSidebarBuka(false);
+                  },
+              },
+          ]
+        : sidebarGuru
+          ? [
+                {
+                    label: 'Dashboard',
+                    ikon: Ikon.Beranda,
+                    aktif: tampilan.area === 'guru' && tampilan.halaman === 'dashboard',
+                    onClick: () => {
+                        setTampilan({ area: 'guru', halaman: 'dashboard' });
+                        setSidebarBuka(false);
+                    },
+                },
+                ...(punyaKelasWali
+                    ? [
+                          {
+                              label: 'Wali',
+                              ikon: Ikon.Pengguna,
+                              aktif: tampilan.area === 'wali',
+                              onClick: () => {
+                                  setTampilan({ area: 'wali', halaman: 'dashboard' });
+                                  setSidebarBuka(false);
+                              },
+                          },
+                      ]
+                    : []),
+            ]
+          : [
+                {
+                    label: 'Dashboard',
+                    ikon: Ikon.Beranda,
+                    aktif: tampilan.area === 'wali' && tampilan.halaman === 'dashboard',
+                    onClick: () => {
+                        setTampilan({ area: 'wali', halaman: 'dashboard' });
+                        setSidebarBuka(false);
+                    },
+                },
+                {
+                    label: 'Rapor',
+                    ikon: Ikon.Printer,
+                    aktif: tampilan.area === 'wali' && tampilan.halaman === 'rapor',
+                    onClick: () => {
+                        setTampilan({ area: 'wali', halaman: 'rapor' });
+                        setSidebarBuka(false);
+                    },
+                },
+            ];
+    const menuBawahAktif = !jalanPintasBawah.some((j) => j.aktif);
+
     return (
         <div className="flex min-h-screen bg-latar">
             {sidebarBuka && (
                 <>
                     <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={() => setSidebarBuka(false)} />
-                    <aside className="fixed inset-y-0 left-0 z-50 flex h-screen w-64 shrink-0 flex-col bg-samping shadow-lg lg:sticky lg:top-0 lg:z-auto">
+                    <aside className="fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] w-full shrink-0 flex-col rounded-t-2xl bg-samping shadow-lg lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:max-h-none lg:w-64 lg:rounded-none">
                 <div className="flex items-center gap-3 px-4 pt-5 pb-3">
                     <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-lg bg-blue-600 text-white">
                         {logoSekolah ? (
@@ -442,7 +516,7 @@ export default function App() {
                     {namaTa ? ` · ${namaTa}` : ''}
                 </div>
                 <nav
-                    className="flex-1 space-y-1 overflow-y-auto px-3 pb-3"
+                    className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 pb-3"
                     onClick={(e) => {
                         if (window.innerWidth < 1024 && (e.target as HTMLElement).closest('[data-nav]'))
                             setSidebarBuka(false);
@@ -561,7 +635,10 @@ export default function App() {
                             <div className="mt-3 text-[11px] font-semibold tracking-widest text-slate-400">AKUN</div>
                             <button
                                 className="mt-2 flex items-center gap-2 text-sm text-slate-300 transition-colors hover:text-white"
-                                onClick={() => setTampilan({ area: 'profil' })}
+                                onClick={() => {
+                                    setTampilan({ area: 'profil' });
+                                    if (window.innerWidth < 1024) setSidebarBuka(false);
+                                }}
                             >
                                 <Ikon.Pengguna className="h-4 w-4" />
                                 Profil & Ganti Sandi
@@ -591,7 +668,7 @@ export default function App() {
                 <header className="sticky top-0 z-40 flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-3 shadow-sm sm:px-6">
                     <div className="flex min-w-0 items-center gap-3">
                         <button
-                            className="shrink-0 rounded-md border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50"
+                            className="hidden shrink-0 rounded-md border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50 lg:block"
                             onClick={() => setSidebarBuka(!sidebarBuka)}
                             title={sidebarBuka ? 'Sembunyikan menu' : 'Tampilkan menu'}
                         >
@@ -609,7 +686,7 @@ export default function App() {
                         </div>
                     </div>
                 </header>
-                <main className="min-w-0 flex-1 p-3 sm:p-6">
+                <main className="min-w-0 flex-1 p-3 pb-24 sm:p-6 sm:pb-24 lg:pb-6">
                     {tampilan.area === 'admin' && tampilan.halaman === 'beranda' && (
                         <AdminBeranda onKeAktivitas={() => setTampilan({ area: 'admin', halaman: 'aktivitas' })} />
                     )}
@@ -679,6 +756,43 @@ export default function App() {
                     )}
                 </main>
             </div>
+            <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-samping pb-[env(safe-area-inset-bottom)] shadow-lg lg:hidden">
+                <div className="flex">
+                    {jalanPintasBawah.map((j) => (
+                        <button
+                            key={j.label}
+                            className={`flex flex-1 flex-col items-center gap-0.5 px-1 py-2 text-[11px] transition-colors ${
+                                j.aktif ? 'font-semibold text-white' : 'text-slate-300'
+                            }`}
+                            onClick={j.onClick}
+                        >
+                            <span
+                                className={`flex items-center justify-center rounded-full px-4 py-0.5 ${
+                                    j.aktif ? 'bg-blue-600 text-white shadow' : ''
+                                }`}
+                            >
+                                <j.ikon className="h-5 w-5 shrink-0" />
+                            </span>
+                            {j.label}
+                        </button>
+                    ))}
+                    <button
+                        className={`flex flex-1 flex-col items-center gap-0.5 px-1 py-2 text-[11px] transition-colors ${
+                            menuBawahAktif ? 'font-semibold text-white' : 'text-slate-300'
+                        }`}
+                        onClick={() => setSidebarBuka(!sidebarBuka)}
+                    >
+                        <span
+                            className={`flex items-center justify-center rounded-full px-4 py-0.5 ${
+                                menuBawahAktif ? 'bg-blue-600 text-white shadow' : ''
+                            }`}
+                        >
+                            <Ikon.Menu className="h-5 w-5 shrink-0" />
+                        </span>
+                        Menu
+                    </button>
+                </div>
+            </nav>
             {elemen}
         </div>
     );
