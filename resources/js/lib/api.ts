@@ -96,5 +96,5 @@ export async function unggah<T>(path: string, file: File): Promise<T> {
 
 export function formatNilai(n: number | null | undefined): string {
     if (n === null || n === undefined) return '—';
-    return n.toLocaleString('id-ID', { maximumFractionDigits: 2 });
+    return Math.round(n).toLocaleString('id-ID', { maximumFractionDigits: 0 });
 }

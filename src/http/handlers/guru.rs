@@ -83,6 +83,12 @@ fn bulat2(x: f64) -> f64 {
     (x * 100.0).round() / 100.0
 }
 
+/// Nilai tampil bulat tanpa koma: dibulatkan ke bilangan bulat terdekat
+/// di sumber perhitungan, supaya UI/cetak/ekspor selalu sama.
+fn bulat(x: f64) -> f64 {
+    x.round()
+}
+
 struct HasilHitung {
     rerata_sumatif: Option<f64>,
     sas: Option<f64>,
@@ -97,7 +103,7 @@ async fn hitung(gmk: &GuruMapelKelas, siswa_id: u64) -> laravel::Result<HasilHit
     let rerata = if daftar.is_empty() {
         None
     } else {
-        Some(bulat2(
+        Some(bulat(
             daftar.iter().map(|n| n.nilai).sum::<f64>() / daftar.len() as f64,
         ))
     };
@@ -108,10 +114,10 @@ async fn hitung(gmk: &GuruMapelKelas, siswa_id: u64) -> laravel::Result<HasilHit
             if gmk.bobot_sas <= 0 {
                 Some(r)
             } else if gmk.bobot_sumatif <= 0 {
-                sas
+                sas.map(bulat)
             } else {
                 sas.map(|s| {
-                    bulat2(
+                    bulat(
                         (r * gmk.bobot_sumatif as f64 + s * gmk.bobot_sas as f64)
                             / (gmk.bobot_sumatif + gmk.bobot_sas) as f64,
                     )
@@ -151,7 +157,7 @@ fn ambang(gmk: &GuruMapelKelas) -> (f64, f64, f64) {
 }
 
 fn label_predikat(gmk: &GuruMapelKelas, nilai: Option<f64>) -> Option<String> {
-    let nilai = nilai?;
+    let nilai = bulat(nilai?);
     let (sb, b, c) = ambang(gmk);
     Some(
         if nilai >= sb {

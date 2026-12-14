@@ -927,13 +927,13 @@ pub async fn statistik_index(Authenticated(user): Authenticated<User>, request: 
                 .await?
             {
                 if let Some(v) = nr.nilai_rapor {
-                    total += v;
+                    total += v.round();
                     n += 1;
                 }
             }
         }
         let rata = if n > 0 {
-            json!(((total / n as f64) * 100.0).round() / 100.0)
+            json!((total / n as f64).round())
         } else {
             Value::Null
         };

@@ -78,7 +78,7 @@ curl -s -X PUT $B/guru/guru-mapel-kelas/$GMK/sas -H "$J" -H "$G" -d "{\"baris\":
 NILAI=$(curl -s $B/guru/guru-mapel-kelas/$GMK/penilaian -H "$G")
 cek "S1 rerata sumatif 85" "85.0" "$(echo "$NILAI" | ambil "next(s for s in d['data']['siswa'] if s['nama']=='Siswa RDM Satu')['rerata_sumatif']")"
 cek "S1 sas 95" "95.0" "$(echo "$NILAI" | ambil "next(s for s in d['data']['siswa'] if s['nama']=='Siswa RDM Satu')['sas']")"
-cek "S1 nilai rapor 88.33" "88.33" "$(echo "$NILAI" | ambil "next(s for s in d['data']['siswa'] if s['nama']=='Siswa RDM Satu')['nilai_rapor']")"
+cek "S1 nilai rapor bulat 88 (dari 88.33)" "88.0" "$(echo "$NILAI" | ambil "next(s for s in d['data']['siswa'] if s['nama']=='Siswa RDM Satu')['nilai_rapor']")"
 cek "S1 predikat Baik" "Baik" "$(echo "$NILAI" | ambil "next(s for s in d['data']['siswa'] if s['nama']=='Siswa RDM Satu')['predikat']")"
 cek "S2 nilai rapor 70" "70.0" "$(echo "$NILAI" | ambil "next(s for s in d['data']['siswa'] if s['nama']=='Siswa RDM Dua')['nilai_rapor']")"
 cek "S3 belum lengkap" "False" "$(echo "$NILAI" | ambil "next(s for s in d['data']['siswa'] if s['nama']=='Siswa RDM Tiga')['lengkap']")"
@@ -204,7 +204,7 @@ TP3=$(curl -s $B/guru/guru-mapel-kelas/$GMK3/tp -H "$G")
 cek "TP impor judul+materi+KKTP tersimpan" "TP Impor Satu|Materi impor satu|78.0" "$(echo "$TP3" | ambil "d['data'][0]['judul']+'|'+d['data'][0]['ringkasan_plain']+'|'+str(d['data'][0]['batas_ketercapaian'])")"
 cek "TP kedua judul bawaan SUM 2" "SUM 2" "$(echo "$TP3" | ambil "d['data'][1]['judul']")"
 NILAI3=$(curl -s $B/guru/guru-mapel-kelas/$GMK3/penilaian -H "$G")
-cek "rerata sumatif S1 dari impor 87.5" "87.5" "$(echo "$NILAI3" | ambil "next(s for s in d['data']['siswa'] if s['nama']=='Siswa RDM Satu')['rerata_sumatif']")"
+cek "rerata sumatif S1 dari impor bulat 88 (dari 87.5)" "88.0" "$(echo "$NILAI3" | ambil "next(s for s in d['data']['siswa'] if s['nama']=='Siswa RDM Satu')['rerata_sumatif']")"
 curl -s -o /tmp/template-sumatif-uji2.xlsx $B/guru/guru-mapel-kelas/$GMK3/template-sumatif -H "$G"
 ISI_TS2=$(python3 -c "
 import openpyxl
@@ -219,7 +219,7 @@ cek "template sumatif kini 2 lembar terisi nilai" "['SUM 1', 'SUM 2'] TP Impor S
 IMP4=$(curl -s -X POST $B/guru/guru-mapel-kelas/$GMK3/impor-sumatif -H "$G" -F "file=@/tmp/template-sumatif-uji2.xlsx")
 cek "impor ulang sumatif tanpa TP baru" "0" "$(echo "$IMP4" | ambil "d['data']['tp_baru']")"
 NILAI4=$(curl -s $B/guru/guru-mapel-kelas/$GMK3/penilaian -H "$G")
-cek "rerata sumatif S1 berubah 92.5" "92.5" "$(echo "$NILAI4" | ambil "next(s for s in d['data']['siswa'] if s['nama']=='Siswa RDM Satu')['rerata_sumatif']")"
+cek "rerata sumatif S1 berubah bulat 93 (dari 92.5)" "93.0" "$(echo "$NILAI4" | ambil "next(s for s in d['data']['siswa'] if s['nama']=='Siswa RDM Satu')['rerata_sumatif']")"
 KODETA=$(curl -s -o /tmp/template-sas-uji.xlsx -w "%{http_code}" $B/guru/guru-mapel-kelas/$GMK3/template-sas -H "$G")
 cek "unduh template SAS (200)" "200" "$KODETA"
 ISI_TA=$(python3 -c "

@@ -191,7 +191,7 @@ export function AdminBeranda({ onKeAktivitas }: { onKeAktivitas?: () => void }) 
                                                 {s.jumlah_siswa}
                                             </text>
                                             <text x={xGrup + 17} y={alas - hRata - 6} textAnchor="middle" className="fill-slate-700 text-[13px] font-semibold">
-                                                {s.rata_nilai !== null ? s.rata_nilai.toLocaleString('id-ID') : '-'}
+                                                {s.rata_nilai !== null ? Math.round(s.rata_nilai).toLocaleString('id-ID') : '-'}
                                             </text>
                                             <text x={xGrup} y={alas + 20} textAnchor="middle" className="fill-slate-500 text-[12px]">
                                                 {s.label}

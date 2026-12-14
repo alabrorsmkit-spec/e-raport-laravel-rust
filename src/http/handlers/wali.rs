@@ -12,12 +12,29 @@ use crate::models::{
 
 // ---------- Pembantu ----------
 
-fn bulat2(x: f64) -> f64 {
-    (x * 100.0).round() / 100.0
+/// Nilai tampil bulat tanpa koma (bilangan bulat terdekat), termasuk
+/// nilai tersimpan lama yang masih berkoma.
+fn bulat(x: f64) -> f64 {
+    x.round()
+}
+
+fn frasa_capaian(gmk: &GuruMapelKelas, nilai: f64) -> String {
+    let sb = gmk.predikat_sangat_baik.unwrap_or(90.0);
+    let b = gmk.predikat_baik.unwrap_or(80.0);
+    let c = gmk.predikat_cukup.unwrap_or(70.0);
+    if nilai >= sb {
+        "Menunjukkan penguasaan yang sangat baik pada aspek pengetahuan.".to_string()
+    } else if nilai >= b {
+        "Menunjukkan penguasaan yang baik pada aspek pengetahuan.".to_string()
+    } else if nilai >= c {
+        "Menunjukkan penguasaan yang cukup pada aspek pengetahuan.".to_string()
+    } else {
+        "Perlu bimbingan lebih lanjut pada aspek pengetahuan.".to_string()
+    }
 }
 
 fn label_predikat(gmk: &GuruMapelKelas, nilai: Option<f64>) -> Option<String> {
-    let nilai = nilai?;
+    let nilai = bulat(nilai?);
     let sb = gmk.predikat_sangat_baik.unwrap_or(90.0);
     let b = gmk.predikat_baik.unwrap_or(80.0);
     let c = gmk.predikat_cukup.unwrap_or(70.0);
@@ -339,7 +356,7 @@ async fn hitung_rekap(kelas_id: u64, semester: &str) -> laravel::Result<Vec<Bari
                 )
                 .first()
                 .await?;
-            let nilai = row.and_then(|r| r.nilai_rapor);
+            let nilai = row.and_then(|r| r.nilai_rapor).map(bulat);
             per_mapel.insert(gmk.mapel_id.to_string(), json!(nilai));
             if let Some(n) = nilai {
                 jumlah += n;
@@ -350,7 +367,7 @@ async fn hitung_rekap(kelas_id: u64, semester: &str) -> laravel::Result<Vec<Bari
             siswa,
             per_mapel,
             rata: if banyak > 0 {
-                Some(bulat2(jumlah / banyak as f64))
+                Some(bulat(jumlah / banyak as f64))
             } else {
                 None
             },
@@ -708,7 +725,13 @@ pub async fn susun_inti(
             )
             .first()
             .await?;
-        let nilai = row.as_ref().and_then(|r| r.nilai_rapor);
+        let nilai = row.as_ref().and_then(|r| r.nilai_rapor).map(bulat);
+        // Capaian otomatis mengikuti nilai bulat; capaian manual guru tetap.
+        let capaian = match (&row, nilai) {
+            (Some(r), _) if r.capaian_manual => r.capaian_plain.clone(),
+            (_, Some(n)) => Some(frasa_capaian(gmk, n)),
+            _ => row.as_ref().and_then(|r| r.capaian_plain.clone()),
+        };
         daftar_nilai.push(json!({
             "mapel_id": mapel.id,
             "mapel_nama": mapel.nama,
@@ -716,7 +739,7 @@ pub async fn susun_inti(
             "urutan_rapor": mapel.urutan_rapor,
             "nilai_rapor": nilai,
             "predikat": label_predikat(gmk, nilai),
-            "capaian_plain": row.and_then(|r| r.capaian_plain),
+            "capaian_plain": capaian,
         }));
     }
     daftar_nilai.sort_by_key(|n| n["urutan_rapor"].as_i64().unwrap_or(999));

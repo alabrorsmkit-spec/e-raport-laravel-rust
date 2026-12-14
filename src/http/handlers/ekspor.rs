@@ -18,26 +18,21 @@ use crate::pdf::DokumenPdf;
 
 // ---------- Pembantu umum ----------
 
-fn bulat2(x: f64) -> f64 {
-    (x * 100.0).round() / 100.0
+/// Nilai tampil bulat tanpa koma (bilangan bulat terdekat), termasuk
+/// nilai tersimpan lama yang masih berkoma.
+fn bulat(x: f64) -> f64 {
+    x.round()
 }
 
 fn fmt(n: Option<f64>) -> String {
     match n {
         None => "-".to_string(),
-        Some(v) => {
-            let b = bulat2(v);
-            if b.fract() == 0.0 {
-                format!("{}", b as i64)
-            } else {
-                format!("{b}")
-            }
-        }
+        Some(v) => format!("{}", bulat(v) as i64),
     }
 }
 
 fn label_predikat(gmk: &GuruMapelKelas, nilai: Option<f64>) -> String {
-    let Some(nilai) = nilai else {
+    let Some(nilai) = nilai.map(bulat) else {
         return "-".to_string();
     };
     let sb = gmk.predikat_sangat_baik.unwrap_or(90.0);
@@ -143,7 +138,7 @@ async fn hitung_siswa(
     let rerata = if semua.is_empty() {
         None
     } else {
-        Some(bulat2(
+        Some(bulat(
             semua.iter().map(|n| n.nilai).sum::<f64>() / semua.len() as f64,
         ))
     };
@@ -154,10 +149,10 @@ async fn hitung_siswa(
             if gmk.bobot_sas <= 0 {
                 Some(r)
             } else if gmk.bobot_sumatif <= 0 {
-                sas
+                sas.map(bulat)
             } else {
                 sas.map(|s| {
-                    bulat2(
+                    bulat(
                         (r * gmk.bobot_sumatif as f64 + s * gmk.bobot_sas as f64)
                             / (gmk.bobot_sumatif + gmk.bobot_sas) as f64,
                     )
@@ -990,7 +985,7 @@ pub async fn guru_ekspor(
     ]);
     let header_refs: Vec<&str> = headers.iter().map(|s| s.as_str()).collect();
     let sel = |v: Option<f64>| match v {
-        Some(n) => Sel::Angka(n),
+        Some(n) => Sel::Angka(bulat(n)),
         None => Sel::Kosong,
     };
     let mut baris: Vec<Vec<Sel>> = Vec::new();
@@ -1492,7 +1487,7 @@ pub async fn admin_laporan_xlsx(
                 .await?
             {
                 if let Some(v) = nr.nilai_rapor {
-                    total += v;
+                    total += bulat(v);
                     n += 1;
                 }
             }
@@ -1500,7 +1495,7 @@ pub async fn admin_laporan_xlsx(
         baris_statistik.push(vec![
             Sel::Teks(label_kelas(kelas.id).await?),
             Sel::Angka(siswa.len() as f64),
-            match if n > 0 { Some(bulat2(total / n as f64)) } else { None } {
+            match if n > 0 { Some(bulat(total / n as f64)) } else { None } {
                 Some(v) => Sel::Angka(v),
                 None => Sel::Kosong,
             },
@@ -2419,12 +2414,12 @@ pub async fn wali_leger_xlsx(
             ];
             for (mapel_id, _) in &mapel {
                 b.push(match s["nilai"].get(mapel_id).and_then(|x| x.as_f64()) {
-                    Some(v) => Sel::Angka(bulat2(v)),
+                    Some(v) => Sel::Angka(bulat(v)),
                     None => Sel::Kosong,
                 });
             }
             b.push(match angka_json(s, "rata_rata") {
-                Some(v) => Sel::Angka(bulat2(v)),
+                Some(v) => Sel::Angka(bulat(v)),
                 None => Sel::Kosong,
             });
             b.push(match s["peringkat"].as_i64() {
