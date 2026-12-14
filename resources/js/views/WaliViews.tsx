@@ -313,30 +313,33 @@ interface KolomEditSiswa {
     tipe?: 'select' | 'date' | 'number' | 'textarea';
     opsi?: { nilai: string; label: string }[];
     wajib?: boolean;
+    /** Identitas inti: tampil abu-abu, hanya admin yang bisa mengubah. */
+    terkunci?: boolean;
 }
 
 const opsiDari = (daftar: string[]) => daftar.map((o) => ({ nilai: o, label: o }));
 
 const KOLOM_EDIT_SISWA: KolomEditSiswa[] = [
-    { kunci: 'nis', label: 'NIS', wajib: true },
+    { kunci: 'nis', label: 'NIS', terkunci: true },
     { kunci: 'sekolah_asal', label: 'Sekolah Asal' },
-    { kunci: 'nisn', label: 'NISN' },
+    { kunci: 'nisn', label: 'NISN', terkunci: true },
     { kunci: 'diterima_tanggal', label: 'Tanggal Diterima', tipe: 'date' },
-    { kunci: 'nama', label: 'Nama', wajib: true },
+    { kunci: 'nama', label: 'Nama', terkunci: true },
     { kunci: 'diterima_kelas', label: 'Terima di Kelas', tipe: 'select', opsi: opsiDari(OPSI_DITERIMA_KELAS) },
     {
         kunci: 'jenis_kelamin',
         label: 'Jenis Kelamin',
         tipe: 'select',
+        terkunci: true,
         opsi: [
             { nilai: 'L', label: 'Laki-laki' },
             { nilai: 'P', label: 'Perempuan' },
         ],
     },
     { kunci: 'nama_ayah', label: 'Nama Ayah' },
-    { kunci: 'tempat_lahir', label: 'Tempat Lahir' },
+    { kunci: 'tempat_lahir', label: 'Tempat Lahir', terkunci: true },
     { kunci: 'nama_ibu', label: 'Nama Ibu' },
-    { kunci: 'tanggal_lahir', label: 'Tanggal Lahir', tipe: 'date' },
+    { kunci: 'tanggal_lahir', label: 'Tanggal Lahir', tipe: 'date', terkunci: true },
     { kunci: 'pekerjaan_ayah', label: 'Pekerjaan Ayah', tipe: 'select', opsi: opsiDari(OPSI_PEKERJAAN) },
     { kunci: 'agama', label: 'Agama', tipe: 'select', opsi: opsiDari(OPSI_AGAMA) },
     { kunci: 'pekerjaan_ibu', label: 'Pekerjaan Ibu', tipe: 'select', opsi: opsiDari(OPSI_PEKERJAAN) },
@@ -365,13 +368,22 @@ function FormEditSiswaWali({
         const awal: Record<string, string> = {};
         for (const k of KOLOM_EDIT_SISWA) {
             const nilai = (siswa as unknown as Record<string, unknown>)[k.kunci];
-            awal[k.kunci] = nilai === null || nilai === undefined ? '' : String(nilai);
+            awal[k.kunci] =
+                k.kunci === 'jenis_kelamin' && nilai === 'L'
+                    ? 'Laki-laki'
+                    : k.kunci === 'jenis_kelamin' && nilai === 'P'
+                      ? 'Perempuan'
+                      : nilai === null || nilai === undefined
+                        ? ''
+                        : String(nilai);
         }
         return awal;
     });
     const [galat, setGalat] = useState<string | null>(null);
     const [menyimpan, setMenyimpan] = useState(false);
     const { tanya, elemen } = usePopupKonfirmasi();
+    const kelasIsian =
+        'min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 shadow-sm transition-colors placeholder:text-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none disabled:bg-slate-200 disabled:text-slate-500';
 
     const simpan = async () => {
         if (menyimpan) return;
@@ -398,16 +410,17 @@ function FormEditSiswaWali({
     return (
         <Modal judul="Edit Siswa" onTutup={onTutup} lebar="max-w-4xl">
             <PesanGalat teks={galat} />
-            <div className="grid gap-x-8 gap-y-3 lg:grid-cols-2">
+            <div className="grid gap-x-10 gap-y-4 px-1 py-2 lg:grid-cols-2">
                 {KOLOM_EDIT_SISWA.map((k) => (
-                    <label key={k.kunci} className="grid grid-cols-[7.5rem_1fr] items-center gap-3 sm:grid-cols-[10rem_1fr]">
+                    <label key={k.kunci} className="grid grid-cols-[7.5rem_1fr] items-center gap-4 sm:grid-cols-[10rem_1fr]">
                         <span className="text-sm font-medium text-slate-700">
                             {k.label}
                             {k.wajib ? ' *' : ''}
                         </span>
                         {k.tipe === 'select' ? (
                             <select
-                                className={kelasInput}
+                                className={kelasIsian}
+                                disabled={k.terkunci}
                                 value={data[k.kunci]}
                                 onChange={(e) => setData({ ...data, [k.kunci]: e.target.value })}
                             >
@@ -423,14 +436,16 @@ function FormEditSiswaWali({
                             </select>
                         ) : k.tipe === 'textarea' ? (
                             <textarea
-                                className={kelasInput}
+                                className={kelasIsian}
+                                disabled={k.terkunci}
                                 rows={2}
                                 value={data[k.kunci]}
                                 onChange={(e) => setData({ ...data, [k.kunci]: e.target.value })}
                             />
                         ) : (
                             <input
-                                className={kelasInput}
+                                className={kelasIsian}
+                                disabled={k.terkunci}
                                 type={k.tipe === 'number' ? 'number' : k.tipe === 'date' ? 'date' : 'text'}
                                 min={k.tipe === 'number' ? 1 : undefined}
                                 value={data[k.kunci]}

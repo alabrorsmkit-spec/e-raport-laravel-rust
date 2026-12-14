@@ -1528,6 +1528,9 @@ pub async fn siswa_index(
 
 /// Isian form Edit Siswa wali kelas. Tanpa `status` dan tanpa kelas:
 /// memindah kelas, mengubah status aktif, dan menghapus tetap urusan admin.
+/// Enam field identitas inti (nis, nisn, nama, jenis_kelamin, tempat_lahir,
+/// tanggal_lahir) diterima agar form bisa mengirim utuh, tetapi diabaikan
+/// saat simpan — hanya admin yang bisa mengubahnya.
 #[laravel::input]
 pub struct SiswaWaliBody {
     pub nama: Option<String>,
@@ -1579,36 +1582,9 @@ pub async fn siswa_update(
         Err(e) => return Ok(e),
     };
     let body: SiswaWaliBody = request.json()?;
-    let Some(nama) = teks_form(&body.nama) else {
-        return Ok(err_siswa("nama", "Nama siswa wajib diisi."));
-    };
-    let Some(nis) = teks_form(&body.nis) else {
-        return Ok(err_siswa("nis", "NIS siswa wajib diisi."));
-    };
-    if let Some(lain) = Siswa::first_where(Siswa::nis.eq(nis.clone())).await? {
-        if lain.id != siswa_id {
-            return Ok(err_siswa("nis", "NIS sudah terdaftar."));
-        }
-    }
-    let nisn = teks_form(&body.nisn);
-    if let Some(nisn) = &nisn {
-        if let Some(lain) = Siswa::first_where(Siswa::nisn.eq(nisn.clone())).await? {
-            if lain.id != siswa_id {
-                return Ok(err_siswa("nisn", "NISN sudah terdaftar."));
-            }
-        }
-    }
-    let jenis_kelamin = match teks_form(&body.jenis_kelamin).as_deref() {
-        None => None,
-        Some("L") | Some("Laki-laki") => Some("L".to_string()),
-        Some("P") | Some("Perempuan") => Some("P".to_string()),
-        Some(_) => {
-            return Ok(err_siswa(
-                "jenis_kelamin",
-                "Jenis kelamin: Laki-laki atau Perempuan.",
-            ));
-        }
-    };
+    // Enam field identitas inti terkunci untuk wali (hanya admin):
+    // NIS, NISN, nama, jenis kelamin, tempat lahir, tanggal lahir.
+    // Nilai yang dikirim untuk field itu diabaikan, tidak pernah ditulis.
     if let Some(anak_ke) = body.anak_ke {
         if anak_ke < 1 {
             return Ok(err_siswa("anak_ke", "Anak ke minimal 1."));
@@ -1617,13 +1593,8 @@ pub async fn siswa_update(
     let Some(mut siswa) = Siswa::find(siswa_id).await? else {
         return Ok(pesan(StatusCode::NOT_FOUND, "Siswa tidak ditemukan di kelas ini."));
     };
+    let nama = siswa.nama.clone();
     update!(siswa {
-        nama: nama.clone(),
-        nis,
-        nisn,
-        jenis_kelamin,
-        tempat_lahir: teks_form(&body.tempat_lahir),
-        tanggal_lahir: body.tanggal_lahir,
         agama: teks_form(&body.agama),
         alamat: teks_form(&body.alamat),
         nama_ayah: teks_form(&body.nama_ayah),

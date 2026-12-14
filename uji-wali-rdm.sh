@@ -52,13 +52,15 @@ cek "tanggal lahir terbawa" "2009-05-17" "$(echo "$SW" | ambil "[s for s in d['d
 
 echo "-- Data Siswa: wali edit siswa kelasnya --"
 ED=$(curl -s -X PUT $B/wali-kelas/kelas/$KID/siswa/$S1ID -H "$J" -H "$G" -H "$H1" -H "$H2" -d '{"nama":"Siswa Wali Satu","nis":"9301","nisn":"0093001","jenis_kelamin":"L","tempat_lahir":"Tasikmalaya","tanggal_lahir":"2009-05-17","agama":"Islam","status_dalam_keluarga":"Anak Kandung","anak_ke":2,"alamat":"Kp. Bojong","sekolah_asal":"SDN Uji","diterima_kelas":"X","diterima_tanggal":"2026-07-13","nama_ayah":"Ayah Uji","pekerjaan_ayah":"Petani","nama_ibu":"Ibu Uji","pekerjaan_ibu":"Tidak Bekerja","alamat_ortu":"Kp. Bojong","telepon_ortu":"0812000000","status":"pindah"}')
-cek "edit tersimpan tempat lahir" "Tasikmalaya" "$(echo "$ED" | ambil "d['data']['siswa']['tempat_lahir']")"
+cek "tempat lahir terkunci tetap Bandung" "Bandung" "$(echo "$ED" | ambil "d['data']['siswa']['tempat_lahir']")"
 cek "edit tersimpan anak ke" "2" "$(echo "$ED" | ambil "d['data']['siswa']['anak_ke']")"
 SW=$(curl -s $B/wali-kelas/kelas/$KID/siswa -H "$G" -H "$H1" -H "$H2")
 cek "daftar memuat hasil edit" "SDN Uji" "$(echo "$SW" | ambil "[s for s in d['data']['siswa'] if s['nis']=='9301'][0]['sekolah_asal']")"
 cek "status tidak diubah wali (tetap 2 siswa aktif)" "2" "$(echo "$SW" | ambil "len(d['data']['siswa'])")"
-KODENIS=$(curl -s -o /dev/null -w "%{http_code}" -X PUT $B/wali-kelas/kelas/$KID/siswa/$S1ID -H "$J" -H "$G" -H "$H1" -H "$H2" -d '{"nama":"Siswa Wali Satu","nis":"9302"}')
-cek "NIS ganda ditolak (422)" "422" "$KODENIS"
+ED2=$(curl -s -X PUT $B/wali-kelas/kelas/$KID/siswa/$S1ID -H "$J" -H "$G" -H "$H1" -H "$H2" -d '{"nama":"Nama Diubah Wali","nis":"9999","nisn":"9999999","jenis_kelamin":"P","tempat_lahir":"Kota Lain","tanggal_lahir":"2010-01-01","agama":"Islam"}')
+cek "nama terkunci tidak berubah" "Siswa Wali Satu" "$(echo "$ED2" | ambil "d['data']['siswa']['nama']")"
+cek "NIS terkunci tidak berubah" "9301" "$(echo "$ED2" | ambil "d['data']['siswa']['nis']")"
+cek "tanggal lahir terkunci tidak berubah" "2009-05-17" "$(echo "$ED2" | ambil "d['data']['siswa']['tanggal_lahir']")"
 S3ID=$(curl -s -X POST $B/admin/siswa -H "$J" -H "$A" -d '{"nama":"Siswa Kelas Lain","nis":"9303"}' | ambil "d['data']['id']")
 KID2=$(curl -s -X POST $B/admin/kelas -H "$J" -H "$A" -d "{\"tahun_ajaran_id\":1,\"jurusan_id\":$JID,\"tingkat\":11,\"kurikulum\":\"Merdeka\"}" | ambil "d['data']['id']")
 curl -s -X PUT $B/admin/kelas/$KID2/siswa -H "$J" -H "$A" -d "{\"siswa_ids\":[$S3ID]}" > /dev/null
