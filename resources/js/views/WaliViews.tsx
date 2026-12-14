@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ambilBlob, api, formatNilai, unduh } from '../lib/api';
+import { ambilBlob, api, bukaPdfTabBaru, formatNilai, unduh } from '../lib/api';
 import { Ikon, MenuAksi, Modal, PanelDatar, PesanGalat, kelasInput, kelasTombol, kelasTombolKedua, labelKelasPendek, usePopupKonfirmasi, useSegarSaatFokus } from '../components/ui';
 
 interface SiswaWali {
@@ -1158,13 +1158,14 @@ function TabRaporSiswa({ kelasId }: { kelasId: number }) {
     const [galat, setGalat] = useState<string | null>(null);
     const [rapor, setRapor] = useState<Rapor | null>(null);
     const [rekapPilih, setRekapPilih] = useState<{ rekap: Rekap; baris: BarisRekap } | null>(null);
-    const [view, setView] = useState<
-        | { jenis: 'leger' }
-        | { jenis: 'pdf'; judul: string; path: string; namaFile: string }
-        | { jenis: 'nilai' }
-        | { jenis: 'rekap' }
-        | null
-    >(null);
+    const [view, setView] = useState<{ jenis: 'leger' } | { jenis: 'nilai' } | { jenis: 'rekap' } | null>(null);
+
+    const bukaPdf = (path: string, namaFile: string) => {
+        setGalat(null);
+        void bukaPdfTabBaru(path, namaFile).catch((e) =>
+            setGalat(e instanceof Error ? e.message : 'Dokumen tidak dapat dibuka.'),
+        );
+    };
 
     const muatMon = useCallback(() => {
         api.get<Monitoring>(`/wali-kelas/kelas/${kelasId}/monitoring`)
@@ -1217,40 +1218,30 @@ function TabRaporSiswa({ kelasId }: { kelasId: number }) {
             />
         );
     }
-    if (view?.jenis === 'pdf') {
-        return <HalamanDokumenPdf judul={view.judul} pathPdf={view.path} namaFile={view.namaFile} onKembali={() => setView(null)} />;
-    }
     if (view?.jenis === 'nilai' && rapor) {
         return (
             <PanelDatar
                 judul={`Nilai — ${rapor.siswa.nama}`}
                 kanan={
                     <div className="flex flex-wrap gap-2">
-                        <button className={`${gayaTombolView} bg-slate-600 hover:bg-slate-700`} onClick={() => setView(null)}>
+                        <button className={kelasTombolKedua} onClick={() => setView(null)}>
                             <Ikon.Kembali className="h-4 w-4 shrink-0" /> Kembali
                         </button>
                         <button
-                            className={`${gayaTombolView} bg-red-600 hover:bg-red-700`}
+                            className={kelasTombol}
                             disabled={terkunci}
-                            onClick={() =>
-                                setView({
-                                    jenis: 'pdf',
-                                    judul: `Rapor — ${rapor.siswa.nama}`,
-                                    path: `/wali-kelas/kelas/${kelasId}/rapor/${rapor.siswa.id}/pdf`,
-                                    namaFile: 'rapor.pdf',
-                                })
-                            }
+                            onClick={() => bukaPdf(`/wali-kelas/kelas/${kelasId}/rapor/${rapor.siswa.id}/pdf`, 'rapor.pdf')}
                         >
                             <Ikon.Buku className="h-4 w-4 shrink-0" /> Rapor PDF
                         </button>
                         <button
-                            className={`${gayaTombolView} bg-emerald-600 hover:bg-emerald-700`}
+                            className={kelasTombolKedua}
                             disabled={terkunci}
                             onClick={() => void unduh(`/wali-kelas/kelas/${kelasId}/rapor/${rapor.siswa.id}/docx`, 'rapor.docx')}
                         >
                             <Ikon.Unduh className="h-4 w-4 shrink-0" /> Unduh Word
                         </button>
-                        <button className={`${gayaTombolView} bg-blue-600 hover:bg-blue-700`} onClick={() => window.print()}>
+                        <button className={kelasTombolKedua} onClick={() => window.print()}>
                             <Ikon.Printer className="h-4 w-4 shrink-0" /> Print
                         </button>
                     </div>
@@ -1271,16 +1262,16 @@ function TabRaporSiswa({ kelasId }: { kelasId: number }) {
                 judul={`Rekap Nilai — ${rekapPilih.baris.nama}`}
                 kanan={
                     <div className="flex flex-wrap gap-2">
-                        <button className={`${gayaTombolView} bg-slate-600 hover:bg-slate-700`} onClick={() => setView(null)}>
+                        <button className={kelasTombolKedua} onClick={() => setView(null)}>
                             <Ikon.Kembali className="h-4 w-4 shrink-0" /> Kembali
                         </button>
                         <button
-                            className={`${gayaTombolView} bg-emerald-600 hover:bg-emerald-700`}
+                            className={kelasTombolKedua}
                             onClick={() => void unduh(`/wali-kelas/kelas/${kelasId}/leger.xlsx`, 'leger.xlsx')}
                         >
                             <Ikon.Unduh className="h-4 w-4 shrink-0" /> Unduh Excel
                         </button>
-                        <button className={`${gayaTombolView} bg-blue-600 hover:bg-blue-700`} onClick={() => window.print()}>
+                        <button className={kelasTombolKedua} onClick={() => window.print()}>
                             <Ikon.Printer className="h-4 w-4 shrink-0" /> Print
                         </button>
                     </div>
@@ -1318,33 +1309,25 @@ function TabRaporSiswa({ kelasId }: { kelasId: number }) {
             <div className="mb-4 flex flex-wrap gap-2">
                 <button
                     className={`${gayaTombolWarna} bg-blue-600 hover:bg-blue-700`}
-                    onClick={() =>
-                        setView({ jenis: 'pdf', judul: 'Semua Rapor', path: `/wali-kelas/kelas/${kelasId}/rapor-massal.pdf`, namaFile: 'semua-rapor.pdf' })
-                    }
+                    onClick={() => bukaPdf(`/wali-kelas/kelas/${kelasId}/rapor-massal.pdf`, 'semua-rapor.pdf')}
                 >
                     <Ikon.Buku className="h-4 w-4 shrink-0" /> Semua Rapor
                 </button>
                 <button
                     className={`${gayaTombolWarna} bg-sky-500 hover:bg-sky-600`}
-                    onClick={() =>
-                        setView({ jenis: 'pdf', judul: 'Semua Nilai', path: `/wali-kelas/kelas/${kelasId}/nilai-massal.pdf`, namaFile: 'semua-nilai.pdf' })
-                    }
+                    onClick={() => bukaPdf(`/wali-kelas/kelas/${kelasId}/nilai-massal.pdf`, 'semua-nilai.pdf')}
                 >
                     <Ikon.Nilai className="h-4 w-4 shrink-0" /> Semua Nilai
                 </button>
                 <button
                     className={`${gayaTombolWarna} bg-orange-500 hover:bg-orange-600`}
-                    onClick={() =>
-                        setView({ jenis: 'pdf', judul: 'Sampul', path: `/wali-kelas/kelas/${kelasId}/sampul.pdf`, namaFile: 'sampul.pdf' })
-                    }
+                    onClick={() => bukaPdf(`/wali-kelas/kelas/${kelasId}/sampul.pdf`, 'sampul.pdf')}
                 >
                     <Ikon.BukuTerbuka className="h-4 w-4 shrink-0" /> Sampul
                 </button>
                 <button
                     className={`${gayaTombolWarna} bg-slate-600 hover:bg-slate-700`}
-                    onClick={() =>
-                        setView({ jenis: 'pdf', judul: 'Identitas', path: `/wali-kelas/kelas/${kelasId}/identitas.pdf`, namaFile: 'identitas.pdf' })
-                    }
+                    onClick={() => bukaPdf(`/wali-kelas/kelas/${kelasId}/identitas.pdf`, 'identitas.pdf')}
                 >
                     <Ikon.KartuId className="h-4 w-4 shrink-0" /> Identitas
                 </button>
@@ -1383,13 +1366,7 @@ function TabRaporSiswa({ kelasId }: { kelasId: number }) {
                                             label: 'Rapor',
                                             ikon: <Ikon.Buku className="h-3.5 w-3.5" />,
                                             warna: 'langit',
-                                            onClick: () =>
-                                                setView({
-                                                    jenis: 'pdf',
-                                                    judul: `Rapor — ${s.nama}`,
-                                                    path: `/wali-kelas/kelas/${kelasId}/rapor/${s.siswa_id}/pdf`,
-                                                    namaFile: 'rapor.pdf',
-                                                }),
+                                            onClick: () => bukaPdf(`/wali-kelas/kelas/${kelasId}/rapor/${s.siswa_id}/pdf`, 'rapor.pdf'),
                                         },
                                         {
                                             label: 'Rekap',
@@ -1615,10 +1592,7 @@ function IsiPratinjauRapor({ rapor }: { rapor: Rapor }) {
     );
 }
 
-// ---------- Halaman view dokumen (pratinjau dulu, baru Unduh/Print) ----------
-
-const gayaTombolView =
-    'inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium text-white shadow-sm disabled:cursor-not-allowed disabled:opacity-50';
+// ---------- Dokumen PDF: dibuka di tab baru, toolbar bawaan browser ----------
 
 /** Cetak berkas PDF dari endpoint: ambil blob, buka jendela cetak. */
 export async function cetakPdf(path: string): Promise<void> {
@@ -1642,78 +1616,6 @@ export async function cetakPdf(path: string): Promise<void> {
         jendela?.close();
         throw e;
     }
-}
-
-export function HalamanDokumenPdf({
-    judul,
-    pathPdf,
-    namaFile,
-    onKembali,
-}: {
-    judul: string;
-    pathPdf: string;
-    namaFile: string;
-    onKembali: () => void;
-}) {
-    const [url, setUrl] = useState<string | null>(null);
-    const [galat, setGalat] = useState<string | null>(null);
-    const bingkai = useRef<HTMLIFrameElement>(null);
-
-    useEffect(() => {
-        let aktif = true;
-        let objek: string | null = null;
-        ambilBlob(`${pathPdf}?pratinjau=1`)
-            .then((blob) => {
-                if (!aktif) return;
-                objek = URL.createObjectURL(blob);
-                setUrl(objek);
-            })
-            .catch((e) => {
-                if (aktif) setGalat(e instanceof Error ? e.message : 'Gagal memuat dokumen.');
-            });
-        return () => {
-            aktif = false;
-            if (objek) URL.revokeObjectURL(objek);
-        };
-    }, [pathPdf]);
-
-    const print = () => {
-        try {
-            bingkai.current?.contentWindow?.print();
-        } catch {
-            if (url) window.open(url, '_blank');
-        }
-    };
-
-    return (
-        <PanelDatar
-            judul={judul}
-            kanan={
-                <div className="flex flex-wrap gap-2">
-                    <button className={`${gayaTombolView} bg-slate-600 hover:bg-slate-700`} onClick={onKembali}>
-                        <Ikon.Kembali className="h-4 w-4 shrink-0" /> Kembali
-                    </button>
-                    <button
-                        className={`${gayaTombolView} bg-red-600 hover:bg-red-700`}
-                        disabled={!url}
-                        onClick={() => void unduh(pathPdf, namaFile).catch((e) => setGalat(e instanceof Error ? e.message : 'Unduhan gagal.'))}
-                    >
-                        <Ikon.Unduh className="h-4 w-4 shrink-0" /> Unduh
-                    </button>
-                    <button className={`${gayaTombolView} bg-blue-600 hover:bg-blue-700`} disabled={!url} onClick={print}>
-                        <Ikon.Printer className="h-4 w-4 shrink-0" /> Print
-                    </button>
-                </div>
-            }
-        >
-            <PesanGalat teks={galat} />
-            {url ? (
-                <iframe ref={bingkai} src={url} title={judul} className="h-[75vh] w-full rounded-md border border-slate-300" />
-            ) : !galat ? (
-                <p className="py-8 text-center text-sm text-slate-500">Memuat dokumen…</p>
-            ) : null}
-        </PanelDatar>
-    );
 }
 
 function singkatanMapel(m: { mapel_nama: string; mapel_kode: string | null }): string {
@@ -1754,25 +1656,25 @@ export function HalamanLeger({
             judul="Leger Nilai"
             kanan={
                 <div className="flex flex-wrap gap-2">
-                    <button className={`${gayaTombolView} bg-slate-600 hover:bg-slate-700`} onClick={onKembali}>
+                    <button className={kelasTombolKedua} onClick={onKembali}>
                         <Ikon.Kembali className="h-4 w-4 shrink-0" /> Kembali
                     </button>
                     <button
-                        className={`${gayaTombolView} bg-red-600 hover:bg-red-700`}
+                        className={kelasTombol}
                         disabled={!rekap}
-                        onClick={() => void unduh(pathPdf, 'leger.pdf').catch(gagal)}
+                        onClick={() => void bukaPdfTabBaru(pathPdf, 'leger.pdf').catch(gagal)}
                     >
-                        <Ikon.Unduh className="h-4 w-4 shrink-0" /> Unduh PDF
+                        <Ikon.Buku className="h-4 w-4 shrink-0" /> Buka PDF
                     </button>
                     <button
-                        className={`${gayaTombolView} bg-emerald-600 hover:bg-emerald-700`}
+                        className={kelasTombolKedua}
                         disabled={!rekap}
                         onClick={() => void unduh(pathExcel, 'leger.xlsx').catch(gagal)}
                     >
                         <Ikon.Unduh className="h-4 w-4 shrink-0" /> Unduh Excel
                     </button>
                     <button
-                        className={`${gayaTombolView} bg-blue-600 hover:bg-blue-700`}
+                        className={kelasTombolKedua}
                         disabled={!rekap}
                         onClick={() => void cetakPdf(pathPdf).catch(gagal)}
                     >

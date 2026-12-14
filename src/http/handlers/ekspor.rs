@@ -1425,7 +1425,7 @@ fn render_leger(data: &Value, semester: &str) -> Vec<u8> {
     doc.selesai()
 }
 
-// ---------- Admin: Pengelolaan Rapor (leger, rapor massal, laporan Excel) ----------
+// ---------- Admin: Pengelolaan Rapor (leger, rapor massal, rapor Excel) ----------
 
 pub async fn admin_leger_pdf(
     Authenticated(user): Authenticated<User>,
@@ -1566,7 +1566,7 @@ pub async fn admin_laporan_xlsx(
             baris_statistik,
         ),
     ])?;
-    Ok(Download::new("laporan-statistik.xlsx".to_string(), bytes))
+    Ok(Download::new("rapor-statistik.xlsx".to_string(), bytes))
 }
 
 // ---------- Gambar cetakan ala RDM: kop surat, tabel kotak, rapor ----------
@@ -2333,7 +2333,7 @@ pub async fn wali_rapor_docx(
 
     let mut doc = DokumenWord::baru();
     doc.judul(&teks_json(sekolah, "nama"));
-    doc.subjudul("LAPORAN HASIL BELAJAR");
+    doc.subjudul("RAPOR HASIL BELAJAR");
     doc.paragraf(&format!("Nama Siswa: {}", teks_json(siswa, "nama")));
     doc.paragraf(&format!(
         "NIS / NISN: {} / {}",
@@ -2716,7 +2716,7 @@ pub async fn wali_sampul_pdf(
             None => 120.0,
         };
         doc.teks_tengah(y_nama, 15.0, true, &sekolah_nama.to_uppercase());
-        doc.teks_tengah(255.0, 23.0, true, "LAPORAN HASIL BELAJAR");
+        doc.teks_tengah(255.0, 23.0, true, "RAPOR HASIL BELAJAR");
         doc.teks_tengah(288.0, 18.0, true, "SEKOLAH MENENGAH KEJURUAN");
         doc.teks_tengah(316.0, 18.0, true, "(SMK)");
         let mut y = 440.0;

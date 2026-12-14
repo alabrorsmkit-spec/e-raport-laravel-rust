@@ -79,6 +79,28 @@ export async function ambilBlob(path: string): Promise<Blob> {
     return respons.blob();
 }
 
+/** Buka dokumen PDF di tab browser baru (toolbar bawaan browser untuk
+ *  unduh/print). Tab kosong dibuka sinkron saat klik agar tidak kena
+ *  pemblokir popup; dokumen dicek dulu — bila terkunci/gagal, tab
+ *  ditutup dan galat dilempar agar pesan tampil di halaman asal. */
+export async function bukaPdfTabBaru(path: string, namaFile: string): Promise<void> {
+    const tab = window.open('', '_blank');
+    try {
+        const blob = await ambilBlob(`${path}?pratinjau=1`);
+        const berkas = new File([blob], namaFile, { type: 'application/pdf' });
+        const url = URL.createObjectURL(berkas);
+        if (tab) {
+            tab.location.href = url;
+        } else if (!window.open(url, '_blank')) {
+            URL.revokeObjectURL(url);
+            throw new Error('Tab baru diblokir browser. Izinkan popup untuk situs ini lalu coba lagi.');
+        }
+    } catch (e) {
+        tab?.close();
+        throw e;
+    }
+}
+
 export async function unduh(path: string, namaFile: string): Promise<void> {
     const blob = await ambilBlob(path);
     const url = URL.createObjectURL(blob);

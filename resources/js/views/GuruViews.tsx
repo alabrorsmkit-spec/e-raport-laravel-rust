@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { ambilSesi, api, formatNilai, unduh, unggah } from '../lib/api';
+import { ambilSesi, api, bukaPdfTabBaru, formatNilai, unduh, unggah } from '../lib/api';
 import RichText from '../components/RichText';
 import {
     Ikon,
@@ -1613,7 +1613,7 @@ function TampilanSumatif({
     }
 
     function eksporPdf() {
-        void unduh(`/guru/guru-mapel-kelas/${gmkId}/daftar-nilai.pdf`, 'daftar-nilai.pdf').catch((e) =>
+        void bukaPdfTabBaru(`/guru/guru-mapel-kelas/${gmkId}/daftar-nilai.pdf`, 'daftar-nilai.pdf').catch((e) =>
             setGalat(e instanceof Error ? e.message : 'Gagal mengekspor daftar nilai.'),
         );
     }
@@ -1870,7 +1870,7 @@ function TampilanSas({
     }
 
     function eksporPdf() {
-        void unduh(`/guru/guru-mapel-kelas/${gmkId}/daftar-nilai.pdf`, 'daftar-nilai.pdf').catch((e) =>
+        void bukaPdfTabBaru(`/guru/guru-mapel-kelas/${gmkId}/daftar-nilai.pdf`, 'daftar-nilai.pdf').catch((e) =>
             setGalat(e instanceof Error ? e.message : 'Gagal mengekspor daftar nilai.'),
         );
     }

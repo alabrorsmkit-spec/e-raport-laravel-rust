@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
-import { api, unduh, unggah } from '../lib/api';
+import { api, bukaPdfTabBaru, unduh, unggah } from '../lib/api';
 import {
     CrudPage,
     Ikon,
@@ -17,7 +17,7 @@ import {
     useSegarSaatFokus,
     type KolomForm,
 } from '../components/ui';
-import { HalamanDokumenPdf, HalamanLeger } from './WaliViews';
+import { HalamanLeger } from './WaliViews';
 
 interface Baris {
     id: number;
@@ -162,9 +162,9 @@ export function AdminBeranda({ onKeAktivitas }: { onKeAktivitas?: () => void }) 
                             </div>
                             <button
                                 className={kelasTombolKedua}
-                                onClick={() => void unduh('/admin/laporan.xlsx', 'laporan-statistik.xlsx')}
+                                onClick={() => void unduh('/admin/laporan.xlsx', 'rapor-statistik.xlsx')}
                             >
-                                <Ikon.Unduh className="h-4 w-4 shrink-0" /> Export Laporan (Excel)
+                                <Ikon.Unduh className="h-4 w-4 shrink-0" /> Export Rapor (Excel)
                             </button>
                         </div>
                     }
@@ -1653,11 +1653,7 @@ export function AdminPengelolaanRapor() {
     }
 
     const [detailKelasId, setDetailKelasId] = useState<number | null>(null);
-    const [view, setView] = useState<
-        | { jenis: 'leger'; kelasId: number }
-        | { jenis: 'pdf'; judul: string; path: string; namaFile: string }
-        | null
-    >(null);
+    const [view, setView] = useState<{ jenis: 'leger'; kelasId: number } | null>(null);
 
     // Jangan segarkan saat modal buka kunci terbuka agar alasan yang
     // sedang diketik tidak tertimpa.
@@ -1676,10 +1672,6 @@ export function AdminPengelolaanRapor() {
             />
         );
     }
-    if (view?.jenis === 'pdf') {
-        return <HalamanDokumenPdf judul={view.judul} pathPdf={view.path} namaFile={view.namaFile} onKembali={() => setView(null)} />;
-    }
-
     return (
         <div>
             <h2 className="mb-4 border-l-4 border-hijau-rdm pl-3 text-xl font-bold text-slate-800">Pengelolaan Rapor</h2>
@@ -1738,13 +1730,17 @@ export function AdminPengelolaanRapor() {
                                                         label: 'Rapor Massal',
                                                         ikon: <Ikon.Buku className="h-3.5 w-3.5" />,
                                                         warna: 'hijau',
-                                                        onClick: () =>
-                                                            setView({
-                                                                jenis: 'pdf',
-                                                                judul: `Rapor Massal — Kelas ${k.tingkat} ${k.jurusan_nama ?? ''}`,
-                                                                path: `/admin/kelas/${k.id}/rapor-massal.pdf`,
-                                                                namaFile: 'rapor-massal.pdf',
-                                                            }),
+                                                        onClick: () => {
+                                                            setGalat(null);
+                                                            void bukaPdfTabBaru(
+                                                                `/admin/kelas/${k.id}/rapor-massal.pdf`,
+                                                                'rapor-massal.pdf',
+                                                            ).catch((e) =>
+                                                                setGalat(
+                                                                    e instanceof Error ? e.message : 'Dokumen tidak dapat dibuka.',
+                                                                ),
+                                                            );
+                                                        },
                                                     },
                                                     ...(kunci
                                                         ? [
