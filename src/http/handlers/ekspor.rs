@@ -2844,7 +2844,11 @@ pub async fn wali_identitas_pdf(
             }
         }
 
-        // Tanda tangan kepala sekolah (kanan bawah) + kotak foto 3x4.
+        // Kotak foto 3x4 di kiri, tanda tangan kepala sekolah di kanan foto.
+        doc.persegi(KIRI, 648.0, 82.0, 110.0, 0.8);
+        let label_foto = "Foto 3x4";
+        let x_foto = KIRI + (82.0 - crate::pdf::lebar_teks(label_foto, 9.0, false)) / 2.0;
+        doc.teks(x_foto, 706.0, 9.0, false, label_foto);
         doc.teks(318.0, 640.0, 10.5, false, &tempat_tanggal(&sekolah));
         doc.teks(318.0, 655.0, 10.5, false, "Kepala Sekolah");
         doc.teks(318.0, 716.0, 10.5, true, &teks_json(&sekolah, "kepala_sekolah"));
@@ -2855,10 +2859,6 @@ pub async fn wali_identitas_pdf(
             false,
             &format!("NIP. {}", teks_json(&sekolah, "nip_kepala_sekolah")),
         );
-        doc.persegi(462.0, 648.0, 82.0, 110.0, 0.8);
-        let label_foto = "Foto 3x4";
-        let x_foto = 462.0 + (82.0 - crate::pdf::lebar_teks(label_foto, 9.0, false)) / 2.0;
-        doc.teks(x_foto, 706.0, 9.0, false, label_foto);
 
         // Footer: kiri "{kelas}_{NAMA}_{NISN}", kanan "Halaman".
         doc.teks(
