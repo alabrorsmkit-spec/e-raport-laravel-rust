@@ -5,6 +5,7 @@ pub mod docx;
 pub mod events;
 pub mod http;
 pub mod listeners;
+pub mod logo;
 pub mod models;
 pub mod pdf;
 pub mod routes;

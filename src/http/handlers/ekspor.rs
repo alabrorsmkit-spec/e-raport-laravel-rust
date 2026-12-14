@@ -2552,14 +2552,30 @@ pub async fn wali_sampul_pdf(
     let sekolah_nama = teks_json(&data0["sekolah"], "nama");
     let sekolah_alamat = teks_json(&data0["sekolah"], "alamat");
     let mut doc = DokumenPdf::baru();
+    // Logo sekolah di tengah atas sampul; kosong/gagal dibaca → kop teks saja.
+    let logo = data0["sekolah"]["logo"]
+        .as_str()
+        .and_then(crate::logo::dari_data_url)
+        .map(|gambar| {
+            let (lebar_px, tinggi_px) = (gambar.lebar as f64, gambar.tinggi as f64);
+            let skala = (120.0 / lebar_px).min(110.0 / tinggi_px);
+            let ukuran = (lebar_px * skala, tinggi_px * skala);
+            (doc.tambah_gambar(gambar), ukuran)
+        });
     let mut pertama = true;
     for siswa in &anggota {
         if !pertama {
             doc.halaman_baru();
         }
         pertama = false;
-        // Kop teks nama sekolah (logo gambar tidak didukung penulis PDF tangan).
-        doc.teks_tengah(120.0, 15.0, true, &sekolah_nama.to_uppercase());
+        let y_nama = match logo {
+            Some((indeks, (lebar_logo, tinggi_logo))) => {
+                doc.gambar(indeks, (doc.lebar() - lebar_logo) / 2.0, 55.0, lebar_logo, tinggi_logo);
+                55.0 + tinggi_logo + 30.0
+            }
+            None => 120.0,
+        };
+        doc.teks_tengah(y_nama, 15.0, true, &sekolah_nama.to_uppercase());
         doc.teks_tengah(255.0, 23.0, true, "LAPORAN HASIL BELAJAR");
         doc.teks_tengah(288.0, 18.0, true, "SEKOLAH MENENGAH KEJURUAN");
         doc.teks_tengah(316.0, 18.0, true, "(SMK)");

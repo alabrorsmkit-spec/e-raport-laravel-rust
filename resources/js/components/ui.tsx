@@ -974,6 +974,11 @@ export function CrudPage<T extends { id: number }>({
                                         onChange={(e) => setForm({ ...form, data: { ...form.data, [k.kunci]: e.target.value } })}
                                     >
                                         <option value="">— pilih —</option>
+                                        {/* Nilai lama di luar daftar pilihan tetap ditampilkan agar tidak hilang. */}
+                                        {form.data[k.kunci] &&
+                                        !(k.opsi ?? []).some((o) => String(o.nilai) === String(form.data[k.kunci])) ? (
+                                            <option value={String(form.data[k.kunci])}>{String(form.data[k.kunci])}</option>
+                                        ) : null}
                                         {(k.opsi ?? []).map((o) => (
                                             <option key={String(o.nilai)} value={String(o.nilai)}>
                                                 {o.label}

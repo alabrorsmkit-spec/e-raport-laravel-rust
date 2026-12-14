@@ -5,10 +5,21 @@
 pub const LEBAR: f64 = 595.28; // A4
 pub const TINGGI: f64 = 841.89;
 
+/// Gambar siap semat sebagai XObject: aliran sudah terfilter
+/// (FlateDecode RGB mentah atau DCTDecode JPEG), lihat `crate::logo`.
+pub struct GambarPdf {
+    pub lebar: u32,
+    pub tinggi: u32,
+    pub aliran: Vec<u8>,
+    pub filter: &'static str,
+    pub ruang_warna: &'static str,
+}
+
 pub struct DokumenPdf {
     halaman: Vec<String>,
     kini: String,
     stempel: Vec<(usize, String)>,
+    gambar: Vec<GambarPdf>,
     lebar: f64,
     tinggi: f64,
 }
@@ -99,6 +110,7 @@ impl DokumenPdf {
             halaman: Vec::new(),
             kini: String::new(),
             stempel: Vec::new(),
+            gambar: Vec::new(),
             lebar: LEBAR,
             tinggi: TINGGI,
         }
@@ -110,6 +122,7 @@ impl DokumenPdf {
             halaman: Vec::new(),
             kini: String::new(),
             stempel: Vec::new(),
+            gambar: Vec::new(),
             lebar: TINGGI,
             tinggi: LEBAR,
         }
@@ -194,6 +207,21 @@ impl DokumenPdf {
         ));
     }
 
+    /// Daftarkan gambar untuk disematkan sekali dan dipakai di banyak
+    /// halaman; mengembalikan indeks untuk `gambar`.
+    pub fn tambah_gambar(&mut self, gambar: GambarPdf) -> usize {
+        self.gambar.push(gambar);
+        self.gambar.len() - 1
+    }
+
+    /// Gambar pada (x, y) dari kiri atas dengan ukuran pt tertentu.
+    pub fn gambar(&mut self, indeks: usize, x: f64, y: f64, lebar: f64, tinggi: f64) {
+        self.kini.push_str(&format!(
+            "q {lebar:.1} 0 0 {tinggi:.1} {x:.1} {:.1} cm /Im{indeks} Do Q\n",
+            self.tinggi - y - tinggi
+        ));
+    }
+
     pub fn halaman_baru(&mut self) {
         let selesai = std::mem::take(&mut self.kini);
         self.halaman.push(selesai);
@@ -214,11 +242,23 @@ impl DokumenPdf {
         objek.push(format!("<< /Type /Pages /Kids [{}] /Count {} >>", anak.join(" "), self.halaman.len()).into_bytes());
         objek.push(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>".to_vec());
         objek.push(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>".to_vec());
+        // Objek gambar menyusul sesudah semua halaman + alirannya.
+        let objek_gambar_awal = 5 + self.halaman.len() * 2;
+        let xobject = if self.gambar.is_empty() {
+            String::new()
+        } else {
+            let daftar: Vec<String> = self
+                .gambar
+                .iter()
+                .enumerate()
+                .map(|(i, _)| format!("/Im{i} {} 0 R", objek_gambar_awal + i))
+                .collect();
+            format!(" /XObject << {} >>", daftar.join(" "))
+        };
         for (i, isi) in self.halaman.iter().enumerate() {
-            let _ = i;
             objek.push(
                 format!(
-                    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {} {}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents {} 0 R >>",
+                    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {} {}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>{xobject} >> /Contents {} 0 R >>",
                     self.lebar,
                     self.tinggi,
                     6 + i * 2
@@ -227,6 +267,20 @@ impl DokumenPdf {
             );
             let mut aliran = format!("<< /Length {} >>\nstream\n", isi.len()).into_bytes();
             aliran.extend_from_slice(isi.as_bytes());
+            aliran.extend_from_slice(b"\nendstream");
+            objek.push(aliran);
+        }
+        for gambar in &self.gambar {
+            let mut aliran = format!(
+                "<< /Type /XObject /Subtype /Image /Width {} /Height {} /ColorSpace /{} /BitsPerComponent 8 /Filter /{} /Length {} >>\nstream\n",
+                gambar.lebar,
+                gambar.tinggi,
+                gambar.ruang_warna,
+                gambar.filter,
+                gambar.aliran.len()
+            )
+            .into_bytes();
+            aliran.extend_from_slice(&gambar.aliran);
             aliran.extend_from_slice(b"\nendstream");
             objek.push(aliran);
         }

@@ -590,7 +590,15 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                     },
                     { kunci: 'tempat_lahir', label: 'Tempat Lahir' },
                     { kunci: 'tanggal_lahir', label: 'Tanggal Lahir', tipe: 'date' },
-                    { kunci: 'agama', label: 'Agama' },
+                    {
+                        kunci: 'agama',
+                        label: 'Agama',
+                        tipe: 'select',
+                        opsi: ['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Konghucu'].map((a) => ({
+                            nilai: a,
+                            label: a,
+                        })),
+                    },
                     { kunci: 'status_dalam_keluarga', label: 'Status dalam Keluarga' },
                     { kunci: 'anak_ke', label: 'Anak ke', tipe: 'number' },
                     { kunci: 'alamat', label: 'Alamat', tipe: 'textarea' },
