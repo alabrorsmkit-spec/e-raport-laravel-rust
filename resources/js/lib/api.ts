@@ -70,13 +70,17 @@ function headerSesi(): Record<string, string> {
     return headers;
 }
 
-export async function unduh(path: string, namaFile: string): Promise<void> {
+export async function ambilBlob(path: string): Promise<Blob> {
     const respons = await fetch(`/api${path}`, { headers: headerSesi() });
     if (!respons.ok) {
         const json = (await respons.json().catch(() => ({}))) as { message?: string };
-        throw new Error(json.message ?? `Unduhan gagal (${respons.status}).`);
+        throw new Error(json.message ?? `Permintaan gagal (${respons.status}).`);
     }
-    const blob = await respons.blob();
+    return respons.blob();
+}
+
+export async function unduh(path: string, namaFile: string): Promise<void> {
+    const blob = await ambilBlob(path);
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;

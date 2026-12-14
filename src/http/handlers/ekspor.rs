@@ -50,6 +50,25 @@ fn label_predikat(gmk: &GuruMapelKelas, nilai: Option<f64>) -> String {
     .to_string()
 }
 
+/// Berkas PDF: unduh sebagai attachment; dengan `?pratinjau=1` dikirim
+/// inline untuk pratinjau tertanam di halaman view. Isi sama.
+fn berkas_pdf(request: &Request, nama: String, bytes: Vec<u8>) -> Download {
+    let unduhan = Download::new(nama.clone(), bytes);
+    let pratinjau = request
+        .uri()
+        .query()
+        .map(|q| q.split('&').any(|p| p == "pratinjau=1"))
+        .unwrap_or(false);
+    if pratinjau {
+        unduhan.with_header(
+            "content-disposition",
+            format!("inline; filename=\"{nama}\""),
+        )
+    } else {
+        unduhan
+    }
+}
+
 fn semester_dari(request: &Request) -> String {
     let s = request.header("x-semester").unwrap_or_default().to_string();
     if s == "genap" {
@@ -183,11 +202,6 @@ enum Sel {
 
 fn buat_xlsx(lembar: &[(&str, Vec<&str>, Vec<Vec<Sel>>)]) -> laravel::Result<Vec<u8>> {
     buat_xlsx_int(lembar, false)
-}
-
-/// Varian landscape + fit-to-page lebar (dipakai leger Excel).
-fn buat_xlsx_lanskap(lembar: &[(&str, Vec<&str>, Vec<Vec<Sel>>)]) -> laravel::Result<Vec<u8>> {
-    buat_xlsx_int(lembar, true)
 }
 
 fn buat_xlsx_int(
@@ -1303,7 +1317,8 @@ pub async fn wali_leger_pdf(
             "Kelas tidak ditemukan atau Anda bukan wali kelasnya.",
         ));
     };
-    Ok(Download::new(
+    Ok(berkas_pdf(
+        &request,
         format!("leger-kelas-{id}.pdf"),
         render_leger(&data, &semester),
     ))
@@ -1330,15 +1345,16 @@ fn render_leger(data: &Value, semester: &str) -> Vec<u8> {
     let lebar_mapel = if mapel.is_empty() {
         0.0
     } else {
-        (lebar_isi - 26.0 - 170.0 - 48.0 - 38.0) / mapel.len() as f64
+        (lebar_isi - 26.0 - 160.0 - 52.0 - 48.0 - 38.0) / mapel.len() as f64
     };
     let mut kolom: Vec<(String, f64)> = vec![
         ("No".to_string(), 26.0),
-        ("Nama".to_string(), 170.0),
+        ("Nama".to_string(), 160.0),
     ];
     for (_, nama) in &mapel {
         kolom.push((potong_header_pdf(nama, lebar_mapel), lebar_mapel));
     }
+    kolom.push(("Jumlah".to_string(), 52.0));
     kolom.push(("Rata2".to_string(), 48.0));
     kolom.push(("Rank".to_string(), 38.0));
     let kolom_ref: Vec<(&str, f64)> = kolom.iter().map(|(j, l)| (j.as_str(), *l)).collect();
@@ -1351,6 +1367,7 @@ fn render_leger(data: &Value, semester: &str) -> Vec<u8> {
                 let nilai = s["nilai"].get(mapel_id).and_then(|x| x.as_f64());
                 b.push(fmt(nilai));
             }
+            b.push(fmt(angka_json(s, "jumlah")));
             b.push(fmt(angka_json(s, "rata_rata")));
             b.push(
                 s["peringkat"]
@@ -1363,14 +1380,48 @@ fn render_leger(data: &Value, semester: &str) -> Vec<u8> {
     }
 
     let mut doc = DokumenPdf::baru_landscape();
-    doc.teks_tengah(48.0, 15.0, true, "LEGER NILAI");
-    doc.teks_tengah(
-        66.0,
-        11.0,
-        false,
-        &format!("Kelas {} — Semester {}", teks_json(data, "kelas_label"), semester),
-    );
-    crate::pdf::tabel(&mut doc, 84.0, X_AWAL, &kolom_ref, &baris);
+    // Kop leger: logo sekolah di tengah, nama sekolah, alamat, garis,
+    // lalu judul + info kelas. Field kosong dilewati.
+    let sekolah = &data["sekolah"];
+    let mut y = 30.0;
+    if let Some(gambar) = sekolah["logo"]
+        .as_str()
+        .and_then(crate::logo::dari_data_url)
+    {
+        let (lebar_px, tinggi_px) = (gambar.lebar as f64, gambar.tinggi as f64);
+        let skala = (72.0 / lebar_px).min(52.0 / tinggi_px);
+        let (lebar_logo, tinggi_logo) = (lebar_px * skala, tinggi_px * skala);
+        let indeks = doc.tambah_gambar(gambar);
+        doc.gambar(indeks, (doc.lebar() - lebar_logo) / 2.0, y, lebar_logo, tinggi_logo);
+        y += tinggi_logo + 16.0;
+    }
+    let nama_sekolah = teks_json(sekolah, "nama");
+    if nama_sekolah != "-" && !nama_sekolah.trim().is_empty() {
+        doc.teks_tengah(y, 15.0, true, &nama_sekolah.to_uppercase());
+        y += 16.0;
+    }
+    let alamat = teks_json(sekolah, "alamat");
+    if alamat != "-" && !alamat.trim().is_empty() {
+        for baris_alamat in crate::pdf::bungkus(&alamat, lebar_isi - 80.0, 10.0, false) {
+            doc.teks_tengah(y, 10.0, false, &baris_alamat);
+            y += 13.0;
+        }
+    }
+    doc.garis(X_AWAL, y + 2.0, X_AWAL + lebar_isi, y + 2.0, 1.2);
+    y += 22.0;
+    doc.teks_tengah(y, 14.0, true, "LEGER NILAI");
+    y += 17.0;
+    let mut info = format!("Kelas {} — Semester {}", teks_json(data, "kelas_label"), semester);
+    let ta = teks_json(data, "tahun_ajaran");
+    if ta != "-" && !ta.trim().is_empty() {
+        info.push_str(&format!(" — Tahun Ajaran {ta}"));
+    }
+    let wali = teks_json(data, "wali_kelas_nama");
+    if wali != "-" && !wali.trim().is_empty() {
+        info.push_str(&format!(" — Wali Kelas {wali}"));
+    }
+    doc.teks_tengah(y, 11.0, false, &info);
+    crate::pdf::tabel(&mut doc, y + 14.0, X_AWAL, &kolom_ref, &baris);
     doc.selesai()
 }
 
@@ -1388,7 +1439,8 @@ pub async fn admin_leger_pdf(
     let Some(data) = crate::http::handlers::wali::rekap_json_admin(id, &semester).await? else {
         return Err(laravel::abort_with(404, "Kelas tidak ditemukan."));
     };
-    Ok(Download::new(
+    Ok(berkas_pdf(
+        &request,
         format!("leger-kelas-{id}.pdf"),
         render_leger(&data, &semester),
     ))
@@ -1424,7 +1476,7 @@ pub async fn admin_rapor_massal_pdf(
         pertama = false;
         gambar_rapor_pdf(&mut doc, &data);
     }
-    Ok(Download::new(format!("rapor-massal-kelas-{id}.pdf"), doc.selesai()))
+    Ok(berkas_pdf(&request, format!("rapor-massal-kelas-{id}.pdf"), doc.selesai()))
 }
 
 pub async fn admin_laporan_xlsx(
@@ -2215,7 +2267,8 @@ pub async fn wali_rapor_pdf(
     let siswa = &data["siswa"];
     let mut doc = DokumenPdf::baru();
     gambar_rapor_pdf(&mut doc, &data);
-    Ok(Download::new(
+    Ok(berkas_pdf(
+        &request,
         format!("rapor-{}-{}.pdf", teks_json(siswa, "nis"), siswa_id),
         doc.selesai(),
     ))
@@ -2266,7 +2319,7 @@ pub async fn wali_rapor_massal_pdf(
         pertama = false;
         gambar_rapor_pdf(&mut doc, &data);
     }
-    Ok(Download::new(format!("rapor-massal-kelas-{id}.pdf"), doc.selesai()))
+    Ok(berkas_pdf(&request, format!("rapor-massal-kelas-{id}.pdf"), doc.selesai()))
 }
 
 pub async fn wali_rapor_docx(
@@ -2386,6 +2439,34 @@ pub async fn wali_leger_xlsx(
             "Kelas tidak ditemukan atau Anda bukan wali kelasnya.",
         ));
     };
+    Ok(Download::new(
+        format!("leger-kelas-{id}.xlsx"),
+        render_leger_xlsx(&data, &semester)?,
+    ))
+}
+
+pub async fn admin_leger_xlsx(
+    Authenticated(user): Authenticated<User>,
+    Params(id): Params<u64>,
+    request: Request,
+) -> laravel::Result<Download> {
+    if !apakah_admin(&user).await? {
+        return Err(laravel::abort_with(403, "Hanya admin."));
+    }
+    let semester = semester_dari(&request);
+    let Some(data) = crate::http::handlers::wali::rekap_json_admin(id, &semester).await? else {
+        return Err(laravel::abort_with(404, "Kelas tidak ditemukan."));
+    };
+    Ok(Download::new(
+        format!("leger-kelas-{id}.xlsx"),
+        render_leger_xlsx(&data, &semester)?,
+    ))
+}
+
+/// Leger Excel landscape berkop nama + alamat sekolah (penulis XLSX
+/// yang dipakai belum mendukung semat gambar, jadi logo tidak ikut),
+/// judul + info kelas, lalu tabel dengan kolom Jumlah sebelum Rata-rata.
+fn render_leger_xlsx(data: &Value, semester: &str) -> laravel::Result<Vec<u8>> {
     let mapel: Vec<(String, String)> = data["mapel"]
         .as_array()
         .cloned()
@@ -2398,39 +2479,98 @@ pub async fn wali_leger_xlsx(
             )
         })
         .collect();
+
+    let mut wb = Workbook::new();
+    let ws = wb.add_worksheet();
+    let galat = |e: rust_xlsxwriter::XlsxError| laravel::abort_with(500, format!("Excel: {e}"));
+    ws.set_name("Leger").map_err(galat)?;
+    ws.set_landscape();
+    ws.set_print_fit_to_pages(1, 0);
+    ws.set_column_width(0, 6.0).map_err(galat)?;
+    ws.set_column_width(1, 30.0).map_err(galat)?;
+    for j in 0..mapel.len() {
+        ws.set_column_width((2 + j) as u16, 10.0).map_err(galat)?;
+    }
+    let kolom_jumlah = (2 + mapel.len()) as u16;
+    ws.set_column_width(kolom_jumlah, 11.0).map_err(galat)?;
+    ws.set_column_width(kolom_jumlah + 1, 11.0).map_err(galat)?;
+    ws.set_column_width(kolom_jumlah + 2, 11.0).map_err(galat)?;
+
+    // Kop: nama sekolah, alamat, judul, info kelas. Field kosong dilewati.
+    let sekolah = &data["sekolah"];
+    let mut baris_ke = 0u32;
+    let nama_sekolah = teks_json(sekolah, "nama");
+    if nama_sekolah != "-" && !nama_sekolah.trim().is_empty() {
+        let f = Format::new().set_bold().set_font_size(14.0);
+        ws.write_string(baris_ke, 0, &nama_sekolah.to_uppercase(), &f)
+            .map_err(galat)?;
+        baris_ke += 1;
+    }
+    let alamat = teks_json(sekolah, "alamat");
+    if alamat != "-" && !alamat.trim().is_empty() {
+        ws.write_string(baris_ke, 0, &alamat, &Format::default())
+            .map_err(galat)?;
+        baris_ke += 1;
+    }
+    let f_judul = Format::new().set_bold().set_font_size(12.0);
+    ws.write_string(baris_ke, 0, "LEGER NILAI", &f_judul)
+        .map_err(galat)?;
+    baris_ke += 1;
+    let mut info = format!("Kelas {} — Semester {}", teks_json(data, "kelas_label"), semester);
+    let ta = teks_json(data, "tahun_ajaran");
+    if ta != "-" && !ta.trim().is_empty() {
+        info.push_str(&format!(" — Tahun Ajaran {ta}"));
+    }
+    let wali = teks_json(data, "wali_kelas_nama");
+    if wali != "-" && !wali.trim().is_empty() {
+        info.push_str(&format!(" — Wali Kelas {wali}"));
+    }
+    ws.write_string(baris_ke, 0, &info, &Format::default())
+        .map_err(galat)?;
+    baris_ke += 2;
+
     let mut judul: Vec<&str> = vec!["No", "Nama"];
     for (_, nama) in &mapel {
         judul.push(nama.as_str());
     }
+    judul.push("Jumlah");
     judul.push("Rata-rata");
     judul.push("Peringkat");
+    let tebal = Format::new().set_bold();
+    for (j, h) in judul.iter().enumerate() {
+        ws.write_string(baris_ke, j as u16, *h, &tebal)
+            .map_err(galat)?;
+    }
+    baris_ke += 1;
 
-    let mut baris: Vec<Vec<Sel>> = Vec::new();
     if let Some(daftar) = data["siswa"].as_array() {
         for (i, s) in daftar.iter().enumerate() {
-            let mut b: Vec<Sel> = vec![
-                Sel::Angka((i + 1) as f64),
-                Sel::Teks(teks_json(s, "nama")),
-            ];
-            for (mapel_id, _) in &mapel {
-                b.push(match s["nilai"].get(mapel_id).and_then(|x| x.as_f64()) {
-                    Some(v) => Sel::Angka(bulat(v)),
-                    None => Sel::Kosong,
-                });
+            let r = baris_ke + i as u32;
+            ws.write_number(r, 0, (i + 1) as f64, &Format::default())
+                .map_err(galat)?;
+            ws.write_string(r, 1, &teks_json(s, "nama"), &Format::default())
+                .map_err(galat)?;
+            for (j, (mapel_id, _)) in mapel.iter().enumerate() {
+                if let Some(v) = s["nilai"].get(mapel_id).and_then(|x| x.as_f64()) {
+                    ws.write_number(r, (2 + j) as u16, bulat(v), &Format::default())
+                        .map_err(galat)?;
+                }
             }
-            b.push(match angka_json(s, "rata_rata") {
-                Some(v) => Sel::Angka(bulat(v)),
-                None => Sel::Kosong,
-            });
-            b.push(match s["peringkat"].as_i64() {
-                Some(p) => Sel::Angka(p as f64),
-                None => Sel::Kosong,
-            });
-            baris.push(b);
+            if let Some(v) = angka_json(s, "jumlah") {
+                ws.write_number(r, kolom_jumlah, bulat(v), &Format::default())
+                    .map_err(galat)?;
+            }
+            if let Some(v) = angka_json(s, "rata_rata") {
+                ws.write_number(r, kolom_jumlah + 1, bulat(v), &Format::default())
+                    .map_err(galat)?;
+            }
+            if let Some(p) = s["peringkat"].as_i64() {
+                ws.write_number(r, kolom_jumlah + 2, p as f64, &Format::default())
+                    .map_err(galat)?;
+            }
         }
     }
-    let bytes = buat_xlsx_lanskap(&[("Leger", judul, baris)])?;
-    Ok(Download::new(format!("leger-kelas-{id}.xlsx"), bytes))
+    wb.save_to_buffer().map_err(galat)
 }
 
 pub async fn wali_nilai_massal_pdf(
@@ -2516,7 +2656,7 @@ pub async fn wali_nilai_massal_pdf(
             ),
         );
     }
-    Ok(Download::new(format!("nilai-massal-kelas-{id}.pdf"), doc.selesai()))
+    Ok(berkas_pdf(&request, format!("nilai-massal-kelas-{id}.pdf"), doc.selesai()))
 }
 
 async fn pastikan_wali_ekspor(
@@ -2603,7 +2743,7 @@ pub async fn wali_sampul_pdf(
             }
         }
     }
-    Ok(Download::new(format!("sampul-kelas-{id}.pdf"), doc.selesai()))
+    Ok(berkas_pdf(&request, format!("sampul-kelas-{id}.pdf"), doc.selesai()))
 }
 
 pub async fn wali_identitas_pdf(
@@ -2735,5 +2875,5 @@ pub async fn wali_identitas_pdf(
         );
         doc.teks_kanan(KANAN, 816.0, 8.0, false, "Halaman");
     }
-    Ok(Download::new(format!("identitas-kelas-{id}.pdf"), doc.selesai()))
+    Ok(berkas_pdf(&request, format!("identitas-kelas-{id}.pdf"), doc.selesai()))
 }

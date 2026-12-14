@@ -337,6 +337,7 @@ pub async fn kunci_nilai(
 struct BarisRekap {
     siswa: Siswa,
     per_mapel: serde_json::Map<String, Value>,
+    jumlah: Option<f64>,
     rata: Option<f64>,
     peringkat: Option<i64>,
 }
@@ -366,6 +367,7 @@ async fn hitung_rekap(kelas_id: u64, semester: &str) -> laravel::Result<Vec<Bari
         baris.push(BarisRekap {
             siswa,
             per_mapel,
+            jumlah: if banyak > 0 { Some(jumlah) } else { None },
             rata: if banyak > 0 {
                 Some(bulat(jumlah / banyak as f64))
             } else {
@@ -397,15 +399,29 @@ async fn rekap_dari_kelas(kelas: &Kelas, semester: &str) -> laravel::Result<Valu
         }
     }
     let baris = hitung_rekap(kelas.id, semester).await?;
+    let ta = TahunAjaran::find(kelas.tahun_ajaran_id).await?;
+    let wali = match kelas.wali_kelas_id {
+        Some(id) => Guru::find(id).await?.map(|g| g.nama),
+        None => None,
+    };
     Ok(json!({
         "kelas_id": kelas.id,
         "kelas_label": label_kelas(kelas).await?,
+        "tahun_ajaran": ta.map(|t| t.nama),
+        "semester": semester,
+        "wali_kelas_nama": wali,
+        "sekolah": {
+            "nama": pengaturan("nama_sekolah").await?.filter(|v| !v.trim().is_empty()).unwrap_or_else(|| "SMK IT AL-ABROR".to_string()),
+            "alamat": pengaturan("alamat_sekolah").await?,
+            "logo": pengaturan("logo_sekolah").await?,
+        },
         "mapel": daftar_mapel,
         "siswa": baris.iter().map(|b| json!({
             "siswa_id": b.siswa.id,
             "nama": b.siswa.nama,
             "nis": b.siswa.nis,
             "nilai": b.per_mapel,
+            "jumlah": b.jumlah,
             "rata_rata": b.rata,
             "peringkat": b.peringkat,
         })).collect::<Vec<_>>(),
@@ -418,6 +434,32 @@ pub async fn rekap_json_admin(kelas_id: u64, semester: &str) -> laravel::Result<
         return Ok(None);
     };
     Ok(Some(rekap_dari_kelas(&kelas, semester).await?))
+}
+
+/// Rekap leger untuk admin (halaman Leger di Pengelolaan Rapor).
+pub async fn rekap_admin(
+    Authenticated(user): Authenticated<User>,
+    Params(id): Params<u64>,
+    request: Request,
+) -> Hasil {
+    let peran = crate::models::UserRole::query()
+        .filter(
+            crate::models::UserRole::user_id.eq(user.id)
+                & crate::models::UserRole::role.eq("admin".to_string()),
+        )
+        .first()
+        .await?;
+    if peran.is_none() {
+        return Ok(pesan(StatusCode::FORBIDDEN, "Hanya admin."));
+    }
+    let semester = match semester_dari(&request) {
+        Ok(s) => s,
+        Err(e) => return Ok(e),
+    };
+    match rekap_json_admin(id, &semester).await? {
+        Some(data) => Ok(ok(data)),
+        None => Ok(pesan(StatusCode::NOT_FOUND, "Kelas tidak ditemukan.")),
+    }
 }
 
 pub async fn rekap_json(user: &User, kelas_id: u64, semester: &str) -> laravel::Result<Option<Value>> {

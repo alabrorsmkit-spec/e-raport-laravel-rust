@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { api, formatNilai, unduh } from '../lib/api';
+import { ambilBlob, api, formatNilai, unduh } from '../lib/api';
 import { Ikon, MenuAksi, Modal, PanelDatar, PesanGalat, kelasInput, kelasTombol, labelKelasPendek, usePopupKonfirmasi, useSegarSaatFokus } from '../components/ui';
 
 interface SiswaWali {
@@ -945,6 +945,13 @@ function TabRaporSiswa({ kelasId }: { kelasId: number }) {
     const [galat, setGalat] = useState<string | null>(null);
     const [rapor, setRapor] = useState<Rapor | null>(null);
     const [rekapPilih, setRekapPilih] = useState<{ rekap: Rekap; baris: BarisRekap } | null>(null);
+    const [view, setView] = useState<
+        | { jenis: 'leger' }
+        | { jenis: 'pdf'; judul: string; path: string; namaFile: string }
+        | { jenis: 'nilai' }
+        | { jenis: 'rekap' }
+        | null
+    >(null);
 
     const muatMon = useCallback(() => {
         api.get<Monitoring>(`/wali-kelas/kelas/${kelasId}/monitoring`)
@@ -967,6 +974,7 @@ function TabRaporSiswa({ kelasId }: { kelasId: number }) {
         try {
             const data = await api.get<Rapor>(`/wali-kelas/kelas/${kelasId}/rapor/${s.siswa_id}`);
             setRapor(data);
+            setView({ jenis: 'nilai' });
         } catch (e) {
             setGalat(e instanceof Error ? e.message : 'Gagal membuka nilai siswa.');
         }
@@ -977,11 +985,119 @@ function TabRaporSiswa({ kelasId }: { kelasId: number }) {
         try {
             const rekap = await api.get<Rekap>(`/wali-kelas/kelas/${kelasId}/rekap`);
             const baris = rekap.siswa.find((b) => b.siswa_id === s.siswa_id);
-            if (baris) setRekapPilih({ rekap, baris });
+            if (baris) {
+                setRekapPilih({ rekap, baris });
+                setView({ jenis: 'rekap' });
+            }
         } catch (e) {
             setGalat(e instanceof Error ? e.message : 'Gagal membuka rekap siswa.');
         }
     };
+
+    if (view?.jenis === 'leger') {
+        return (
+            <HalamanLeger
+                pathRekap={`/wali-kelas/kelas/${kelasId}/rekap`}
+                pathPdf={`/wali-kelas/kelas/${kelasId}/leger.pdf`}
+                pathExcel={`/wali-kelas/kelas/${kelasId}/leger.xlsx`}
+                onKembali={() => setView(null)}
+            />
+        );
+    }
+    if (view?.jenis === 'pdf') {
+        return <HalamanDokumenPdf judul={view.judul} pathPdf={view.path} namaFile={view.namaFile} onKembali={() => setView(null)} />;
+    }
+    if (view?.jenis === 'nilai' && rapor) {
+        return (
+            <PanelDatar
+                judul={`Nilai — ${rapor.siswa.nama}`}
+                kanan={
+                    <div className="flex flex-wrap gap-2">
+                        <button className={`${gayaTombolView} bg-slate-600 hover:bg-slate-700`} onClick={() => setView(null)}>
+                            <Ikon.Kembali className="h-4 w-4 shrink-0" /> Kembali
+                        </button>
+                        <button
+                            className={`${gayaTombolView} bg-red-600 hover:bg-red-700`}
+                            disabled={terkunci}
+                            onClick={() =>
+                                setView({
+                                    jenis: 'pdf',
+                                    judul: `Rapor — ${rapor.siswa.nama}`,
+                                    path: `/wali-kelas/kelas/${kelasId}/rapor/${rapor.siswa.id}/pdf`,
+                                    namaFile: 'rapor.pdf',
+                                })
+                            }
+                        >
+                            <Ikon.Buku className="h-4 w-4 shrink-0" /> Rapor PDF
+                        </button>
+                        <button
+                            className={`${gayaTombolView} bg-emerald-600 hover:bg-emerald-700`}
+                            disabled={terkunci}
+                            onClick={() => void unduh(`/wali-kelas/kelas/${kelasId}/rapor/${rapor.siswa.id}/docx`, 'rapor.docx')}
+                        >
+                            <Ikon.Unduh className="h-4 w-4 shrink-0" /> Unduh Word
+                        </button>
+                        <button className={`${gayaTombolView} bg-blue-600 hover:bg-blue-700`} onClick={() => window.print()}>
+                            <Ikon.Printer className="h-4 w-4 shrink-0" /> Print
+                        </button>
+                    </div>
+                }
+            >
+                {terkunci && mon && (
+                    <div className="mb-4 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-700">
+                        {teksRaporTerkunci(mon)}
+                    </div>
+                )}
+                <IsiPratinjauRapor rapor={rapor} />
+            </PanelDatar>
+        );
+    }
+    if (view?.jenis === 'rekap' && rekapPilih) {
+        return (
+            <PanelDatar
+                judul={`Rekap Nilai — ${rekapPilih.baris.nama}`}
+                kanan={
+                    <div className="flex flex-wrap gap-2">
+                        <button className={`${gayaTombolView} bg-slate-600 hover:bg-slate-700`} onClick={() => setView(null)}>
+                            <Ikon.Kembali className="h-4 w-4 shrink-0" /> Kembali
+                        </button>
+                        <button
+                            className={`${gayaTombolView} bg-emerald-600 hover:bg-emerald-700`}
+                            onClick={() => void unduh(`/wali-kelas/kelas/${kelasId}/leger.xlsx`, 'leger.xlsx')}
+                        >
+                            <Ikon.Unduh className="h-4 w-4 shrink-0" /> Unduh Excel
+                        </button>
+                        <button className={`${gayaTombolView} bg-blue-600 hover:bg-blue-700`} onClick={() => window.print()}>
+                            <Ikon.Printer className="h-4 w-4 shrink-0" /> Print
+                        </button>
+                    </div>
+                }
+            >
+                <table className="w-full text-sm">
+                    <KepalaTabel kolom={['Mata Pelajaran', 'Nilai']} />
+                    <tbody>
+                        {rekapPilih.rekap.mapel.map((m) => (
+                            <tr key={m.mapel_id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 last:border-0">
+                                <td className="px-3 py-2">{m.mapel_nama}</td>
+                                <td className="px-3 py-2 font-semibold">
+                                    {formatNilai(rekapPilih.baris.nilai[String(m.mapel_id)] ?? null)}
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+                <div className="mt-3 text-sm text-slate-600">
+                    Jumlah: <span className="font-semibold text-slate-800">{formatNilai(rekapPilih.baris.jumlah)}</span> ·
+                    Rata-rata: <span className="font-semibold text-slate-800">{formatNilai(rekapPilih.baris.rata_rata)}</span>
+                    {rekapPilih.baris.peringkat ? (
+                        <>
+                            {' '}· Peringkat: <span className="font-semibold text-slate-800">{rekapPilih.baris.peringkat}</span>
+                        </>
+                    ) : null}
+                </div>
+            </PanelDatar>
+        );
+    }
 
     return (
         <PanelDatar judul="Rapor Siswa">
@@ -989,41 +1105,41 @@ function TabRaporSiswa({ kelasId }: { kelasId: number }) {
             <div className="mb-4 flex flex-wrap gap-2">
                 <button
                     className={`${gayaTombolWarna} bg-blue-600 hover:bg-blue-700`}
-                    disabled={terkunci}
-                    onClick={() => void unduh(`/wali-kelas/kelas/${kelasId}/rapor-massal.pdf`, 'semua-rapor.pdf')}
+                    onClick={() =>
+                        setView({ jenis: 'pdf', judul: 'Semua Rapor', path: `/wali-kelas/kelas/${kelasId}/rapor-massal.pdf`, namaFile: 'semua-rapor.pdf' })
+                    }
                 >
                     <Ikon.Buku className="h-4 w-4 shrink-0" /> Semua Rapor
                 </button>
                 <button
                     className={`${gayaTombolWarna} bg-sky-500 hover:bg-sky-600`}
-                    disabled={terkunci}
-                    onClick={() => void unduh(`/wali-kelas/kelas/${kelasId}/nilai-massal.pdf`, 'semua-nilai.pdf')}
+                    onClick={() =>
+                        setView({ jenis: 'pdf', judul: 'Semua Nilai', path: `/wali-kelas/kelas/${kelasId}/nilai-massal.pdf`, namaFile: 'semua-nilai.pdf' })
+                    }
                 >
                     <Ikon.Nilai className="h-4 w-4 shrink-0" /> Semua Nilai
                 </button>
                 <button
                     className={`${gayaTombolWarna} bg-orange-500 hover:bg-orange-600`}
-                    onClick={() => void unduh(`/wali-kelas/kelas/${kelasId}/sampul.pdf`, 'sampul.pdf')}
+                    onClick={() =>
+                        setView({ jenis: 'pdf', judul: 'Sampul', path: `/wali-kelas/kelas/${kelasId}/sampul.pdf`, namaFile: 'sampul.pdf' })
+                    }
                 >
                     <Ikon.BukuTerbuka className="h-4 w-4 shrink-0" /> Sampul
                 </button>
                 <button
                     className={`${gayaTombolWarna} bg-slate-600 hover:bg-slate-700`}
-                    onClick={() => void unduh(`/wali-kelas/kelas/${kelasId}/identitas.pdf`, 'identitas.pdf')}
+                    onClick={() =>
+                        setView({ jenis: 'pdf', judul: 'Identitas', path: `/wali-kelas/kelas/${kelasId}/identitas.pdf`, namaFile: 'identitas.pdf' })
+                    }
                 >
                     <Ikon.KartuId className="h-4 w-4 shrink-0" /> Identitas
                 </button>
                 <button
                     className={`${gayaTombolWarna} bg-red-600 hover:bg-red-700`}
-                    onClick={() => void unduh(`/wali-kelas/kelas/${kelasId}/leger.pdf`, 'legger.pdf')}
+                    onClick={() => setView({ jenis: 'leger' })}
                 >
-                    <Ikon.Tabel className="h-4 w-4 shrink-0" /> Legger PDF
-                </button>
-                <button
-                    className={`${gayaTombolWarna} bg-emerald-600 hover:bg-emerald-700`}
-                    onClick={() => void unduh(`/wali-kelas/kelas/${kelasId}/leger.xlsx`, 'legger.xlsx')}
-                >
-                    <Ikon.Tabel className="h-4 w-4 shrink-0" /> Legger Excel
+                    <Ikon.Tabel className="h-4 w-4 shrink-0" /> Leger
                 </button>
             </div>
             {terkunci && mon && (
@@ -1054,12 +1170,13 @@ function TabRaporSiswa({ kelasId }: { kelasId: number }) {
                                             label: 'Rapor',
                                             ikon: <Ikon.Buku className="h-3.5 w-3.5" />,
                                             warna: 'langit',
-                                            disabled: terkunci,
                                             onClick: () =>
-                                                void unduh(
-                                                    `/wali-kelas/kelas/${kelasId}/rapor/${s.siswa_id}/pdf`,
-                                                    'rapor.pdf',
-                                                ),
+                                                setView({
+                                                    jenis: 'pdf',
+                                                    judul: `Rapor — ${s.nama}`,
+                                                    path: `/wali-kelas/kelas/${kelasId}/rapor/${s.siswa_id}/pdf`,
+                                                    namaFile: 'rapor.pdf',
+                                                }),
                                         },
                                         {
                                             label: 'Rekap',
@@ -1079,32 +1196,6 @@ function TabRaporSiswa({ kelasId }: { kelasId: number }) {
                     )}
                 </tbody>
             </table>
-            {rapor && <PratinjauRapor rapor={rapor} kelasId={kelasId} onTutup={() => setRapor(null)} />}
-            {rekapPilih && (
-                <Modal judul={`Rekap Nilai — ${rekapPilih.baris.nama}`} onTutup={() => setRekapPilih(null)} lebar="max-w-2xl">
-                    <table className="w-full text-sm">
-                        <KepalaTabel kolom={['Mata Pelajaran', 'Nilai']} />
-                        <tbody>
-                            {rekapPilih.rekap.mapel.map((m) => (
-                                <tr key={m.mapel_id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 last:border-0">
-                                    <td className="px-3 py-2">{m.mapel_nama}</td>
-                                    <td className="px-3 py-2 font-semibold">
-                                        {formatNilai(rekapPilih.baris.nilai[String(m.mapel_id)] ?? null)}
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                    <div className="mt-3 text-sm text-slate-600">
-                        Rata-rata: <span className="font-semibold text-slate-800">{formatNilai(rekapPilih.baris.rata_rata)}</span>
-                        {rekapPilih.baris.peringkat ? (
-                            <>
-                                {' '}· Peringkat: <span className="font-semibold text-slate-800">{rekapPilih.baris.peringkat}</span>
-                            </>
-                        ) : null}
-                    </div>
-                </Modal>
-            )}
         </PanelDatar>
     );
 }
@@ -1160,12 +1251,18 @@ interface BarisRekap {
     nama: string;
     nis: string;
     nilai: Record<string, number | null>;
+    jumlah: number | null;
     rata_rata: number | null;
     peringkat: number | null;
 }
 
 interface Rekap {
-    mapel: { mapel_id: number; mapel_nama: string }[];
+    kelas_label: string;
+    tahun_ajaran: string | null;
+    semester: string;
+    wali_kelas_nama: string | null;
+    sekolah: { nama: string; alamat: string | null; logo: string | null };
+    mapel: { mapel_id: number; mapel_nama: string; mapel_kode: string | null }[];
     siswa: BarisRekap[];
 }
 
@@ -1199,9 +1296,9 @@ interface Rapor {
     } | null;
     keputusan: { keputusan: string; label: string; keterangan: string | null } | null;
 }
-function PratinjauRapor({ rapor, kelasId, onTutup }: { rapor: Rapor; kelasId: number; onTutup: () => void }) {
+function IsiPratinjauRapor({ rapor }: { rapor: Rapor }) {
     return (
-        <Modal judul={`Rapor — ${rapor.siswa.nama}`} onTutup={onTutup} lebar="max-w-3xl">
+        <div>
                     <div className="mb-3 text-center">
                         {rapor.sekolah.logo ? (
                             <img src={rapor.sekolah.logo} alt="Logo sekolah" className="mx-auto mb-1 h-14 w-14 object-contain" />
@@ -1301,24 +1398,239 @@ function PratinjauRapor({ rapor, kelasId, onTutup }: { rapor: Rapor; kelasId: nu
                             {rapor.keputusan.keterangan ? <span className="text-emerald-700"> — {rapor.keputusan.keterangan}</span> : null}
                         </div>
                     )}
-                    <div className="mt-4 flex justify-end gap-2">
-                        <button
-                            className="inline-flex items-center justify-center gap-1.5 rounded-md bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700"
-                            onClick={() =>
-                                void unduh(`/wali-kelas/kelas/${kelasId}/rapor/${rapor.siswa.id}/pdf`, 'rapor.pdf')
-                            }
-                        >
-                            <Ikon.Unduh className="h-4 w-4 shrink-0" /> Unduh PDF
-                        </button>
-                        <button
-                            className="inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
-                            onClick={() =>
-                                void unduh(`/wali-kelas/kelas/${kelasId}/rapor/${rapor.siswa.id}/docx`, 'rapor.docx')
-                            }
-                        >
-                            <Ikon.Unduh className="h-4 w-4 shrink-0" /> Unduh Word
-                        </button>
+        </div>
+    );
+}
+
+// ---------- Halaman view dokumen (pratinjau dulu, baru Unduh/Print) ----------
+
+const gayaTombolView =
+    'inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium text-white shadow-sm disabled:cursor-not-allowed disabled:opacity-50';
+
+/** Cetak berkas PDF dari endpoint: ambil blob, buka jendela cetak. */
+export async function cetakPdf(path: string): Promise<void> {
+    const jendela = window.open('', '_blank');
+    try {
+        const blob = await ambilBlob(`${path}?pratinjau=1`);
+        const url = URL.createObjectURL(blob);
+        if (jendela) {
+            jendela.location.href = url;
+            jendela.addEventListener('load', () => {
+                try {
+                    jendela.print();
+                } catch {
+                    // Penampil PDF bawaan tetap terbuka; pengguna bisa Ctrl+P.
+                }
+            });
+        } else {
+            window.open(url, '_blank');
+        }
+    } catch (e) {
+        jendela?.close();
+        throw e;
+    }
+}
+
+export function HalamanDokumenPdf({
+    judul,
+    pathPdf,
+    namaFile,
+    onKembali,
+}: {
+    judul: string;
+    pathPdf: string;
+    namaFile: string;
+    onKembali: () => void;
+}) {
+    const [url, setUrl] = useState<string | null>(null);
+    const [galat, setGalat] = useState<string | null>(null);
+    const bingkai = useRef<HTMLIFrameElement>(null);
+
+    useEffect(() => {
+        let aktif = true;
+        let objek: string | null = null;
+        ambilBlob(`${pathPdf}?pratinjau=1`)
+            .then((blob) => {
+                if (!aktif) return;
+                objek = URL.createObjectURL(blob);
+                setUrl(objek);
+            })
+            .catch((e) => {
+                if (aktif) setGalat(e instanceof Error ? e.message : 'Gagal memuat dokumen.');
+            });
+        return () => {
+            aktif = false;
+            if (objek) URL.revokeObjectURL(objek);
+        };
+    }, [pathPdf]);
+
+    const print = () => {
+        try {
+            bingkai.current?.contentWindow?.print();
+        } catch {
+            if (url) window.open(url, '_blank');
+        }
+    };
+
+    return (
+        <PanelDatar
+            judul={judul}
+            kanan={
+                <div className="flex flex-wrap gap-2">
+                    <button className={`${gayaTombolView} bg-slate-600 hover:bg-slate-700`} onClick={onKembali}>
+                        <Ikon.Kembali className="h-4 w-4 shrink-0" /> Kembali
+                    </button>
+                    <button
+                        className={`${gayaTombolView} bg-red-600 hover:bg-red-700`}
+                        disabled={!url}
+                        onClick={() => void unduh(pathPdf, namaFile).catch((e) => setGalat(e instanceof Error ? e.message : 'Unduhan gagal.'))}
+                    >
+                        <Ikon.Unduh className="h-4 w-4 shrink-0" /> Unduh
+                    </button>
+                    <button className={`${gayaTombolView} bg-blue-600 hover:bg-blue-700`} disabled={!url} onClick={print}>
+                        <Ikon.Printer className="h-4 w-4 shrink-0" /> Print
+                    </button>
+                </div>
+            }
+        >
+            <PesanGalat teks={galat} />
+            {url ? (
+                <iframe ref={bingkai} src={url} title={judul} className="h-[75vh] w-full rounded-md border border-slate-300" />
+            ) : !galat ? (
+                <p className="py-8 text-center text-sm text-slate-500">Memuat dokumen…</p>
+            ) : null}
+        </PanelDatar>
+    );
+}
+
+function singkatanMapel(m: { mapel_nama: string; mapel_kode: string | null }): string {
+    if (m.mapel_kode && m.mapel_kode.trim()) return m.mapel_kode.trim();
+    const kata = m.mapel_nama.split(/\s+/).filter(Boolean);
+    if (kata.length <= 1) return m.mapel_nama.slice(0, 10);
+    return kata.map((k) => k[0]).join('').toUpperCase();
+}
+
+/** Halaman Leger: tabel di layar berkop logo + nama + alamat sekolah,
+ *  tombol Unduh PDF/Excel dan Print di atasnya. */
+export function HalamanLeger({
+    pathRekap,
+    pathPdf,
+    pathExcel,
+    onKembali,
+}: {
+    pathRekap: string;
+    pathPdf: string;
+    pathExcel: string;
+    onKembali: () => void;
+}) {
+    const [rekap, setRekap] = useState<Rekap | null>(null);
+    const [galat, setGalat] = useState<string | null>(null);
+
+    const muat = useCallback(() => {
+        api.get<Rekap>(pathRekap)
+            .then(setRekap)
+            .catch((e) => setGalat(e instanceof Error ? e.message : 'Gagal memuat leger.'));
+    }, [pathRekap]);
+    useEffect(muat, [muat]);
+    useSegarSaatFokus(muat);
+
+    const gagal = (e: unknown) => setGalat(e instanceof Error ? e.message : 'Permintaan gagal.');
+
+    return (
+        <PanelDatar
+            judul="Leger Nilai"
+            kanan={
+                <div className="flex flex-wrap gap-2">
+                    <button className={`${gayaTombolView} bg-slate-600 hover:bg-slate-700`} onClick={onKembali}>
+                        <Ikon.Kembali className="h-4 w-4 shrink-0" /> Kembali
+                    </button>
+                    <button
+                        className={`${gayaTombolView} bg-red-600 hover:bg-red-700`}
+                        disabled={!rekap}
+                        onClick={() => void unduh(pathPdf, 'leger.pdf').catch(gagal)}
+                    >
+                        <Ikon.Unduh className="h-4 w-4 shrink-0" /> Unduh PDF
+                    </button>
+                    <button
+                        className={`${gayaTombolView} bg-emerald-600 hover:bg-emerald-700`}
+                        disabled={!rekap}
+                        onClick={() => void unduh(pathExcel, 'leger.xlsx').catch(gagal)}
+                    >
+                        <Ikon.Unduh className="h-4 w-4 shrink-0" /> Unduh Excel
+                    </button>
+                    <button
+                        className={`${gayaTombolView} bg-blue-600 hover:bg-blue-700`}
+                        disabled={!rekap}
+                        onClick={() => void cetakPdf(pathPdf).catch(gagal)}
+                    >
+                        <Ikon.Printer className="h-4 w-4 shrink-0" /> Print
+                    </button>
+                </div>
+            }
+        >
+            <PesanGalat teks={galat} />
+            {rekap ? (
+                <>
+                    <div className="mb-3 border-b-2 border-slate-700 pb-3 text-center">
+                        {rekap.sekolah.logo ? (
+                            <img src={rekap.sekolah.logo} alt="Logo sekolah" className="mx-auto mb-1 h-16 w-16 object-contain" />
+                        ) : null}
+                        <div className="text-lg font-bold tracking-wide uppercase">{rekap.sekolah.nama}</div>
+                        {rekap.sekolah.alamat ? <div className="text-sm text-slate-600">{rekap.sekolah.alamat}</div> : null}
                     </div>
-                </Modal>
+                    <div className="mb-3 text-center">
+                        <div className="font-bold">LEGER NILAI</div>
+                        <div className="text-sm text-slate-600">
+                            Kelas {rekap.kelas_label} — Semester <span className="capitalize">{rekap.semester}</span>
+                            {rekap.tahun_ajaran ? ` — Tahun Ajaran ${rekap.tahun_ajaran}` : ''}
+                            {rekap.wali_kelas_nama ? ` — Wali Kelas ${rekap.wali_kelas_nama}` : ''}
+                        </div>
+                    </div>
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-sm whitespace-nowrap">
+                            <thead>
+                                <tr className="border-b border-slate-200 bg-slate-100 text-left text-slate-600">
+                                    <th className={gayaTh}>No</th>
+                                    <th className={gayaTh}>Nama</th>
+                                    {rekap.mapel.map((m) => (
+                                        <th key={m.mapel_id} className={`${gayaTh} text-center`} title={m.mapel_nama}>
+                                            {singkatanMapel(m)}
+                                        </th>
+                                    ))}
+                                    <th className={`${gayaTh} text-center`}>Jumlah</th>
+                                    <th className={`${gayaTh} text-center`}>Rata-rata</th>
+                                    <th className={`${gayaTh} text-center`}>Peringkat</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {rekap.siswa.map((b, i) => (
+                                    <tr key={b.siswa_id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 last:border-0">
+                                        <td className="px-3 py-2">{i + 1}</td>
+                                        <td className="px-3 py-2 font-medium">{b.nama}</td>
+                                        {rekap.mapel.map((m) => (
+                                            <td key={m.mapel_id} className="px-3 py-2 text-center tabular-nums">
+                                                {formatNilai(b.nilai[String(m.mapel_id)] ?? null)}
+                                            </td>
+                                        ))}
+                                        <td className="px-3 py-2 text-center font-semibold tabular-nums">{formatNilai(b.jumlah)}</td>
+                                        <td className="px-3 py-2 text-center tabular-nums">{formatNilai(b.rata_rata)}</td>
+                                        <td className="px-3 py-2 text-center tabular-nums">{b.peringkat ?? '—'}</td>
+                                    </tr>
+                                ))}
+                                {rekap.siswa.length === 0 && (
+                                    <tr>
+                                        <td className="px-3 py-3 text-slate-500" colSpan={rekap.mapel.length + 5}>
+                                            Tidak ada siswa.
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                </>
+            ) : !galat ? (
+                <p className="py-8 text-center text-sm text-slate-500">Memuat leger…</p>
+            ) : null}
+        </PanelDatar>
     );
 }

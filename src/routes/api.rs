@@ -128,6 +128,8 @@ pub fn routes(route: &mut Router) {
             .post("/admin/backup/pulihkan", backup::backup_pulihkan)
             .middleware(LimitUploads::megabytes(64));
         route.get("/admin/kelas/{id}/leger.pdf", ekspor::admin_leger_pdf);
+        route.get("/admin/kelas/{id}/leger.xlsx", ekspor::admin_leger_xlsx);
+        route.get("/admin/kelas/{id}/rekap", wali::rekap_admin);
         route.get("/admin/kelas/{id}/rapor-massal.pdf", ekspor::admin_rapor_massal_pdf);
         route.get("/admin/laporan.xlsx", ekspor::admin_laporan_xlsx);
 

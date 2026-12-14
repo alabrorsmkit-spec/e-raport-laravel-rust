@@ -17,6 +17,7 @@ import {
     useSegarSaatFokus,
     type KolomForm,
 } from '../components/ui';
+import { HalamanDokumenPdf, HalamanLeger } from './WaliViews';
 
 interface Baris {
     id: number;
@@ -1652,6 +1653,11 @@ export function AdminPengelolaanRapor() {
     }
 
     const [detailKelasId, setDetailKelasId] = useState<number | null>(null);
+    const [view, setView] = useState<
+        | { jenis: 'leger'; kelasId: number }
+        | { jenis: 'pdf'; judul: string; path: string; namaFile: string }
+        | null
+    >(null);
 
     // Jangan segarkan saat modal buka kunci terbuka agar alasan yang
     // sedang diketik tidak tertimpa.
@@ -1659,6 +1665,20 @@ export function AdminPengelolaanRapor() {
         if (!bukaKunci) void muat();
     }, [muat, bukaKunci]);
     useSegarSaatFokus(segarPengelolaan);
+
+    if (view?.jenis === 'leger') {
+        return (
+            <HalamanLeger
+                pathRekap={`/admin/kelas/${view.kelasId}/rekap`}
+                pathPdf={`/admin/kelas/${view.kelasId}/leger.pdf`}
+                pathExcel={`/admin/kelas/${view.kelasId}/leger.xlsx`}
+                onKembali={() => setView(null)}
+            />
+        );
+    }
+    if (view?.jenis === 'pdf') {
+        return <HalamanDokumenPdf judul={view.judul} pathPdf={view.path} namaFile={view.namaFile} onKembali={() => setView(null)} />;
+    }
 
     return (
         <div>
@@ -1709,21 +1729,22 @@ export function AdminPengelolaanRapor() {
                                                         onClick: () => setDetailKelasId(detailBuka ? null : k.id),
                                                     },
                                                     {
-                                                        label: 'Leger PDF',
+                                                        label: 'Leger',
                                                         ikon: <Ikon.Tabel className="h-3.5 w-3.5" />,
                                                         warna: 'biru',
-                                                        onClick: () =>
-                                                            void unduh(`/admin/kelas/${k.id}/leger.pdf`, 'leger.pdf'),
+                                                        onClick: () => setView({ jenis: 'leger', kelasId: k.id }),
                                                     },
                                                     {
-                                                        label: 'Rapor Massal PDF',
+                                                        label: 'Rapor Massal',
                                                         ikon: <Ikon.Buku className="h-3.5 w-3.5" />,
                                                         warna: 'hijau',
                                                         onClick: () =>
-                                                            void unduh(
-                                                                `/admin/kelas/${k.id}/rapor-massal.pdf`,
-                                                                'rapor-massal.pdf',
-                                                            ),
+                                                            setView({
+                                                                jenis: 'pdf',
+                                                                judul: `Rapor Massal — Kelas ${k.tingkat} ${k.jurusan_nama ?? ''}`,
+                                                                path: `/admin/kelas/${k.id}/rapor-massal.pdf`,
+                                                                namaFile: 'rapor-massal.pdf',
+                                                            }),
                                                     },
                                                     ...(kunci
                                                         ? [
