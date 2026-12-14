@@ -160,6 +160,7 @@ pub fn routes(route: &mut Router) {
         route.get("/wali-kelas/kelas/{id}/rapor/{siswa}/pdf", ekspor::wali_rapor_pdf);
         route.get("/wali-kelas/kelas/{id}/rapor/{siswa}/docx", ekspor::wali_rapor_docx);
         route.get("/wali-kelas/kelas/{id}/siswa", wali::siswa_index);
+        route.put("/wali-kelas/kelas/{id}/siswa/{siswa}", wali::siswa_update);
         route.get("/wali-kelas/kelas/{id}/catatan", wali::catatan_index);
         route.get("/wali-kelas/kelas/{id}/kokurikuler", wali::kokurikuler_index);
         route.get("/wali-kelas/kelas/{id}/prestasi", wali::prestasi_index);

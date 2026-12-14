@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ambilBlob, api, formatNilai, unduh } from '../lib/api';
-import { Ikon, MenuAksi, Modal, PanelDatar, PesanGalat, kelasInput, kelasTombol, labelKelasPendek, usePopupKonfirmasi, useSegarSaatFokus } from '../components/ui';
+import { Ikon, MenuAksi, Modal, PanelDatar, PesanGalat, kelasInput, kelasTombol, kelasTombolKedua, labelKelasPendek, usePopupKonfirmasi, useSegarSaatFokus } from '../components/ui';
 
 interface SiswaWali {
     siswa_id: number;
@@ -10,6 +10,22 @@ interface SiswaWali {
     jenis_kelamin: string | null;
     tempat_lahir: string | null;
     tanggal_lahir: string | null;
+    agama?: string | null;
+    alamat?: string | null;
+    nama_ayah?: string | null;
+    pekerjaan_ayah?: string | null;
+    nama_ibu?: string | null;
+    pekerjaan_ibu?: string | null;
+    nama_wali?: string | null;
+    pekerjaan_wali?: string | null;
+    telepon_ortu?: string | null;
+    status_dalam_keluarga?: string | null;
+    anak_ke?: number | null;
+    sekolah_asal?: string | null;
+    diterima_kelas?: string | null;
+    diterima_tanggal?: string | null;
+    alamat_ortu?: string | null;
+    alamat_wali?: string | null;
 }
 
 interface BarisCatatan {
@@ -196,6 +212,8 @@ function TabDataSiswaWali({ kelasId }: { kelasId: number }) {
     const [baris, setBaris] = useState<SiswaWali[]>([]);
     const [cari, setCari] = useState('');
     const [galat, setGalat] = useState<string | null>(null);
+    const [sukses, setSukses] = useState<string | null>(null);
+    const [diedit, setDiedit] = useState<SiswaWali | null>(null);
 
     const muat = useCallback(() => {
         api.get<{ siswa: SiswaWali[] }>(`/wali-kelas/kelas/${kelasId}/siswa`)
@@ -223,26 +241,221 @@ function TabDataSiswaWali({ kelasId }: { kelasId: number }) {
             }
         >
             <PesanGalat teks={galat} />
-            <table className="w-full text-sm">
-                <KepalaTabel kolom={['#', 'NISN', 'Nama', 'L/P', 'TTL']} />
-                <tbody>
-                    {tampil.map((s, i) => (
-                        <tr key={s.siswa_id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 last:border-0">
-                            <td className="px-3 py-2">{i + 1}</td>
-                            <td className="px-3 py-2">{s.nisn ?? '-'}</td>
-                            <td className="px-3 py-2 font-medium">{s.nama}</td>
-                            <td className="px-3 py-2">{s.jenis_kelamin ?? '-'}</td>
-                            <td className="px-3 py-2">{ttlSiswa(s)}</td>
-                        </tr>
-                    ))}
-                    {tampil.length === 0 && (
-                        <tr>
-                            <td className="px-3 py-3 text-slate-500" colSpan={5}>Tidak ada siswa.</td>
-                        </tr>
-                    )}
-                </tbody>
-            </table>
+            <PesanSukses pesan={sukses} />
+            <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                    <KepalaTabel kolom={['#', 'NISN', 'Nama', 'L/P', 'TTL', 'Aksi']} />
+                    <tbody>
+                        {tampil.map((s, i) => (
+                            <tr key={s.siswa_id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50 last:border-0">
+                                <td className="px-3 py-2">{i + 1}</td>
+                                <td className="px-3 py-2">{s.nisn ?? '-'}</td>
+                                <td className="px-3 py-2 font-medium">{s.nama}</td>
+                                <td className="px-3 py-2">{s.jenis_kelamin ?? '-'}</td>
+                                <td className="px-3 py-2">{ttlSiswa(s)}</td>
+                                <td className="px-3 py-2">
+                                    <MenuAksi
+                                        items={[
+                                            {
+                                                label: 'Edit',
+                                                warna: 'kuning',
+                                                ikon: <Ikon.Pensil className="h-3.5 w-3.5" />,
+                                                onClick: () => {
+                                                    setSukses(null);
+                                                    setDiedit(s);
+                                                },
+                                            },
+                                        ]}
+                                    />
+                                </td>
+                            </tr>
+                        ))}
+                        {tampil.length === 0 && (
+                            <tr>
+                                <td className="px-3 py-3 text-slate-500" colSpan={6}>Tidak ada siswa.</td>
+                            </tr>
+                        )}
+                    </tbody>
+                </table>
+            </div>
+            {diedit && (
+                <FormEditSiswaWali
+                    kelasId={kelasId}
+                    siswa={diedit}
+                    onTutup={() => setDiedit(null)}
+                    onTersimpan={(baru) => {
+                        setBaris((lama) =>
+                            lama
+                                .map((s) => (s.siswa_id === baru.siswa_id ? baru : s))
+                                .sort((a, b) => a.nama.localeCompare(b.nama)),
+                        );
+                        setDiedit(null);
+                        setSukses(`Data ${baru.nama} tersimpan.`);
+                    }}
+                />
+            )}
         </PanelDatar>
+    );
+}
+
+const OPSI_AGAMA = ['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Konghucu'];
+const OPSI_STATUS_KELUARGA = ['Anak Kandung', 'Anak Tiri', 'Anak Angkat', 'Anak Asuh'];
+const OPSI_PEKERJAAN = [
+    'Tidak Bekerja', 'Pensiunan', 'PNS', 'TNI', 'Polri', 'Pegawai Swasta',
+    'Wiraswasta', 'Petani', 'Peternak', 'Nelayan', 'Buruh (Tani/Pabrik/Bangunan)',
+    'Guru', 'Dokter', 'Lainnya',
+];
+const OPSI_DITERIMA_KELAS = ['X', 'XI', 'XII'];
+
+interface KolomEditSiswa {
+    kunci: string;
+    label: string;
+    tipe?: 'select' | 'date' | 'number' | 'textarea';
+    opsi?: { nilai: string; label: string }[];
+    wajib?: boolean;
+}
+
+const opsiDari = (daftar: string[]) => daftar.map((o) => ({ nilai: o, label: o }));
+
+const KOLOM_EDIT_SISWA: KolomEditSiswa[] = [
+    { kunci: 'nis', label: 'NIS', wajib: true },
+    { kunci: 'sekolah_asal', label: 'Sekolah Asal' },
+    { kunci: 'nisn', label: 'NISN' },
+    { kunci: 'diterima_tanggal', label: 'Tanggal Diterima', tipe: 'date' },
+    { kunci: 'nama', label: 'Nama', wajib: true },
+    { kunci: 'diterima_kelas', label: 'Terima di Kelas', tipe: 'select', opsi: opsiDari(OPSI_DITERIMA_KELAS) },
+    {
+        kunci: 'jenis_kelamin',
+        label: 'Jenis Kelamin',
+        tipe: 'select',
+        opsi: [
+            { nilai: 'L', label: 'Laki-laki' },
+            { nilai: 'P', label: 'Perempuan' },
+        ],
+    },
+    { kunci: 'nama_ayah', label: 'Nama Ayah' },
+    { kunci: 'tempat_lahir', label: 'Tempat Lahir' },
+    { kunci: 'nama_ibu', label: 'Nama Ibu' },
+    { kunci: 'tanggal_lahir', label: 'Tanggal Lahir', tipe: 'date' },
+    { kunci: 'pekerjaan_ayah', label: 'Pekerjaan Ayah', tipe: 'select', opsi: opsiDari(OPSI_PEKERJAAN) },
+    { kunci: 'agama', label: 'Agama', tipe: 'select', opsi: opsiDari(OPSI_AGAMA) },
+    { kunci: 'pekerjaan_ibu', label: 'Pekerjaan Ibu', tipe: 'select', opsi: opsiDari(OPSI_PEKERJAAN) },
+    { kunci: 'status_dalam_keluarga', label: 'Status Keluarga', tipe: 'select', opsi: opsiDari(OPSI_STATUS_KELUARGA) },
+    { kunci: 'alamat_ortu', label: 'Alamat Orang Tua', tipe: 'textarea' },
+    { kunci: 'anak_ke', label: 'Anak Ke', tipe: 'number' },
+    { kunci: 'nama_wali', label: 'Nama Wali' },
+    { kunci: 'telepon_ortu', label: 'Telepon Orang Tua/Wali' },
+    { kunci: 'pekerjaan_wali', label: 'Pekerjaan Wali', tipe: 'select', opsi: opsiDari(OPSI_PEKERJAAN) },
+    { kunci: 'alamat', label: 'Alamat Siswa', tipe: 'textarea' },
+    { kunci: 'alamat_wali', label: 'Alamat Wali', tipe: 'textarea' },
+];
+
+function FormEditSiswaWali({
+    kelasId,
+    siswa,
+    onTutup,
+    onTersimpan,
+}: {
+    kelasId: number;
+    siswa: SiswaWali;
+    onTutup: () => void;
+    onTersimpan: (baru: SiswaWali) => void;
+}) {
+    const [data, setData] = useState<Record<string, string>>(() => {
+        const awal: Record<string, string> = {};
+        for (const k of KOLOM_EDIT_SISWA) {
+            const nilai = (siswa as unknown as Record<string, unknown>)[k.kunci];
+            awal[k.kunci] = nilai === null || nilai === undefined ? '' : String(nilai);
+        }
+        return awal;
+    });
+    const [galat, setGalat] = useState<string | null>(null);
+    const [menyimpan, setMenyimpan] = useState(false);
+    const { tanya, elemen } = usePopupKonfirmasi();
+
+    const simpan = async () => {
+        if (menyimpan) return;
+        setMenyimpan(true);
+        setGalat(null);
+        const kirim: Record<string, string | number | null> = {};
+        for (const k of KOLOM_EDIT_SISWA) {
+            const nilai = data[k.kunci].trim();
+            kirim[k.kunci] =
+                k.tipe === 'number' ? (nilai === '' ? null : Number(nilai)) : nilai === '' ? null : nilai;
+        }
+        try {
+            const hasil = await api.put<{ siswa: SiswaWali }>(
+                `/wali-kelas/kelas/${kelasId}/siswa/${siswa.siswa_id}`,
+                kirim,
+            );
+            onTersimpan(hasil.siswa);
+        } catch (e) {
+            setGalat(e instanceof Error ? e.message : 'Gagal menyimpan data siswa.');
+            setMenyimpan(false);
+        }
+    };
+
+    return (
+        <Modal judul="Edit Siswa" onTutup={onTutup} lebar="max-w-4xl">
+            <PesanGalat teks={galat} />
+            <div className="grid gap-x-8 gap-y-3 lg:grid-cols-2">
+                {KOLOM_EDIT_SISWA.map((k) => (
+                    <label key={k.kunci} className="grid grid-cols-[7.5rem_1fr] items-center gap-3 sm:grid-cols-[10rem_1fr]">
+                        <span className="text-sm font-medium text-slate-700">
+                            {k.label}
+                            {k.wajib ? ' *' : ''}
+                        </span>
+                        {k.tipe === 'select' ? (
+                            <select
+                                className={kelasInput}
+                                value={data[k.kunci]}
+                                onChange={(e) => setData({ ...data, [k.kunci]: e.target.value })}
+                            >
+                                <option value="">— pilih —</option>
+                                {data[k.kunci] && !(k.opsi ?? []).some((o) => o.nilai === data[k.kunci]) ? (
+                                    <option value={data[k.kunci]}>{data[k.kunci]}</option>
+                                ) : null}
+                                {(k.opsi ?? []).map((o) => (
+                                    <option key={o.nilai} value={o.nilai}>
+                                        {o.label}
+                                    </option>
+                                ))}
+                            </select>
+                        ) : k.tipe === 'textarea' ? (
+                            <textarea
+                                className={kelasInput}
+                                rows={2}
+                                value={data[k.kunci]}
+                                onChange={(e) => setData({ ...data, [k.kunci]: e.target.value })}
+                            />
+                        ) : (
+                            <input
+                                className={kelasInput}
+                                type={k.tipe === 'number' ? 'number' : k.tipe === 'date' ? 'date' : 'text'}
+                                min={k.tipe === 'number' ? 1 : undefined}
+                                value={data[k.kunci]}
+                                onChange={(e) => setData({ ...data, [k.kunci]: e.target.value })}
+                            />
+                        )}
+                    </label>
+                ))}
+            </div>
+            <div className="mt-4 flex flex-wrap justify-end gap-2">
+                <button className={kelasTombolKedua} onClick={onTutup} disabled={menyimpan}>
+                    <Ikon.Batal className="h-4 w-4 shrink-0" /> Batal
+                </button>
+                <button
+                    className={kelasTombol}
+                    disabled={menyimpan}
+                    onClick={() =>
+                        tanya('Simpan Data Siswa', `Simpan perubahan data ${siswa.nama}?`, 'Simpan', () => void simpan())
+                    }
+                >
+                    <Ikon.Simpan className="h-4 w-4 shrink-0" /> Simpan
+                </button>
+            </div>
+            {elemen}
+        </Modal>
     );
 }
 

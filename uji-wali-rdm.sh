@@ -50,6 +50,25 @@ cek "daftar siswa 2" "2" "$(echo "$SW" | ambil "len(d['data']['siswa'])")"
 cek "nisn siswa pertama" "0093001" "$(echo "$SW" | ambil "[s for s in d['data']['siswa'] if s['nis']=='9301'][0]['nisn']")"
 cek "tanggal lahir terbawa" "2009-05-17" "$(echo "$SW" | ambil "[s for s in d['data']['siswa'] if s['nis']=='9301'][0]['tanggal_lahir']")"
 
+echo "-- Data Siswa: wali edit siswa kelasnya --"
+ED=$(curl -s -X PUT $B/wali-kelas/kelas/$KID/siswa/$S1ID -H "$J" -H "$G" -H "$H1" -H "$H2" -d '{"nama":"Siswa Wali Satu","nis":"9301","nisn":"0093001","jenis_kelamin":"L","tempat_lahir":"Tasikmalaya","tanggal_lahir":"2009-05-17","agama":"Islam","status_dalam_keluarga":"Anak Kandung","anak_ke":2,"alamat":"Kp. Bojong","sekolah_asal":"SDN Uji","diterima_kelas":"X","diterima_tanggal":"2026-07-13","nama_ayah":"Ayah Uji","pekerjaan_ayah":"Petani","nama_ibu":"Ibu Uji","pekerjaan_ibu":"Tidak Bekerja","alamat_ortu":"Kp. Bojong","telepon_ortu":"0812000000","status":"pindah"}')
+cek "edit tersimpan tempat lahir" "Tasikmalaya" "$(echo "$ED" | ambil "d['data']['siswa']['tempat_lahir']")"
+cek "edit tersimpan anak ke" "2" "$(echo "$ED" | ambil "d['data']['siswa']['anak_ke']")"
+SW=$(curl -s $B/wali-kelas/kelas/$KID/siswa -H "$G" -H "$H1" -H "$H2")
+cek "daftar memuat hasil edit" "SDN Uji" "$(echo "$SW" | ambil "[s for s in d['data']['siswa'] if s['nis']=='9301'][0]['sekolah_asal']")"
+cek "status tidak diubah wali (tetap 2 siswa aktif)" "2" "$(echo "$SW" | ambil "len(d['data']['siswa'])")"
+KODENIS=$(curl -s -o /dev/null -w "%{http_code}" -X PUT $B/wali-kelas/kelas/$KID/siswa/$S1ID -H "$J" -H "$G" -H "$H1" -H "$H2" -d '{"nama":"Siswa Wali Satu","nis":"9302"}')
+cek "NIS ganda ditolak (422)" "422" "$KODENIS"
+S3ID=$(curl -s -X POST $B/admin/siswa -H "$J" -H "$A" -d '{"nama":"Siswa Kelas Lain","nis":"9303"}' | ambil "d['data']['id']")
+KID2=$(curl -s -X POST $B/admin/kelas -H "$J" -H "$A" -d "{\"tahun_ajaran_id\":1,\"jurusan_id\":$JID,\"tingkat\":11,\"kurikulum\":\"Merdeka\"}" | ambil "d['data']['id']")
+curl -s -X PUT $B/admin/kelas/$KID2/siswa -H "$J" -H "$A" -d "{\"siswa_ids\":[$S3ID]}" > /dev/null
+KODELAIN=$(curl -s -o /dev/null -w "%{http_code}" -X PUT $B/wali-kelas/kelas/$KID/siswa/$S3ID -H "$J" -H "$G" -H "$H1" -H "$H2" -d '{"nama":"Diubah Wali Lain","nis":"9303"}')
+cek "edit siswa kelas lain ditolak (404)" "404" "$KODELAIN"
+GID2=$(curl -s -X POST $B/admin/guru -H "$J" -H "$A" -d '{"nama":"Guru Bukan Wali","nik":"3201234567890022"}' | ambil "d['data']['id']")
+GT2=$(curl -s -X POST $B/auth/login -H "$J" -d '{"username":"3201234567890022","password":"3201234567890022","tahun_ajaran_id":1,"semester":"ganjil"}' | ambil "d['data']['token']")
+KODEBW=$(curl -s -o /dev/null -w "%{http_code}" -X PUT $B/wali-kelas/kelas/$KID/siswa/$S1ID -H "$J" -H "Authorization: Bearer $GT2" -H "$H1" -H "$H2" -d '{"nama":"Diubah Bukan Wali","nis":"9301"}')
+cek "bukan wali ditolak (404)" "404" "$KODEBW"
+
 echo "-- Catatan: daftar + simpan inline --"
 CT=$(curl -s $B/wali-kelas/kelas/$KID/catatan -H "$G" -H "$H1" -H "$H2")
 cek "daftar catatan 2 baris" "2" "$(echo "$CT" | ambil "len(d['data']['siswa'])")"

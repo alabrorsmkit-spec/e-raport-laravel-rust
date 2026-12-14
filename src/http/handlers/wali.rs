@@ -1483,6 +1483,34 @@ pub async fn riwayat(
 
 // ---------- Daftar satu kelas (tabel inline ala RDM) ----------
 
+fn siswa_json(siswa: &Siswa) -> Value {
+    json!({
+        "siswa_id": siswa.id,
+        "nis": siswa.nis,
+        "nisn": siswa.nisn,
+        "nama": siswa.nama,
+        "jenis_kelamin": siswa.jenis_kelamin,
+        "tempat_lahir": siswa.tempat_lahir,
+        "tanggal_lahir": siswa.tanggal_lahir.map(|t| t.to_string()),
+        "agama": siswa.agama,
+        "alamat": siswa.alamat,
+        "nama_ayah": siswa.nama_ayah,
+        "pekerjaan_ayah": siswa.pekerjaan_ayah,
+        "nama_ibu": siswa.nama_ibu,
+        "pekerjaan_ibu": siswa.pekerjaan_ibu,
+        "nama_wali": siswa.nama_wali,
+        "pekerjaan_wali": siswa.pekerjaan_wali,
+        "telepon_ortu": siswa.telepon_ortu,
+        "status_dalam_keluarga": siswa.status_dalam_keluarga,
+        "anak_ke": siswa.anak_ke,
+        "sekolah_asal": siswa.sekolah_asal,
+        "diterima_kelas": siswa.diterima_kelas,
+        "diterima_tanggal": siswa.diterima_tanggal.map(|t| t.to_string()),
+        "alamat_ortu": siswa.alamat_ortu,
+        "alamat_wali": siswa.alamat_wali,
+    })
+}
+
 pub async fn siswa_index(
     Authenticated(user): Authenticated<User>,
     Params(id): Params<u64>,
@@ -1493,17 +1521,139 @@ pub async fn siswa_index(
     };
     let mut daftar = Vec::new();
     for siswa in siswa_aktif(kelas.id).await? {
-        daftar.push(json!({
-            "siswa_id": siswa.id,
-            "nis": siswa.nis,
-            "nisn": siswa.nisn,
-            "nama": siswa.nama,
-            "jenis_kelamin": siswa.jenis_kelamin,
-            "tempat_lahir": siswa.tempat_lahir,
-            "tanggal_lahir": siswa.tanggal_lahir.map(|t| t.to_string()),
-        }));
+        daftar.push(siswa_json(&siswa));
     }
     Ok(ok(json!({ "siswa": daftar })))
+}
+
+/// Isian form Edit Siswa wali kelas. Tanpa `status` dan tanpa kelas:
+/// memindah kelas, mengubah status aktif, dan menghapus tetap urusan admin.
+#[laravel::input]
+pub struct SiswaWaliBody {
+    pub nama: Option<String>,
+    pub nis: Option<String>,
+    pub nisn: Option<String>,
+    pub jenis_kelamin: Option<String>,
+    pub tempat_lahir: Option<String>,
+    pub tanggal_lahir: Option<laravel::time::civil::Date>,
+    pub agama: Option<String>,
+    pub alamat: Option<String>,
+    pub nama_ayah: Option<String>,
+    pub pekerjaan_ayah: Option<String>,
+    pub nama_ibu: Option<String>,
+    pub pekerjaan_ibu: Option<String>,
+    pub nama_wali: Option<String>,
+    pub pekerjaan_wali: Option<String>,
+    pub telepon_ortu: Option<String>,
+    pub status_dalam_keluarga: Option<String>,
+    pub anak_ke: Option<i64>,
+    pub sekolah_asal: Option<String>,
+    pub diterima_kelas: Option<String>,
+    pub diterima_tanggal: Option<laravel::time::civil::Date>,
+    pub alamat_ortu: Option<String>,
+    pub alamat_wali: Option<String>,
+}
+
+/// Teks form: spasi pinggir dibuang, kosong berarti dikosongkan (null).
+fn teks_form(nilai: &Option<String>) -> Option<String> {
+    nilai
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_string)
+}
+
+fn err_siswa(field: &str, teks: &str) -> (StatusCode, Json<Value>) {
+    tidak_valid(json!({ field: [teks] }))
+}
+
+/// Wali kelas mengedit data siswa kelasnya sendiri (menu Data Siswa).
+/// Kelas lain / bukan wali / siswa di luar kelas ini -> 404.
+pub async fn siswa_update(
+    Authenticated(user): Authenticated<User>,
+    Params((id, siswa_id)): Params<(u64, u64)>,
+    request: Request,
+) -> Hasil {
+    let kelas = match pastikan_wali_siswa(&user, id, siswa_id).await? {
+        Ok(k) => k,
+        Err(e) => return Ok(e),
+    };
+    let body: SiswaWaliBody = request.json()?;
+    let Some(nama) = teks_form(&body.nama) else {
+        return Ok(err_siswa("nama", "Nama siswa wajib diisi."));
+    };
+    let Some(nis) = teks_form(&body.nis) else {
+        return Ok(err_siswa("nis", "NIS siswa wajib diisi."));
+    };
+    if let Some(lain) = Siswa::first_where(Siswa::nis.eq(nis.clone())).await? {
+        if lain.id != siswa_id {
+            return Ok(err_siswa("nis", "NIS sudah terdaftar."));
+        }
+    }
+    let nisn = teks_form(&body.nisn);
+    if let Some(nisn) = &nisn {
+        if let Some(lain) = Siswa::first_where(Siswa::nisn.eq(nisn.clone())).await? {
+            if lain.id != siswa_id {
+                return Ok(err_siswa("nisn", "NISN sudah terdaftar."));
+            }
+        }
+    }
+    let jenis_kelamin = match teks_form(&body.jenis_kelamin).as_deref() {
+        None => None,
+        Some("L") | Some("Laki-laki") => Some("L".to_string()),
+        Some("P") | Some("Perempuan") => Some("P".to_string()),
+        Some(_) => {
+            return Ok(err_siswa(
+                "jenis_kelamin",
+                "Jenis kelamin: Laki-laki atau Perempuan.",
+            ));
+        }
+    };
+    if let Some(anak_ke) = body.anak_ke {
+        if anak_ke < 1 {
+            return Ok(err_siswa("anak_ke", "Anak ke minimal 1."));
+        }
+    }
+    let Some(mut siswa) = Siswa::find(siswa_id).await? else {
+        return Ok(pesan(StatusCode::NOT_FOUND, "Siswa tidak ditemukan di kelas ini."));
+    };
+    update!(siswa {
+        nama: nama.clone(),
+        nis,
+        nisn,
+        jenis_kelamin,
+        tempat_lahir: teks_form(&body.tempat_lahir),
+        tanggal_lahir: body.tanggal_lahir,
+        agama: teks_form(&body.agama),
+        alamat: teks_form(&body.alamat),
+        nama_ayah: teks_form(&body.nama_ayah),
+        pekerjaan_ayah: teks_form(&body.pekerjaan_ayah),
+        nama_ibu: teks_form(&body.nama_ibu),
+        pekerjaan_ibu: teks_form(&body.pekerjaan_ibu),
+        nama_wali: teks_form(&body.nama_wali),
+        pekerjaan_wali: teks_form(&body.pekerjaan_wali),
+        telepon_ortu: teks_form(&body.telepon_ortu),
+        status_dalam_keluarga: teks_form(&body.status_dalam_keluarga),
+        anak_ke: body.anak_ke,
+        sekolah_asal: teks_form(&body.sekolah_asal),
+        diterima_kelas: teks_form(&body.diterima_kelas),
+        diterima_tanggal: body.diterima_tanggal,
+        alamat_ortu: teks_form(&body.alamat_ortu),
+        alamat_wali: teks_form(&body.alamat_wali),
+    })
+    .await?;
+    create!(crate::models::AuditLog {
+        user_id: Some(user.id),
+        username: user.username.clone().unwrap_or_default(),
+        aksi: "siswa.ubah_wali",
+        keterangan: Some(format!(
+            "kelas_id={}; siswa_id={siswa_id}; nama={nama}",
+            kelas.id
+        )),
+    })
+    .await?;
+    let siswa = Siswa::find(siswa_id).await?;
+    Ok(ok(json!({ "siswa": siswa.as_ref().map(siswa_json) })))
 }
 
 pub async fn catatan_index(
