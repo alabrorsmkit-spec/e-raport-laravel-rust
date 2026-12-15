@@ -1479,7 +1479,7 @@ pub async fn admin_rapor_massal_pdf(
     Ok(berkas_pdf(&request, format!("rapor-massal-kelas-{id}.pdf"), doc.selesai()))
 }
 
-pub async fn admin_laporan_xlsx(
+pub async fn admin_rapor_xlsx(
     Authenticated(user): Authenticated<User>,
     request: Request,
 ) -> laravel::Result<Download> {
@@ -1581,12 +1581,23 @@ fn garis_ganda(doc: &mut DokumenPdf, y: f64) {
     doc.garis(KIRI, y + 3.4, KANAN, y + 3.4, 0.6);
 }
 
-/// Kop surat: nama sekolah besar di tengah, alamat kecil di bawahnya, garis
-/// ganda. Mengembalikan y (baseline) berikutnya.
-fn kop_surat(doc: &mut DokumenPdf, sekolah: &Value) -> f64 {
-    doc.teks_tengah(46.0, 15.0, true, &teks_json(sekolah, "nama").to_uppercase());
+/// Kop surat: logo sekolah di tengah atas (bila ada), nama sekolah besar
+/// di tengah, alamat kecil di bawahnya, garis ganda. Mengembalikan y
+/// (baseline) berikutnya. Logo disematkan sekali oleh pemanggil dan
+/// dipakai ulang di semua halaman: (indeks gambar, lebar, tinggi).
+fn kop_surat(
+    doc: &mut DokumenPdf,
+    sekolah: &Value,
+    logo: Option<(usize, f64, f64)>,
+) -> f64 {
+    let mut y_nama = 46.0;
+    if let Some((indeks, lebar_logo, tinggi_logo)) = logo {
+        doc.gambar(indeks, (doc.lebar() - lebar_logo) / 2.0, 26.0, lebar_logo, tinggi_logo);
+        y_nama = 26.0 + tinggi_logo + 20.0;
+    }
+    doc.teks_tengah(y_nama, 15.0, true, &teks_json(sekolah, "nama").to_uppercase());
     let alamat = teks_json(sekolah, "alamat");
-    let mut y = 63.0;
+    let mut y = y_nama + 17.0;
     if alamat != "-" && !alamat.trim().is_empty() {
         for baris in crate::pdf::bungkus(&alamat, 470.0, 9.5, false) {
             doc.teks_tengah(y, 9.5, false, &baris);
@@ -1900,14 +1911,7 @@ fn gambar_rapor_pdf(doc: &mut DokumenPdf, data: &Value) {
 
     // ----- B. Nilai Akademik -----
     y = judul_bagian(doc, y, "B. NILAI AKADEMIK", 90.0);
-    doc.teks(
-        KIRI,
-        y + 11.0,
-        10.0,
-        false,
-        &format!("KKM Satuan Pendidikan : {}", fmt(Some(kkm))),
-    );
-    y += 20.0;
+    y += 4.0;
 
     let kolom_nilai: Vec<(&str, f64)> = vec![
         ("No", 26.0),
@@ -2768,13 +2772,23 @@ pub async fn wali_identitas_pdf(
             .unwrap_or_else(|| "—".to_string())
     };
     let mut doc = DokumenPdf::baru();
+    // Logo sekolah untuk kop identitas; kosong/gagal dibaca → kop teks saja.
+    let logo = sekolah["logo"]
+        .as_str()
+        .and_then(crate::logo::dari_data_url)
+        .map(|gambar| {
+            let (lebar_px, tinggi_px) = (gambar.lebar as f64, gambar.tinggi as f64);
+            let skala = (72.0 / lebar_px).min(52.0 / tinggi_px);
+            let ukuran = (lebar_px * skala, tinggi_px * skala);
+            (doc.tambah_gambar(gambar), ukuran.0, ukuran.1)
+        });
     let mut pertama = true;
     for siswa in &anggota {
         if !pertama {
             doc.halaman_baru();
         }
         pertama = false;
-        let mut y = kop_surat(&mut doc, &sekolah);
+        let mut y = kop_surat(&mut doc, &sekolah, logo);
         doc.teks_tengah(y + 4.0, 13.0, true, "IDENTITAS PESERTA DIDIK");
         y += 26.0;
 

@@ -131,7 +131,7 @@ pub fn routes(route: &mut Router) {
         route.get("/admin/kelas/{id}/leger.xlsx", ekspor::admin_leger_xlsx);
         route.get("/admin/kelas/{id}/rekap", wali::rekap_admin);
         route.get("/admin/kelas/{id}/rapor-massal.pdf", ekspor::admin_rapor_massal_pdf);
-        route.get("/admin/laporan.xlsx", ekspor::admin_laporan_xlsx);
+        route.get("/admin/rapor.xlsx", ekspor::admin_rapor_xlsx);
 
         route.get("/wali-kelas/kelas-saya", wali::kelas_saya);
         route.get("/wali-kelas/kelas/{id}/monitoring", wali::monitoring);

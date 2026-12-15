@@ -130,8 +130,8 @@ KODEABS=$(curl -s -o /dev/null -w "%{http_code}" -X PUT $B/guru/guru-mapel-kelas
 cek "absensi setelah kirim tetap bisa (200)" "200" "$KODEABS"
 KODELEG=$(curl -s -o /dev/null -w "%{http_code}" $B/admin/kelas/$KID/leger.pdf -H "$A" -H "$H1" -H "$H2")
 cek "leger admin (200)" "200" "$KODELEG"
-KODELAP=$(curl -s -o /dev/null -w "%{http_code}" $B/admin/laporan.xlsx -H "$A" -H "$H1" -H "$H2")
-cek "laporan admin (200)" "200" "$KODELAP"
+KODELAP=$(curl -s -o /dev/null -w "%{http_code}" $B/admin/rapor.xlsx -H "$A" -H "$H1" -H "$H2")
+cek "rapor admin (200)" "200" "$KODELAP"
 
 echo "-- daftar siswa mapel xlsx (Beranda pengampu -> Excel) --"
 KODESX=$(curl -s -o /tmp/siswa-mapel-uji.xlsx -w "%{http_code}" $B/guru/guru-mapel-kelas/$GMK/siswa.xlsx -H "$G")

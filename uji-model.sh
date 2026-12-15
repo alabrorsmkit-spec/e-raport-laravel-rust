@@ -3,7 +3,7 @@
 # Skrip ini TIDAK berlaku lagi; gunakan uji-rdm.sh.
 # Uji model penilaian baru (komponen Tugas/UH/UTS/UAS + Keterampilan + Sikap),
 # absensi harian guru, dan fitur admin ala mockup (Pengaturan Penilaian,
-# Pengelolaan Rapor, Export Laporan).
+# Pengelolaan Rapor, Export Rapor).
 B=http://127.0.0.1:8000/api
 J='Content-Type: application/json'
 H1='X-Tahun-Ajaran-Id: 1'
@@ -127,9 +127,9 @@ cek "leger admin ditolak untuk guru (403)" "403" "$KODELG"
 KODEM=$(curl -s -o /tmp/rapor-admin.pdf -w "%{http_code}" $B/admin/kelas/$KID/rapor-massal.pdf -H "$A" -H "$H1" -H "$H2")
 cek "rapor massal admin (200)" "200" "$KODEM"
 cek "rapor massal admin adalah PDF" "%PDF" "$(head -c 4 /tmp/rapor-admin.pdf)"
-KODEX=$(curl -s -o /tmp/laporan.xlsx -w "%{http_code}" $B/admin/laporan.xlsx -H "$A" -H "$H1" -H "$H2")
-cek "export laporan Excel (200)" "200" "$KODEX"
-cek "laporan adalah berkas xlsx (PK)" "PK" "$(head -c 2 /tmp/laporan.xlsx)"
+KODEX=$(curl -s -o /tmp/rapor.xlsx -w "%{http_code}" $B/admin/rapor.xlsx -H "$A" -H "$H1" -H "$H2")
+cek "export rapor Excel (200)" "200" "$KODEX"
+cek "rapor adalah berkas xlsx (PK)" "PK" "$(head -c 2 /tmp/rapor.xlsx)"
 
 echo ""
 echo "== RINGKASAN: $LULUS lulus, $GAGAL gagal =="

@@ -162,7 +162,7 @@ export function AdminBeranda({ onKeAktivitas }: { onKeAktivitas?: () => void }) 
                             </div>
                             <button
                                 className={kelasTombolKedua}
-                                onClick={() => void unduh('/admin/laporan.xlsx', 'rapor-statistik.xlsx')}
+                                onClick={() => void unduh('/admin/rapor.xlsx', 'rapor-statistik.xlsx')}
                             >
                                 <Ikon.Unduh className="h-4 w-4 shrink-0" /> Export Rapor (Excel)
                             </button>
