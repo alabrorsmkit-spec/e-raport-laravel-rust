@@ -1267,6 +1267,21 @@ fn teks_json(v: &Value, kunci: &str) -> String {
         .unwrap_or_else(|| "-".to_string())
 }
 
+/// Nilai baris "NIS/NISN": "NIS / NISN"; yang kosong dilewati,
+/// dua-duanya kosong menjadi "—".
+fn nis_nisn(siswa: &Value) -> String {
+    let bagian: Vec<String> = ["nis", "nisn"]
+        .iter()
+        .map(|k| teks_json(siswa, k))
+        .filter(|s| !s.trim().is_empty() && s != "-")
+        .collect();
+    if bagian.is_empty() {
+        "—".to_string()
+    } else {
+        bagian.join(" / ")
+    }
+}
+
 fn angka_json(v: &Value, kunci: &str) -> Option<f64> {
     v.get(kunci).and_then(|x| x.as_f64())
 }
@@ -1874,7 +1889,7 @@ fn gambar_rapor_pdf(doc: &mut DokumenPdf, data: &Value) {
         ("Nama Sekolah", teks_json(sekolah, "nama")),
         ("Alamat", teks_json(sekolah, "alamat")),
         ("Nama", teks_json(siswa, "nama")),
-        ("Nomor Induk", teks_json(siswa, "nis")),
+        ("NIS/NISN", nis_nisn(siswa)),
     ];
     let identitas_kanan: Vec<(&str, String)> = vec![
         ("Kelas", teks_json(data, "kelas_label")),
@@ -2339,11 +2354,7 @@ pub async fn wali_rapor_docx(
     doc.judul(&teks_json(sekolah, "nama"));
     doc.subjudul("RAPOR HASIL BELAJAR");
     doc.paragraf(&format!("Nama Siswa: {}", teks_json(siswa, "nama")));
-    doc.paragraf(&format!(
-        "NIS / NISN: {} / {}",
-        teks_json(siswa, "nis"),
-        teks_json(siswa, "nisn")
-    ));
+    doc.paragraf(&format!("NIS/NISN: {}", nis_nisn(siswa)));
     doc.paragraf(&format!(
         "Kelas: {} — Fase {} — {} / {}",
         teks_json(&data, "kelas_label"),
@@ -2618,7 +2629,7 @@ pub async fn wali_nilai_massal_pdf(
         let mut y = 102.0;
         let identitas = [
             ("Nama Siswa", teks_json(sw, "nama")),
-            ("NIS / NISN", format!("{} / {}", teks_json(sw, "nis"), teks_json(sw, "nisn"))),
+            ("NIS/NISN", nis_nisn(sw)),
             ("Kelas", teks_json(&data, "kelas_label")),
             (
                 "Tahun Ajaran / Semester",
@@ -2890,4 +2901,39 @@ pub async fn wali_identitas_pdf(
         doc.teks_kanan(KANAN, 816.0, 8.0, false, "Halaman");
     }
     Ok(berkas_pdf(&request, format!("identitas-kelas-{id}.pdf"), doc.selesai()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn baris_nis_nisn_di_rapor() {
+        assert_eq!(
+            nis_nisn(&json!({"nis": "2425001", "nisn": "2425001"})),
+            "2425001 / 2425001"
+        );
+        assert_eq!(nis_nisn(&json!({"nis": "2425001", "nisn": null})), "2425001");
+        assert_eq!(nis_nisn(&json!({"nis": "", "nisn": "0099"})), "0099");
+        assert_eq!(nis_nisn(&json!({"nis": null, "nisn": null})), "—");
+
+        let data = json!({
+            "sekolah": {"nama": "SMK IT AL-ABROR", "alamat": "Kp. Bojong"},
+            "siswa": {"nama": "Dzikri", "nis": "2425001", "nisn": "2425001"},
+            "kelas_label": "12 TKJ 1",
+            "semester": "ganjil",
+            "tahun_ajaran": "2026/2027",
+            "kkm": 75.0,
+            "predikat_ambang": {"sangat_baik": 90.0, "baik": 80.0, "cukup": 75.0},
+            "nilai": [],
+        });
+        let mut doc = DokumenPdf::baru();
+        gambar_rapor_pdf(&mut doc, &data);
+        let pdf = doc.selesai();
+        let teks = String::from_utf8_lossy(&pdf);
+        assert!(teks.contains("NIS/NISN"), "label NIS/NISN tidak ada");
+        assert!(teks.contains("2425001 / 2425001"), "nilai NIS/NISN tidak ada");
+        assert!(!teks.contains("Nomor Induk"), "label lama masih ada");
+        std::fs::write("/tmp/contoh-rapor-nis.pdf", &pdf).unwrap();
+    }
 }
