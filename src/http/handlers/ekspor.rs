@@ -9,7 +9,7 @@ use std::io::Cursor;
 
 use crate::docx::DokumenWord;
 use crate::http::handlers::wali::{RaporHasil, rekap_json, susun_rapor};
-use crate::http::handlers::{Hasil, ok, pesan};
+use crate::http::handlers::{Hasil, ok, pesan, romawi};
 use crate::models::{
     Guru, GuruMapelKelas, Kelas, KelasSiswa, Mapel, NilaiRapor, NilaiSas, NilaiSumatif, Siswa, User,
     UserRole,
@@ -185,11 +185,7 @@ async fn label_kelas(kelas_id: u64) -> laravel::Result<String> {
     let Some(kelas) = Kelas::find(kelas_id).await? else {
         return Ok("-".to_string());
     };
-    let jurusan = crate::models::Jurusan::find(kelas.jurusan_id).await?;
-    Ok(match jurusan {
-        Some(j) => format!("{} {}", kelas.tingkat, j.nama),
-        None => format!("{}", kelas.tingkat),
-    })
+    Ok(romawi(kelas.tingkat))
 }
 
 // ---------- Pembantu Excel ----------
@@ -2920,7 +2916,7 @@ mod tests {
         let data = json!({
             "sekolah": {"nama": "SMK IT AL-ABROR", "alamat": "Kp. Bojong"},
             "siswa": {"nama": "Dzikri", "nis": "2425001", "nisn": "2425001"},
-            "kelas_label": "12 TKJ 1",
+            "kelas_label": "XII",
             "semester": "ganjil",
             "tahun_ajaran": "2026/2027",
             "kkm": 75.0,

@@ -3,9 +3,9 @@ use laravel::model::{create, update};
 use laravel::prelude::*;
 use serde_json::{Value, json};
 
-use crate::http::handlers::{Hasil, dibuat, ok, pesan, tidak_valid};
+use crate::http::handlers::{Hasil, dibuat, ok, pesan, tidak_valid, romawi};
 use crate::models::{
-    Absensi, AuditLog, Guru, GuruMapelKelas, JadwalMengajar, Jurusan, Kelas, KelasSiswa, Mapel,
+    Absensi, AuditLog, Guru, GuruMapelKelas, JadwalMengajar, Kelas, KelasSiswa, Mapel,
     MateriPembelajaran, NilaiRapor, NilaiSas, NilaiSumatif, Siswa, TahunAjaran, TpLingkupMateri,
     User,
 };
@@ -354,10 +354,7 @@ pub async fn beranda(Authenticated(user): Authenticated<User>) -> Hasil {
             let mapel = Mapel::find(gmk.mapel_id).await?;
             let kelas = Kelas::find(gmk.kelas_id).await?;
             let kelas_label = match &kelas {
-                Some(k) => match Jurusan::find(k.jurusan_id).await? {
-                    Some(j) => Some(format!("{} {}", k.tingkat, j.nama)),
-                    None => Some(format!("{}", k.tingkat)),
-                },
+                Some(k) => Some(romawi(k.tingkat)),
                 None => None,
             };
             jadwal.push(json!({
@@ -435,10 +432,7 @@ pub async fn kelas_anda(Authenticated(user): Authenticated<User>, request: Reque
             "lengkap_belum_dikirim" => "Lengkap — Belum Dikirim",
             _ => "Belum Upload",
         };
-        let kelas_label = match Jurusan::find(kelas.jurusan_id).await? {
-            Some(j) => format!("{} {}", kelas.tingkat, j.nama),
-            None => format!("{}", kelas.tingkat),
-        };
+        let kelas_label = romawi(kelas.tingkat);
         let jumlah_siswa = siswa_aktif(kelas.id).await?.len();
         let wali_nama = match kelas.wali_kelas_id {
             Some(wid) => Guru::find(wid).await?.map(|g| g.nama),
@@ -1011,10 +1005,7 @@ pub async fn penilaian_get(
     let mapel = Mapel::find(gmk.mapel_id).await?;
     let (kelas_label, kurikulum, wali_kelas_nama, tahun_ajaran_nama) = match &kelas {
         Some(k) => {
-            let label = match Jurusan::find(k.jurusan_id).await? {
-                Some(j) => format!("{} {}", k.tingkat, j.nama),
-                None => format!("{}", k.tingkat),
-            };
+            let label = romawi(k.tingkat);
             let wali = match k.wali_kelas_id {
                 Some(wid) => Guru::find(wid).await?.map(|g| g.nama),
                 None => None,
@@ -1247,10 +1238,7 @@ pub async fn kelas_saya(Authenticated(user): Authenticated<User>, request: Reque
         if let Some(pos) = hasil.iter().position(|h| h["kelas_id"].as_u64() == Some(kelas.id)) {
             hasil[pos]["mapel"].as_array_mut().unwrap().push(entri_mapel);
         } else {
-            let kelas_label = match Jurusan::find(kelas.jurusan_id).await? {
-                Some(j) => format!("{} {}", kelas.tingkat, j.nama),
-                None => format!("{}", kelas.tingkat),
-            };
+            let kelas_label = romawi(kelas.tingkat);
             hasil.push(json!({
                 "kelas_id": kelas.id,
                 "kelas_label": kelas_label,

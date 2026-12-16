@@ -13,6 +13,7 @@ import {
     kelasTombol,
     kelasTombolKedua,
     kelasTombolMerah,
+    romawi,
     usePopupKonfirmasi,
     useSegarSaatFokus,
     type KolomForm,
@@ -331,7 +332,7 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
             mapel: mapel.map((m) => ({ nilai: m.id, label: String(m.nama) })),
             kelas: kelas.map((k) => ({
                 nilai: k.id,
-                label: `${String(k.tingkat)} ${String(k.jurusan_nama ?? '')}`,
+                label: romawi(k.tingkat as number),
             })),
             pengampu: pengampu.map((p) => ({
                 nilai: p.id,
@@ -638,7 +639,7 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
         const kolomForm: KolomForm[] = [
             { kunci: 'tahun_ajaran_id', label: 'Tahun Ajaran', tipe: 'select', opsi: opsi.ta ?? [], wajib: true },
             { kunci: 'jurusan_id', label: 'Jurusan', tipe: 'select', opsi: opsi.jurusan ?? [], wajib: true },
-            { kunci: 'tingkat', label: 'Tingkat', tipe: 'number', wajib: true },
+            { kunci: 'tingkat', label: 'Tingkat', tipe: 'select', opsi: [{ nilai: 10, label: 'X' }, { nilai: 11, label: 'XI' }, { nilai: 12, label: 'XII' }], wajib: true },
             { kunci: 'kurikulum', label: 'Kurikulum' },
             { kunci: 'wali_kelas_id', label: 'Wali Kelas', tipe: 'select', opsi: opsi.guru ?? [] },
         ];
@@ -649,7 +650,7 @@ export function HalamanMaster({ halaman }: { halaman: string }) {
                     tambalan={tambalanKelas}
                     muat={() => api.get<Baris[]>('/admin/kelas')}
                     kolom={[
-                        { label: 'Kelas', isi: (b) => `${String(b.tingkat)} ${String(b.jurusan_nama ?? '')}` },
+                        { label: 'Kelas', isi: (b) => romawi(b.tingkat as number) },
                         { label: 'Tahun Ajaran', isi: (b) => String(b.tahun_ajaran_nama ?? '-') },
                         { label: 'Wali Kelas', isi: (b) => String(b.wali_kelas_nama ?? '-') },
                         { label: 'Jumlah Siswa', isi: (b) => String(b.jumlah_siswa ?? 0) },
@@ -806,7 +807,7 @@ function ModalAnggota({
     }
 
     return (
-        <Modal judul={`Anggota Kelas ${String(kelas.tingkat)} ${String(kelas.jurusan_nama ?? '')}`} onTutup={onTutup}>
+        <Modal judul={`Anggota Kelas ${romawi(kelas.tingkat as number)}`} onTutup={onTutup}>
             <PesanGalat teks={galat} />
             <div className="mb-4 max-h-72 space-y-1 overflow-y-auto">
                 {semua.map((s) => (
@@ -1450,7 +1451,7 @@ export function AdminPengaturanPenilaian() {
                 total_diubah: number;
             }>('/admin/pengaturan/kkm-terapkan', {});
             const rincian = ['10', '11', '12']
-                .map((t) => `kelas ${t}: ${hasil.diubah_per_tingkat[t] ?? 0}`)
+                .map((t) => `kelas ${romawi(t)}: ${hasil.diubah_per_tingkat[t] ?? 0}`)
                 .join(', ');
             setInfo(
                 `KKM diterapkan: ${hasil.total_diubah} dari ${hasil.total_pengampu} pengampu diubah (${rincian}).`,
@@ -1536,9 +1537,9 @@ export function AdminPengaturanPenilaian() {
                 <div className="grid grid-cols-3 gap-2 sm:gap-3">
                     {(
                         [
-                            ['predikat_default_cukup_10', 'KKM Kelas 10'],
-                            ['predikat_default_cukup_11', 'KKM Kelas 11'],
-                            ['predikat_default_cukup_12', 'KKM Kelas 12'],
+                            ['predikat_default_cukup_10', 'KKM Kelas X'],
+                            ['predikat_default_cukup_11', 'KKM Kelas XI'],
+                            ['predikat_default_cukup_12', 'KKM Kelas XII'],
                         ] as const
                     ).map(([kunci, label]) => (
                         <label key={kunci} className="block">
@@ -1698,7 +1699,7 @@ export function AdminPengelolaanRapor() {
                                     <tr className="border-b border-slate-100 odd:bg-white even:bg-slate-50">
                                         <td className="px-4 py-3">{i + 1}</td>
                                         <td className="px-4 py-3 font-medium text-slate-700">
-                                            {k.tingkat} {k.jurusan_nama ?? ''}
+                                            {romawi(k.tingkat)}
                                         </td>
                                         <td className="px-4 py-3">{k.wali_kelas_nama ?? '—'}</td>
                                         <td className="px-4 py-3">

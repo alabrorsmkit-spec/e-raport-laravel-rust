@@ -3,9 +3,9 @@ use laravel::model::{create, update};
 use laravel::prelude::*;
 use serde_json::{Value, json};
 
-use crate::http::handlers::{Hasil, ok, pesan, tidak_valid};
+use crate::http::handlers::{Hasil, ok, pesan, tidak_valid, romawi};
 use crate::models::{
-    CatatanWaliKelas, Ekstrakurikuler, Guru, GuruMapelKelas, Jurusan, Kehadiran, KeputusanKenaikan,
+    CatatanWaliKelas, Ekstrakurikuler, Guru, GuruMapelKelas, Kehadiran, KeputusanKenaikan,
     Kelas, KelasSiswa, Kokurikuler, Mapel, NilaiRapor, Pengaturan, Pkl, Prestasi, Siswa,
     TahunAjaran, User,
 };
@@ -159,11 +159,7 @@ async fn siswa_aktif(kelas_id: u64) -> laravel::Result<Vec<Siswa>> {
 }
 
 async fn label_kelas(kelas: &Kelas) -> laravel::Result<String> {
-    let jurusan = Jurusan::find(kelas.jurusan_id).await?;
-    Ok(match jurusan {
-        Some(j) => format!("{} {}", kelas.tingkat, j.nama),
-        None => format!("{}", kelas.tingkat),
-    })
+    Ok(romawi(kelas.tingkat))
 }
 
 async fn pengaturan(key: &str) -> laravel::Result<Option<String>> {

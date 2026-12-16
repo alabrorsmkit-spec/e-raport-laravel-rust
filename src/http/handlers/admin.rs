@@ -3,7 +3,7 @@ use laravel::model::{create, update};
 use laravel::prelude::*;
 use serde_json::{Value, json};
 
-use crate::http::handlers::{Hasil, cek_admin, dibuat, ok, pesan, tidak_valid};
+use crate::http::handlers::{Hasil, cek_admin, dibuat, ok, pesan, tidak_valid, romawi};
 use crate::models::{
     AuditLog, Guru, GuruMapelKelas, JadwalMengajar, Jurusan, KeputusanKenaikan, Kelas, KelasSiswa,
     KunciNilaiKelas, Mapel, NilaiRapor, Pengaturan, Siswa, TahunAjaran, User, UserRole,
@@ -748,10 +748,7 @@ async fn pengampu_json(row: &GuruMapelKelas) -> laravel::Result<Value> {
     let mapel = Mapel::find(row.mapel_id).await?;
     let kelas = Kelas::find(row.kelas_id).await?;
     let kelas_label = match &kelas {
-        Some(k) => match Jurusan::find(k.jurusan_id).await? {
-            Some(j) => Some(format!("{} {}", k.tingkat, j.nama)),
-            None => Some(format!("{}", k.tingkat)),
-        },
+        Some(k) => Some(romawi(k.tingkat)),
         None => None,
     };
     Ok(json!({
@@ -904,11 +901,7 @@ pub async fn statistik_index(Authenticated(user): Authenticated<User>, request: 
                 continue;
             }
         }
-        let jurusan = Jurusan::find(kelas.jurusan_id).await?;
-        let label = match jurusan {
-            Some(j) => format!("{} {}", kelas.tingkat, j.nama),
-            None => format!("{}", kelas.tingkat),
-        };
+        let label = romawi(kelas.tingkat);
         let jumlah_siswa = KelasSiswa::query()
             .filter(KelasSiswa::kelas_id.eq(kelas.id) & KelasSiswa::status.eq("aktif".to_string()))
             .get()
@@ -1074,11 +1067,7 @@ pub async fn kunci_nilai_index(
                 continue;
             }
         }
-        let jurusan = Jurusan::find(kelas.jurusan_id).await?;
-        let label = match jurusan {
-            Some(j) => format!("{} {}", kelas.tingkat, j.nama),
-            None => format!("{}", kelas.tingkat),
-        };
+        let label = romawi(kelas.tingkat);
         let oleh = match kunci.dikunci_oleh {
             Some(gid) => Guru::find(gid).await?.map(|g| g.nama),
             None => None,
@@ -1504,10 +1493,7 @@ async fn jadwal_json(j: &JadwalMengajar) -> laravel::Result<Value> {
         let mapel_nama = Mapel::find(gmk.mapel_id).await?.map(|m| m.nama);
         let kelas = Kelas::find(gmk.kelas_id).await?;
         let kelas_label = match &kelas {
-            Some(k) => match Jurusan::find(k.jurusan_id).await? {
-                Some(j) => Some(format!("{} {}", k.tingkat, j.nama)),
-                None => Some(format!("{}", k.tingkat)),
-            },
+            Some(k) => Some(romawi(k.tingkat)),
             None => None,
         };
         entri["guru_nama"] = json!(guru_nama);

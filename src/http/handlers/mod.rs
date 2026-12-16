@@ -15,6 +15,18 @@ use crate::models::{KunciNilaiKelas, User, UserRole};
 
 pub type Hasil = laravel::Result<(StatusCode, Json<Value>)>;
 
+
+/// Label kelas untuk tampilan: romawi saja (10 -> X, 11 -> XI, 12 -> XII),
+/// tanpa nama jurusan. Tingkat di luar 10-12 tampil apa adanya.
+pub fn romawi(tingkat: i64) -> String {
+    match tingkat {
+        10 => "X".to_string(),
+        11 => "XI".to_string(),
+        12 => "XII".to_string(),
+        lain => lain.to_string(),
+    }
+}
+
 pub fn ok(data: Value) -> (StatusCode, Json<Value>) {
     (StatusCode::OK, Json(json!({ "data": data })))
 }

@@ -670,15 +670,23 @@ export function PanelDatar({
     );
 }
 
-/** Label kelas pendek ala RDM: "10 Teknik Komputer jaringan" menjadi "Kelas 10 TKJ"
- *  (singkatan = inisial tiap kata nama jurusan, dikapitalkan). Hanya untuk tampilan
- *  ringkas (sidebar & tabel Kelas Anda); label lengkap tetap dipakai di tempat lain. */
+/** Tingkat kelas dalam romawi: 10 -> X, 11 -> XI, 12 -> XII.
+ *  Tingkat di luar 10-12 tampil apa adanya. */
+export function romawi(tingkat: number | string): string {
+    const n = Number(tingkat);
+    if (n === 10) return 'X';
+    if (n === 11) return 'XI';
+    if (n === 12) return 'XII';
+    return String(tingkat);
+}
+
+/** Label kelas untuk tampilan: romawi saja, tanpa nama/singkatan jurusan.
+ *  Menerima label dari API ("X") maupun label lama ("10 ...") dan
+ *  mengembalikan "Kelas X". */
 export function labelKelasPendek(label: string): string {
     const bagian = label.trim().split(/\s+/).filter(Boolean);
-    if (bagian.length <= 1) return `Kelas ${label.trim()}`;
-    const [tingkat, ...kataJurusan] = bagian;
-    const singkatan = kataJurusan.map((k) => k.charAt(0).toUpperCase()).join('');
-    return `Kelas ${tingkat} ${singkatan}`;
+    if (bagian.length === 0) return 'Kelas —';
+    return `Kelas ${romawi(bagian[0])}`;
 }
 
 export interface KolomForm {
